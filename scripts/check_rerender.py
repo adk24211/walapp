@@ -145,8 +145,12 @@ def inside() -> int:
     both, no_prose = linked[0], linked[1]
     # 대상만 바뀐 제도 셋과, 대상과 내용이 함께 바뀐 제도 하나. 대상(audiences)은
     # 프롬프트에 안 들어가므로 링크처럼 저장분으로 다시 찍혀야 한다(토큰 0).
-    rest = [pid for pid in pool if pid not in linked]
+    rest = [pid for pid in pool if pid not in linked
+            and (reg0.get(pid).last_updated or "") >= sync.AUDIENCE_FREE_PROMPT_SINCE]
     aud_only, aud_both = rest[:3], rest[3] if len(rest) > 3 else None
+    # 대상 이름이 해설에 박혀 있을 수 있는 옛 해설(08-29 이전)은 대상만 바뀌어도 '변경'
+    old_prose = next((pid for pid in pool if pid not in linked
+                      and (reg0.get(pid).last_updated or "") < sync.AUDIENCE_FREE_PROMPT_SINCE), None)
     new_aud = {}
     rows = []
     for pid, r in sorted(recs.items()):
@@ -155,7 +159,7 @@ def inside() -> int:
             x.official_url = NEW_LINK.format(r.source_id)
         if pid == both:
             x.benefit_raw += " (금액 인상)"
-        if pid in aud_only or pid == aud_both:
+        if pid in aud_only or pid == aud_both or pid == old_prose:
             pick = next(a for a in ("student", "senior", "parent", "jobseeker") if a not in (r.audiences or []))
             x.audiences = list(r.audiences or []) + [pick]
             new_aud[pid] = x.audiences
@@ -184,7 +188,8 @@ def inside() -> int:
     if len(aud_only) < 3:
         failures.append(f"대상만 바뀐 경우를 시험할 제도가 모자랍니다 ({len(aud_only)}건)")
     for pid, why in ((both, "링크와 내용이 함께 바뀐"), (no_prose, "해설이 없는"),
-                     (aud_both, "대상과 내용이 함께 바뀐")):
+                     (aud_both, "대상과 내용이 함께 바뀐"),
+                     (old_prose, "08-29 이전에 쓴 해설에서 대상만 바뀐")):
         if pid and pid not in changed:
             failures.append(f"{why} 제도가 '변경' 으로 남지 않았습니다 ({pid})")
 
@@ -235,7 +240,8 @@ def inside() -> int:
     registry.save_record(registry.load_record(no_prose), no_prose_text)
     reg = registry.Registry()
     recs = registry.load_all_records()
-    controls = {both, no_prose} | set(linked) | set(aud_only) | ({aud_both} if aud_both else set())
+    controls = ({both, no_prose} | set(linked) | set(aud_only)
+                | {p for p in (aud_both, old_prose) if p})
     planted = [pid for pid in pool if pid not in controls][:3]
     for pid in planted:
         r = recs[pid]
@@ -444,22 +450,44 @@ def inside() -> int:
         x = as_list_row(r)
         x.content_hash = schema.compute_hash(x)
         rows.append(x)
+    # ⚠️ 복사본에 실제 source_missing.json 이 따라 들어온다(운영 동기화가 매일 쓴다).
+    #    그대로 두면 아래 '처음 안 보인 날' 검사가 운영 데이터의 날짜와 부딪혀 둘째 날부터
+    #    거짓으로 실패하고, 이 검사는 파이프라인 앞이라 동기화·배포를 통째로 막는다
+    #    (리뷰에서 찾은 것 — 고치지 않았으면 12-01 부터 멈췄다). 비우고 시작한다.
+    registry.SOURCE_MISSING_FILE.unlink(missing_ok=True)
     gone = [x.id for x in rows[:3]]
     feed([x for x in rows if x.id not in gone])
     res = sync.run(reg, day)
     if res.missing is None or set(res.missing) != set(gone):
         failures.append(f"원천에서 뺀 3건이 '사라짐' 으로 정확히 안 잡혔습니다 ({res.missing and len(res.missing)})")
     else:
-        registry.save_source_missing(res.missing, "2030-01-01", reg)
+        first = registry.save_source_missing(res.missing, "2030-01-01", reg)
+        # 처음 기록할 땐 오늘이 아니라 마지막으로 확인된 다음 날로(추정 표시)
+        for pid, v in first.items():
+            want = registry._day_after(reg.get(pid).last_checked)
+            if v["first_missing"] != want or not v.get("first_missing_is_estimate"):
+                failures.append(f"처음 기록한 '사라진 날' 이 마지막 확인 다음 날({want})이 아닙니다: {v['first_missing']}")
+                break
         registry.save_source_missing(res.missing, "2030-01-05", reg)
         kept = json.loads(registry.SOURCE_MISSING_FILE.read_text(encoding="utf-8"))
-        if any(v["first_missing"] != "2030-01-01" for v in kept.values()):
+        if any(kept[p]["first_missing"] != first[p]["first_missing"] for p in kept):
             failures.append("원천에서 사라진 날을 이어 가지 않고 다시 적었습니다")
     feed(rows[: len(rows) // 2])
     half = sync.run(registry.Registry(), day)
     if half.missing is not None:
         failures.append(f"절반만 받은 날에 '사라짐' 을 {len(half.missing)}건 셌습니다 — 수집이 덜 된 날을 "
                         f"원천이 지운 것으로 읽는다")
+    # 예외 없이 덜 받은 날(중간 페이지 실패) — 어댑터가 partial_list 로 알린다
+    class Short:
+        source = "bojo24"
+        partial_list = True
+        def fetch(self, limit=None):  # noqa: E301
+            return [copy.copy(x) for x in rows[: int(len(rows) * 0.95)]]
+    adapters.load_adapters = lambda mock=None: [Short()]
+    short = sync.run(registry.Registry(), day)
+    if short.missing is not None:
+        failures.append(f"목록을 덜 받은 날(95%)에 '사라짐' 을 {len(short.missing)}건 셌습니다 — "
+                        f"살아 있는 제도를 사라졌다고 적는다")
     # 다른 원천의 수집이 실패한 날 — 보조금24 는 다 받았어도 그날은 판단하지 않는다
     class Broken:
         source = "welfare-central"

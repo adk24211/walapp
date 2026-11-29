@@ -290,14 +290,33 @@ def save_source_missing(missing: dict[str, str], today: str, reg: "Registry") ->
     out = {}
     for pid, successor in missing.items():
         entry = reg.get(pid)
+        # ⚠️ 처음 기록하는 제도는 '오늘' 이 아니라 **마지막으로 확인된 다음 날** 로 적는다.
+        #    이 파일이 생긴 첫날 이미 오래 사라져 있던 제도들이 전부 그날부터로 찍혀,
+        #    09-03 이후 안 보인 SRT 임산부 할인이 '11-30 부터' 가 될 뻔했다(리뷰).
+        #    마지막 확인일은 '그날 원천에 있었다' 는 기록이므로 그 다음 날이 사라진
+        #    가장 이른 날이다(변경 대기 중이던 제도는 그보다 늦게까지 있었을 수 있다 —
+        #    그래서 '추정' 이라고 남긴다).
+        first = (prev.get(pid) or {}).get("first_missing")
+        guessed = False
+        if not first:
+            first, guessed = _day_after(entry.last_checked if entry else "") or today, True
         out[pid] = {
             "name": entry.name if entry else pid,
-            "first_missing": (prev.get(pid) or {}).get("first_missing") or today,
+            "first_missing": first,
+            **({"first_missing_is_estimate": True} if guessed or (prev.get(pid) or {}).get("first_missing_is_estimate") else {}),
             "last_checked": entry.last_checked if entry else "",
             "successor": successor,
         }
     _write_json(SOURCE_MISSING_FILE, out)
     return out
+
+
+def _day_after(day: str) -> str:
+    from datetime import date, timedelta
+    try:
+        return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    except ValueError:
+        return ""
 
 
 def save_coverage(data: dict) -> None:

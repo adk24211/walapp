@@ -90,6 +90,16 @@ def _keep_verified_https(record: ProgramRecord, stored: ProgramRecord | None) ->
 #    enrich 가 건드리지 않으므로 저장값이 곧 지난번 목록 값이다.
 PROSE_NEUTRAL_FIELDS = ("official_url", "audiences")
 
+# ⚠️ 단, 대상이 프롬프트에서 빠진 것은 2026-08-29(4ac2fb00e)부터다. 그 전에는
+#    "주요 대상: 청년, 양육가정…" 줄이 프롬프트에 있었고, 모델이 그 이름을 해설에
+#    옮겨 적었다 — 국가근로장학금 요약이 지금도 "…청년·양육가정·장애인·다문화가족
+#    에게…" 다(원문에 '양육가정' 은 없다). 그 전에 쓴 해설은 대상이 바뀌면 문장도
+#    다시 써야 맞다. 원장 last_updated 가 해설이 마지막으로 쓰인 날을 따른다
+#    (재생성·변경이 올리고, 상태·링크·대상만 바뀐 경로와 restore_thinner 는 그대로
+#    둔다). 그날보다 이전이면 대상 변경을 '변경' 으로 남긴다(하루 갱신 상한 안에서
+#    새로 쓴다). 2026-11-29 기준 63건. (리뷰에서 찾았다)
+AUDIENCE_FREE_PROMPT_SINCE = "2026-08-29"
+
 
 def _same(a, b) -> bool:
     if isinstance(a, list) or isinstance(b, list):
@@ -98,7 +108,7 @@ def _same(a, b) -> bool:
 
 
 def _prose_neutral_only(record: ProgramRecord, existing_hash: str,
-                        stored: ProgramRecord | None) -> bool:
+                        stored: ProgramRecord | None, prose_written: str = "") -> bool:
     """해시가 달라진 이유가 **해설과 무관한 필드(상세 링크·대상)뿐인가.**
 
     왜 필요했나
@@ -138,6 +148,9 @@ def _prose_neutral_only(record: ProgramRecord, existing_hash: str,
         return False
     if all(_same(getattr(record, f), getattr(stored, f)) for f in PROSE_NEUTRAL_FIELDS):
         return False  # 링크·대상은 그대로인데 해시가 다르다 — 다른 무언가가 바뀌었다
+    if (not _same(record.audiences, stored.audiences)
+            and (prose_written or "") < AUDIENCE_FREE_PROMPT_SINCE):
+        return False  # 대상 이름이 해설에 박혀 있을 수 있는 옛 해설 — 새로 써야 맞다
     counterfactual = copy.copy(record)
     for f in PROSE_NEUTRAL_FIELDS:
         setattr(counterfactual, f, copy.copy(getattr(stored, f)))
@@ -263,6 +276,9 @@ def run(
             fetch_failed = True
             continue
         log.info("수집 [%s]: %d건", adapter.source, len(records))
+        # 예외 없이 덜 받은 경우(중간 페이지 실패·증분 동기화). 그날은 '사라짐' 을 세지 않는다.
+        if getattr(adapter, "partial_list", False):
+            fetch_failed = True
 
         for record in records:
             if record.id in seen_ids:
@@ -311,7 +327,8 @@ def run(
                 stored = registry.load_record(record.id)
                 _keep_verified_https(record, stored)
                 if existing.content_hash != record.content_hash:
-                    if _prose_neutral_only(record, existing.content_hash, stored):
+                    if _prose_neutral_only(record, existing.content_hash, stored,
+                                           existing.last_updated):
                         record.last_updated = existing.last_updated
                         result.relinked.append(record)
                     else:

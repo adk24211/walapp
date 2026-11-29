@@ -248,6 +248,10 @@ def duplicate_ids(pages) -> list[dict]:
 
 
 def stale_pages(pages, days=30) -> int:
+    return len(stale_ids(pages, days))
+
+
+def stale_ids(pages, days=30) -> set[str]:
     """마지막으로 원문과 대조한 지 오래된 제도. 화면이 '확인일' 을 약속한다.
 
     ⚠️ **원장에서 읽는다.** 페이지 앞부분의 last_checked 를 세면 안 된다 — 그 값은
@@ -258,7 +262,7 @@ def stale_pages(pages, days=30) -> int:
     """
     today = datetime.now(ZoneInfo("Asia/Seoul")).date()
     reg = registry.Registry()
-    n = 0
+    out: set[str] = set()
     for p in pages:
         entry = reg.get(p["program_id"]) if p["program_id"] else None
         raw = entry.last_checked if entry else p["last_checked"]
@@ -267,8 +271,8 @@ def stale_pages(pages, days=30) -> int:
         except (ValueError, TypeError):
             continue
         if (today - d).days > days:
-            n += 1
-    return n
+            out.add(p["program_id"] or p["path"])
+    return out
 
 
 def run_checks() -> list[dict]:
@@ -404,6 +408,7 @@ def main() -> int:
         "duplicate_ids": duplicate_ids(pages),
         "near_duplicates": near_duplicates(pages),
         "stale_over_30d": stale_pages(pages),
+        "stale_ids": sorted(stale_ids(pages)),
         "source_missing": source_missing(),
         "coverage": coverage_drift(),
         "checks": run_checks(),
@@ -546,7 +551,7 @@ def _print_human(r, prev) -> None:
     # ⚠️ 원천에서 사라진 제도는 확인일이 멈추는 게 맞다(대조할 원문이 없다). 그걸
     #    '손댈 수 있는 것' 으로 올리면 고칠 방법이 없는 일을 매일 아침 시킨다 — 처음
     #    측정했을 때 미대조 17건이 정확히 원천에서 사라진 17건이었다. 빼고 센다.
-    stale_left = max(0, r["stale_over_30d"] - len(gone))
+    stale_left = len(set(r.get("stale_ids") or []) - {x.get("id") for x in gone})
     if stale_left:
         todo.append(f"30일 넘게 원문과 대조 안 한 제도 {stale_left}건(원천에서 사라진 것 제외) — "
                     "화면이 확인일을 약속하고 있다. 갱신 대기열에 막혀 있는지 볼 것.")
