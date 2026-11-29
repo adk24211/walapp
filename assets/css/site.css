@@ -243,7 +243,7 @@ h1{font-family:var(--f-serif);font-weight:800;font-size:var(--fs-h1);line-height
 .prose .formula{margin:6px 0 18px;padding:12px 16px;border:1.5px solid var(--form);font-size:var(--fs-h3);font-weight:600;font-variant-numeric:tabular-nums}
 .prose .meta-line,.meta-line{font-size:var(--fs-sm);color:var(--ink-2);margin-bottom:18px}
 .prose .source-note,.source-note{font-size:var(--fs-sm);color:var(--ink-2)}
-.src{display:inline-block;margin-left:6px;font-size:var(--fs-cap);color:var(--form);white-space:nowrap}
+.src{display:inline-block;margin-left:4px;padding:5px 3px;font-size:var(--fs-cap);color:var(--form);white-space:nowrap}
 
 /* 본문 속 번호 목록 */
 .prose ol.steps{list-style:none;margin:0 0 18px;padding:0;border-top:1px solid var(--ink);counter-reset:s}
@@ -455,6 +455,15 @@ h1{font-family:var(--f-serif);font-weight:800;font-size:var(--fs-h1);line-height
   .log li{grid-template-columns:auto auto;}
   .log li > span:last-child{grid-column:1/-1}
   .foot-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .num-table th,.num-table td{padding:8px 9px;font-size:14px}
+  /* 근거 글이 긴 표는 접는다 — 숫자 칸마다 이름표를 붙여 칸의 뜻을 남긴다 */
+  .num-table.stack thead{display:none}
+  .num-table.stack,.num-table.stack tbody{display:block}
+  .num-table.stack tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .num-table.stack th{grid-column:1/-1;border:0;padding:0;font-size:var(--fs-body)}
+  .num-table.stack td{border:0;padding:0;text-align:left;white-space:normal;font-size:var(--fs-sm)}
+  .num-table.stack td::before{content:attr(data-k);display:block;color:var(--form);font-size:var(--fs-cap);font-weight:600}
+  .num-table.stack td.txt{grid-column:1/-1;min-width:0;margin-top:4px;color:var(--ink-2)}
   .site-foot{margin-top:72px}
 }
 @media print{

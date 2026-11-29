@@ -15,22 +15,22 @@ lede: 모든 계산기가 이 페이지의 숫자 하나만 읽어요. 값마다
 ## 국민연금
 
 <div class="table-wrap">
-<table class="num-table">
+<table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">보험료율</th><th scope="col">근로자</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.pension_rate %}
-<tr><th scope="row">{{ p.from }}부터</th><td>{{ p.total_ppm | ppm_pct }}</td><td>{{ p.total_ppm | divided_by: 2 | ppm_pct }}</td><td class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr><th scope="row">{{ p.from }}부터</th><td data-k="보험료율">{{ p.total_ppm | ppm_pct }}</td><td data-k="근로자">{{ p.total_ppm | divided_by: 2 | ppm_pct }}</td><td data-k="근거" class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
 
 <div class="table-wrap">
-<table class="num-table">
+<table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">기준소득월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.pension_band %}
-<tr><th scope="row">{{ p.from }}부터</th><td>{{ p.floor | comma }}</td><td>{{ p.ceiling | comma }}</td><td class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr><th scope="row">{{ p.from }}부터</th><td data-k="기준소득월액 하한">{{ p.floor | comma }}</td><td data-k="상한">{{ p.ceiling | comma }}</td><td data-k="근거" class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -41,11 +41,11 @@ lede: 모든 계산기가 이 페이지의 숫자 하나만 읽어요. 값마다
 ## 건강보험 · 장기요양보험
 
 <div class="table-wrap">
-<table class="num-table">
+<table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">보수월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.health %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td>{{ p.rate_ppm | ppm_pct }}</td><td>{{ p.ltc_ppm | ppm_pct }}</td><td>{{ p.base_floor | comma }}</td><td>{{ p.base_ceiling | comma }}</td><td class="txt">{% if p.provisional %}<b>발표 전 값 포함</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="보수월액 하한">{{ p.base_floor | comma }}</td><td data-k="상한">{{ p.base_ceiling | comma }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>발표 전 값 포함</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -69,11 +69,11 @@ lede: 모든 계산기가 이 페이지의 숫자 하나만 읽어요. 값마다
 ## 최저임금
 
 <div class="table-wrap">
-<table class="num-table">
+<table class="num-table stack">
 <thead><tr><th scope="col">연도</th><th scope="col">시급</th><th scope="col">월급(209시간)</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for m in R.minimum_wage %}
-<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: R.monthly_standard_hours | comma }}</td><td class="txt">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
+<tr><th scope="row">{{ m.year }}년</th><td data-k="시급">{{ m.hourly | comma }}</td><td data-k="월급(209시간)">{{ m.hourly | times: R.monthly_standard_hours | comma }}</td><td data-k="근거" class="txt">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -91,11 +91,11 @@ lede: 모든 계산기가 이 페이지의 숫자 하나만 읽어요. 값마다
 ## 구직급여(실업급여)
 
 <div class="table-wrap">
-<table class="num-table">
+<table class="num-table stack">
 <thead><tr><th scope="col">퇴사일</th><th scope="col">하루 상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.unemployment %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td>{{ p.daily_cap | comma }}</td><td class="txt">{% if p.provisional %}<b>발표 전</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td data-k="하루 상한">{{ p.daily_cap | comma }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>발표 전</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
