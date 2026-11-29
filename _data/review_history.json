@@ -1,22 +1,5 @@
 [
  {
-  "date": "2026-09-30",
-  "thin": {
-   "count": 597,
-   "median_own_chars": 381,
-   "under_400": 323,
-   "under_400_pct": 54,
-   "under_500": 427
-  },
-  "regen_backlog": 44,
-  "ads_on_thin": 41,
-  "audiences_empty": 12,
-  "duplicate_ids": 0,
-  "near_duplicates": 1,
-  "stale_over_30d": 0,
-  "checks_failed": []
- },
- {
   "date": "2026-10-01",
   "thin": {
    "count": 603,
@@ -1017,6 +1000,23 @@
   "duplicate_ids": 0,
   "near_duplicates": 3,
   "stale_over_30d": 26,
+  "checks_failed": []
+ },
+ {
+  "date": "2026-11-29",
+  "thin": {
+   "count": 903,
+   "median_own_chars": 369,
+   "under_400": 517,
+   "under_400_pct": 57,
+   "under_500": 634
+  },
+  "regen_backlog": 34,
+  "ads_on_thin": 45,
+  "audiences_empty": 14,
+  "duplicate_ids": 0,
+  "near_duplicates": 3,
+  "stale_over_30d": 17,
   "checks_failed": []
  }
 ]
