@@ -85,7 +85,8 @@ await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}${BASEURL}`;
 if (SHOTS) fs.mkdirSync(SHOT_DIR, { recursive: true });
 
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
+const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 let problems = 0;
 
 for (const [label, url] of pages()) {
