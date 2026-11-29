@@ -28,3 +28,36 @@ module Jekyll
 end
 
 Liquid::Template.register_filter(Jekyll::NumberFilters)
+
+# 글 속 금액은 만 단위로 띄어 쓴다(한글 맞춤법 제44항): 2935813 → "293만 5813원".
+# 표에서는 comma(1,234,000원)를 쓰고, 문장에서는 이 필터를 쓴다.
+module Jekyll
+  module WonFilters
+    def manwon(input)
+      return input if input.nil?
+      s = input.to_s.strip
+      return input unless s.match?(/\A-?\d+\z/)
+      n = s.to_i
+      sign = n.negative? ? "-" : ""
+      n = n.abs
+      eok, rest = n.divmod(100_000_000)
+      man, won = rest.divmod(10_000)
+      parts = []
+      parts << "#{eok}억" if eok.positive?
+      parts << "#{man}만" if man.positive?
+      parts << won.to_s if won.positive?
+      return "0원" if parts.empty?
+      sign + parts.join(" ") + "원"
+    end
+
+    # 백만분율 → 퍼센트 문자열. 47500 → "4.75%"
+    def ppm_pct(input)
+      return input if input.nil?
+      v = input.to_f / 10_000
+      s = format("%.4f", v).sub(/0+\z/, "").sub(/\.\z/, "")
+      "#{s}%"
+    end
+  end
+end
+
+Liquid::Template.register_filter(Jekyll::WonFilters)

@@ -128,6 +128,11 @@ test('퇴직금 — 3년 근무 · 월 300만원', () => {
   // 9,000,000 ÷ 92 × 30 × 1095 ÷ 365 = 9,000,000 × 90 ÷ 92
   assert.equal(s.amount, Math.floor(9_000_000 * 30 * 1095 / 92 / 365));
   assert.equal(E.severance({ startDate: '2025-06-01', lastWorkDate: '2026-05-30', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2025-06-01', lastWorkDate: '2026-05-31', monthlyWage: 3_000_000 }).eligible, true);
+  // 윤년(2024)이 낀 해: 365일 근무해도 1년이 안 된다
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-30', monthlyWage: 3_000_000 }).serviceDays, 365);
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-30', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-31', monthlyWage: 3_000_000 }).eligible, true);
   // 상여금·연차수당은 3/12
   const b = E.severance({ startDate: '2023-01-02', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 4_000_000, leavePayAnnual: 1_200_000 });
   assert.equal(b.total3, 9_000_000 + 1_000_000 + 300_000);

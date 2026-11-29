@@ -1,0 +1,72 @@
+---
+layout: calculator
+calc: minimum
+permalink: /minimum-wage/
+title: 최저임금 월급 계산기
+title_year: true
+h1: 최저임금 월급 계산기
+description: 주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.
+lede: 주 몇 시간 일하는지만 알면 받아야 할 최소 월급이 나와요. 내 월급을 넣으면 모자라는 금액도 보여줘요.
+basis: [minimum_wage]
+related: [weekly-holiday-pay, salary, insurance]
+changelog:
+  - { date: "2026-11-29", text: "계산기 공개 — 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)" }
+---
+{%- assign ex = site.data.examples -%}
+{%- assign n = ex.now -%}
+{%- assign m = ex.minimum -%}
+
+## {{ m.year }}년과 {{ m.next_year }}년 최저임금
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
+<tbody>
+<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: 8 | comma }}</td><td><b>{{ m.hourly | times: 209 | comma }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | comma }}</td></tr>
+<tr><th scope="row">{{ m.next_year }}년{% if m.next_assumed %} (결정 전){% endif %}</th><td>{{ m.next_hourly | comma }}</td><td>{{ m.next_hourly | times: 8 | comma }}</td><td><b>{{ m.next_hourly | times: 209 | comma }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | comma }}</td></tr>
+</tbody>
+</table>
+</div>
+
+{% unless m.next_assumed %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endunless %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요.
+
+## 209시간은 어디서 나왔나요
+
+<p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
+
+주 40시간 일하면 주휴시간 8시간이 붙어 1주 48시간분을 받아요. 1년은 약 52.14주이고 12로 나누면 한 달 4.345주예요. 48 × 4.345 = 208.6을 반올림한 209시간이 월 환산 기준시간이에요. 주 근로시간이 다르면 이 숫자도 달라져요.
+
+## 주 근로시간별 최소 월급
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">{{ m.year }}년 최소 월급</th><th scope="col">{{ m.next_year }}년</th></tr></thead>
+<tbody>
+{%- for r in m.by_hours %}
+<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.holiday }}시간</td><td>{{ r.hours }}시간</td><td><b>{{ r.monthly | comma }}</b></td><td>{{ r.next_monthly | comma }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+## 내 월급이 최저임금보다 적은지 볼 때
+
+월급 전체를 비교하지 않고, 최저임금에 들어가는 임금만 더해서 비교해요(최저임금법 제6조).
+
+- **들어가는 것** — 기본급, 매달 고정으로 주는 직무·직책수당 같은 수당, 매달 주는 정기상여금과 식대·교통비 같은 현금 복리후생비. 2024년부터 정기상여금과 현금 복리후생비는 전액이 들어가요.
+- **들어가지 않는 것** — 연장·야간·휴일근로 수당, 연차수당, 한 달을 넘는 기간마다 주는 상여금, 현물로 주는 식사.
+
+이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 2천만 원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).
+
+## 예외
+
+- **수습 기간** — 1년 이상 근로계약을 맺은 경우 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 다만 단순 노무 업무는 감액할 수 없어요.
+- **장애인** — 고용노동부 인가를 받은 경우 적용이 제외될 수 있어요.
+
+## 자주 묻는 것
+
+### 5명 미만 가게도 최저임금을 지켜야 하나요?
+네. 최저임금법은 근로자를 한 명이라도 쓰는 모든 사업장에 적용돼요.
+
+### 최저임금이 오르면 월급도 저절로 오르나요?
+최저임금보다 적게 받던 사람은 1월부터 최소한 새 최저임금만큼은 받아야 해요. 그보다 많이 받던 사람의 월급이 오르는지는 회사 규정에 달려 있어요.

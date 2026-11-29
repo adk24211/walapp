@@ -1,0 +1,123 @@
+---
+layout: page
+permalink: /rates/
+title: 계산 기준과 출처
+title_year: true
+h1: 계산 기준과 출처
+description: 월앱 계산기가 쓰는 2025~2027년 4대보험 요율, 국민연금 기준소득월액, 최저임금, 구직급여 상한액, 근로소득 간이세액표의 근거 법령과 확인한 자료, 그리고 계산이 맞는지 어떻게 확인하는지 적어 둔 페이지예요.
+lede: 모든 계산기가 이 페이지의 숫자 하나만 읽어요. 값마다 근거 법령과, 우리가 그 값을 확인한 자료를 함께 적었어요.
+---
+{%- assign R = site.data.rates -%}
+{%- assign ex = site.data.examples -%}
+
+<p class="meta-line">마지막으로 값을 확인한 날 <time datetime="{{ R.checked_on }}">{{ R.checked_on }}</time> · 지금 계산 기준 {{ ex.label }}</p>
+
+## 국민연금
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">적용</th><th scope="col">보험료율</th><th scope="col">근로자</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for p in R.pension_rate %}
+<tr><th scope="row">{{ p.from }}부터</th><td>{{ p.total_ppm | ppm_pct }}</td><td>{{ p.total_ppm | divided_by: 2 | ppm_pct }}</td><td class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">적용</th><th scope="col">기준소득월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for p in R.pension_band %}
+<tr><th scope="row">{{ p.from }}부터</th><td>{{ p.floor | comma }}</td><td>{{ p.ceiling | comma }}</td><td class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+국민연금 보험료율은 2025년 국민연금법 개정으로 2026년 9.5%부터 해마다 0.5%포인트씩 올라 2033년에 13%가 돼요. 기준소득월액 상·하한은 매년 7월에 바뀌어서, 2027년 7월부터의 값은 발표되면 넣을게요.
+
+## 건강보험 · 장기요양보험
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">보수월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for p in R.health %}
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td>{{ p.rate_ppm | ppm_pct }}</td><td>{{ p.ltc_ppm | ppm_pct }}</td><td>{{ p.base_floor | comma }}</td><td>{{ p.base_ceiling | comma }}</td><td class="txt">{% if p.provisional %}<b>발표 전 값 포함</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+## 고용보험
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">구분</th><th scope="col">근로자</th><th scope="col">회사</th></tr></thead>
+<tbody>
+<tr><th scope="row">실업급여</th><td>{{ R.employment.last.employee_ppm | ppm_pct }}</td><td>{{ R.employment.last.employee_ppm | ppm_pct }}</td></tr>
+{%- for s in R.employer_stability_ppm %}
+<tr><th scope="row">고용안정·직업능력개발 · {{ s[1].label }}</th><td>없음</td><td>{{ s[1].ppm | ppm_pct }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="source-note">근거: {{ R.employment.last.basis }}{% include source-links.html p=R.employment.last %}</p>
+
+## 최저임금
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">연도</th><th scope="col">시급</th><th scope="col">월급(209시간)</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for m in R.minimum_wage %}
+<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: R.monthly_standard_hours | comma }}</td><td class="txt">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+## 근로소득 간이세액표
+
+{%- for t in R.income_tax.tables %}
+{%- assign T = site.data[t.data] %}
+<p>{{ t.from }}부터 — {{ t.basis }}{% include source-links.html p=t %} 월급여 {{ T.rows.first[0] | comma }}천 원부터 1천만 원까지 {{ T.rows.size }}개 구간을 원문 그대로 옮겼고, 1천만 원 초과분은 표 아래 계산식을 따라요.</p>
+{%- endfor %}
+
+8~20세 자녀 세액공제: 1명 {{ R.income_tax.child_credit.last.one | comma }}원, 2명 {{ R.income_tax.child_credit.last.two | comma }}원, 3명 이상은 2명 초과 1명당 {{ R.income_tax.child_credit.last.per_extra | comma }}원을 더해요({{ R.income_tax.child_credit.last.basis }}). 지방소득세는 소득세의 {{ R.income_tax.local_tax_ratio_pct }}%예요.
+
+## 구직급여(실업급여)
+
+<div class="table-wrap">
+<table class="num-table">
+<thead><tr><th scope="col">퇴사일</th><th scope="col">하루 상한</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for p in R.unemployment %}
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from }}부터</th><td>{{ p.daily_cap | comma }}</td><td class="txt">{% if p.provisional %}<b>발표 전</b> — {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+
+하한은 퇴사일 당시 최저임금 × {{ R.unemployment_floor_ratio_pct }}% × 하루 소정근로시간(최대 8시간)이고, 구직급여는 1일 평균임금의 {{ R.unemployment_benefit_ratio_pct }}%예요. 받을 수 있는 날수는 {{ R.unemployment_days.basis }}를 따라요.
+
+## 계산이 맞는지 어떻게 확인하나요
+
+사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요.
+
+- **4대보험** — 4대사회보험 정보연계센터 모의계산에 월 10만 원부터 1억 3천만 원까지 넣어 받은 결과 96건과 1원 단위까지 같은지 대조해요.
+- **간이세액표** — 법제처에 올라온 소득세법 시행령 별표 2 원문 PDF를 다시 읽어, 사이트가 쓰는 표와 646개 구간이 모두 같은지 대조해요. 원문 PDF는 공개 저장소에 함께 보관해요.
+- **최저임금 월급** — 고용노동부가 발표한 월 환산액(2026년 2,156,880원, 2027년 2,236,300원)과 같은지 확인해요.
+- **나머지** — 법조문의 계산식을 손으로 푼 예시(퇴직금 기간 계산, 윤년, 연차 가산, 구직급여 상·하한)와 같은지 확인해요.
+
+계산은 모두 이 페이지를 연 브라우저 안에서 해요. 입력한 금액과 날짜는 어디로도 보내지 않아요.
+
+## 요율이 바뀌는 때
+
+- **1월 1일** — 국민연금 보험료율, 건강보험·장기요양보험료율, 최저임금, 구직급여 상한
+- **3월 전후** — 근로소득 간이세액표 개정(해마다 있는 것은 아니에요)
+- **7월 1일** — 국민연금 기준소득월액 상·하한
+
+계산기는 오늘 날짜에 맞는 값을 골라요. 발표 전인 값은 직전 값으로 계산하고 결과 옆에 그렇다고 표시해요. 틀린 값을 찾으셨다면 [알려 주세요]({{ '/about/#contact' | relative_url }}). 확인하고 바로 고칠게요.

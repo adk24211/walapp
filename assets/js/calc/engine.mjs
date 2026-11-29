@@ -232,7 +232,8 @@ export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 
   const leave3 = Math.floor(needWon(leavePayAnnual, '연차수당', 'leavePayAnnual') * 3 / 12);
   const total3 = w3 + bonus3 + leave3;
   const avgDaily = total3 / periodDays; // 소수 그대로(고용노동부 계산기는 소수 둘째 자리까지 보여 준다)
-  const eligible = serviceDays >= 365;
+  // '1년 이상' 은 날수(365)가 아니라 달력으로 본다 — 윤년이 낀 해는 366일이 1년이다.
+  const eligible = retire >= addMonths(start, 12);
   const amount = eligible ? Math.floor(avgDaily * 30 * serviceDays / 365) : 0;
   return {
     start: fmtDate(start), lastWork: fmtDate(last), retire: fmtDate(retire), serviceDays,

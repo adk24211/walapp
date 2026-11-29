@@ -1,0 +1,8 @@
+{%- comment -%}
+  요율 한 줄의 근거 링크. url 은 근거가 되는 공식 기관·법령 페이지,
+  checked 는 그 값을 우리가 확인한 자료(보도·안내문)다. 둘을 구분해서 보여 준다 —
+  공식 페이지에 딥링크가 없어 기관 첫 화면만 걸어 둔 경우가 있어서다.
+{%- endcomment -%}
+{%- assign p = include.p -%}
+{%- if p.url %} <a class="src" href="{{ p.url }}" target="_blank" rel="noopener">근거</a>{% endif -%}
+{%- for c in p.checked %} <a class="src src-checked" href="{{ c }}" target="_blank" rel="noopener nofollow">확인{{ forloop.index }}</a>{% endfor -%}

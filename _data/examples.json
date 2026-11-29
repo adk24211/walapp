@@ -1,0 +1,729 @@
+{
+ "_about": "scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것 — 다음 빌드에서 덮어쓴다.",
+ "as_of": "2026-11-30",
+ "ym": "2026-11",
+ "label": "2026년 11월",
+ "year": 2026,
+ "provisional": false,
+ "stale": false,
+ "meal_nontaxable": 200000,
+ "now": {
+  "pension_total_ppm": 95000,
+  "pension_employee_ppm": 47500,
+  "pension_floor": 410000,
+  "pension_ceiling": 6590000,
+  "pension_band_from": "2026-07",
+  "health_ppm": 71900,
+  "health_employee_ppm": 35950,
+  "ltc_ppm": 9448,
+  "ltc_of_health_pct": 13.14,
+  "employment_employee_ppm": 9000,
+  "child_one": 20830,
+  "child_two": 45830,
+  "child_extra": 33330,
+  "tax_table_basis": "소득세법 시행령 [별표 2] 근로소득 간이세액표 <개정 2026. 2. 27.> — 2026.3.1 이후 원천징수분부터",
+  "min_wage": 10320,
+  "min_wage_basis": "고용노동부 고시 (2026년 적용 최저임금)",
+  "min_wage_assumed": false,
+  "min_monthly_40h": 2156880,
+  "next_min_wage": 10700,
+  "next_min_wage_assumed": false,
+  "unemployment_cap": 68100,
+  "unemployment_cap_provisional": false,
+  "unemployment_floor_8h": 66048
+ },
+ "salary": {
+  "basic": {
+   "annual": 40000000,
+   "monthly": 3333333,
+   "taxable": 3133333,
+   "pension": 148810,
+   "health": 112640,
+   "ltc": 14800,
+   "employment": 28190,
+   "incomeTax": 84620,
+   "localTax": 8460,
+   "deductions": 397520,
+   "net": 2935813,
+   "annualNet": 35229756,
+   "bracket": [
+    3120000,
+    3140000
+   ]
+  },
+  "by_annual": [
+   {
+    "annual": 24000000,
+    "monthly": 2000000,
+    "taxable": 1800000,
+    "pension": 85500,
+    "health": 64710,
+    "ltc": 8500,
+    "employment": 16200,
+    "incomeTax": 15110,
+    "localTax": 1510,
+    "deductions": 191530,
+    "net": 1808470,
+    "annualNet": 21701640,
+    "bracket": [
+     1800000,
+     1810000
+    ]
+   },
+   {
+    "annual": 30000000,
+    "monthly": 2500000,
+    "taxable": 2300000,
+    "pension": 109250,
+    "health": 82680,
+    "ltc": 10860,
+    "employment": 20700,
+    "incomeTax": 29160,
+    "localTax": 2910,
+    "deductions": 255560,
+    "net": 2244440,
+    "annualNet": 26933280,
+    "bracket": [
+     2300000,
+     2310000
+    ]
+   },
+   {
+    "annual": 36000000,
+    "monthly": 3000000,
+    "taxable": 2800000,
+    "pension": 133000,
+    "health": 100660,
+    "ltc": 13220,
+    "employment": 25200,
+    "incomeTax": 56800,
+    "localTax": 5680,
+    "deductions": 334560,
+    "net": 2665440,
+    "annualNet": 31985280,
+    "bracket": [
+     2800000,
+     2810000
+    ]
+   },
+   {
+    "annual": 40000000,
+    "monthly": 3333333,
+    "taxable": 3133333,
+    "pension": 148810,
+    "health": 112640,
+    "ltc": 14800,
+    "employment": 28190,
+    "incomeTax": 84620,
+    "localTax": 8460,
+    "deductions": 397520,
+    "net": 2935813,
+    "annualNet": 35229756,
+    "bracket": [
+     3120000,
+     3140000
+    ]
+   },
+   {
+    "annual": 45000000,
+    "monthly": 3750000,
+    "taxable": 3550000,
+    "pension": 168620,
+    "health": 127620,
+    "ltc": 16760,
+    "employment": 31950,
+    "incomeTax": 132110,
+    "localTax": 13210,
+    "deductions": 490270,
+    "net": 3259730,
+    "annualNet": 39116760,
+    "bracket": [
+     3540000,
+     3560000
+    ]
+   },
+   {
+    "annual": 50000000,
+    "monthly": 4166666,
+    "taxable": 3966666,
+    "pension": 188380,
+    "health": 142600,
+    "ltc": 18730,
+    "employment": 35690,
+    "incomeTax": 190620,
+    "localTax": 19060,
+    "deductions": 595080,
+    "net": 3571586,
+    "annualNet": 42859032,
+    "bracket": [
+     3960000,
+     3980000
+    ]
+   },
+   {
+    "annual": 60000000,
+    "monthly": 5000000,
+    "taxable": 4800000,
+    "pension": 228000,
+    "health": 172560,
+    "ltc": 22670,
+    "employment": 43200,
+    "incomeTax": 307420,
+    "localTax": 30740,
+    "deductions": 804590,
+    "net": 4195410,
+    "annualNet": 50344920,
+    "bracket": [
+     4800000,
+     4820000
+    ]
+   },
+   {
+    "annual": 70000000,
+    "monthly": 5833333,
+    "taxable": 5633333,
+    "pension": 267560,
+    "health": 202510,
+    "ltc": 26610,
+    "employment": 50690,
+    "incomeTax": 422420,
+    "localTax": 42240,
+    "deductions": 1012030,
+    "net": 4821303,
+    "annualNet": 57855636,
+    "bracket": [
+     5620000,
+     5640000
+    ]
+   },
+   {
+    "annual": 80000000,
+    "monthly": 6666666,
+    "taxable": 6466666,
+    "pension": 307130,
+    "health": 232470,
+    "ltc": 30540,
+    "employment": 58190,
+    "incomeTax": 610230,
+    "localTax": 61020,
+    "deductions": 1299580,
+    "net": 5367086,
+    "annualNet": 64405032,
+    "bracket": [
+     6460000,
+     6480000
+    ]
+   },
+   {
+    "annual": 100000000,
+    "monthly": 8333333,
+    "taxable": 8133333,
+    "pension": 313020,
+    "health": 292390,
+    "ltc": 38420,
+    "employment": 73190,
+    "incomeTax": 986720,
+    "localTax": 98670,
+    "deductions": 1802410,
+    "net": 6530923,
+    "annualNet": 78371076,
+    "bracket": [
+     8120000,
+     8140000
+    ]
+   }
+  ],
+  "family_300": [
+   {
+    "label": "혼자(가족 1명)",
+    "family": 1,
+    "children": 0,
+    "incomeTax": 56800,
+    "localTax": 5680,
+    "tableAmount": 56800,
+    "childCredit": 0,
+    "net": 2665440
+   },
+   {
+    "label": "배우자와 둘(2명)",
+    "family": 2,
+    "children": 0,
+    "incomeTax": 39300,
+    "localTax": 3930,
+    "tableAmount": 39300,
+    "childCredit": 0,
+    "net": 2684690
+   },
+   {
+    "label": "배우자·자녀 1명(3명, 8~20세 자녀 1)",
+    "family": 3,
+    "children": 1,
+    "incomeTax": 4350,
+    "localTax": 430,
+    "tableAmount": 25180,
+    "childCredit": 20830,
+    "net": 2723140
+   },
+   {
+    "label": "배우자·자녀 2명(4명, 8~20세 자녀 2)",
+    "family": 4,
+    "children": 2,
+    "incomeTax": 0,
+    "localTax": 0,
+    "tableAmount": 19930,
+    "childCredit": 45830,
+    "net": 2727920
+   }
+  ]
+ },
+ "insurance": {
+  "basic": {
+   "pay": 3000000,
+   "pension": 142500,
+   "health": 107850,
+   "ltc": 14170,
+   "employment": 27000,
+   "employee": 291520,
+   "pension_er": 142500,
+   "health_er": 107850,
+   "ltc_er": 14170,
+   "employment_er": 34500,
+   "employer": 299020
+  },
+  "by_pay": [
+   {
+    "pay": 2156880,
+    "pension": 102410,
+    "health": 77530,
+    "ltc": 10180,
+    "employment": 19410,
+    "employee": 209530,
+    "employer": 214920
+   },
+   {
+    "pay": 2500000,
+    "pension": 118750,
+    "health": 89870,
+    "ltc": 11800,
+    "employment": 22500,
+    "employee": 242920,
+    "employer": 249170
+   },
+   {
+    "pay": 3000000,
+    "pension": 142500,
+    "health": 107850,
+    "ltc": 14170,
+    "employment": 27000,
+    "employee": 291520,
+    "employer": 299020
+   },
+   {
+    "pay": 4000000,
+    "pension": 190000,
+    "health": 143800,
+    "ltc": 18890,
+    "employment": 36000,
+    "employee": 388690,
+    "employer": 398690
+   },
+   {
+    "pay": 5000000,
+    "pension": 237500,
+    "health": 179750,
+    "ltc": 23620,
+    "employment": 45000,
+    "employee": 485870,
+    "employer": 498370
+   },
+   {
+    "pay": 7000000,
+    "pension": 313020,
+    "health": 251650,
+    "ltc": 33060,
+    "employment": 63000,
+    "employee": 660730,
+    "employer": 678230
+   }
+  ]
+ },
+ "weekly": {
+  "hourly": 10320,
+  "by_hours": [
+   {
+    "eligible": false,
+    "hours": 0,
+    "weekly": 0,
+    "monthly": 0,
+    "weeklyHours": 14,
+    "hourly": 10320
+   },
+   {
+    "eligible": true,
+    "hours": 3,
+    "weekly": 30960,
+    "monthly": 134528,
+    "weeklyHours": 15,
+    "hourly": 10320
+   },
+   {
+    "eligible": true,
+    "hours": 4,
+    "weekly": 41280,
+    "monthly": 179371,
+    "weeklyHours": 20,
+    "hourly": 10320
+   },
+   {
+    "eligible": true,
+    "hours": 5,
+    "weekly": 51600,
+    "monthly": 224214,
+    "weeklyHours": 25,
+    "hourly": 10320
+   },
+   {
+    "eligible": true,
+    "hours": 6,
+    "weekly": 61920,
+    "monthly": 269057,
+    "weeklyHours": 30,
+    "hourly": 10320
+   },
+   {
+    "eligible": true,
+    "hours": 8,
+    "weekly": 82560,
+    "monthly": 358742,
+    "weeklyHours": 40,
+    "hourly": 10320
+   }
+  ]
+ },
+ "minimum": {
+  "year": 2026,
+  "hourly": 10320,
+  "next_year": 2027,
+  "next_hourly": 10700,
+  "next_assumed": false,
+  "by_hours": [
+   {
+    "weeklyHours": 40,
+    "holiday": 8,
+    "hours": 209,
+    "monthly": 2156880,
+    "next_monthly": 2236300
+   },
+   {
+    "weeklyHours": 35,
+    "holiday": 7,
+    "hours": 183,
+    "monthly": 1888560,
+    "next_monthly": 1958100
+   },
+   {
+    "weeklyHours": 30,
+    "holiday": 6,
+    "hours": 156,
+    "monthly": 1609920,
+    "next_monthly": 1669200
+   },
+   {
+    "weeklyHours": 25,
+    "holiday": 5,
+    "hours": 130,
+    "monthly": 1341600,
+    "next_monthly": 1391000
+   },
+   {
+    "weeklyHours": 20,
+    "holiday": 4,
+    "hours": 104,
+    "monthly": 1073280,
+    "next_monthly": 1112800
+   },
+   {
+    "weeklyHours": 15,
+    "holiday": 3,
+    "hours": 78,
+    "monthly": 804960,
+    "next_monthly": 834600
+   }
+  ]
+ },
+ "severance": {
+  "three_years": {
+   "start": "2023-01-02",
+   "lastWork": "2025-12-31",
+   "retire": "2026-01-01",
+   "serviceDays": 1095,
+   "periodStart": "2025-10-01",
+   "periodEnd": "2025-12-31",
+   "periodDays": 92,
+   "wages3m": 9000000,
+   "bonus3": 0,
+   "leave3": 0,
+   "total3": 9000000,
+   "avgDaily": 97826.08695652174,
+   "eligible": true,
+   "amount": 8804347,
+   "years": 3,
+   "restDays": 0
+  },
+  "five_years": {
+   "start": "2021-03-02",
+   "lastWork": "2026-02-28",
+   "retire": "2026-03-01",
+   "serviceDays": 1825,
+   "periodStart": "2025-12-01",
+   "periodEnd": "2026-02-28",
+   "periodDays": 90,
+   "wages3m": 10500000,
+   "bonus3": 1000000,
+   "leave3": 0,
+   "total3": 11500000,
+   "avgDaily": 127777.77777777778,
+   "eligible": true,
+   "amount": 19166666,
+   "years": 5,
+   "restDays": 0
+  }
+ },
+ "leave": {
+  "schedule": [
+   {
+    "label": "입사 1년 차(매달 1일)",
+    "days": 11
+   },
+   {
+    "label": "2년 차",
+    "afterYears": 1,
+    "days": 15
+   },
+   {
+    "label": "3년 차",
+    "afterYears": 2,
+    "days": 15
+   },
+   {
+    "label": "4년 차",
+    "afterYears": 3,
+    "days": 16
+   },
+   {
+    "label": "5년 차",
+    "afterYears": 4,
+    "days": 16
+   },
+   {
+    "label": "6년 차",
+    "afterYears": 5,
+    "days": 17
+   },
+   {
+    "label": "7년 차",
+    "afterYears": 6,
+    "days": 17
+   },
+   {
+    "label": "8년 차",
+    "afterYears": 7,
+    "days": 18
+   },
+   {
+    "label": "9년 차",
+    "afterYears": 8,
+    "days": 18
+   },
+   {
+    "label": "10년 차",
+    "afterYears": 9,
+    "days": 19
+   },
+   {
+    "label": "11년 차",
+    "afterYears": 10,
+    "days": 19
+   },
+   {
+    "label": "22년 차",
+    "afterYears": 21,
+    "days": 25
+   }
+  ],
+  "example": {
+   "start": "2023-03-02",
+   "asOf": "2026-03-02",
+   "months": 36,
+   "years": 3,
+   "kind": "annual",
+   "current": 16,
+   "used": 10,
+   "unused": 6,
+   "dailyHours": 8,
+   "hourly": 14354.066985645934,
+   "dailyOrdinary": 114832,
+   "leavePay": 688992,
+   "schedule": [
+    {
+     "label": "입사 1년 차(매달 1일)",
+     "days": 11
+    },
+    {
+     "label": "2년 차",
+     "afterYears": 1,
+     "days": 15
+    },
+    {
+     "label": "3년 차",
+     "afterYears": 2,
+     "days": 15
+    },
+    {
+     "label": "4년 차",
+     "afterYears": 3,
+     "days": 16
+    },
+    {
+     "label": "5년 차",
+     "afterYears": 4,
+     "days": 16
+    },
+    {
+     "label": "6년 차",
+     "afterYears": 5,
+     "days": 17
+    },
+    {
+     "label": "7년 차",
+     "afterYears": 6,
+     "days": 17
+    },
+    {
+     "label": "8년 차",
+     "afterYears": 7,
+     "days": 18
+    },
+    {
+     "label": "9년 차",
+     "afterYears": 8,
+     "days": 18
+    },
+    {
+     "label": "10년 차",
+     "afterYears": 9,
+     "days": 19
+    },
+    {
+     "label": "11년 차",
+     "afterYears": 10,
+     "days": 19
+    },
+    {
+     "label": "22년 차",
+     "afterYears": 21,
+     "days": 25
+    }
+   ]
+  }
+ },
+ "unemployment": {
+  "low": {
+   "leave": "2026-11-01",
+   "ym": "2026-11",
+   "periodStart": "2026-08-02",
+   "periodEnd": "2026-11-01",
+   "periodDays": 92,
+   "wages3m": 9000000,
+   "avgDaily": 97826,
+   "raw": 58695,
+   "floor": 66048,
+   "cap": 68100,
+   "daily": 66048,
+   "rule": "floor",
+   "minimumHourly": 10320,
+   "minimumAssumed": false,
+   "hoursForFloor": 8,
+   "older": false,
+   "insuredIndex": 2,
+   "insuredLabel": "3년 이상 5년 미만",
+   "days": 180,
+   "total": 11888640,
+   "per30": 1981440,
+   "provisional": false
+  },
+  "high": {
+   "leave": "2026-11-01",
+   "ym": "2026-11",
+   "periodStart": "2026-08-02",
+   "periodEnd": "2026-11-01",
+   "periodDays": 92,
+   "wages3m": 18000000,
+   "avgDaily": 195652,
+   "raw": 117391,
+   "floor": 66048,
+   "cap": 68100,
+   "daily": 68100,
+   "rule": "cap",
+   "minimumHourly": 10320,
+   "minimumAssumed": false,
+   "hoursForFloor": 8,
+   "older": true,
+   "insuredIndex": 4,
+   "insuredLabel": "10년 이상",
+   "days": 270,
+   "total": 18387000,
+   "per30": 2043000,
+   "provisional": false
+  },
+  "part": {
+   "leave": "2026-11-01",
+   "ym": "2026-11",
+   "periodStart": "2026-08-02",
+   "periodEnd": "2026-11-01",
+   "periodDays": 92,
+   "wages3m": 3300000,
+   "avgDaily": 35869,
+   "raw": 21521,
+   "floor": 33024,
+   "cap": 68100,
+   "daily": 33024,
+   "rule": "floor",
+   "minimumHourly": 10320,
+   "minimumAssumed": false,
+   "hoursForFloor": 4,
+   "older": false,
+   "insuredIndex": 1,
+   "insuredLabel": "1년 이상 3년 미만",
+   "days": 150,
+   "total": 4953600,
+   "per30": 990720,
+   "provisional": false
+  },
+  "days": {
+   "basis": "고용보험법 [별표 1] 구직급여의 소정급여일수 (2019.10.1 시행)",
+   "url": "https://www.law.go.kr/법령/고용보험법",
+   "insured_years": [
+    "1년 미만",
+    "1년 이상 3년 미만",
+    "3년 이상 5년 미만",
+    "5년 이상 10년 미만",
+    "10년 이상"
+   ],
+   "under50": [
+    120,
+    150,
+    180,
+    210,
+    240
+   ],
+   "over50_or_disabled": [
+    120,
+    180,
+    210,
+    240,
+    270
+   ]
+  }
+ }
+}
