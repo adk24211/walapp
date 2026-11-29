@@ -108,8 +108,18 @@ class BaseAdapter:
         #    ⚠️ reclassify_audiences.blob_of 와 **같아야 한다**. 한쪽만 고치면
         #       재분류가 수집과 다른 답을 내고, 다음 동기화가 그 차이를 '변경' 으로
         #       잡아 재생성이 한 번 더 든다.
-        audience_blob = "\n".join([name, target_raw, benefit_raw, criteria_raw,
-                                   taxonomy.audience_source_category(source_category_raw), org])
+        #
+        #    ⚠️ 그리고 **정제한 글(clean_text)** 로 잇는다. 원천 그대로의 글로 잇고
+        #       있었는데, 저장되는 레코드와 reclassify 는 정제된 글을 본다 — '같아야
+        #       한다' 고 위에 적어 두고 실제로는 달랐다. clean_text 는 '||' 를 줄바꿈으로,
+        #       \r\n 을 \n 으로 바꾸므로 strip_exclusion_sections 가 자르는 줄이 달라진다.
+        #       저장된 대상(=원문 그대로 매긴 결과)과 정제한 글로 매긴 결과를 전량 비교하니
+        #       903건 중 1건(근로·자녀장려금)이 달랐다. 분야 분류용 blob 은 0건이라 두었다
+        #       — 분야는 주소를 정하므로 증거 없이 건드리지 않는다. (2026-11-29)
+        audience_blob = "\n".join([name, clean_text(target_raw), clean_text(benefit_raw),
+                                   clean_text(criteria_raw),
+                                   taxonomy.audience_source_category(clean_text(source_category_raw)),
+                                   clean_text(org)])
 
         # 대상 목록이 인자로 넘어왔으면 원천이 직접 분류한 값이다(복지로의
         # lifeArray·trgterIndvdlArray). 키워드 추정보다 신뢰도가 높으므로

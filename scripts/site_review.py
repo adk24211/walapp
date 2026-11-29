@@ -149,7 +149,7 @@ def regen_backlog() -> int:
 
 def audience_signals(records) -> dict:
     """대상 분류에서 손볼 거리 — 양쪽 방향 모두."""
-    empty = [{"title": r.name, "views": r.view_count or 0}
+    empty = [{"id": r.id, "title": r.name, "views": r.view_count or 0}
              for r in records.values() if not r.audiences]
     empty.sort(key=lambda x: -x["views"])
 
@@ -307,6 +307,29 @@ def run_checks() -> list[dict]:
     return out
 
 
+def load_judgments() -> dict:
+    """원문을 읽고 판정해 둔 것(_data/review_judgments.json). 없으면 빈 dict."""
+    try:
+        data = json.loads((ROOT / "_data" / "review_judgments.json").read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def source_missing() -> list[dict]:
+    """발행했는데 원천 목록에서 사라진 제도 — 동기화가 남긴 _data/source_missing.json.
+
+    오래된 순. 파일이 없으면(아직 그 동기화가 안 돌았으면) 빈 목록.
+    """
+    try:
+        data = json.loads((ROOT / "_data" / "source_missing.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    rows = [dict(v, id=k) for k, v in data.items()]
+    rows.sort(key=lambda x: x.get("first_missing") or "")
+    return rows
+
+
 def coverage_drift() -> dict | None:
     """화면이 읽는 커버리지 숫자가 실제 발행분과 어긋나는지."""
     path = ROOT / "_data" / "coverage.json"
@@ -381,6 +404,7 @@ def main() -> int:
         "duplicate_ids": duplicate_ids(pages),
         "near_duplicates": near_duplicates(pages),
         "stale_over_30d": stale_pages(pages),
+        "source_missing": source_missing(),
         "coverage": coverage_drift(),
         "checks": run_checks(),
     }
@@ -415,6 +439,7 @@ def main() -> int:
             "duplicate_ids": len(report["duplicate_ids"]),
             "near_duplicates": len(report["near_duplicates"]),
             "stale_over_30d": report["stale_over_30d"],
+            "source_missing": len(report["source_missing"]),
             "checks_failed": [c["name"] for c in report["checks"] if not c["ok"]],
         })
         save_history(history)
@@ -465,6 +490,11 @@ def _print_human(r, prev) -> None:
         print(f"    {x['jaccard']}  {x['a'][:32]} ↔ {x['b'][:32]}")
 
     print(f"\n■ 30일 넘게 원문과 대조 안 한 페이지 — {r['stale_over_30d']}건")
+    gone = r.get("source_missing") or []
+    print(f"\n■ 원천 목록에서 사라진 제도 — {len(gone)}건")
+    for x in gone[:6]:
+        tail = f" · 새 id 로 다시 올라온 듯: {x['successor']}" if x.get("successor") else ""
+        print(f"    {x.get('first_missing')} 부터  {x.get('name', '')[:34]}{tail}")
 
     cov = r["coverage"]
     if cov and "error" not in cov:
@@ -493,17 +523,33 @@ def _print_human(r, prev) -> None:
     if dups:
         todo.append(f"같은 제도가 두 주소에 {len(dups)}건 — 우리가 만든 중복 콘텐츠다. "
                     "원장이 가리키지 않는 쪽을 지우면 된다.")
-    if r["audiences_empty"]:
-        todo.append(f"대상이 하나도 없는 제도 {len(r['audiences_empty'])}건 — 어느 대상 "
+    # 원문을 읽고 '맞는 대상이 없다' 고 판정해 둔 제도(_data/review_judgments.json)는 뺀다.
+    # 빼지 않으면 '국민 누구나' 인 제도까지 매일 아침 '고칠 것' 으로 올라와, 억지로
+    # 태그를 붙이게 만든다. 판정 근거는 그 파일에 있다. (2026-11-29, 두 판정자 일치)
+    judged = load_judgments()
+    judged_none = set(judged.get("audience_none") or {})
+    unjudged = [x for x in r["audiences_empty"] if x.get("id") not in judged_none]
+    if unjudged:
+        todo.append(f"대상이 하나도 없는 제도 {len(unjudged)}건(대상 없음으로 판정한 "
+                    f"{len(r['audiences_empty']) - len(unjudged)}건 제외) — 어느 대상 "
                     "허브에도 안 뜬다. taxonomy.py 규칙이나 덮어쓰기로 고칠 수 있다. "
-                    "⚠️ audiences 는 해시 대상이라 한 건당 재생성 1회다 — "
-                    "reclassify_audiences.py --dry-run 으로 먼저 셀 것.")
-    if r["near_duplicates"]:
-        todo.append(f"본문이 서로 닮은 쌍 {len(r['near_duplicates'])}개 — 정말 다른 제도인지 "
-                    "보고, 같은 제도라면 하나로 합칠 것.")
-    if r["stale_over_30d"]:
-        todo.append(f"30일 넘게 원문과 대조 안 한 제도 {r['stale_over_30d']}건 — "
-                    "화면이 확인일을 약속하고 있다.")
+                    "대상만 바뀐 제도는 다음 동기화가 저장된 해설로 다시 찍는다(토큰 0) — "
+                    "그래도 규칙을 바꾸면 다른 제도까지 바뀌니 reclassify_audiences.py "
+                    "--dry-run 으로 몇 건이 바뀌는지 먼저 볼 것.")
+    ok_pairs = {tuple(sorted((x["a"], x["b"]))) for x in judged.get("near_duplicate_ok") or []}
+    fresh_pairs = [x for x in r["near_duplicates"]
+                   if tuple(sorted((x.get("a_path", ""), x.get("b_path", "")))) not in ok_pairs]
+    if fresh_pairs:
+        todo.append(f"본문이 서로 닮은 쌍 {len(fresh_pairs)}개(다른 제도로 판정한 "
+                    f"{len(r['near_duplicates']) - len(fresh_pairs)}쌍 제외) — 정말 다른 제도인지 "
+                    "보고, 같은 제도라면 하나로 합칠 것. 다르면 review_judgments.json 에 근거와 함께 적는다.")
+    # ⚠️ 원천에서 사라진 제도는 확인일이 멈추는 게 맞다(대조할 원문이 없다). 그걸
+    #    '손댈 수 있는 것' 으로 올리면 고칠 방법이 없는 일을 매일 아침 시킨다 — 처음
+    #    측정했을 때 미대조 17건이 정확히 원천에서 사라진 17건이었다. 빼고 센다.
+    stale_left = max(0, r["stale_over_30d"] - len(gone))
+    if stale_left:
+        todo.append(f"30일 넘게 원문과 대조 안 한 제도 {stale_left}건(원천에서 사라진 것 제외) — "
+                    "화면이 확인일을 약속하고 있다. 갱신 대기열에 막혀 있는지 볼 것.")
 
     print()
     if todo:
@@ -517,7 +563,12 @@ def _print_human(r, prev) -> None:
         print(f"\n→ 사장님 확인이 필요한 것: 광고가 붙는데 본문이 얇은 페이지 "
               f"{len(r['ads_on_thin'])}건. 심사에서 가장 먼저 눈에 띄는 조합이지만, "
               f"고치는 길이 재생성·광고 문턱 조정·본문 손질뿐이라 혼자 정할 수 없다.")
-    if not todo and not r["ads_on_thin"]:
+    if gone:
+        print(f"\n→ 사장님 확인이 필요한 것: 원천 목록에서 사라진 제도 {len(gone)}건 "
+              f"(가장 오래된 것 {gone[0].get('first_missing')} · {gone[0].get('name', '')[:20]}). "
+              f"페이지는 아직 예전 상태(대개 '시행중')로 서 있다. 종료로 표시할지, 일정 기간 뒤 "
+              f"내릴지는 발행 정책이라 혼자 정할 수 없다. 새 id 로 다시 올라온 것은 표시해 둔다.")
+    if not todo and not r["ads_on_thin"] and not gone:
         print("→ 급한 것 없음. 억지로 만들지 말 것.")
 
 

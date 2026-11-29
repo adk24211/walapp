@@ -31,6 +31,8 @@ PERIOD_FILE = DATA_DIR / "period_formats.json"
 # 원천에 몇 건이 있고 그중 얼마를 다루는지. 소개 화면이 이 파일을 읽어 커버리지를
 # 밝힌다 — 숫자를 HTML 에 적어 두면 다음 동기화부터 거짓말이 되기 때문이다.
 COVERAGE_FILE = DATA_DIR / "coverage.json"
+# 발행했는데 원천 목록에서 사라진 제도와, 처음 안 보인 날 (sync._missing_from_source)
+SOURCE_MISSING_FILE = DATA_DIR / "source_missing.json"
 
 # 제도 원본 레코드. REDESIGN.md 는 `_data/programs/` 로 적었으나 `_records/` 로 옮겼다.
 # Jekyll 은 `_data` 하위를 전부 읽어 site.data 에 올리는데, 레코드가 수천 건이 되면
@@ -157,15 +159,17 @@ class Registry:
     # 잡혀 8건이 재생성됐다(그날 한도 32건 중 8건). 그중 7건은 동기화가 매긴
     # 대상이 우리가 매긴 것과 **완전히 같았다** — 분류가 아니라 해시 때문이었다.
     #
-    # 분류 규칙이나 해시 대상 필드를 바꾸면 영향받은 레코드당 재생성 1회가 든다.
-    # 그건 피할 수 없는 비용이고, mark_updated 가 원장을 수집 시점 해시로
-    # 되돌려 놓으므로 한 번으로 끝난다.
+    # 해시 대상 필드를 바꾸면 영향받은 레코드당 재생성 1회가 든다 — 단, 대상
+    # 분류(audiences)는 이제 예외다. 프롬프트에 안 들어가는 필드라 sync 가 '링크·대상만
+    # 변경' 으로 가려 저장분으로 다시 찍는다(토큰 0 · 2026-11-29 부터). 원장은
+    # mark_relinked 가 수집 시점 해시로 맞추므로 역시 한 번으로 끝난다.
 
     def mark_relinked(self, record: ProgramRecord, today: str) -> None:
-        """상세 링크만 바뀌어 저장분으로 다시 찍었을 때.
+        """상세 링크·대상만 바뀌어 저장분으로 다시 찍었을 때.
 
         revision·last_updated·경로는 그대로 둔다. 제도 내용이 바뀐 게 아니라 원천이
-        링크 주소를 옮긴 것이다(sync._link_only 주석 참고).
+        링크 주소를 옮겼거나 우리가 대상 분류를 고친 것이다
+        (sync.PROSE_NEUTRAL_FIELDS 주석 참고).
 
         ⚠️ 아래 경고의 '원장 해시만 맞추는 함수' 와 다르다. 그 함수는 **저장된
            레코드에서 다시 계산한** 해시를 썼다. 여기서 쓰는 record.content_hash
@@ -275,6 +279,25 @@ def save_incomplete(items: list[dict]) -> None:
 def save_period_report(data: dict) -> None:
     """신청기한 표기 분포를 남긴다. 못 읽은 표기가 다음 파서 작업 목록이 된다."""
     _write_json(PERIOD_FILE, data)
+
+
+def save_source_missing(missing: dict[str, str], today: str, reg: "Registry") -> dict:
+    """원천에서 사라진 제도 목록을 갱신한다. 처음 안 보인 날은 이어 간다.
+
+    다시 나타난 제도는 지운다. 판단하지 못한 날(missing 이 None)에는 부르지 않는다.
+    """
+    prev = _read_json(SOURCE_MISSING_FILE, {})
+    out = {}
+    for pid, successor in missing.items():
+        entry = reg.get(pid)
+        out[pid] = {
+            "name": entry.name if entry else pid,
+            "first_missing": (prev.get(pid) or {}).get("first_missing") or today,
+            "last_checked": entry.last_checked if entry else "",
+            "successor": successor,
+        }
+    _write_json(SOURCE_MISSING_FILE, out)
+    return out
 
 
 def save_coverage(data: dict) -> None:

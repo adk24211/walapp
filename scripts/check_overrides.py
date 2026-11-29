@@ -63,7 +63,8 @@ def main() -> int:
 
         # ③ 형식
         for field in ("reason", "quote"):
-            if not str(rule.get(field) or "").strip():
+            v = rule.get(field)
+            if not (any(str(x).strip() for x in v) if isinstance(v, list) else str(v or "").strip()):
                 failures.append(f"{label}: {field} 가 비어 있습니다.")
         bad = [a for a in (rule.get("add") or []) + (rule.get("remove") or [])
                if a not in taxonomy.AUDIENCE_KEYS]
@@ -72,10 +73,11 @@ def main() -> int:
         if not (rule.get("add") or rule.get("remove")):
             failures.append(f"{label}: add 도 remove 도 비어 있습니다 — 아무 일도 하지 않습니다.")
 
-        # ① 근거가 살아 있는가
-        quote = str(rule.get("quote") or "").strip()
-        if quote:
-            haystack = " ".join(str(getattr(rec, f, "") or "") for f in QUOTE_FIELDS)
+        # ① 근거가 살아 있는가 — 근거가 여럿이면(대상을 둘 이상 붙일 때) 전부 있어야 한다
+        raw_quote = rule.get("quote") or ""
+        quotes = [str(q).strip() for q in (raw_quote if isinstance(raw_quote, list) else [raw_quote])]
+        haystack = " ".join(str(getattr(rec, f, "") or "") for f in QUOTE_FIELDS)
+        for quote in [q for q in quotes if q]:
             if quote not in haystack:
                 failures.append(
                     f"{label}: 근거로 적은 문장이 지금 원문에 없습니다 — 원문이 바뀌었는지 "

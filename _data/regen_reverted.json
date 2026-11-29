@@ -5,7 +5,7 @@
   "date": "2026-11-28",
   "name": "성폭력, 아동학대, 인신매매등범죄의 피해 아동과 범죄 피해자인 장애인을 위한 진술조력인 지원",
   "note": "2026-11-28 git 이력에서 복원 — 마지막 사건이 되돌림이고 그 뒤 해설이 안 바뀐 것만",
-  "prompt_hash": "sha256:fe9ff5ca9ccb2176c7478818114701f8",
+  "prompt_hash": "sha256:3569bd99fd6529afe3f799e152ba250b",
   "times": 20
  },
  "bojo24-148000000040": {
@@ -13,7 +13,7 @@
   "before": 450,
   "date": "2026-11-29",
   "name": "낙동강수계 주민지원(일반지원사업)",
-  "prompt_hash": "sha256:99efcd32c67a99c866aa90a37484555b",
+  "prompt_hash": "sha256:d04eb35020c39c118fd1ea102c3adb5f",
   "times": 1
  },
  "bojo24-149200000041": {
@@ -22,7 +22,7 @@
   "date": "2026-11-28",
   "name": "중장년내일센터",
   "note": "2026-11-28 git 이력에서 복원 — 마지막 사건이 되돌림이고 그 뒤 해설이 안 바뀐 것만",
-  "prompt_hash": "sha256:f4fe670919ec3ed32810473c8dddd7bf",
+  "prompt_hash": "sha256:d53fb07226943103de71bb11e003dc12",
   "times": 31
  },
  "bojo24-149200000092": {
@@ -31,7 +31,7 @@
   "date": "2026-11-28",
   "name": "구직자 취업지원 서비스 제공",
   "note": "2026-11-28 git 이력에서 복원 — 마지막 사건이 되돌림이고 그 뒤 해설이 안 바뀐 것만",
-  "prompt_hash": "sha256:ad9cae76e92774407f6a7a6e2587c973",
+  "prompt_hash": "sha256:a140cb0731228bb5384b26d8f6483231",
   "times": 71
  },
  "bojo24-154300005020": {
@@ -40,7 +40,7 @@
   "date": "2026-11-28",
   "name": "한식진흥 및 음식관광활성화",
   "note": "2026-11-28 git 이력에서 복원 — 마지막 사건이 되돌림이고 그 뒤 해설이 안 바뀐 것만",
-  "prompt_hash": "sha256:38dd8c0749fc036c24f29b9d165e43d1",
+  "prompt_hash": "sha256:4768fe31c31fafd59d3edc32c3e0ad2e",
   "times": 45
  },
  "bojo24-502000000101": {
@@ -48,7 +48,7 @@
   "before": 412,
   "date": "2026-11-29",
   "name": "입양숙려기간 모자지원",
-  "prompt_hash": "sha256:f3d810c44923369e5c9bc3a8ce7b6f11",
+  "prompt_hash": "sha256:d99189f5a923b2a7c96c55b1d430ff53",
   "times": 1
  },
  "bojo24-WII000001510": {
@@ -56,7 +56,7 @@
   "before": 479,
   "date": "2026-11-29",
   "name": "원폭피해자지원",
-  "prompt_hash": "sha256:18fdff8ca3812cd8d6ab5d0e8364016f",
+  "prompt_hash": "sha256:6f3605157d394dcaba938e45e42b1d77",
   "times": 1
  }
 }
