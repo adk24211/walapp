@@ -8,23 +8,24 @@ function amountCell(r) {
   return comma(r.amount);
 }
 
-/** 명세서 본문(제목·기입란·장부·실수령액). seal 은 검산 날짜 'YY.MM.DD' — 페이지당 하나만. */
+/** 계산표 본문(제목·기입란·장부·결과). seal 은 요율을 확인한 날 'YY.MM.DD' — 페이지당 하나만, 인쇄에는 안 나온다.
+ *  좁은 화면에서 표를 grid 로 접어도 표의 뜻이 남도록 role 을 명시한다(WebKit 이 display 를 바꾸면 표 의미를 버린다). */
 export function slipHTML(v, { seal = '' } = {}) {
   const fields = v.fields.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('');
   const groups = v.groups.map((g) => {
     const rows = g.rows.map((r) => {
       const cls = r.kind === 'sum' ? ' class="sum"' : r.kind === 'minus' ? ' class="minus"' : '';
-      return `<tr${cls}><th scope="row">${esc(r.label)}</th><td class="basis">${esc(r.basis)}</td><td class="n">${amountCell(r)}</td></tr>`;
+      return `<tr role="row"${cls}><th scope="row" role="rowheader">${esc(r.label)}</th><td class="basis" role="cell">${esc(r.basis)}</td><td class="n" role="cell">${amountCell(r)}</td></tr>`;
     }).join('');
-    return `<tbody><tr class="grp"><th colspan="3" scope="colgroup">${esc(g.name)}</th></tr>${rows}</tbody>`;
+    return `<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader">${esc(g.name)}</th></tr>${rows}</tbody>`;
   }).join('');
-  const sealHTML = seal ? `<span class="seal" aria-hidden="true"><b>검산</b><i>${esc(seal)}</i></span>` : '';
+  const sealHTML = seal ? `<span class="seal" aria-hidden="true" title="요율을 확인한 날"><b>요율</b><i>${esc(seal)}</i></span>` : '';
   const unit = v.net.unit || '원';
   return `
-<div class="slip-title"><h2 id="r-title">${esc(v.title)}</h2><p>${esc(v.subtitle)}</p></div>
+<div class="slip-title"><h2 id="r-title">${esc(v.title)}</h2><p>${esc(v.subtitle)}</p>${v.note ? `<p class="slip-note">${esc(v.note)}</p>` : ''}</div>
 <dl class="slip-fields">${fields}</dl>
-<table class="ledger"><caption class="vh">${esc(v.title)} — 항목, 산출 근거, 금액(원)</caption>
-<thead><tr><th scope="col">항목</th><th scope="col" class="b">산출 근거</th><th scope="col" class="n">금액(원)</th></tr></thead>
+<table class="ledger" role="table"><caption class="vh">${esc(v.title)} — 항목, 산출 근거, ${esc(v.colHead || '금액(원)')}</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" class="b" role="columnheader">산출 근거</th><th scope="col" class="n" role="columnheader">${esc(v.colHead || '금액(원)')}</th></tr></thead>
 ${groups}
 </table>
 <div class="net${v.net.warn ? ' warn' : ''}">
@@ -35,7 +36,7 @@ ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
 </div>`.trim();
 }
 
-/** 결과 맨 위의 한 줄 답(모바일에서 계산하기 바로 아래 보이도록) */
+/** 결과 맨 위의 한 줄 답(좁은 화면에서 계산하기 바로 아래 보이도록) */
 export function answerHTML(v) {
   const unit = v.net.unit || '원';
   return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt">${comma(v.net.amount)}<small>${esc(unit)}</small></b> <span class="ans-sub">${esc(v.net.sub)}</span>`;

@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#2A5B4B">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script>
   {%- assign ex = site.data.examples -%}
   <title>{% if page.url == '/' %}{{ site.title }} — {{ site.tagline }}{% else %}{{ page.title }}{% if page.title_year %} ({{ ex.year }}년 기준){% endif %} · {{ site.title }}{% endif %}</title>
   {% seo title=false %}
@@ -13,8 +29,10 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    // 경로만 보낸다. 계산기에 넣은 금액이 주소에 붙어 있어도(#·?) 분석 도구로 가지 않게.
-    gtag('config', '{{ site.google_analytics }}', { page_location: location.origin + location.pathname });
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', '{{ site.google_analytics }}', { page_location: location.origin + location.pathname, page_referrer: ref });
   </script>
   {% endif %}
   {%- comment -%}

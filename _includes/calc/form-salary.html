@@ -1,5 +1,5 @@
 {%- assign d = include.v.defaults -%}
-<form class="sheet" id="calc-form" novalidate>
+<form class="sheet" id="calc-form" method="dialog" novalidate>
   {% include calc/form-head.html %}
   <div class="frow">
     <span class="flabel" id="l-basis">급여 기준</span>
@@ -12,14 +12,14 @@
     <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small>세전</small></label>
     <div class="fcell">
       <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
-      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> · 퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
+      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b>퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
     </div>
   </div>
   <div class="frow">
     <label class="flabel" for="f-nontax">비과세액<small>식대 등, 월</small></label>
     <div class="fcell">
-      <div class="money"><input id="f-nontax" name="nonTaxable" inputmode="numeric" autocomplete="off" value="{{ d.nonTaxable | comma }}" aria-describedby="h-nontax" data-money><span>원</span></div>
-      <p class="hint" id="h-nontax">모르면 그대로 두세요. 식대는 월 {{ d.nonTaxable | manwon }}까지 비과세예요</p>
+      <div class="money"><input id="f-nontax" name="nonTaxable" inputmode="numeric" autocomplete="off" value="{{ d.nonTaxable | comma }}" aria-describedby="h-nontax" data-money data-optional><span>원</span></div>
+      <p class="hint" id="h-nontax">모르면 그대로 두세요. 식대는 월 {{ d.nonTaxable | manwon }}까지, 6세 이하 자녀 보육수당은 자녀 한 명당 월 20만 원까지 비과세예요</p>
     </div>
   </div>
   <div class="frow">
@@ -32,11 +32,11 @@
   </div>
   <div class="frow">
     <span class="flabel" id="l-ratio">원천징수 비율</span>
-    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ratio">
+    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ratio" aria-describedby="h-ratio">
       {%- for r in (80..120) %}{% assign m = r | modulo: 20 %}{% if m == 0 %}
       <label><input type="radio" name="ratio" value="{{ r }}"{% if d.ratio == r %} checked{% endif %}><span class="tnum">{{ r }}%</span></label>
       {%- endif %}{% endfor %}
-    </div><p class="hint">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
+    </div><p class="hint" id="h-ratio">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
   </div>
   {%- assign choices = site.data.views.ym_choices %}
   {%- if choices.size > 1 %}

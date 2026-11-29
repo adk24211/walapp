@@ -276,6 +276,53 @@
    }
   ]
  },
+ "next_ym": "2027-01",
+ "next_changes": [
+  {
+   "key": "min_wage",
+   "label": "최저임금 시급",
+   "from": 10320,
+   "to": 10700,
+   "unit": "원",
+   "diff": 380,
+   "sub": "월 209시간 환산 2,236,300원"
+  },
+  {
+   "key": "pension",
+   "label": "국민연금 보험료율",
+   "from_ppm": 95000,
+   "to_ppm": 100000,
+   "diff_ppm": 5000,
+   "employee_diff_300": 7500,
+   "provisional": false
+  },
+  {
+   "key": "health",
+   "label": "건강보험료율",
+   "from_ppm": 71900,
+   "to_ppm": 71900,
+   "same": true
+  },
+  {
+   "key": "ltc",
+   "label": "장기요양보험료율",
+   "from_ppm": 9448,
+   "to_ppm": 9994,
+   "diff_ppm": 546
+  },
+  {
+   "key": "employment_pending",
+   "label": "고용보험료율",
+   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
+  }
+ ],
+ "raise_30_40": {
+  "gross": 833333,
+  "net": 691373,
+  "ins": 80950,
+  "tax": 61010,
+  "gap": 141960
+ },
  "insurance": {
   "basic": {
    "pay": 3000000,
@@ -464,11 +511,13 @@
    "bonus3": 0,
    "leave3": 0,
    "total3": 9000000,
-   "avgDaily": 97826.08695652174,
+   "avgDailyCents": 9782608,
+   "avgDaily": 97826.08,
    "eligible": true,
    "amount": 8804347,
-   "years": 3,
-   "restDays": 0
+   "years": 2,
+   "restDays": 364,
+   "yearPay": 2934782
   },
   "five_years": {
    "start": "2021-03-02",
@@ -482,17 +531,20 @@
    "bonus3": 1000000,
    "leave3": 0,
    "total3": 11500000,
-   "avgDaily": 127777.77777777778,
+   "avgDailyCents": 12777777,
+   "avgDaily": 127777.77,
    "eligible": true,
-   "amount": 19166666,
-   "years": 5,
-   "restDays": 0
-  }
+   "amount": 19166665,
+   "years": 4,
+   "restDays": 364,
+   "yearPay": 3833333
+  },
+  "five_if92": 18750000
  },
  "leave": {
   "schedule": [
    {
-    "label": "입사 1년 차(매달 1일)",
+    "label": "입사 첫해(한 달 개근마다 1일)",
     "days": 11
    },
    {
@@ -546,7 +598,7 @@
     "days": 19
    },
    {
-    "label": "22년 차",
+    "label": "22년 차부터",
     "afterYears": 21,
     "days": 25
    }
@@ -557,16 +609,24 @@
    "months": 36,
    "years": 3,
    "kind": "annual",
+   "base": 16,
    "current": 16,
+   "totalHours": 128,
    "used": 10,
    "unused": 6,
+   "unusedHours": 48,
    "dailyHours": 8,
+   "daysPerWeek": 5,
+   "weeklyHours": 40,
+   "partTime": false,
    "hourly": 14354.066985645934,
    "dailyOrdinary": 114832,
    "leavePay": 688992,
+   "nextGrant": "2027-03-02",
+   "nextDays": 16,
    "schedule": [
     {
-     "label": "입사 1년 차(매달 1일)",
+     "label": "입사 첫해(한 달 개근마다 1일)",
      "days": 11
     },
     {
@@ -620,7 +680,7 @@
      "days": 19
     },
     {
-     "label": "22년 차",
+     "label": "22년 차부터",
      "afterYears": 21,
      "days": 25
     }
@@ -724,6 +784,13 @@
     240,
     270
    ]
+  },
+  "leave_day": "2026-11-01",
+  "rule_labels": {
+   "raw": "60% 그대로",
+   "floor": "하한",
+   "cap": "상한",
+   "floor-over-cap": "하한"
   }
  }
 }

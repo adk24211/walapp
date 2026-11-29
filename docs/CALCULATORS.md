@@ -55,6 +55,7 @@ node scripts/check_calculators.mjs _site_check
 node scripts/check_layout.mjs _site_check
 node scripts/check_contrast.mjs _site_check
 node scripts/check_seo.mjs _site_check
+node scripts/check_hosts.mjs _site_check
 ```
 
 ## 해마다 할 일 — 요율 바꾸기
@@ -64,25 +65,38 @@ node scripts/check_seo.mjs _site_check
 
 1. 발표된 값을 `_data/rates.json` 의 해당 목록에 **새 항목으로 추가**한다(기존 항목은 고치지 말 것 — 지난 달 계산이 바뀐다).
    `from`, 값, `basis`(근거 법령·고시), `checked`(확인한 자료 주소)를 함께 적는다.
-   아직 발표 전이라 직전 값을 쓰는 항목은 `"provisional": true` — 화면에 '발표 전' 이라고 나온다.
+   아직 발표 전이라 직전 값을 쓰는 항목은 `"provisional": true` 와 `"provisional_what"`(무엇이 미정인지 한 줄) —
+   화면에 '아직 정해지지 않은 값 — …' 으로 나온다. 문구는 자료에서 만들므로 페이지를 따로 고치지 않아도 된다.
 2. `checked_on` 을 확인한 날로, 7월 상·하한까지 넣었으면 `supported_until` 을 그다음 달로 바꾼다.
 3. 간이세액표가 개정되면: 법제처에서 새 별표 2 PDF 를 받아 `docs/sources/` 에 두고
    `python3 scripts/calc/parse_withholding.py <pdf> _data/withholding_YYYY_MM.json` →
    `income_tax.tables` 에 `{from, data, basis, url}` 추가. 자녀 세액공제 금액이 바뀌었으면 `child_credit` 에도 추가.
 4. 공식 모의계산으로 몇 가지를 대조하고, 4대보험이면 `tests/fixtures/` 에 새 결과를 넣어 검사가 새 요율을 보게 한다.
-5. 각 계산기 페이지의 `changelog` 에 한 줄 남긴다. 계획만 있던 줄은 `planned` 를 지운다.
+5. 각 계산기 페이지의 `changelog` 에 한 줄 남긴다. `planned` 줄은 날짜가 지나면 화면에서 저절로 '반영' 으로 바뀌지만,
+   실제로 반영한 내용과 다르면 문구를 고친다.
 
 `scripts/calc/check_rates_fresh.mjs` 가 매일 빌드에서 '자료가 30일 안에 끝남'·'발표 전 값 사용 중' 을 경고로 남긴다.
 
-### 2027년 1월에 넣어야 할 것 (2026-11-29 현재)
+### 2027년 1월에 넣어야 할 것 (2026-11-30 현재)
 
-- [x] 국민연금 10% — 법으로 정해져 있어 이미 넣었다
+- [x] 국민연금 10% — 법으로 정해져 있어 이미 넣었다(2028년 10.5% 도 넣어 두었다)
 - [x] 최저임금 10,700원 — 최저임금위원회 의결(2026.7.14), 이미 넣었다
 - [x] 건강보험료율 7.19% 동결 — 넣었다
-- [ ] **2027년 장기요양보험료율** — 보도가 엇갈려 아직 2026년 값(0.9448%)으로 계산 중(provisional)
-- [ ] **2027년 건강보험 보수월액 상·하한** — 발표되면
-- [ ] **2027년 구직급여 상한액** — 하한(68,480원)이 지금 상한(68,100원)보다 높아 법대로 하한을 쓰는 중(provisional)
+- [x] 2027년 장기요양보험료율 0.9994%(건강보험료의 13.90%) — 2026.10.30 장기요양위원회 의결, 넣었다
+- [ ] **2027년 건강보험 보수월액 상·하한** — 발표되면(지금은 2026년 값, provisional)
+- [ ] **2027년 고용보험료율** — 근로자 0.9%→1.0% 인상 추진 중. 시행령이 바뀌면 `employment` 2027-01 항목을 고친다(provisional)
+- [ ] **2027년 구직급여 상한액** — 하한(68,480원)이 지금 상한(68,100원)보다 높아 법대로 하한을 쓰는 중.
+      상한을 하한의 103% 로 바꾸는 개편안이 추진 중(provisional)
 - [ ] 2027년 7월 국민연금 기준소득월액 상·하한 — 2027년 상반기 발표
+
+연습: `node scripts/calc/build_examples.mjs 2027-01` 로 2027년 1월 빌드를 미리 만들어 보고,
+`bundle exec jekyll build -d _site_check --future` 뒤 계산기 페이지의 문장이 자연스러운지 본다. 끝나면 인자 없이 다시 돌려 되돌린다.
+
+## 매달 할 일
+
+- GitHub 은 저장소에 60일 동안 활동이 없으면 예약 실행(매일 빌드)을 멈춘다. 한 달에 한 번은 요율 확인일(`checked_on`)을
+  고치는 커밋이든 무엇이든 main 에 커밋이 있어야 한다.
+- `check_rates_fresh.mjs` 경고(Actions 요약)를 훑어보고, 발표된 값이 있으면 넣는다.
 
 ## 광고
 
@@ -95,9 +109,11 @@ node scripts/check_seo.mjs _site_check
 ## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
 
 - 계산은 브라우저 안에서만 한다. 서버가 없다.
-- Google Analytics 에는 경로만 보낸다(`_layouts/default.html` 의 `page_location`). '계산하기' 이벤트에는 계산기 이름만 넣는다.
-- 공유 주소는 입력값을 `#` 뒤에 담는다(`#` 뒤는 Referer·서버로 가지 않는다). 페이지가 읽자마자 주소창에서 지운다.
-- 이걸 바꾸면 `privacy.md` 를 함께 고쳐야 한다.
+- Google Analytics 에는 경로만 보낸다(`_layouts/default.html` 의 `page_location`·`page_referrer`). '계산하기' 이벤트에는 계산기 이름만 넣는다.
+- 공유 주소는 입력값을 `#` 뒤에 담는다(`#` 뒤는 Referer·서버로 가지 않는다). `<head>` 맨 앞의 짧은 스크립트가
+  광고·분석 스크립트보다 먼저 값을 꺼내 `window.__walIn` 에 두고 주소창에서 지운다(`?` 뒤의 값도 utm_ 말고는 지운다).
+- 이걸 바꾸면 `privacy.md` 를 함께 고쳐야 한다. 페이지가 불러오는 외부 호스트는 `scripts/check_hosts.mjs` 가
+  처리방침에 적혀 있는지 검사한다.
 
 ## 옛 사이트의 흔적
 

@@ -49,8 +49,8 @@ const SCENARIOS = {
   severance: { url: '/severance/', set: { startDate: '2020-02-29', lastWorkDate: '2026-02-27', monthlyWage: '4200000', bonusAnnual: '3000000' },
     input: { startDate: '2020-02-29', lastWorkDate: '2026-02-27', monthlyWage: 4_200_000, bonusAnnual: 3_000_000, leavePayAnnual: 0 },
     bad: { lastWorkDate: '2019-01-01' } },
-  leave: { url: '/annual-leave/', set: { startDate: '2025-06-01', asOfDate: '2026-03-15', used: '2', wageType: 'hourly', wage: '11000', dailyHours: '8' },
-    input: { startDate: '2025-06-01', asOfDate: '2026-03-15', used: 2, wageType: 'hourly', wage: 11_000, dailyHours: 8 }, bad: { asOfDate: '2024-01-01' } },
+  leave: { url: '/annual-leave/', set: { startDate: '2023-06-01', asOfDate: '2026-03-15', used: '2', wageType: 'hourly', wage: '11000', daysPerWeek: '4', dailyHours: '6' },
+    input: { startDate: '2023-06-01', asOfDate: '2026-03-15', used: 2, wageType: 'hourly', wage: 11_000, daysPerWeek: 4, dailyHours: 6 }, bad: { asOfDate: '2022-01-01' } },
   unemployment: { url: '/unemployment/', set: { leaveDate: '2026-10-31', age: '55', insuredYears: '12', monthlyWage: '2500000', dailyHours: '8' },
     input: { leaveDate: '2026-10-31', age: 55, disabled: false, insuredYears: 12, monthlyWage: 2_500_000, dailyHours: 8 }, bad: { age: '7' } },
 };
@@ -141,6 +141,13 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     const after = Number((await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent)).replace(/[^\d]/g, ''));
     if (!badErr) fail(`${vp.name}: 잘못된 값(${JSON.stringify(sc.bad)})인데 오류 문구가 없습니다`);
     if (after !== expected) fail(`${vp.name}: 오류가 났는데 결과가 바뀌었습니다`);
+    const errState = await page.evaluate(() => ({
+      field: !!document.querySelector('#calc-form .field-err'),
+      invalid: !!document.querySelector('#calc-form [aria-invalid="true"]'),
+      stale: !!document.querySelector('.slip-area.is-stale'),
+    }));
+    if (!errState.field || !errState.invalid) fail(`${vp.name}: 잘못된 칸 옆에 오류 표시(field-err·aria-invalid)가 없습니다`);
+    if (!errState.stale) fail(`${vp.name}: 오류가 났는데 지난 결과라는 표시(is-stale)가 없습니다`);
 
     // ⑥
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -149,6 +156,24 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     if (!failed) console.log(`  ✓ ${vp.name} — ${shown.toLocaleString()}${badErr ? ` · 오류 문구 "${badErr}"` : ''}${adGap !== null ? ` · 광고 거리 ${adGap}px` : ''}`);
     await page.close();
   }
+}
+// ⑦ 공유 주소로 들어오면: 값을 채워 계산하고, 주소창에서는 바로 지운다
+{
+  console.log('▸ 공유 주소');
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.route('**/*', (route) => (route.request().url().startsWith(base.split('/walapp')[0]) ? route.continue() : route.abort()));
+  await page.goto(base + '/salary/#annual=50000000&family=2&evil=1', { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const st = await page.evaluate(() => ({ href: location.href, amount: document.querySelector('#calc-form [name="amount"]').value,
+    family: document.querySelector('#calc-form [name="family"]').value }));
+  const expected = V.buildView('salary', { basis: 'year', amount: 50_000_000, nonTaxable: 200_000, family: 2, children: 0, ratio: 100,
+    ym: await page.$eval('#calc-form [name="ym"]:checked, #calc-form input[type="hidden"][name="ym"]', (e) => e.value) }, R, tables).net.amount;
+  const shown = Number((await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent)).replace(/[^\d]/g, ''));
+  if (/[#?]/.test(st.href.replace(base, ''))) fail(`공유 주소의 입력값이 주소창에 남아 있습니다: ${st.href}`);
+  if (st.amount !== '50,000,000' || st.family !== '2') fail(`공유 주소의 값을 채우지 못했습니다(${st.amount}, ${st.family})`);
+  if (shown !== expected) fail(`공유 주소: 화면 ${shown.toLocaleString()} ≠ 엔진 ${expected.toLocaleString()}`);
+  else console.log(`  ✓ 값 채움·주소 지움 — ${shown.toLocaleString()}`);
+  await page.close();
 }
 await browser.close();
 server.close();

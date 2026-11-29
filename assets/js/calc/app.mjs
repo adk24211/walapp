@@ -1,26 +1,41 @@
 // 계산기 화면 — 입력칸을 읽어 엔진을 돌리고, 빌드 때와 같은 함수로 결과를 다시 그린다.
 // 입력값은 이 페이지 밖으로 보내지 않는다(분석 이벤트에도 금액은 넣지 않는다).
 import { RATES } from './rates.js';
-import { buildView, manwon, comma } from './views.mjs';
+import { buildView, manwon, comma, ymChoices } from './views.mjs';
 import { slipHTML, answerHTML, notesHTML, stepsHTML } from './render.mjs';
-import { InputError } from './engine.mjs';
+import * as E from './engine.mjs';
 
-// 공유 주소의 # 뒤 입력값은 읽자마자 주소창에서 지운다 — 광고·분석 스크립트가 주소를 읽어 가도
-// 금액이 남아 있지 않게. (계산은 이 값으로 그대로 한다)
-const incoming = new URLSearchParams(location.hash.slice(1) || location.search);
-if (location.hash.length > 1 && /[=]/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+const { InputError } = E;
+
+// 공유 주소(# 뒤)·홈 빠른 계산(?annual=)의 입력값은 <head> 의 짧은 스크립트가 다른 스크립트보다 먼저
+// 꺼내 두고 주소창에서 지웠다(default.html). 여기서는 그 값을 읽기만 한다.
+const incoming = new URLSearchParams(typeof window.__walIn === 'string' ? window.__walIn : '');
 
 const root = document.querySelector('[data-calc]');
-if (root) init(root).catch((e) => console.error(e));
+if (root) init(root);
 
-async function init(root) {
+function init(root) {
   const key = root.dataset.calc;
   const form = root.querySelector('#calc-form');
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
   const sealEl = root.querySelector('.seal i');
   const seal = sealEl ? sealEl.textContent : '';
+  const builtOn = root.dataset.asof || '';
+  const today = E.todayKST();
+
+  // 소득세 간이세액표는 실수령액 계산기에서만 받는다. 받기 전에 누르면 잠깐 기다렸다가 계산한다.
   let tables = {};
-  if (key === 'salary') tables = (await import('./withholding.js')).TABLES;
+  const ready = key === 'salary'
+    ? import('./withholding.js').then((m) => { tables = m.TABLES; }).catch((e) => { console.error(e); throw e; })
+    : Promise.resolve();
+
+  // 계산하기는 가장 먼저 붙인다 — 세액표를 받는 동안 눌러도 페이지가 다시 열리지 않게.
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try { await ready; } catch { slot('error').textContent = '계산에 필요한 자료를 받지 못했어요. 잠시 후 다시 눌러 주세요.'; return; }
+    const v = run({ scroll: true });
+    if (v && typeof window.gtag === 'function') window.gtag('event', 'calculate', { calculator: key }); // 금액은 보내지 않는다
+  });
 
   // ── 입력칸 다루기 ──
   const digits = (s) => String(s || '').replace(/[^\d]/g, '');
@@ -51,7 +66,7 @@ async function init(root) {
     if (live) {
       let t = d ? manwon(Number(d)) : '';
       if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') t += ` · 월 ${manwon(Math.floor(Number(d) / 12))}`;
-      live.textContent = t;
+      live.textContent = t;   // 뒤의 ' · ' 는 CSS 가 붙인다(비어 있으면 안 붙는다)
     }
   }
   form.querySelectorAll('[data-money]').forEach((el) => {
@@ -75,6 +90,34 @@ async function init(root) {
     }));
   }
 
+  // ── 빌드한 날과 오늘이 다르면: 날짜 기본값·기준 달·적용 연도를 오늘에 맞춘다 ──
+  function syncToToday() {
+    if (!builtOn || builtOn === today) return;
+    form.querySelectorAll('input[type="date"]').forEach((el) => { if (el.value === builtOn) el.value = today; });
+    const builtYear = +builtOn.slice(0, 4), year = +today.slice(0, 4);
+    // 기준 달(실수령액·4대보험)
+    const ymSeg = form.querySelector('[aria-labelledby="l-ym"]');
+    const ymHidden = form.querySelector('input[type="hidden"][name="ym"]');
+    const choices = ymChoices(today);
+    if (ymSeg) {
+      ymSeg.innerHTML = choices.map((c, i) => `<label><input type="radio" name="ym" value="${c.value}"${i === 0 ? ' checked' : ''}><span>${c.label}</span></label>`).join('');
+    } else if (ymHidden) ymHidden.value = choices[0].value;
+    if (year === builtYear) return;
+    // 최저임금 적용 연도
+    if (key === 'minimum') {
+      const seg = form.querySelector('[aria-labelledby="l-year"]');
+      if (seg) seg.innerHTML = [year, year + 1].map((y, i) => {
+        const m = E.minimumWage(RATES, y);
+        return `<label><input type="radio" name="year" value="${y}"${i === 0 ? ' checked' : ''}><span>${y}년 <small class="tnum">${comma(m.hourly)}원${m.assumed ? '(미정)' : ''}</small></span></label>`;
+      }).join('');
+    }
+    // 주휴수당 기본 시급은 그해 최저임금
+    if (key === 'weekly' && form.elements.hourly && digits(form.elements.hourly.value) === String(E.minimumWage(RATES, builtYear).hourly)) {
+      form.elements.hourly.value = String(E.minimumWage(RATES, year).hourly);
+      formatMoneyInput(form.elements.hourly);
+    }
+  }
+
   // ── 입력값 → 엔진 입력 ──
   function readInput() {
     switch (key) {
@@ -84,87 +127,96 @@ async function init(root) {
       case 'weekly': return { hourly: moneyVal('hourly'), weeklyHours: numVal('weeklyHours') };
       case 'minimum': return { year: Number(radio('year')), weeklyHours: numVal('weeklyHours'), monthlyPay: moneyVal('monthlyPay') };
       case 'severance': return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
-        monthlyWage: moneyVal('monthlyWage'), bonusAnnual: moneyVal('bonusAnnual') || 0, leavePayAnnual: moneyVal('leavePayAnnual') || 0 };
+        monthlyWage: moneyVal('monthlyWage'), bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
       case 'leave': {
         const wage = moneyVal('wage');
         return { startDate: form.elements.startDate.value, asOfDate: form.elements.asOfDate.value, used: numVal('used'),
-          wageType: wage == null ? 'none' : radio('wageType'), wage: wage ?? 0, dailyHours: numVal('dailyHours') };
+          wageType: wage == null ? 'none' : radio('wageType'), wage: wage ?? 0, dailyHours: numVal('dailyHours'),
+          daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
       }
       case 'unemployment': return { leaveDate: form.elements.leaveDate.value, age: numVal('age'), disabled: form.elements.disabled.checked,
         insuredYears: Number(form.elements.insuredYears.value), monthlyWage: moneyVal('monthlyWage'), dailyHours: numVal('dailyHours') };
     }
   }
 
-  // 공유 링크: ?annual=40000000 처럼 들어오면 채우고 바로 계산한다(홈의 빠른 계산도 이 길로 온다)
-  function prefillFromURL() {
-    // 금액은 주소의 # 뒤로만 받는다 — # 뒤는 서버·분석 도구·다른 사이트의 Referer 로 가지 않는다.
-    // (?annual= 은 자바스크립트가 꺼진 홈 빠른 계산에서만 온다. 분석 도구에는 경로만 보낸다 — default.html)
-    const q = incoming;
-    if (![...q.keys()].length) return false;
+  // 받을 수 있는 입력 이름 — 이 기입란에 실제로 있는 칸만(그 밖의 이름은 버린다)
+  const allowed = new Set([...form.elements].map((el) => el.name).filter(Boolean));
+  if (key === 'salary') { allowed.add('annual'); allowed.add('monthly'); }
+
+  // 공유 링크·홈 빠른 계산으로 들어온 값을 채운다
+  function prefill() {
     let touched = false;
-    for (const [k, val] of q) {
-      if (key === 'salary' && (k === 'annual' || k === 'monthly')) {
-        const r = form.querySelector(`input[name="basis"][value="${k === 'annual' ? 'year' : 'month'}"]`);
-        if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
-        form.elements.amount.value = val; formatMoneyInput(form.elements.amount); touched = true; continue;
-      }
-      const el = form.elements[k];
-      if (!el || el instanceof RadioNodeList && !el.length) continue;
-      if (el instanceof RadioNodeList) { const r = [...el].find((x) => x.value === val); if (r) { r.checked = true; touched = true; } continue; }
-      if (el.type === 'checkbox') { el.checked = val === '1'; touched = true; continue; }
-      el.value = val; if (el.hasAttribute('data-money')) formatMoneyInput(el); touched = true;
+    for (const [k, raw] of incoming) {
+      if (!allowed.has(k)) continue;
+      const val = String(raw).slice(0, 40);
+      try {
+        if (key === 'salary' && (k === 'annual' || k === 'monthly')) {
+          const r = form.querySelector(`input[name="basis"][value="${k === 'annual' ? 'year' : 'month'}"]`);
+          if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+          form.elements.amount.value = val; formatMoneyInput(form.elements.amount); touched = true; continue;
+        }
+        const el = form.elements[k];
+        if (!el) continue;
+        if (el instanceof RadioNodeList) {
+          const r = [...el].find((x) => x.value === val);
+          if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); touched = true; }
+          continue;
+        }
+        if (el.type === 'checkbox') { el.checked = val === '1'; touched = true; continue; }
+        if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === val)) continue;
+        el.value = val; if (el.hasAttribute('data-money')) formatMoneyInput(el); touched = true;
+      } catch (e) { console.warn('입력값을 채우지 못했어요', k, e); }
     }
     return touched;
   }
 
+  // ── 오류 표시 ──
+  const fieldMap = key === 'leave' ? { hourly: 'wage', monthlyOrdinary: 'wage' } : {};
+  const labelOf = (el) => {
+    const id = el.id || el[0]?.id;
+    const lab = (id && form.querySelector(`label[for="${id}"]`)) || el.closest?.('.frow')?.querySelector('.flabel');
+    if (!lab) return '';
+    const c = lab.cloneNode(true); c.querySelectorAll('small').forEach((s) => s.remove());
+    return c.textContent.trim();
+  };
   function clearErrors() {
     slot('error').textContent = '';
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    form.querySelectorAll('.field-err').forEach((p) => {
+      const input = form.querySelector(`[aria-describedby~="${p.id}"]`);
+      if (input) input.setAttribute('aria-describedby', input.getAttribute('aria-describedby').split(' ').filter((x) => x !== p.id).join(' '));
+      p.remove();
+    });
+    root.querySelector('.slip-area')?.classList.remove('is-stale');
+    slot('answer')?.classList.remove('warn');
   }
   function showError(e) {
-    slot('error').textContent = e.message;
-    const fieldMap = { amount: 'amount', pay: 'pay', nonTaxable: 'nonTaxable', family: 'family', children: 'children', hourly: 'hourly',
-      weeklyHours: 'weeklyHours', monthlyPay: 'monthlyPay', startDate: 'startDate', lastWorkDate: 'lastWorkDate', asOfDate: 'asOfDate',
-      monthlyWage: 'monthlyWage', used: 'used', leaveDate: 'leaveDate', age: 'age', dailyHours: 'dailyHours', wage: 'wage' };
-    const el = e.field && form.elements[fieldMap[e.field] || e.field];
-    if (el && el.setAttribute) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+    const name = fieldMap[e.field] || e.field;
+    const el = name && form.elements[name];
+    const input = el instanceof RadioNodeList ? el[0] : el;
+    let msg = e.message;
+    if (e.empty && input) { const l = labelOf(input); if (l) msg = `‘${l}’ 칸이 비어 있거나 숫자가 아니에요.`; }
+    slot('error').textContent = msg;
+    // 지난 결과는 남겨 두되, 지금 입력과 다르다는 것을 보여 준다
+    root.querySelector('.slip-area')?.classList.add('is-stale');
+    const ans = slot('answer');
+    if (ans) { ans.classList.add('warn'); ans.textContent = '입력값을 확인해 주세요. 아래는 지난 계산 결과예요.'; }
+    if (input && input.setAttribute) {
+      input.setAttribute('aria-invalid', 'true');
+      const cell = input.closest('.fcell');
+      if (cell) {
+        const p = document.createElement('p');
+        p.className = 'field-err'; p.id = `err-${name}`; p.textContent = msg;
+        const box = input.closest('.money, .field, .stepper, .seg') || input;
+        box.after(p);
+        input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
+      }
+      input.focus();
+    }
   }
 
-  let lastView = null;
-  function run({ announce = true, scroll = false } = {}) {
-    clearErrors();
-    let v;
-    try {
-      const inp = readInput();
-      for (const [k, val] of Object.entries(inp)) if (typeof val === 'number' && Number.isNaN(val)) throw new InputError('비어 있거나 숫자가 아닌 칸이 있어요.', k);
-      v = buildView(key, inp, RATES, tables);
-    } catch (e) {
-      if (e instanceof InputError) { showError(e); return; }
-      throw e;
-    }
-    lastView = v;
-    slot('slip').innerHTML = slipHTML(v, { seal });
-    slot('answer').innerHTML = answerHTML(v);
-    slot('notes').innerHTML = notesHTML(v);
-    slot('steps').innerHTML = stepsHTML(v);
-    slot('caption').textContent = v.caption;
-    slot('after').textContent = v.after;
-    if (announce) slot('summary').textContent = v.summary;
-    if (scroll) {
-      const target = getComputedStyle(slot('answer')).display !== 'none' ? slot('answer') : root.querySelector('.slip-area');
-      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    }
-    return v;
-  }
-
-  form.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const v = run({ scroll: true });
-    if (v && typeof window.gtag === 'function') window.gtag('event', 'calculate', { calculator: key }); // 금액은 보내지 않는다
-  });
-
-  // 같은 값으로 다시 열 수 있는 주소(# 뒤에 입력값). 복사할 때만 만든다 — 주소창은 건드리지 않는다.
-  function shareURL() {
+  // 같은 값으로 다시 열 수 있는 주소(# 뒤에 입력값). 마지막으로 계산에 성공한 입력값으로 만든다.
+  function snapshot() {
     const q = new URLSearchParams();
     for (const el of form.elements) {
       if (!el.name || el.type === 'submit' || el.type === 'button' || el.type === 'hidden') continue;
@@ -173,21 +225,61 @@ async function init(root) {
       if (el.value === '') continue;
       q.set(el.name, el.hasAttribute('data-money') ? digits(el.value) : el.value);
     }
-    return location.origin + location.pathname + '#' + q.toString();
+    return q.toString();
+  }
+
+  let lastView = null, lastInputs = '';
+  function run({ announce = true, scroll = false } = {}) {
+    clearErrors();
+    let v;
+    try {
+      const inp = readInput();
+      for (const [k, val] of Object.entries(inp)) {
+        if (typeof val === 'number' && Number.isNaN(val)) { const err = new InputError('비어 있거나 숫자가 아닌 칸이 있어요.', k); err.empty = true; throw err; }
+      }
+      v = buildView(key, inp, RATES, tables);
+    } catch (e) {
+      if (e instanceof InputError) { showError(e); return; }
+      throw e;
+    }
+    lastView = v; lastInputs = snapshot();
+    slot('slip').innerHTML = slipHTML(v, { seal });
+    slot('answer').innerHTML = answerHTML(v);
+    slot('notes').innerHTML = notesHTML(v);
+    slot('steps').innerHTML = stepsHTML(v);
+    slot('caption').textContent = v.caption;
+    slot('after').textContent = v.after;
+    if (announce) slot('summary').textContent = v.summary;
+    if (scroll) {
+      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const ans = slot('answer');
+      if (getComputedStyle(ans).display !== 'none') ans.scrollIntoView({ behavior: smooth, block: 'start' });
+      else {
+        // 넓은 화면: 결과 합계가 이미 보이면 움직이지 않는다
+        const net = root.querySelector('.slip .net');
+        const r = net?.getBoundingClientRect();
+        if (r && (r.top < 0 || r.bottom > innerHeight)) net.scrollIntoView({ behavior: smooth, block: 'nearest' });
+      }
+    }
+    return v;
   }
 
   root.querySelector('[data-act="copy"]')?.addEventListener('click', async (ev) => {
-    const v = lastView || run({ announce: false });
+    const btn = ev.currentTarget;
+    const v = lastView;
     if (!v) return;
-    const text = v.copy + `\n${shareURL()}`;
-    try { await navigator.clipboard.writeText(text); ev.target.textContent = '복사했어요'; }
-    catch { ev.target.textContent = '복사하지 못했어요'; }
-    setTimeout(() => { ev.target.textContent = '결과 복사'; }, 2000);
+    const text = v.copy + `\n${location.origin + location.pathname}#${lastInputs}`;
+    try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요'; }
+    catch { btn.textContent = '복사하지 못했어요'; }
+    setTimeout(() => { btn.textContent = '결과 복사'; }, 2000);
   });
   root.querySelector('[data-act="print"]')?.addEventListener('click', () => window.print());
 
-  // 처음: 주소에 값이 있으면 그 값으로, 없으면 미리 그린 결과를 같은 함수로 다시 그린다(오늘 날짜 반영).
-  const fromURL = prefillFromURL();
-  run({ announce: false, scroll: false });
-  if (fromURL) root.querySelector('.slip-area').scrollIntoView({ block: 'start' });
+  // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
+  syncToToday();
+  const fromURL = prefill();
+  ready.then(() => {
+    run({ announce: false, scroll: false });
+    if (fromURL) root.querySelector('.slip-area').scrollIntoView({ block: 'start' });
+  }).catch(() => {});
 }

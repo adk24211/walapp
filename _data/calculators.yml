@@ -5,40 +5,47 @@
   short: 실수령액
   long: 연봉 실수령액
   desc: 4대보험·소득세를 뺀 월 실수령액과 공제 내역
-  basis: 소득세법 시행령 별표2
+  basis: 소득세법 시행령 별표 2
+  check: 소득세는 간이세액표(2026.3 개정) 원문 646행, 4대보험은 정보연계센터 모의계산 96건과 대조
 - key: insurance
   url: /insurance/
   short: 4대보험
   long: 4대보험
   desc: 국민연금·건강·장기요양·고용보험의 근로자·회사 부담
   basis: 4대보험 요율 고시
+  check: 4대사회보험 정보연계센터 모의계산 96건과 1원 단위까지 대조
 - key: weekly
   url: /weekly-holiday-pay/
   short: 주휴수당
   long: 주휴수당
   desc: 주 15시간 이상 일하면 받는 유급휴일 하루치
   basis: 근로기준법 제55조
+  check: 1주 소정근로시간 ÷ 40 × 8 × 시급(주 40시간 한도) 식으로 손계산과 대조
 - key: minimum
   url: /minimum-wage/
   short: 최저임금
   long: 최저임금 월급
   desc: 주 근로시간별 최소 월급과 내 월급 비교
   basis: 최저임금 고시
+  check: 최저임금 고시 금액과 월 209시간(주 40시간) 환산으로 대조
 - key: severance
   url: /severance/
   short: 퇴직금
   long: 퇴직금
   desc: 마지막 3개월 평균임금 × 30일 × 재직일수 ÷ 365
   basis: 근로자퇴직급여 보장법 제8조
+  check: 평균임금 × 30일 × 재직일수 ÷ 365 식으로 손계산과 대조, 윤년·2월 말 입사 경우 포함
 - key: leave
   url: /annual-leave/
   short: 연차
   long: 연차·연차수당
   desc: 근속연수별 연차 일수와 못 쓴 연차의 수당
   basis: 근로기준법 제60조
+  check: 근로기준법 제60조와 단시간근로자 비례 계산(시행령 별표 2)으로 손계산과 대조
 - key: unemployment
   url: /unemployment/
   short: 실업급여
   long: 실업급여
   desc: 하루 구직급여와 받을 수 있는 날수·총액
   basis: 고용보험법 제45~50조
+  check: 고용보험법 별표 1 소정급여일수와 상·하한액 기준으로 손계산과 대조

@@ -18,10 +18,10 @@ notes:
 - k: 1주 소정근로시간
   v: 계약서에 정한 1주 근무시간이에요. 주 15시간 이상이면 주휴시간이 함께 붙어요.
 - k: 내 월급
-  v: 최저임금에 들어가는 임금만 넣어요 — 기본급, 매달 고정으로 주는 수당, 매달 주는 상여금과 현금 복리후생비. 연장·야간·휴일수당은 빼요.
+  v: 최저임금에 들어가는 임금만 넣어요. 기본급, 매달 고정으로 주는 수당, 매달 주는 상여금과 현금 복리후생비를 더하고 연장·야간·휴일수당은 빼요.
 limits:
 - 수습 기간 감액(최대 3개월, 90%)
-- 감시·단속적 근로자 등 적용 제외
+- 감시·단속적 근로자(최저임금은 100% 적용되지만, 승인받은 경우 주휴·근로시간 규정이 달라 월 환산 시간이 달라요), 동거 친족만 쓰는 사업·가사사용인처럼 최저임금 적용이 제외되는 경우
 - 도급제·성과급제 임금
 ---
 {%- assign ex = site.data.examples -%}
@@ -30,8 +30,8 @@ limits:
 
 ## {{ m.year }}년과 {{ m.next_year }}년 최저임금
 
-<div class="table-wrap">
-<table class="num-table">
+<div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
+<table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
 <tbody>
 <tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: 8 | comma }}</td><td><b>{{ m.hourly | times: 209 | comma }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | comma }}</td></tr>
@@ -52,8 +52,8 @@ limits:
 
 ## 주 근로시간별 최소 월급
 
-<div class="table-wrap">
-<table class="num-table">
+<div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
+<table class="num-table sticky-first">
 <thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">{{ m.year }}년 최소 월급</th><th scope="col">{{ m.next_year }}년</th></tr></thead>
 <tbody>
 {%- for r in m.by_hours %}
@@ -67,15 +67,21 @@ limits:
 
 월급 전체를 비교하지 않고, 최저임금에 들어가는 임금만 더해서 비교해요(최저임금법 제6조).
 
-- **들어가는 것** — 기본급, 매달 고정으로 주는 직무·직책수당 같은 수당, 매달 주는 정기상여금과 식대·교통비 같은 현금 복리후생비. 2024년부터 정기상여금과 현금 복리후생비는 전액이 들어가요.
-- **들어가지 않는 것** — 연장·야간·휴일근로 수당, 연차수당, 한 달을 넘는 기간마다 주는 상여금, 현물로 주는 식사.
+<div class="table-wrap" role="region" aria-label="최저임금 산입 범위" tabindex="0">
+<table class="num-table case-table">
+<thead><tr><th scope="col">구분</th><th scope="col" class="txt">무엇이 해당하나</th></tr></thead>
+<tbody>
+<tr><th scope="row">넣는 것</th><td class="txt">기본급, 매달 고정으로 주는 직무·직책수당 같은 수당, 매달 주는 정기상여금, 식대·교통비 같은 현금 복리후생비. 정기상여금과 현금 복리후생비는 2024년부터 전액 들어가요.</td></tr>
+<tr><th scope="row">빼는 것</th><td class="txt">연장·야간·휴일근로 수당, 연차수당, 한 달을 넘는 기간마다 주는 상여금, 현물로 주는 식사.</td></tr>
+</tbody>
+</table>
+</div>
 
 이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 2천만 원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).
 
 ## 예외
 
-- **수습 기간** — 1년 이상 근로계약을 맺은 경우 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 다만 단순 노무 업무는 감액할 수 없어요.
-- **장애인** — 고용노동부 인가를 받은 경우 적용이 제외될 수 있어요.
+수습 기간에는 1년 이상 근로계약을 맺은 경우에 한해 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 단순 노무 업무는 수습이어도 감액할 수 없어요. 정신·신체 장애로 근로 능력이 현저히 낮은 사람은 고용노동부 인가를 받으면 적용이 제외될 수 있어요(최저임금법 제7조).
 
 ## 자주 묻는 것
 

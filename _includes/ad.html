@@ -9,7 +9,7 @@
 {%- assign slot_id = site.adsense_slots[include.slot] -%}
 {%- assign side = false -%}{%- if include.slot == "sidebar" -%}{%- assign side = true -%}{%- endif -%}
 {%- if site.ads_enabled and slot_id and slot_id != "" and site.google_adsense != "" -%}
-<aside class="ad{% if side %} ad-side{% endif %}" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="{{ site.google_adsense }}" data-ad-slot="{{ slot_id }}"{% if side %} data-ad-format="vertical" data-wide-only="1000"{% else %} data-ad-format="auto"{% endif %} data-full-width-responsive="false"></ins></div></aside>
+<aside class="ad{% if side %} ad-side{% endif %}" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="{{ site.google_adsense }}" data-ad-slot="{{ slot_id }}"{% if side %} data-ad-format="vertical" data-wide-only="1100"{% else %} data-ad-format="auto"{% endif %} data-full-width-responsive="false"></ins></div></aside>
 {%- elsif jekyll.environment != "production" -%}
 <aside class="ad{% if side %} ad-side{% endif %}" aria-label="광고 자리 미리보기"><span class="ad-label">광고</span><div class="ad-box"><span class="ad-preview">광고 자리 — 로컬 미리보기에서만 보여요</span></div></aside>
 {%- endif -%}

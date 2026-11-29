@@ -184,3 +184,51 @@ test('입력 오류는 사람이 읽을 수 있는 말로 막는다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 2, children: 2, ym: '2026-11' }, R, tables), /자녀/);
   assert.throws(() => E.severance({ startDate: '2026-02-30', lastWorkDate: '2026-12-01', monthlyWage: 1 }), /없는 날짜예요/);
 });
+
+// ── 독립 리뷰(2026-11-30)가 찾은 것 — 다시 생기지 않게 ──────────────────────
+test('2027년 장기요양보험료율 0.9994% (2026.10.30 장기요양위원회)', () => {
+  const i = E.insurance({ monthlyPay: 3_000_000, ym: '2027-01' }, R);
+  assert.equal(i.ltc.ltc_ppm, 9994);
+  assert.equal(i.ltc.employee, E.floor10(Math.floor(i.health.employee * 9994 / 71900)));
+  assert.equal(i.ltc.employee, 14_990);
+});
+
+test('주휴수당은 정수로 계산한다 — 4.6 × 10,320 이 47,471 이 되지 않게', () => {
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 23 }).weekly, 47_472);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 28 }).weekly, 57_792);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_700, weeklyHours: 28 }).weekly, 59_920);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 22.75 }).weekly, Math.floor(10_320 * 455 / 100));
+  assert.equal(E.monthlyHours(40).hours, 209);
+});
+
+test('퇴직금 — 보이는 1일 평균임금(소수 둘째 자리)으로 계산하고, 1년은 달력으로', () => {
+  const s = E.severance({ startDate: '2023-11-30', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000 });
+  assert.equal(s.amount, Math.floor(s.avgDailyCents * 30 * s.serviceDays / 36500));
+  assert.equal(s.avgDaily, 98_901.09);
+  assert.equal(s.years, 3);
+  assert.equal(s.restDays, 1);          // 365일로 나누면 '3년 2일' 이 됐다
+  // 2월 29일 입사: 다음 해 2월 28일까지 일해야 1년(민법 제160조)
+  assert.equal(E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-27', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-28', monthlyWage: 3_000_000 }).eligible, true);
+  // 1년 하고 0일 — '재직 1년 0일'
+  const one = E.severance({ startDate: '2025-03-02', lastWorkDate: '2026-03-01', monthlyWage: 2_000_000 });
+  assert.equal(one.years, 1); assert.equal(one.restDays, 0); assert.equal(one.eligible, true);
+});
+
+test('연차 — 주 15시간 미만은 없고, 단시간근로자는 시간으로 비례(시행령 별표 2)', () => {
+  const none = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2, daysPerWeek: 5 });
+  assert.equal(none.kind, 'none'); assert.equal(none.current, 0);
+  const pt = E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 3, hourly: 12_000 });
+  assert.equal(pt.totalHours, 72);      // 15일 × 24/40 × 8
+  assert.equal(pt.current, 9);
+  assert.equal(pt.leavePay, 12_000 * 72);
+  const six = E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 6, daysPerWeek: 5 });
+  assert.equal(six.totalHours, 90); assert.equal(six.current, 15);
+  assert.throws(() => E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 0 }), /하루 소정근로시간/);
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
+test('자녀 수 오류는 할 일을 알려 준다', () => {
+  assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
+  assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
+});

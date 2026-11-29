@@ -1,20 +1,20 @@
 {%- assign d = include.v.defaults -%}
 {%- assign U = site.data.rates.unemployment_days -%}
-<form class="sheet" id="calc-form" novalidate>
+<form class="sheet" id="calc-form" method="dialog" novalidate>
   {% include calc/form-head.html %}
   <div class="frow">
-    <label class="flabel" for="f-leave">퇴사일<small>마지막 근무일</small></label>
+    <label class="flabel" for="f-leave">마지막 근무일<small>이직일</small></label>
     <div class="fcell"><div class="field"><input id="f-leave" name="leaveDate" type="date" value="{{ d.leaveDate }}" required></div></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-age">퇴사일 나이<small>만 나이</small></label>
+    <label class="flabel" for="f-age">이직일 당시 나이<small>만 나이</small></label>
     <div class="fcell">
       <div class="field short"><input id="f-age" name="age" inputmode="numeric" value="{{ d.age }}" required><span>세</span></div>
       <label class="check"><input type="checkbox" name="disabled" value="1"{% if d.disabled %} checked{% endif %}>장애인이에요</label>
     </div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-insured">고용보험 가입 기간<small>모든 회사 합산</small></label>
+    <label class="flabel" for="f-insured">고용보험 가입 기간<small>합산 가능한 기간</small></label>
     <div class="fcell"><div class="field"><select id="f-insured" name="insuredYears">
       {%- assign vals = "0.5,2,4,7,12" | split: "," %}
       {%- for label in U.insured_years %}
@@ -23,10 +23,10 @@
     </select></div></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-wage">월 임금<small>세전, 퇴사 전 3개월 평균</small></label>
+    <label class="flabel" for="f-wage">월 임금<small>세전, 이직 전 3개월 기준</small></label>
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage"><b data-live="monthlyWage">{{ d.monthlyWage | manwon }}</b> · 기본급·수당·상여금을 더한 금액이에요</p>
+      <p class="hint" id="h-wage"><b data-live="monthlyWage">{{ d.monthlyWage | manwon }}</b>기본급과 매달 받는 수당의 3개월 평균에, 1년 상여금의 1/12을 더한 금액이에요</p>
     </div>
   </div>
   <div class="frow">

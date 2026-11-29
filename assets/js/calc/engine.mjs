@@ -29,8 +29,8 @@ function needWon(v, name, field, { max = 10_000_000_000 } = {}) {
   if (v > max) throw new InputError(`${josa(name, '이', '가')} 너무 커요.`, field);
   return v;
 }
-function needInt(v, name, field, lo, hi) {
-  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${josa(name, '은', '는')} ${lo}~${hi} 사이로 넣어 주세요.`, field);
+function needInt(v, name, field, lo, hi, unit = '') {
+  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${josa(name, '은', '는')} ${lo}${unit}~${hi}${unit} 사이로 넣어 주세요.`, field);
   return v;
 }
 
@@ -41,7 +41,7 @@ export function parseDate(s, name = '날짜', field) {
   if (!m) throw new InputError(`${josa(name, '을', '를')} 2026-01-31처럼 넣어 주세요.`, field);
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   const d = new Date(t);
-  if (d.getUTCMonth() !== +m[2] - 1) throw new InputError(`${name}: 없는 날짜예요.`, field);
+  if (d.getUTCMonth() !== +m[2] - 1) throw new InputError(`${josa(name, '은', '는')} 달력에 없는 날짜예요.`, field);
   return t;
 }
 export const fmtDate = (t) => new Date(t).toISOString().slice(0, 10);
@@ -98,7 +98,7 @@ export function insurance({ monthlyPay, ym, companySize = 'under150' }, R) {
   const h = need(R.health, ym, '건강보험 요율');
   const e = need(R.employment, ym, '고용보험 요율');
   const size = R.employer_stability_ppm[companySize];
-  if (!size) throw new InputError('사업장 규모를 골라 주세요.', 'companySize');
+  if (!size) throw new InputError('회사 규모를 골라 주세요.', 'companySize');
 
   const pensionBase = clamp(Math.floor(pay / 1000) * 1000, band.floor, band.ceiling);
   const pension = floor10(mulPpm(pensionBase, rate.total_ppm / 2));
@@ -153,8 +153,13 @@ export function childCredit(children, ym, R) {
 }
 export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, ym }, R, tables) {
   const pay = needWon(taxablePay, '과세 대상 급여', 'pay');
-  needInt(family, '공제대상 가족 수', 'family', 1, 30);
-  needInt(children, '8~20세 자녀 수', 'children', 0, Math.max(0, family - 1));
+  needInt(family, '공제대상 가족 수', 'family', 1, 30, '명');
+  needInt(children, '8~20세 자녀 수', 'children', 0, 29, '명');
+  if (children > family - 1) {
+    throw new InputError(family === 1
+      ? '자녀를 넣으려면 가족 수부터 늘려 주세요. 가족 수는 본인과 자녀를 모두 센 숫자예요.'
+      : `8~20세 자녀는 본인을 뺀 가족 수(${family - 1}명)보다 많을 수 없어요.`, 'children');
+  }
   if (![80, 100, 120].includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
   const meta = need(R.income_tax.tables, ym, '근로소득 간이세액표');
   const T = tables[meta.data];
@@ -188,37 +193,59 @@ export function netPay({ annual, monthly, nonTaxable = 0, family = 1, children =
 // ── 주휴수당 ─────────────────────────────────────────────────────────────
 // 근로기준법 제55조·시행령 제30조: 1주 소정근로시간 15시간 이상이고 그 주를 개근하면
 // 유급휴일 1일. 시간은 (1주 소정근로시간 ÷ 40) × 8, 40시간 이상이면 8시간.
-export const WEEKS_PER_MONTH = 365 / 7 / 12; // 4.345…
+//
+// ⚠️ 소수 시간 × 시급을 부동소수로 곱하지 말 것. 4.6 × 10,320 = 47,471.999… 이 되어 1원이 모자랐다
+//    (주 23·28시간 등). 시간을 '백분의 일 시간' 정수로 바꿔 정수로만 계산한다.
+export const WEEKS_PER_MONTH = 365 / 7 / 12; // 4.345… (표시용)
+const centi = (h) => Math.round(h * 100);
+function needWeeklyHours(h) {
+  if (!Number.isFinite(h) || h <= 0 || h > 52) throw new InputError('1주 소정근로시간은 0시간보다 많고 52시간 이하로 넣어 주세요.', 'weeklyHours');
+}
+/** 주휴시간(백분의 일 시간 단위). 15시간 미만이면 0, 40시간을 넘으면 8시간(800) */
+function holidayCenti(weeklyHours) {
+  return weeklyHours >= 15 ? Math.min(centi(weeklyHours), 4000) / 5 : 0;
+}
 export function weeklyHolidayPay({ hourly, weeklyHours }) {
   needWon(hourly, '시급', 'hourly', { max: 10_000_000 });
-  if (!Number.isFinite(weeklyHours) || weeklyHours <= 0 || weeklyHours > 52) throw new InputError('1주 소정근로시간은 0~52시간 사이로 넣어 주세요.', 'weeklyHours');
+  needWeeklyHours(weeklyHours);
   const eligible = weeklyHours >= 15;
-  const hours = eligible ? Math.min(weeklyHours, 40) / 40 * 8 : 0;
-  const weekly = Math.floor(hours * hourly);
-  return { eligible, hours, weekly, monthly: Math.floor(weekly * WEEKS_PER_MONTH), weeklyHours, hourly };
+  const hc = holidayCenti(weeklyHours);                 // 예: 23시간 → 460(=4.6시간)
+  const weekly = Math.floor(hc * hourly / 100);          // 정수 연산
+  return { eligible, hours: hc / 100, weekly, monthly: Math.floor(weekly * 365 / 84), weeklyHours, hourly };
 }
 
 // ── 최저임금 월급 ────────────────────────────────────────────────────────
 /** 월 환산 기준시간 = (1주 소정근로시간 + 주휴시간) × 365/7/12, 반올림. 주 40시간이면 209시간 */
 export function monthlyHours(weeklyHours) {
-  const holiday = weeklyHours >= 15 ? Math.min(weeklyHours, 40) / 40 * 8 : 0;
-  return { holiday, hours: Math.round((weeklyHours + holiday) * WEEKS_PER_MONTH) };
+  const hc = holidayCenti(weeklyHours);
+  return { holiday: hc / 100, hours: Math.round((centi(weeklyHours) + hc) * 365 / 8400) };
 }
 export function minimumWageMonthly({ year, weeklyHours = 40, monthlyPay = null }, R) {
-  if (!Number.isFinite(weeklyHours) || weeklyHours <= 0 || weeklyHours > 52) throw new InputError('1주 소정근로시간은 0~52시간 사이로 넣어 주세요.', 'weeklyHours');
+  needWeeklyHours(weeklyHours);
   const mw = minimumWage(R, year);
   const { holiday, hours } = monthlyHours(weeklyHours);
   const minimumMonthly = mw.hourly * hours;
   const out = { year, hourly: mw.hourly, assumed: mw.assumed, basis: mw.basis, weeklyHours, holiday, hours, minimumMonthly };
   if (monthlyPay != null) {
     needWon(monthlyPay, '월급', 'monthlyPay');
-    const perHour = monthlyPay / hours;
     out.monthlyPay = monthlyPay;
-    out.perHour = Math.floor(perHour);
+    out.perHour = Math.floor(monthlyPay / hours);
     out.shortfall = Math.max(0, minimumMonthly - monthlyPay);
     out.ok = monthlyPay >= minimumMonthly;
   }
   return out;
+}
+
+// ── 날짜 사이의 '달력' 길이 ─────────────────────────────────────────────
+/** start 부터 end 까지 채운 개월 수(끝 날의 '일' 이 시작 날보다 작으면 한 달 덜 채운 것)와,
+ *  채운 해 수 뒤에 남는 날수. 윤년이 끼어도 1년은 1년이다(민법 제160조). */
+export function calendarSpan(start, end) {
+  const s = new Date(start), e = new Date(end);
+  let months = (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + (e.getUTCMonth() - s.getUTCMonth());
+  if (e.getUTCDate() < s.getUTCDate()) months -= 1;
+  months = Math.max(0, months);
+  const years = Math.floor(months / 12);
+  return { months, years, restDays: daysBetween(addMonths(start, years * 12), end) };
 }
 
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
@@ -226,6 +253,9 @@ export function minimumWageMonthly({ year, weeklyHours = 40, monthlyPay = null }
 // 평균임금(근로기준법 제2조) = 산정 사유 발생일(퇴직일) 이전 3개월 임금 총액 ÷ 그 기간의 총일수.
 // 연간 상여금·연차수당은 3/12 만큼 더한다(고용노동부 퇴직금 계산 방식).
 // 퇴직일 = 마지막 근무일의 다음날.
+//
+// 1일 평균임금은 소수 둘째 자리에서 버린 값을 화면에 보이고, 퇴직금도 '그 값' 으로 계산한다.
+// 전에는 보이는 값과 계산에 쓴 값이 달라, 화면의 식을 손으로 다시 하면 1~3원이 달랐다.
 export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 0, leavePayAnnual = 0, wages3m = null }) {
   const start = parseDate(startDate, '입사일', 'startDate');
   const last = parseDate(lastWorkDate, '마지막 근무일', 'lastWorkDate');
@@ -238,15 +268,18 @@ export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 
   const bonus3 = Math.floor(needWon(bonusAnnual, '연간 상여금', 'bonusAnnual') * 3 / 12);
   const leave3 = Math.floor(needWon(leavePayAnnual, '연차수당', 'leavePayAnnual') * 3 / 12);
   const total3 = w3 + bonus3 + leave3;
-  const avgDaily = total3 / periodDays; // 소수 그대로(고용노동부 계산기는 소수 둘째 자리까지 보여 준다)
-  // '1년 이상' 은 날수(365)가 아니라 달력으로 본다 — 윤년이 낀 해는 366일이 1년이다.
-  const eligible = retire >= addMonths(start, 12);
-  const amount = eligible ? Math.floor(avgDaily * 30 * serviceDays / 365) : 0;
+  const avgDailyCents = Math.floor(total3 * 100 / periodDays);      // 1일 평균임금 × 100 (정수)
+  const span = calendarSpan(start, retire);
+  // '1년 이상' 은 날수(365)가 아니라 달력으로 본다 — 윤년이 낀 해는 366일이 1년이고,
+  // 2월 29일 입사자는 다음 해 2월 28일까지 일해야 1년이다.
+  const eligible = span.months >= 12;
+  const amount = eligible ? Number(BigInt(avgDailyCents) * 30n * BigInt(serviceDays) / 36500n) : 0;
   return {
     start: fmtDate(start), lastWork: fmtDate(last), retire: fmtDate(retire), serviceDays,
     periodStart: fmtDate(periodStart), periodEnd: fmtDate(addDays(retire, -1)), periodDays,
-    wages3m: w3, bonus3, leave3, total3, avgDaily, eligible, amount,
-    years: Math.floor(serviceDays / 365), restDays: serviceDays % 365,
+    wages3m: w3, bonus3, leave3, total3, avgDailyCents, avgDaily: avgDailyCents / 100, eligible, amount,
+    years: span.years, restDays: span.restDays,
+    yearPay: Math.floor(avgDailyCents * 30 / 100),
   };
 }
 
@@ -255,42 +288,53 @@ export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 
 //  · 1년 미만이거나 1년간 80% 미만 출근: 1개월 개근 시 1일(최대 11일)
 //  · 1년간 80% 이상 출근: 15일
 //  · 3년 이상 계속근로: 최초 1년을 초과하는 계속근로 2년마다 1일 가산, 최대 25일
+// 단시간근로자(주 40시간 미만): 근로기준법 시행령 [별표 2] — 연차를 시간으로 준다.
+//   통상근로자 연차일수 × (주 소정근로시간 ÷ 40) × 8시간, 1시간 미만은 1시간으로.
+// 주 15시간 미만: 연차 규정이 적용되지 않는다(근로기준법 제18조 제3항).
 export function leaveDaysForYear(n) {
-  // n = 근속 n년차를 마치고 받는 연차(n ≥ 1). 1년 → 15, 3년 → 16, 5년 → 17 …
+  // n = 채운 근속 연수(n ≥ 1). 1·2년 → 15, 3·4년 → 16, 5년 → 17 … 21년부터 25
   return Math.min(25, 15 + Math.floor((n - 1) / 2));
 }
-export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, hourly = null, monthlyOrdinary = null, weeklyHours = 40 }) {
+export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, daysPerWeek = 5, hourly = null, monthlyOrdinary = null }) {
   const start = parseDate(startDate, '입사일', 'startDate');
   const asOf = parseDate(asOfDate, '기준일', 'asOfDate');
   if (asOf < start) throw new InputError('기준일이 입사일보다 앞서요.', 'asOfDate');
-  // 완성한 개월 수·연수
-  const s = new Date(start), a = new Date(asOf);
-  let months = (a.getUTCFullYear() - s.getUTCFullYear()) * 12 + (a.getUTCMonth() - s.getUTCMonth());
-  if (a.getUTCDate() < s.getUTCDate()) months -= 1;
-  const years = Math.floor(months / 12);
-  let current, kind;
-  if (years < 1) { current = Math.min(11, months); kind = 'monthly'; }
-  else { current = leaveDaysForYear(years); kind = 'annual'; }
-  const schedule = [];
-  schedule.push({ label: '입사 1년 차(매달 1일)', days: 11 });
+  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 8) throw new InputError('하루 소정근로시간은 0시간보다 많고 8시간 이하로 넣어 주세요.', 'dailyHours');
+  needInt(daysPerWeek, '주 근무일수', 'daysPerWeek', 1, 6, '일');
+  const weeklyHours = dailyHours * daysPerWeek;
+  const { months, years } = calendarSpan(start, asOf);
+  let base, kind;
+  if (weeklyHours < 15) { base = 0; kind = 'none'; }
+  else if (years < 1) { base = Math.min(11, months); kind = 'monthly'; }
+  else { base = leaveDaysForYear(years); kind = 'annual'; }
+  const partTime = weeklyHours < 40;
+  // 연차 '시간'. 통상근로자는 일수 × 하루 소정근로시간, 단시간근로자는 별표 2 의 비례 계산
+  const totalHours = kind === 'none' ? 0 : partTime ? Math.ceil(base * weeklyHours / 40 * 8 - 1e-9) : base * dailyHours;
+  const current = Math.round(totalHours / dailyHours * 100) / 100;    // 이 사람의 '하루' 로 센 일수
+  const schedule = [{ label: '입사 첫해(한 달 개근마다 1일)', days: 11 }];
   for (let n = 1; n <= 21; n++) {
     const d = leaveDaysForYear(n);
-    if (n <= 10 || d === 25 && schedule[schedule.length - 1].days !== 25) schedule.push({ label: `${n + 1}년 차`, afterYears: n, days: d });
-    if (d === 25) break;
+    if (n <= 10) schedule.push({ label: `${n + 1}년 차`, afterYears: n, days: d });
+    else if (d === 25) { schedule.push({ label: `${n + 1}년 차부터`, afterYears: n, days: d }); break; }
   }
-  needInt(used, '쓴 연차', 'used', 0, 25);
-  const unused = Math.max(0, current - used);
+  needInt(used, '쓴 연차', 'used', 0, 25, '일');
+  const usedHours = Math.min(totalHours, used * dailyHours);
+  const unusedHours = totalHours - usedHours;
+  const unused = Math.round(unusedHours / dailyHours * 100) / 100;
   let dailyOrdinary = null, hourlyUsed = null;
-  if (hourly != null) { hourlyUsed = needWon(hourly, '시급', 'hourly'); }
-  else if (monthlyOrdinary != null) {
-    const { hours } = monthlyHours(weeklyHours);
-    hourlyUsed = needWon(monthlyOrdinary, '월 통상임금', 'monthlyOrdinary') / hours;
+  if (hourly != null) hourlyUsed = needWon(hourly, '시급', 'hourly');
+  else if (monthlyOrdinary != null) hourlyUsed = needWon(monthlyOrdinary, '월 통상임금', 'monthlyOrdinary') / monthlyHours(weeklyHours).hours;
+  let leavePay = null;
+  if (hourlyUsed != null) {
+    dailyOrdinary = Math.floor(hourlyUsed * dailyHours);
+    // 통상근로자는 '1일 통상임금 × 남은 일수'(실무 관행), 단시간근로자는 시간 단위로
+    leavePay = partTime ? Math.floor(hourlyUsed * unusedHours) : dailyOrdinary * unused;
   }
-  if (hourlyUsed != null) dailyOrdinary = Math.floor(hourlyUsed * dailyHours);
   return {
-    start: fmtDate(start), asOf: fmtDate(asOf), months, years, kind, current, used, unused,
-    dailyHours, hourly: hourlyUsed, dailyOrdinary,
-    leavePay: dailyOrdinary != null ? dailyOrdinary * unused : null,
+    start: fmtDate(start), asOf: fmtDate(asOf), months, years, kind, base, current, totalHours, used, unused, unusedHours,
+    dailyHours, daysPerWeek, weeklyHours, partTime, hourly: hourlyUsed, dailyOrdinary, leavePay,
+    nextGrant: kind === 'monthly' || kind === 'annual' ? fmtDate(addMonths(start, (years + 1) * 12)) : null,
+    nextDays: leaveDaysForYear(years + 1),
     schedule,
   };
 }
@@ -309,10 +353,10 @@ export function insuredIndex(years) {
   return 4;
 }
 export function unemployment({ leaveDate, age, disabled = false, insuredYears, monthlyWage, wages3m = null, dailyHours = 8 }, R) {
-  const leave = parseDate(leaveDate, '퇴사일', 'leaveDate');
-  needInt(age, '나이', 'age', 15, 100);
+  const leave = parseDate(leaveDate, '마지막 근무일', 'leaveDate');
+  needInt(age, '나이', 'age', 15, 100, '세');
   if (!Number.isFinite(insuredYears) || insuredYears < 0 || insuredYears > 60) throw new InputError('고용보험 가입 기간을 0~60년 사이로 넣어 주세요.', 'insuredYears');
-  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) throw new InputError('1일 소정근로시간을 넣어 주세요.', 'dailyHours');
+  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) throw new InputError('하루 소정근로시간은 0시간보다 많고 24시간 이하로 넣어 주세요.', 'dailyHours');
   const ym = ymOf(fmtDate(leave));
   const year = +ym.slice(0, 4);
   // 이직일 = 마지막 근무일. 평균임금 기간은 이직일 다음날(산정 사유 발생일) 이전 3개월.

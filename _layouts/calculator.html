@@ -29,7 +29,7 @@ layout: default
     </ul>
   </div>
 
-  <div class="work" data-calc="{{ page.calc }}">
+  <div class="work" data-calc="{{ page.calc }}" data-asof="{{ site.data.views.as_of }}">
     <section class="form-area" aria-labelledby="f-title">
       {% include calc/form-{{ page.calc }}.html v=v %}
     </section>
@@ -44,7 +44,7 @@ layout: default
         <p data-slot="after">{{ v.after }}</p>
         <div class="actions">
           <button class="btn" type="button" data-act="copy">결과 복사</button>
-          <button class="btn" type="button" data-act="print">명세서 인쇄</button>
+          <button class="btn" type="button" data-act="print">인쇄</button>
         </div>
       </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
@@ -94,7 +94,8 @@ layout: default
         <ol class="log" reversed>
           {%- assign logs = page.changelog | sort: "date" | reverse %}
           {%- for l in logs %}
-          <li{% if l.planned %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date }}</time><span class="kind"><span>{% if l.planned %}예정{% else %}반영{% endif %}</span></span><span>{{ l.text }}</span></li>
+          {%- assign later = false %}{% if l.planned and l.date > ex.as_of %}{% assign later = true %}{% endif %}
+          <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date }}</time><span class="kind"><span>{% if later %}예정{% else %}반영{% endif %}</span></span><span>{{ l.text }}</span></li>
           {%- endfor %}
         </ol>
       </section>
@@ -119,7 +120,7 @@ layout: default
         <h2>작성·검산</h2>
         <dl>
           <div><dt>작성</dt><dd>월앱 운영자(개인)</dd></div>
-          <div><dt>검산</dt><dd>4대보험은 정보연계센터 모의계산 96건, 소득세는 간이세액표 원문과 대조</dd></div>
+          <div><dt>검산</dt><dd>{{ me.check }}</dd></div>
           <div><dt>확인일</dt><dd class="tnum">{{ R.checked_on }}</dd></div>
           <div><dt>오류 신고</dt><dd><a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a> · 영업일 7일 안에 답해요</dd></div>
         </dl>
