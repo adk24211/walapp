@@ -1,26 +1,26 @@
 {
   "_prose": {
     "eligibility": [
-      "공고일 기준으로 목포시에 주소를 1년 이상 둔 학생",
-      "목포시 소재 대학(교) 또는 인근지역 대학에 재학 중인 학생",
-      "성적이 우수한 학생",
-      "직전 학기에 12학점 이상 이수한 학생"
+      "목포시에 주소를 1년 이상 두고 있는 학생",
+      "목포시 소재 대학(교) 또는 인근지역 대학에 재학 중이며 성적이 우수한 학생",
+      "직전 학기에 12학점 이상 이수한 학생",
+      "지원대학(목포가톨릭대학교, 목포과학대학교, 목포대학교, 목포해양대학교, 세한대학교, 초당대학교, 동아보건대학교) 중 하나에 재학 중인 학생"
     ],
     "faq": [],
-    "note": "선정 기준이 공개되지 않아 선발 방법은 별도 안내를 확인하시기 바랍니다.",
+    "note": "",
     "steps": [
       {
-        "body": "별도 신청이 필요하지 않으며, 지원 대상자는 자동으로 선발됩니다.",
+        "body": "별도 신청이 필요하지 않으며, 자동으로 장학금 대상자를 선정하여 지급합니다.",
         "title": "신청 절차"
       }
     ],
-    "summary": "목포시에 1년 이상 거주하며 목포·인근 대학에 재학 중인 성적우수 대학생에게 2,000천원 현금 장학금을 지원하는 제도이며, 목포인재육성재단이 운영하고 신청은 별도 절차 없이 자동으로 선발됩니다."
+    "summary": "우리지역 성적우수 대학생 장학금은 목포시에 1년 이상 주소를 두고 목포시·인근 대학에 재학 중이며 성적이 우수하고 직전 학기에 12학점 이상 이수한 학생에게 1인당 2,000천원 현금성 장학금을 제공하는 제도입니다."
   },
   "apply_period": {
     "always": false,
-    "end": "2026-11-30",
-    "raw": "2026.11.01.~2026.11.30.",
-    "start": "2026-11-01"
+    "end": "2026-11-12",
+    "raw": "2026.11.02.~2026.11.12.",
+    "start": "2026-11-02"
   },
   "apply_url": "",
   "audiences": [
@@ -29,7 +29,7 @@
   "benefit_raw": "○ 수혜자에게 일시적으로 제공하는 현금성 장학금\n- 공고일 기준 최근 본인이 1년 이상 목포시에 주소를 두고 직전 학기 12학점 이상 이수\n- 목포소재 대학(교) 및 인근지역 재학생 중 성적이 우수한 학생에게 1인당 2,000천원 장학금 지급\n- 지원대학 : 목포가톨릭대학교, 목포과학대학교, 목포대학교, 목포해양대학교, 세한대학교, 초당대학교, 동아보건대학교",
   "category": "education",
   "contact_raw": "목포인재육성재단/061-274-9888",
-  "content_hash": "sha256:9b1fafeb774f06fe531f38b90d7d69b2",
+  "content_hash": "sha256:4d33c7a6fa9bd5f73c944d2629d7fc06",
   "criteria_raw": "",
   "deferred_detail": false,
   "documents_raw": [
@@ -39,11 +39,11 @@
   "how_to_raw": "신청불필요",
   "id": "bojo24-O00096800001",
   "is_mock": false,
-  "last_checked": "2026-09-09",
-  "last_updated": "2026-09-09",
+  "last_checked": "2026-11-29",
+  "last_updated": "2026-11-29",
   "law_raw": "",
   "name": "우리지역 성적우수 대학생 장학금",
-  "official_url": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/O00096800001",
+  "official_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001710&bnefType=all&svcId=O00096800001",
   "org": "재단법인목포인재육성재단",
   "primary_audience": "youth",
   "receiver_raw": "",
@@ -52,13 +52,13 @@
     "sido": null,
     "sigungu": null
   },
-  "revision": 1,
+  "revision": 2,
   "slug": "우리지역-성적우수-대학생-장학금",
   "source": "bojo24",
   "source_category_raw": "보육·교육 현금(장학금) 개인",
   "source_id": "O00096800001",
   "source_registered": "",
-  "status": "upcoming",
+  "status": "closed",
   "target_raw": "-공고일 기준 목포시에 주소를 1년 이상 둔 학생\n-목포시소재 대학(교) 및 인근지역 대학교 재학생 중 성적이 우수한 학생",
-  "view_count": 708
+  "view_count": 836
 }

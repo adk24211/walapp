@@ -8,6 +8,14 @@
   "prompt_hash": "sha256:fe9ff5ca9ccb2176c7478818114701f8",
   "times": 20
  },
+ "bojo24-148000000040": {
+  "after": 378,
+  "before": 450,
+  "date": "2026-11-29",
+  "name": "낙동강수계 주민지원(일반지원사업)",
+  "prompt_hash": "sha256:99efcd32c67a99c866aa90a37484555b",
+  "times": 1
+ },
  "bojo24-149200000041": {
   "after": null,
   "before": null,
@@ -34,5 +42,21 @@
   "note": "2026-11-28 git 이력에서 복원 — 마지막 사건이 되돌림이고 그 뒤 해설이 안 바뀐 것만",
   "prompt_hash": "sha256:38dd8c0749fc036c24f29b9d165e43d1",
   "times": 45
+ },
+ "bojo24-502000000101": {
+  "after": 382,
+  "before": 412,
+  "date": "2026-11-29",
+  "name": "입양숙려기간 모자지원",
+  "prompt_hash": "sha256:f3d810c44923369e5c9bc3a8ce7b6f11",
+  "times": 1
+ },
+ "bojo24-WII000001510": {
+  "after": 420,
+  "before": 479,
+  "date": "2026-11-29",
+  "name": "원폭피해자지원",
+  "prompt_hash": "sha256:18fdff8ca3812cd8d6ab5d0e8364016f",
+  "times": 1
  }
 }

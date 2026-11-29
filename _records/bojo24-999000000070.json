@@ -1,0 +1,68 @@
+{
+  "_prose": {
+    "eligibility": [
+      "장애인 예비창업자",
+      "설립 7년 미만 장애인기업",
+      "평가우수자 선정"
+    ],
+    "faq": [],
+    "note": "",
+    "steps": [
+      {
+        "body": "신청은 (재)장애인기업종합지원센터를 직접 방문하여 진행합니다. 방문 시 지원신청서와 장애인증명서, 사업자등록증명원, 사업자등록 사실증명, 개인정보 수집 및 이용 동의서를 제출해야 합니다. 서류가 모두 구비되면 접수가 완료됩니다.",
+        "title": "신청 절차"
+      }
+    ],
+    "summary": "장애인 예비창업자와 설립 7년 미만 장애인기업을 대상으로 우수 창업아이템을 발굴해 정부포상과 상금을 지급하는 중소벤처기업부 주관의 창업아이템 경진대회입니다."
+  },
+  "apply_period": {
+    "always": false,
+    "end": "",
+    "raw": "2월",
+    "start": ""
+  },
+  "apply_url": "",
+  "audiences": [
+    "disabled",
+    "business"
+  ],
+  "benefit_raw": "○ 우수 창업아이템 발굴을 통한 정부포상 및 상금지급(대상 10백만원, 최우수상 5백만원 등 총 11건, 32백만원)",
+  "category": "jobs",
+  "contact_raw": "(재)장애인기업종합지원센터/02-2181-6521",
+  "content_hash": "sha256:5b2ed024a16a3185aa55e671788df718",
+  "criteria_raw": "○ 평가우수자 선정",
+  "deferred_detail": false,
+  "documents_raw": [
+    "지원신청서",
+    "장애인증명서",
+    "사업자등록증명원",
+    "사업자등록 사실증명",
+    "개인정보 수집 및 이용 동의서"
+  ],
+  "first_published": "2026-11-29",
+  "how_to_raw": "방문신청",
+  "id": "bojo24-999000000070",
+  "is_mock": false,
+  "last_checked": "2026-11-29",
+  "last_updated": "2026-11-29",
+  "law_raw": "",
+  "name": "장애인 창업아이템 경진대회",
+  "official_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999237&bnefType=all&svcId=999000000070",
+  "org": "중소벤처기업부",
+  "primary_audience": "disabled",
+  "receiver_raw": "(재)장애인기업종합지원센터",
+  "region": {
+    "scope": "national",
+    "sido": null,
+    "sigungu": null
+  },
+  "revision": 0,
+  "slug": "장애인-창업아이템-경진대회",
+  "source": "bojo24",
+  "source_category_raw": "고용·창업 현금 소상공인",
+  "source_id": "999000000070",
+  "source_registered": "",
+  "status": "active",
+  "target_raw": "○ 장애인 예비창업자, 7년 미만 장애인기업",
+  "view_count": 2192
+}

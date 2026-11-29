@@ -1,0 +1,64 @@
+{
+  "_prose": {
+    "eligibility": [
+      "농사용전력을 사용하며 채소·화훼 등을 재배하는 시설원예 농가",
+      "기존 전열기기(전기온풍기 등)를 시설원예 EHP로 교체하는 경우",
+      "난방효율(COP) 2.4 이상인 시설원예 EHP를 사용하는 경우",
+      "해당 제품이 효율관리기자재 운용규정 또는 공인시험기관의 농업용 냉난방기 검정 성능인증시험을 받은 경우"
+    ],
+    "faq": [],
+    "note": "",
+    "steps": [
+      {
+        "body": "온라인 신청은 KEPCO 온라인 사이트에서 진행하고, 방문 신청은 직접 방문하여 신청할 수 있습니다. 온라인·방문 중 편리한 방법을 선택하면 됩니다.",
+        "title": "신청 방법"
+      }
+    ],
+    "summary": "시설원예 EHP 지원은 농사용전력을 이용해 채소·화훼 등을 재배하는 시설원예 농가가 기존 전열기기를 난방효율 2.4 이상인 고효율 EHP로 교체할 경우 지원금을 제공하는 제도입니다."
+  },
+  "apply_period": {
+    "always": false,
+    "end": "2026-12-18",
+    "raw": "2026.01.19~2026.12.18",
+    "start": "2026-01-19"
+  },
+  "apply_url": "https://online.kepco.co.kr/",
+  "audiences": [
+    "business"
+  ],
+  "benefit_raw": "에너지 효율향상 및 온실가스 감축을 위해 고객이 고효율 기기 교체 시 지원금 지급",
+  "category": "living",
+  "contact_raw": "수요효율처/123",
+  "content_hash": "sha256:8c44c077345d8ededfa429804ab4a69f",
+  "criteria_raw": "",
+  "deferred_detail": false,
+  "documents_raw": [
+    "해당없음"
+  ],
+  "first_published": "2026-11-29",
+  "how_to_raw": "기타 온라인신청\n방문신청\n직접입력",
+  "id": "bojo24-B41000200017",
+  "is_mock": false,
+  "last_checked": "2026-11-29",
+  "last_updated": "2026-11-29",
+  "law_raw": "",
+  "name": "시설원예 EHP 지원",
+  "official_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2106706&bnefType=all&svcId=B41000200017",
+  "org": "한국전력공사",
+  "primary_audience": "business",
+  "receiver_raw": "",
+  "region": {
+    "scope": "national",
+    "sido": null,
+    "sigungu": null
+  },
+  "revision": 0,
+  "slug": "시설원예-ehp-지원",
+  "source": "bojo24",
+  "source_category_raw": "농림축산어업 현금 개인\n소상공인\n법인/시설/단체",
+  "source_id": "B41000200017",
+  "source_registered": "",
+  "status": "active",
+  "target_raw": "○ (설치지원금) 농사용전력을 사용하며 채소, 화훼 등을 재배하는 시설원예 농가로서, 기존 전열기기(전기온풍기 등)를 시설원예 EHP로 교체하는 고객 또는 사업자\n○ (지원기기) 난방효율(COP)이 2.4이상인 시설원예 EHP\n- '효율관리기자재 운용규정' 또는 공인시험기관의 '농업용 냉난방기 검정' 성능인증시험 받은 제품에 한하여 지원",
+  "view_count": 2042
+}

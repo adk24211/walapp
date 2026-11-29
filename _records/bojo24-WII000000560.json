@@ -1,0 +1,74 @@
+{
+  "_prose": {
+    "eligibility": [
+      "지원 대상은 지역자활센터입니다.",
+      "신청법인은 지역사회 복지사업 및 자활 지원사업 수행능력과 경험이 있어야 합니다.",
+      "사업계획서가 타당해야 합니다.",
+      "지역자활센터는 지역 간 균형 있게 배치되어야 합니다.",
+      "신청법인 소재지의 자활 지원 수요 및 저소득층 밀집 정도가 고려됩니다."
+    ],
+    "faq": [],
+    "note": "",
+    "steps": [
+      {
+        "body": "시·군·구청을 직접 방문하여 지역자활센터 지정 신청서를 제출합니다. 법인인 경우 등기부 등본·정관 사본을, 단체인 경우 회칙·규약 사본을 함께 제출해야 합니다. 사업계획서와 자치단체 제출 서류도 함께 제출합니다.",
+        "title": "신청 절차"
+      }
+    ],
+    "summary": "지역자활센터 운영 지원은 기초생활보장 수급자 및 차상위계층의 자활 촉진을 위한 운영비를 지원하는 제도이며, 보건복지부가 만든 정책을 시·군·구청에서 신청할 수 있습니다."
+  },
+  "apply_period": {
+    "always": false,
+    "end": "",
+    "raw": "접수기관에 문의",
+    "start": ""
+  },
+  "apply_url": "",
+  "audiences": [
+    "lowincome"
+  ],
+  "benefit_raw": "○ 기초생활보장 수급자 및 차상위계층의 자활 촉진에 필요한 사업을 수행하는 핵심 인프라인 지역자활센터 운영비 지원",
+  "category": "jobs",
+  "contact_raw": "보건복지상담센터/129",
+  "content_hash": "sha256:725ce06dd056ee754342c6073c3dc4e0",
+  "criteria_raw": "○ 선정기준\n- 신청법인의 지역사회 복지사업 및 자활 지원사업의 수행능력 및 경험 등\n- 사업계획서의 타당성 여부\n- 지역자활센터의 지역 간 균형 배치\n- 신청법인 소재지의 자활 지원 수요 및 저소득층 밀집 정도\n- 신청법인의 소재지를 관할하는 시장·군수·구청장 및 시·도지사의 의견 등",
+  "deferred_detail": false,
+  "documents_raw": [
+    "○ 지역자활센터 지정 신청서[자활 서식 제9호]",
+    "○ 법인인 경우 법인 등기부 등본 및 정관 사본",
+    "단체인 경우 회칙",
+    "규약 등(사본)",
+    "○ 사업계획서",
+    "○ 자치단체에서 제출할 서류",
+    "최근 3년간 전체 주민 수 현황",
+    "기초생활보장 수급자 수 현황",
+    "조건부 수급자 수 현황",
+    "지역자활센터가 있는 지역에서 추가 신청하는 경우 : 자활사업 참여자 수 현황"
+  ],
+  "first_published": "2026-11-29",
+  "how_to_raw": "방문신청",
+  "id": "bojo24-WII000000560",
+  "is_mock": false,
+  "last_checked": "2026-11-29",
+  "last_updated": "2026-11-29",
+  "law_raw": "",
+  "name": "지역자활센터 운영 지원",
+  "official_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=729279&bnefType=all&svcId=WII000000560",
+  "org": "보건복지부",
+  "primary_audience": "lowincome",
+  "receiver_raw": "시·군·구청",
+  "region": {
+    "scope": "national",
+    "sido": null,
+    "sigungu": null
+  },
+  "revision": 0,
+  "slug": "지역자활센터-운영-지원",
+  "source": "bojo24",
+  "source_category_raw": "고용·창업 문화/여가지원\n현금 법인/시설/단체",
+  "source_id": "WII000000560",
+  "source_registered": "",
+  "status": "active",
+  "target_raw": "○ 지원대상\n- 지역자활센터",
+  "view_count": 2398
+}
