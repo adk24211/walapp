@@ -118,3 +118,28 @@ const out = {
 };
 fs.writeFileSync(new URL('_data/examples.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월 ${out.salary.basic.net.toLocaleString('ko-KR')}원)`);
+
+// ── 미리 그린 결과(_data/views.json) ─────────────────────────────────────
+// 계산기 페이지는 기본값으로 계산한 명세서를 HTML 에 넣어 둔다. 브라우저의 계산기와
+// 같은 함수(views.mjs · render.mjs)로 그리므로 둘이 어긋날 수 없다.
+const V = await import('../../assets/js/calc/views.mjs');
+const H = await import('../../assets/js/calc/render.mjs');
+const defs = V.defaults(today, R);
+const seal = R.checked_on.slice(2).replaceAll('-', '.');
+const views = { _about: 'scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것.', as_of: today, seal, ym_choices: V.ymChoices(today) };
+for (const key of Object.keys(V.BUILDERS)) {
+  const v = V.buildView(key, defs[key], R, tables);
+  views[key] = {
+    defaults: defs[key],
+    slip_html: H.slipHTML(v, { seal }),
+    answer_html: H.answerHTML(v),
+    notes_html: H.notesHTML(v),
+    steps_html: H.stepsHTML(v),
+    summary: v.summary,
+    caption: v.caption,
+    after: v.after,
+    net: v.net,
+  };
+}
+fs.writeFileSync(new URL('_data/views.json', root), JSON.stringify(views, null, 1) + '\n');
+console.log(`_data/views.json — 계산기 ${Object.keys(V.BUILDERS).length}개의 기본 결과`);

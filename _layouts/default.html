@@ -3,79 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
-  <link rel="apple-touch-icon" href="{{ '/assets/images/logo.png' | relative_url }}">
-  {% comment %} title·description·og·twitter·json-ld 는 jekyll-seo-tag가 담당 {% endcomment %}
-  {% seo %}
-  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | absolute_url }}">
+  <meta name="theme-color" content="#2A5B4B">
+  {%- assign ex = site.data.examples -%}
+  <title>{% if page.url == '/' %}{{ site.title }} — {{ site.tagline }}{% else %}{{ page.title }}{% if page.title_year %} ({{ ex.year }}년 기준){% endif %} · {{ site.title }}{% endif %}</title>
+  {% seo title=false %}
   {% if site.google_analytics and site.google_analytics != "" %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '{{ site.google_analytics }}');
+    // 경로만 보낸다. 계산기에 넣은 금액이 주소에 붙어 있어도(#·?) 분석 도구로 가지 않게.
+    gtag('config', '{{ site.google_analytics }}', { page_location: location.origin + location.pathname });
   </script>
   {% endif %}
-  {% comment %}
-    ads_enabled 가 꺼져 있으면 게시자 ID 가 있어도 넣지 않는다.
-    한 번 세이프 브라우징에 걸렸을 때 이 스위치로 광고를 내렸다.
-    (왜 그랬는지와 다시 켤 때 함께 할 일은 _config.yml 의 ads_enabled 주석 참고)
-  {% endcomment %}
   {%- comment -%}
-    얇은 제도 페이지에는 광고를 넣지 않는다.
-
-    own_chars 는 원문 위에 우리가 얹은 글자 수다(render.py 가 계산해 front
-    matter 로 내보낸다). 기준선은 _config.yml 의 ads_min_own_chars 이고,
-    0 이면 아무것도 걸리지 않는다.
-
-    판정 대상을 own_chars 가 있는 페이지(제도 상세)로 명시적으로 좁힌다.
-    Liquid 에서 nil < 숫자 는 거짓이라 가드가 없어도 홈·허브에서 광고가
-    사라지지는 않지만, 조건이 무엇을 보는지 코드에 드러나 있어야 한다.
-
-    ⚠️ 두 문턱은 **AND** 다. 하나라도 빠지면 규칙이 무너진다.
-       ads_min_view_count 를 지우거나 0 으로 두면 '글자 수만으로 자르기' 가
-       되어 own_chars 400 미만 187건이 전부 광고를 잃는다 — 조회수 54만짜리
-       노후준비서비스제공(141자)까지 포함해서다. 그래서 조회수 문턱이
-       없으면 아무것도 빼지 않는 쪽으로 둔다.
+    광고 스크립트. ads_enabled 가 꺼져 있으면 게시자 ID 가 있어도 넣지 않는다.
+    page.no_ads 가 켜진 페이지(약관·처리방침·404 등)에는 넣지 않는다 — 콘텐츠가 아닌 화면에
+    광고를 싣지 않는다는 AdSense 정책 때문이다.
+    ⚠️ 앵커·전면(vignette) 형식은 AdSense 콘솔에서 꺼 둘 것(_config.yml 의 ads_enabled 주석).
   {%- endcomment -%}
-  {%- assign show_ads = true -%}
-  {%- assign min_chars = site.ads_min_own_chars | default: 0 -%}
-  {%- assign min_views = site.ads_min_view_count | default: 0 -%}
-  {%- if min_chars > 0 and min_views > 0 and page.own_chars -%}
-    {%- assign views = page.view_count | default: 0 -%}
-    {%- if page.own_chars < min_chars and views < min_views -%}
-      {%- assign show_ads = false -%}
-    {%- endif -%}
-  {%- endif -%}
-  {% if show_ads and site.ads_enabled and site.google_adsense and site.google_adsense != "" %}
-  <!-- Google AdSense (자동 광고) -->
+  {% if site.ads_enabled and site.google_adsense and site.google_adsense != "" %}{% unless page.no_ads %}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense }}" crossorigin="anonymous"></script>
-  {% endif %}
+  {% endunless %}{% endif %}
   <link rel="icon" type="image/x-icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
-  <link rel="shortcut icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+  <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/components.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/support.css' | relative_url }}">
-  <script>
-    (function(){
-      var t = localStorage.getItem('walapp-theme');
-      if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
 </head>
 <body>
-  {% include icon-sprite.html %}
-  <a href="#main" class="skip-link">본문 바로가기</a>
+  <a href="#main" class="skip">본문 바로가기</a>
   {% include header.html %}
-  <main id="main">{{ content }}</main>
+  {{ content }}
   {% include footer.html %}
-  <script src="{{ '/assets/js/main.js' | relative_url }}"></script>
 </body>
 </html>

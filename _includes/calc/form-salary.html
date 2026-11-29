@@ -1,0 +1,53 @@
+{%- assign d = include.v.defaults -%}
+<form class="sheet" id="calc-form" novalidate>
+  {% include calc/form-head.html %}
+  <div class="frow">
+    <span class="flabel" id="l-basis">급여 기준</span>
+    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-basis">
+      <label><input type="radio" name="basis" value="year"{% if d.basis == "year" %} checked{% endif %}><span>연봉</span></label>
+      <label><input type="radio" name="basis" value="month"{% if d.basis == "month" %} checked{% endif %}><span>월급</span></label>
+    </div></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small>세전</small></label>
+    <div class="fcell">
+      <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
+      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> · 퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-nontax">비과세액<small>식대 등, 월</small></label>
+    <div class="fcell">
+      <div class="money"><input id="f-nontax" name="nonTaxable" inputmode="numeric" autocomplete="off" value="{{ d.nonTaxable | comma }}" aria-describedby="h-nontax" data-money><span>원</span></div>
+      <p class="hint" id="h-nontax">모르면 그대로 두세요. 식대는 월 {{ d.nonTaxable | manwon }}까지 비과세예요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <span class="flabel">가족 수<small>공제대상</small></span>
+    <div class="fcell"><div class="pair">
+      <div><label for="f-family">본인 포함 가족</label><div><span class="stepper"><button type="button" data-step="-1" data-for="f-family" aria-label="가족 한 명 줄이기">−</button><input id="f-family" name="family" inputmode="numeric" value="{{ d.family }}" data-min="1" data-max="20" aria-describedby="h-family"><button type="button" data-step="1" data-for="f-family" aria-label="가족 한 명 늘리기">+</button></span><span class="unit">명</span></div></div>
+      <div><label for="f-children">그중 8~20세 자녀</label><div><span class="stepper"><button type="button" data-step="-1" data-for="f-children" aria-label="자녀 한 명 줄이기">−</button><input id="f-children" name="children" inputmode="numeric" value="{{ d.children }}" data-min="0" data-max="10"><button type="button" data-step="1" data-for="f-children" aria-label="자녀 한 명 늘리기">+</button></span><span class="unit">명</span></div></div>
+    </div>
+    <p class="hint" id="h-family">연말정산 때 기본공제를 받는 사람 수예요. 본인도 1명으로 세요</p></div>
+  </div>
+  <div class="frow">
+    <span class="flabel" id="l-ratio">원천징수 비율</span>
+    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ratio">
+      {%- for r in (80..120) %}{% assign m = r | modulo: 20 %}{% if m == 0 %}
+      <label><input type="radio" name="ratio" value="{{ r }}"{% if d.ratio == r %} checked{% endif %}><span class="tnum">{{ r }}%</span></label>
+      {%- endif %}{% endfor %}
+    </div><p class="hint">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
+  </div>
+  {%- assign choices = site.data.views.ym_choices %}
+  {%- if choices.size > 1 %}
+  <div class="frow">
+    <span class="flabel" id="l-ym">기준 달</span>
+    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ym">
+      {%- for c in choices %}
+      <label><input type="radio" name="ym" value="{{ c.value }}"{% if forloop.first %} checked{% endif %}><span>{{ c.label }}</span></label>
+      {%- endfor %}
+    </div></div>
+  </div>
+  {%- else %}<input type="hidden" name="ym" value="{{ choices[0].value }}">{% endif %}
+  {% include calc/form-foot.html %}
+</form>

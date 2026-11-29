@@ -1,0 +1,31 @@
+{%- assign d = include.v.defaults -%}
+<form class="sheet" id="calc-form" novalidate>
+  {% include calc/form-head.html %}
+  <div class="frow">
+    <label class="flabel" for="f-pay">월 보수<small>비과세 뺀 금액</small></label>
+    <div class="fcell">
+      <div class="money"><input id="f-pay" name="pay" inputmode="numeric" autocomplete="off" value="{{ d.pay | comma }}" aria-describedby="h-pay" data-money required><span>원</span></div>
+      <p class="hint" id="h-pay"><b data-live="pay">{{ d.pay | manwon }}</b> · 식대 같은 비과세 금액은 빼고 넣으세요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-size">회사 규모<small>회사 몫 계산용</small></label>
+    <div class="fcell"><div class="field"><select id="f-size" name="companySize">
+      {%- for s in site.data.rates.employer_stability_ppm %}
+      <option value="{{ s[0] }}"{% if d.companySize == s[0] %} selected{% endif %}>{{ s[1].label }}</option>
+      {%- endfor %}
+    </select></div><p class="hint">근로자가 내는 금액은 회사 규모와 상관없어요</p></div>
+  </div>
+  {%- assign choices = site.data.views.ym_choices %}
+  {%- if choices.size > 1 %}
+  <div class="frow">
+    <span class="flabel" id="l-ym">기준 달</span>
+    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ym">
+      {%- for c in choices %}
+      <label><input type="radio" name="ym" value="{{ c.value }}"{% if forloop.first %} checked{% endif %}><span>{{ c.label }}</span></label>
+      {%- endfor %}
+    </div></div>
+  </div>
+  {%- else %}<input type="hidden" name="ym" value="{{ choices[0].value }}">{% endif %}
+  {% include calc/form-foot.html %}
+</form>

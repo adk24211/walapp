@@ -11,6 +11,16 @@ basis: [minimum_wage]
 related: [minimum-wage, salary, annual-leave]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개 — 근로기준법 제55조·시행령 제30조 기준" }
+basis_text: 근로기준법 제55조, 시행령 제30조
+notes:
+- k: 시급
+  v: 세전 시급이에요. 기본값은 올해 최저임금이에요.
+- k: 1주 소정근로시간
+  v: 근로계약서에 정한 1주 근무시간이에요. 연장근로는 넣지 않고, 주마다 다르면 4주를 평균해요.
+limits:
+- 결근한 주(그 주는 주휴수당이 없어요)
+- 퇴사하는 마지막 주
+- 연장·야간·휴일 가산수당
 ---
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
@@ -31,6 +41,8 @@ changelog:
 <p class="formula">주휴수당 = (1주 소정근로시간 ÷ 40) × 8 × 시급</p>
 
 주 40시간이면 8시간분, 주 20시간이면 4시간분이에요. 주 40시간을 넘게 일하기로 했어도 주휴시간은 8시간에서 더 늘지 않아요. 한 달 금액은 1주 금액에 4.345(1년 365일 ÷ 7일 ÷ 12개월)를 곱해 어림해요.
+
+{% include ad.html slot="in_article" %}
 
 ## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | comma }}원</small>
 

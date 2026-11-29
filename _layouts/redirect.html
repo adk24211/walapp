@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page.title }} · 월앱</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{{ page.redirect_to | absolute_url }}">
+  <meta http-equiv="refresh" content="0; url={{ page.redirect_to | relative_url }}">
+</head>
+<body>
+  <p>이 주소의 내용은 <a href="{{ page.redirect_to | relative_url }}">{{ page.title }}</a>로 옮겼어요.</p>
+</body>
+</html>

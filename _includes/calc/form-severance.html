@@ -1,0 +1,31 @@
+{%- assign d = include.v.defaults -%}
+<form class="sheet" id="calc-form" novalidate>
+  {% include calc/form-head.html %}
+  <div class="frow">
+    <label class="flabel" for="f-start">입사일</label>
+    <div class="fcell"><div class="field"><input id="f-start" name="startDate" type="date" value="{{ d.startDate }}" required></div></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-last">마지막 근무일</label>
+    <div class="fcell"><div class="field"><input id="f-last" name="lastWorkDate" type="date" value="{{ d.lastWorkDate }}" aria-describedby="h-last" required></div>
+    <p class="hint" id="h-last">퇴직일은 이 날의 다음 날로 계산해요</p></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-wage">월 임금<small>세전, 최근 3개월 평균</small></label>
+    <div class="fcell">
+      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money required><span>원</span></div>
+      <p class="hint" id="h-wage"><b data-live="monthlyWage">{{ d.monthlyWage | manwon }}</b> · 기본급과 매달 받는 수당을 더한 금액이에요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0</small></label>
+    <div class="fcell"><div class="money"><input id="f-bonus" name="bonusAnnual" inputmode="numeric" autocomplete="off" value="{{ d.bonusAnnual | comma }}" data-money><span>원</span></div>
+    <p class="hint">퇴직 전 1년 동안 받은 상여금 합계예요</p></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0</small></label>
+    <div class="fcell"><div class="money"><input id="f-leavepay" name="leavePayAnnual" inputmode="numeric" autocomplete="off" value="{{ d.leavePayAnnual | comma }}" data-money><span>원</span></div>
+    <p class="hint">퇴직 전 1년 동안 받은 연차수당(전년도 미사용분)이에요</p></div>
+  </div>
+  {% include calc/form-foot.html %}
+</form>
