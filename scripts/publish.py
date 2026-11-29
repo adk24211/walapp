@@ -43,7 +43,7 @@ class WriteResult:
 
     def summary(self) -> str:
         line = (f"발행 {len(self.published)} · 갱신 {len(self.updated)} "
-                f"· 상태갱신 {len(self.restatused)} · 링크갱신 {len(self.relinked)} "
+                f"· 상태갱신 {len(self.restatused)} · 링크·대상갱신 {len(self.relinked)} "
                 f"· 반려 {len(self.rejected)}")
         if self.removed:
             line += f" · 옮겨져 치운 페이지 {len(self.removed)}"
@@ -214,7 +214,7 @@ def _carry_enriched(record: ProgramRecord, stored: ProgramRecord | None) -> None
     성공했을 때는 부르지 않는다 — 그때 빈 칸은 원천이 실제로 비운 것이다.
 
     여기서 enrich 를 다시 부르지 않는 이유: 상세 조회는 한 건마다 HTTP 한 번이고,
-    상태·링크만 바뀐 경로는 하루 수백 건이 될 수 있다(링크 교체 첫날 449건).
+    상태·링크·대상만 바뀐 경로는 하루 수백 건이 될 수 있다(링크 교체 첫날 424건).
     그날 원천이 상세를 바꿨는지는 어차피 목록으로는 알 수 없으니, 마지막으로
     확인한 상세 값을 그대로 이어 쓴다. 다음에 내용이 바뀌어 해설을 새로 만들 때
     enrich 가 새 값으로 채운다.
@@ -236,7 +236,7 @@ def _rerender_stored(
 ) -> dict | None:
     """저장해 둔 해설로 페이지를 다시 찍는다. LLM 을 쓰지 않는다.
 
-    상태만 바뀐 제도와 상세 링크만 바뀐 제도가 같이 쓴다. 원장 기록만 다르다 —
+    상태만 바뀐 제도와 링크·대상만 바뀐 제도가 같이 쓴다. 원장 기록만 다르다 —
     그건 부르는 쪽이 한다. 저장된 해설이 없으면 None.
     """
     prose = registry.load_prose(record.id)
@@ -303,9 +303,9 @@ def _relink_one(
     dry_run: bool,
     result: WriteResult,
 ) -> bool:
-    """상세 링크만 바뀐 제도를 저장해 둔 해설로 다시 찍는다. LLM 을 쓰지 않는다.
+    """상세 링크·대상만 바뀐 제도를 저장해 둔 해설로 다시 찍는다. LLM 을 쓰지 않는다.
 
-    sync._link_only 가 저장된 해설이 있는 것만 넘기므로 실패할 일은 거의 없다.
+    sync._prose_neutral_only 가 저장된 해설이 있는 것만 넘기므로 실패할 일은 거의 없다.
     그래도 없으면 False — 호출부는 **LLM 경로로 넘기지 않는다**(하루 갱신 상한을
     우회하게 되므로). 다음 실행에서 '변경' 으로 다시 잡힌다.
     """
@@ -322,7 +322,7 @@ def _relink_one(
     # 종료된 제도 0건" 으로 보인다 — 링크 교체 첫날 대기열 459건 중 8건이 그랬다.
     if prev_status is not None and prev_status != record.status:
         result.restatused.append(record.id)
-        log.info("상태 갱신: %s → %s (링크 갱신과 함께)", record.name,
+        log.info("상태 갱신: %s → %s (링크·대상 갱신과 함께)", record.name,
                  schema.STATUS_LABELS.get(record.status, record.status))
     return True
 
@@ -368,13 +368,13 @@ def run(
             log.info("저장된 해설 없음 [%s] — 일반 갱신 경로로 처리합니다.", record.id)
             _write_one(record, reg, today, client, True, dry_run, result)
 
-    # 상세 링크만 바뀐 것들 — 역시 해설 재사용. 한도와 무관하게 돈다.
+    # 상세 링크·대상만 바뀐 것들 — 역시 해설 재사용. 한도와 무관하게 돈다.
     # 저장분이 없으면 LLM 경로로 넘기지 **않는다** (_relink_one 주석).
     for record in relinked_records or []:
         if not _relink_one(record, reg, today, dry_run, result):
-            log.info("저장된 해설 없음 [%s] — 링크 갱신을 건너뜁니다.", record.id)
+            log.info("저장된 해설 없음 [%s] — 링크·대상 갱신을 건너뜁니다.", record.id)
     if result.relinked:
-        log.info("링크 갱신: %d건 (해설 재사용 · 토큰 0)", len(result.relinked))
+        log.info("링크·대상 갱신: %d건 (해설 재사용 · 토큰 0)", len(result.relinked))
 
     if quota_note is not None:
         log.warning("━━━ 오늘 쓸 수 있는 토큰을 다 썼습니다 — 남은 후보는 건너뜁니다 ━━━")

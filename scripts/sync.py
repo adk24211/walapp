@@ -3,7 +3,8 @@
 레코드를 4개 통으로 나눈다:
   new       — 원장에 없음                    → 발행 후보
   changed   — 있는데 content_hash 다름        → 갱신 후보
-  relinked  — 해시가 다른 이유가 상세 링크뿐  → 저장된 해설로 다시 찍기 (토큰 0)
+  relinked  — 해시가 다른 이유가 해설과 무관한 필드뿐(상세 링크·대상)
+                                              → 저장된 해설로 다시 찍기 (토큰 0)
   unchanged — 있고 해시도 같음                → last_checked 만 갱신
   blocked   — 필수 필드 누락 / 유사 제도 의심 → 격리, 발행하지 않음
 
@@ -69,20 +70,46 @@ def _keep_verified_https(record: ProgramRecord, stored: ProgramRecord | None) ->
         record.content_hash = schema.compute_hash(record)
 
 
-# 원천이 바꿔도 해설을 다시 만들 필요가 없는 필드.
+# 바뀌어도 해설을 다시 만들 필요가 없는 필드 — 프롬프트에 들어가지 않는 것.
 #
-# ⚠️ official_url 하나뿐이다. apply_url 을 넣고 싶어지겠지만 안 된다 —
+#   official_url — 템플릿이 찍는 링크. 해설 문장에 안 나온다(아래 _prose_neutral_only).
+#   audiences    — 우리가 키워드로 매긴 대상. generate_program 이 **일부러** 프롬프트에서
+#                  뺐다(그 자리 주석: 추정한 대상이 원문인 척 해설에 박혔던 사고).
+#                  그런데도 해시 대상이라, 대상 분류를 고칠 때마다 그 제도를 LLM 으로
+#                  새로 썼다 — 2026-08-21 ~ 09-05 재분류 7번에 153건(토큰 약 70만).
+#                  문장은 한 글자도 달라질 이유가 없었고, 새로 쓴 것이 더 얇아도
+#                  되돌리는 장치가 없는 경로였다(되돌리기는 regenerate.py 에만 있다).
+#                  국민내일배움카드(조회 516만) 같은 첫 페이지를 분류 하나 고치려고
+#                  다시 쓰게 되는 구조였다. (2026-11-29)
+#
+# ⚠️ apply_url 은 넣지 않는다. 넣고 싶어지겠지만 안 된다 —
 #    보조금24 는 신청 URL 을 목록이 아니라 상세 조회(enrich)에서 채우므로,
 #    저장된 레코드의 apply_url 은 '지난번 목록 값' 이 아니라 '상세 값' 이다.
 #    그걸로 아래의 반사실 해시를 만들면 원장 해시(목록 값으로 만든 것)와 절대
 #    맞지 않아, 판정이 조용히 늘 거짓이 된다. official_url 은 목록에 있고
 #    enrich 가 건드리지 않으므로 저장값이 곧 지난번 목록 값이다.
-LINK_ONLY_FIELDS = ("official_url",)
+PROSE_NEUTRAL_FIELDS = ("official_url", "audiences")
+
+# ⚠️ 단, 대상이 프롬프트에서 빠진 것은 2026-08-29(4ac2fb00e)부터다. 그 전에는
+#    "주요 대상: 청년, 양육가정…" 줄이 프롬프트에 있었고, 모델이 그 이름을 해설에
+#    옮겨 적었다 — 국가근로장학금 요약이 지금도 "…청년·양육가정·장애인·다문화가족
+#    에게…" 다(원문에 '양육가정' 은 없다). 그 전에 쓴 해설은 대상이 바뀌면 문장도
+#    다시 써야 맞다. 원장 last_updated 가 해설이 마지막으로 쓰인 날을 따른다
+#    (재생성·변경이 올리고, 상태·링크·대상만 바뀐 경로와 restore_thinner 는 그대로
+#    둔다). 그날보다 이전이면 대상 변경을 '변경' 으로 남긴다(하루 갱신 상한 안에서
+#    새로 쓴다). 2026-11-29 기준 63건. (리뷰에서 찾았다)
+AUDIENCE_FREE_PROMPT_SINCE = "2026-08-29"
 
 
-def _link_only(record: ProgramRecord, existing_hash: str,
-               stored: ProgramRecord | None) -> bool:
-    """해시가 달라진 이유가 **상세 링크뿐인가.**
+def _same(a, b) -> bool:
+    if isinstance(a, list) or isinstance(b, list):
+        return list(a or []) == list(b or [])
+    return (a or "") == (b or "")
+
+
+def _prose_neutral_only(record: ProgramRecord, existing_hash: str,
+                        stored: ProgramRecord | None, prose_written: str = "") -> bool:
+    """해시가 달라진 이유가 **해설과 무관한 필드(상세 링크·대상)뿐인가.**
 
     왜 필요했나
     ───────────
@@ -119,11 +146,14 @@ def _link_only(record: ProgramRecord, existing_hash: str,
     """
     if stored is None or not existing_hash:
         return False
-    if all(getattr(record, f) == getattr(stored, f) for f in LINK_ONLY_FIELDS):
-        return False  # 링크는 그대로인데 해시가 다르다 — 다른 무언가가 바뀌었다
+    if all(_same(getattr(record, f), getattr(stored, f)) for f in PROSE_NEUTRAL_FIELDS):
+        return False  # 링크·대상은 그대로인데 해시가 다르다 — 다른 무언가가 바뀌었다
+    if (not _same(record.audiences, stored.audiences)
+            and (prose_written or "") < AUDIENCE_FREE_PROMPT_SINCE):
+        return False  # 대상 이름이 해설에 박혀 있을 수 있는 옛 해설 — 새로 써야 맞다
     counterfactual = copy.copy(record)
-    for f in LINK_ONLY_FIELDS:
-        setattr(counterfactual, f, getattr(stored, f))
+    for f in PROSE_NEUTRAL_FIELDS:
+        setattr(counterfactual, f, copy.copy(getattr(stored, f)))
     if schema.compute_hash(counterfactual) != existing_hash:
         return False
     return registry.load_prose(record.id) is not None
@@ -188,12 +218,16 @@ class SyncResult:
     # 내용은 그대로인데 상태만 바뀐 것 (시행중 → 종료 / 예정 → 시행중).
     # 해설을 다시 만들지 않고 저장분으로 페이지만 다시 찍는다.
     restatused: list[ProgramRecord] = field(default_factory=list)
-    # 해시가 다른 이유가 상세 링크뿐인 것. 역시 저장분으로 다시 찍는다(_link_only).
+    # 해시가 다른 이유가 상세 링크·대상뿐인 것. 역시 저장분으로 다시 찍는다(_prose_neutral_only).
     relinked: list[ProgramRecord] = field(default_factory=list)
     unchanged: list[ProgramRecord] = field(default_factory=list)
     incomplete: list[dict] = field(default_factory=list)
     review_needed: list[dict] = field(default_factory=list)
     out_of_scope: int = 0
+    # 발행했는데 오늘 원천 목록에 없는 제도 {id: 비슷한 이름으로 새로 올라온 id 또는 ""}.
+    # None 이면 판단하지 않았다(수집 실패·일부만 수집) — 그때 '전부 사라졌다' 고
+    # 적으면 안 된다.
+    missing: dict[str, str] | None = None
     # 발행 여부와 무관하게 이번 실행이 훑은 전량의 신청기한 표기 분포
     period_stats: PeriodStats = field(default_factory=PeriodStats)
 
@@ -205,7 +239,7 @@ class SyncResult:
 
     def summary(self) -> str:
         text = (f"신규 {len(self.new)} · 변경 {len(self.changed)} "
-                f"· 링크만변경 {len(self.relinked)} "
+                f"· 링크·대상만변경 {len(self.relinked)} "
                 f"· 상태변경 {len(self.restatused)} · 동일 {len(self.unchanged)} "
                 f"· 필드누락 {len(self.incomplete)} · 유사검토 {len(self.review_needed)}")
         if self.out_of_scope:
@@ -233,13 +267,18 @@ def run(
     # 유사도 비교 대상 = 기존 발행분 + 이번 실행에서 통과시킨 것
     known_names = reg.published_names()
 
+    fetch_failed = False
     for adapter in active_adapters:
         try:
             records = adapter.fetch(limit)
         except Exception as e:
             log.error("수집 실패 [%s]: %s", adapter.source, e)
+            fetch_failed = True
             continue
         log.info("수집 [%s]: %d건", adapter.source, len(records))
+        # 예외 없이 덜 받은 경우(중간 페이지 실패·증분 동기화). 그날은 '사라짐' 을 세지 않는다.
+        if getattr(adapter, "partial_list", False):
+            fetch_failed = True
 
         for record in records:
             if record.id in seen_ids:
@@ -288,7 +327,8 @@ def run(
                 stored = registry.load_record(record.id)
                 _keep_verified_https(record, stored)
                 if existing.content_hash != record.content_hash:
-                    if _link_only(record, existing.content_hash, stored):
+                    if _prose_neutral_only(record, existing.content_hash, stored,
+                                           existing.last_updated):
                         record.last_updated = existing.last_updated
                         result.relinked.append(record)
                     else:
@@ -323,8 +363,49 @@ def run(
             known_names[record.name] = record.id
             result.new.append(record)
 
+    result.missing = _missing_from_source(reg, active_adapters, seen_ids, result,
+                                          partial=fetch_failed or limit is not None)
     log.info("동기화 결과 — %s", result.summary())
+    if result.missing:
+        log.warning("발행했는데 오늘 원천 목록에 없는 제도 %d건 — _data/source_missing.json",
+                    len(result.missing))
     return result
+
+
+def _missing_from_source(reg: registry.Registry, active_adapters, seen_ids: set[str],
+                         result: SyncResult, *, partial: bool) -> dict[str, str] | None:
+    """발행했는데 오늘 원천 목록에 없는 제도. 판단할 수 없으면 None.
+
+    왜 필요했나 (2026-11-29)
+    ─────────────────────────
+    동기화는 원천 목록을 돌며 발행된 제도를 '변경·동일…' 로 가른다. 목록에서
+    **빠진** 제도는 아무 통에도 안 들어가고, 아무도 모른다. 그날 셈이 맞지 않았다 —
+    변경 19 + 동일 867 = 886 인데 발행은 903. 17건이 원천에 없었다. 가장 오래된
+    'SRT 임산부 할인' 은 09-03 이후 한 번도 안 보였다. 그 페이지들은 지금도
+    '시행중' 이라고 말한다. 확인일은 정직하게 멈춰 있지만 그걸 보고 알아챌 사람은
+    없다.
+
+    여기서는 **세기만** 한다. 사라진 페이지를 어떻게 보여 줄지(종료로 둘지, 내릴지)는
+    발행 정책이라 사람이 정한다(site_review 가 '확인이 필요한 것' 으로 올린다).
+
+    ⚠️ 수집이 실패했거나 일부만 받았으면 판단하지 않는다. 그날 받은 것이 없으면
+       발행한 903건이 전부 '사라진' 것처럼 보인다. 발행분의 90% 이상을 오늘 봤을
+       때만 센다.
+    """
+    if partial:
+        return None
+    sources = tuple(f"{a.source}-" for a in active_adapters)
+    tracked = {pid for pid in reg.entries if pid.startswith(sources)}
+    if not tracked:
+        return {}
+    seen = tracked & seen_ids
+    if len(seen) < 0.9 * len(tracked):
+        log.warning("오늘 본 발행 제도가 %d/%d 뿐이라 '원천에서 사라짐' 을 판단하지 않습니다.",
+                    len(seen), len(tracked))
+        return None
+    # 원천이 같은 제도를 새 id 로 다시 올렸으면 유사도 검사에 걸려 있을 것이다
+    successor = {item.get("similar_to"): item.get("id", "") for item in result.review_needed}
+    return {pid: successor.get(pid, "") for pid in sorted(tracked - seen_ids)}
 
 
 def known_names_lookup(known: dict[str, str], program_id: str) -> str:

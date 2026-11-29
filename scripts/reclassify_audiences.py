@@ -27,8 +27,20 @@ taxonomy.classify_audiences 를 고쳤을 때 쓴다. 수집 단계는 앞으로
 
 primary_audience 도 audiences 에서 파생되므로 함께 다시 고른다.
 
-    python3 scripts/reclassify_audiences.py --dry-run   # 뭐가 바뀔지만 본다
-    python3 scripts/reclassify_audiences.py             # 고치고 페이지를 다시 찍는다
+    python3 scripts/reclassify_audiences.py --dry-run   # 뭐가 바뀔지만 본다 ← 이것만 쓸 것
+
+⚠️⚠️ 2026-11-29 부터 **실제로 고치는 실행은 하지 말 것.** 이제 손해다.
+
+   대상(audiences)은 프롬프트에 안 들어가는 필드라, 동기화가 대상만 바뀐 제도를
+   '링크·대상만변경' 으로 가려 저장된 해설로 다시 찍는다(토큰 0 · sync.
+   PROSE_NEUTRAL_FIELDS). 규칙이나 덮어쓰기를 고치고 **가만히 두면** 다음 동기화가
+   새 대상을 공짜로 반영한다.
+
+   그런데 이 스크립트로 저장 레코드를 먼저 고쳐 두면, 원장 해시(옛 대상)와 저장
+   레코드(새 대상)가 어긋난 채로 동기화를 맞는다. 그러면 '대상만 바뀌었다' 는
+   판정(반사실 해시가 원장과 같은가)이 깨져 그 제도들이 '변경' 으로 잡히고 LLM 으로
+   새로 써진다 — 공짜였을 일에 재생성 한 번씩을 내는 셈이다. 그래서 실행에는
+   --i-know-it-costs-tokens 를 요구한다. 바뀔 것을 세는 데만 쓸 것.
 """
 from __future__ import annotations
 
@@ -79,7 +91,14 @@ def blob_of(rec) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 바뀔 것만 본다")
+    ap.add_argument("--i-know-it-costs-tokens", action="store_true",
+                    help="그래도 저장 레코드를 고친다(다음 동기화가 재생성한다 — 머리 주석)")
     args = ap.parse_args()
+    if not args.dry_run and not args.i_know_it_costs_tokens:
+        log.error("실제로 고치는 실행은 막아 두었습니다 — 이제 동기화가 대상 변경을 토큰 없이 "
+                  "반영하는데, 여기서 먼저 고치면 오히려 재생성이 듭니다(머리 주석). "
+                  "--dry-run 으로 바뀔 것만 세세요.")
+        return 2
 
     records = registry.load_all_records()
     if not records:

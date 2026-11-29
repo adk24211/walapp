@@ -122,6 +122,15 @@ class Adapter(BaseAdapter):
         self.since = since or os.environ.get("SYNC_SINCE", "")
         # 실제 HTTP 호출 수. 로그에 찍어 두면 다음에 줄일 여지를 눈으로 볼 수 있다.
         self.calls = 0
+        # 목록을 끝까지 못 받았는가(중간 페이지 실패 등). _fetch_all 은 그때도 예외 없이
+        # 받은 만큼 돌려주므로, 동기화가 '원천에서 사라짐' 을 셀 때 이걸 봐야 한다
+        # (sync._missing_from_source). 증분 동기화(since)도 전량이 아니다.
+        self.truncated = False
+
+    @property
+    def partial_list(self) -> bool:
+        """오늘 받은 목록이 원천 전량이 아닌가."""
+        return self.truncated or bool(self.since)
 
     # ── 공개 API ──
     def fetch(self, limit: int | None = None) -> list:
@@ -249,8 +258,11 @@ class Adapter(BaseAdapter):
             log.warning("%s: 최대 페이지(%d)에 도달해 중단했습니다. "
                         "수집이 잘렸을 수 있습니다.", label, MAX_PAGES)
 
-        if target is not None and len(collected) < target:
+        if target is not None and len(collected) < target and not limit:
             log.warning("%s: 대상 %d건 중 %d건만 받았습니다.", label, target, len(collected))
+            self.truncated = True
+        elif target is None and not limit:
+            self.truncated = True   # 대상 건수를 모르면 전량인지도 모른다
         log.info("%s: %d건 수집 (HTTP %d회)", label, len(collected), page)
         return collected
 

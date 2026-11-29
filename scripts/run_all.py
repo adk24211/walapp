@@ -170,6 +170,9 @@ def main() -> int:
 
     registry.save_incomplete(result.incomplete)
     registry.save_review_needed(result.review_needed)
+    # 원천에서 사라진 발행 제도. 판단하지 못한 날(수집 실패 등)에는 파일을 건드리지 않는다.
+    if result.missing is not None:
+        registry.save_source_missing(result.missing, today.isoformat(), reg)
     registry.save_period_report(result.period_stats.to_dict())
     _log_period_stats(result.period_stats)
 
@@ -253,10 +256,11 @@ def main() -> int:
     if result.restatused:
         log.info("상태 변경 %d건 — 저장된 해설로 다시 찍습니다 (LLM 미사용).",
                  len(result.restatused))
-    # 상세 링크만 바뀐 것도 상한을 두지 않는다. 같은 이유다 — LLM 을 쓰지 않고,
-    # 밀려 있는 동안 화면은 옛 링크와 멈춘 확인일을 보여 준다(sync._link_only).
+    # 링크·대상만 바뀐 것도 상한을 두지 않는다. 같은 이유다 — LLM 을 쓰지 않고,
+    # 밀려 있는 동안 화면은 옛 링크·옛 대상과 멈춘 확인일을 보여 준다
+    # (sync._prose_neutral_only).
     if result.relinked:
-        log.info("상세 링크만 바뀐 것 %d건 — 저장된 해설로 다시 찍습니다 (LLM 미사용).",
+        log.info("링크·대상만 바뀐 것 %d건 — 저장된 해설로 다시 찍습니다 (LLM 미사용).",
                  len(result.relinked))
 
     client = _groq_client()

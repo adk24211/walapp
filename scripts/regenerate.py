@@ -91,7 +91,8 @@ RAW_FIELDS = ("target_raw", "benefit_raw", "criteria_raw", "how_to_raw")
 #    상세 링크(official_url)가 들어 있어, 원천이 링크만 옮겨도(10-28 처럼) 해시가
 #    바뀐다. 그러면 프롬프트에 들어가는 글자는 하나도 안 바뀌었는데 쉬던 제도가
 #    한꺼번에 풀려 또 얇게 쓰고 또 되돌린다. 링크는 템플릿이 찍는 값이고 프롬프트에
-#    들어가지 않는다 — 그래서 링크를 가린 해시(prompt_hash)로 본다.
+#    들어가지 않는다 — 그래서 링크를 가린 해시(prompt_hash)로 본다. 대상(audiences)도
+#    프롬프트에 안 들어가므로 함께 가린다(sync.PROSE_NEUTRAL_FIELDS).
 #
 # 영영 빼지 않고 날짜로 두는 이유: 모델 출력은 매번 조금씩 다르다. 오늘
 # 전세보증금반환보증 보증료 지원은 같은 줄에서 +106자로 성공했다. 한 달에 한 번
@@ -121,8 +122,8 @@ def prompt_hash(record) -> str:
     아니라 저장된 레코드로 만든다.
     """
     masked = copy.copy(record)
-    for f in sync.LINK_ONLY_FIELDS:
-        setattr(masked, f, "")
+    for f in sync.PROSE_NEUTRAL_FIELDS:
+        setattr(masked, f, [] if isinstance(getattr(record, f), list) else "")
     return schema.compute_hash(masked)
 
 
