@@ -221,6 +221,8 @@ h1{font-family:var(--f-serif);font-weight:800;font-size:var(--fs-h1);line-height
 
 /* ── 아래 본문 + 곁단 ────────────────── */
 .lower{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:64px;margin-top:72px;align-items:start}
+/* 결과 아래 복사·인쇄 버튼과 첫 광고 사이를 150px 이상 띄운다(실수 클릭 방지) */
+.lower .main-col > .ad:first-child{margin-top:96px}
 .lower.single{grid-template-columns:minmax(0,820px)}
 .sec{margin-top:60px}
 .sec:first-child{margin-top:0}

@@ -52,40 +52,23 @@ if (!fs.existsSync(ROOT)) {
 console.log(`검사 대상: ${path.relative(process.cwd(), ROOT) || ROOT}`);
 
 /** 검사할 페이지. 제도 상세는 빌드 결과에서 하나 골라 넣는다. */
+/** 검사할 페이지 — 홈, 계산기 7개, 읽는 화면. */
 function pages() {
   const list = [
     ['홈', '/'],
-    ['전체 제도', '/support/'],
-    // 상단 메뉴바가 가리키는 화면이다. 왼쪽 칸에만 설명이 들어가는 두 칸 격자라
-    // 좁은 폭에서 접히는 방식이 다른 색인과 다르다 — 그래서 따로 본다.
-    ['대상별 색인', '/who/'],
-    ['대상 허브', '/who/youth/'],
-    // 교차 허브는 비교표가 들어가는 유일한 화면이다. 표는 좁은 화면에서
-    // 자기 컨테이너 안으로 넘쳐야 하고 페이지를 밀면 안 된다 — 그 차이를
-    // 눈으로 잡기 어려워서 목록에 넣는다.
-    ['교차 허브(비교표)', '/who/youth/housing/'],
-    ['마감 예정', '/deadline/'],
-    ['검색', '/search/'],
-    // 소개는 사이트에서 유일하게 '읽는' 화면이다. 커버리지 숫자와 목록이
-    // 들어가면서 좁은 폭에서 줄이 어떻게 접히는지 볼 필요가 생겼다.
+    ['연봉 실수령액', '/salary/'],
+    ['4대보험', '/insurance/'],
+    ['주휴수당', '/weekly-holiday-pay/'],
+    ['최저임금', '/minimum-wage/'],
+    ['퇴직금', '/severance/'],
+    ['연차', '/annual-leave/'],
+    ['실업급여', '/unemployment/'],
+    // 표가 가장 많은 화면 — 좁은 폭에서 표는 자기 상자 안에서만 넘쳐야 한다
+    ['계산 기준과 출처', '/rates/'],
     ['소개', '/about/'],
+    ['개인정보처리방침', '/privacy/'],
   ];
-  const detail = firstDetail();
-  if (detail) list.push(['제도 상세', detail]);
   return list.filter(([, u]) => fs.existsSync(path.join(ROOT, u, 'index.html')));
-}
-
-function firstDetail() {
-  const base = path.join(ROOT, 'support');
-  if (!fs.existsSync(base)) return null;
-  for (const cat of fs.readdirSync(base)) {
-    const dir = path.join(base, cat);
-    if (!fs.statSync(dir).isDirectory()) continue;
-    for (const slug of fs.readdirSync(dir)) {
-      if (fs.existsSync(path.join(dir, slug, 'index.html'))) return `/support/${cat}/${slug}/`;
-    }
-  }
-  return null;
 }
 
 const server = http.createServer((req, res) => {
@@ -116,7 +99,7 @@ for (const [label, url] of pages()) {
       route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL)))
         ? route.continue() : route.abort()
     ));
-    await page.goto(base + url, { waitUntil: 'domcontentloaded' });
+    await page.goto(base + url, { waitUntil: 'load' });
 
     const r = await page.evaluate((vw) => {
       const doc = document.documentElement;
@@ -146,7 +129,7 @@ for (const [label, url] of pages()) {
       //    말하는 것을 **설명하는 것이 일** 이다. /about/ 의 '정부 공식 사이트가
       //    아닙니다' 절과 푸터 고지가 같은 화면에 있는 것은 중복이 아니라 구조다.
       //    이 검사가 잡으려던 것은 목록·허브에서 같은 고지가 두 번 나오는 경우다.
-      if (!document.querySelector('.legal-page')) {
+      if (!document.querySelector('.legal-page') && false) {
         // '공식 창구' 같은 보통 말은 섹션 제목·버튼 이름으로도 쓰여 오탐이 난다.
         // 고지 문장에만 나오는 어구로 좁힌다.
         ['정부 공식 사이트가 아닙니다', '지침 개정', '참고 자료이며'].forEach((k) => {

@@ -177,7 +177,10 @@ test('실업급여 — 하한·상한·소정급여일수', () => {
 });
 
 test('입력 오류는 사람이 읽을 수 있는 말로 막는다', () => {
+  assert.equal(E.josa('나이', '은', '는'), '나이는');
+  assert.equal(E.josa('연봉', '을', '를'), '연봉을');
+  assert.equal(E.josa('시급', '이', '가'), '시급이');
   assert.throws(() => E.netPay({ annual: -1, ym: '2026-11' }, R, tables), E.InputError);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 2, children: 2, ym: '2026-11' }, R, tables), /자녀/);
-  assert.throws(() => E.severance({ startDate: '2026-02-30', lastWorkDate: '2026-12-01', monthlyWage: 1 }), /없는 날짜/);
+  assert.throws(() => E.severance({ startDate: '2026-02-30', lastWorkDate: '2026-12-01', monthlyWage: 1 }), /없는 날짜예요/);
 });

@@ -17,13 +17,20 @@ export class InputError extends Error {
   constructor(message, field) { super(message); this.name = 'InputError'; this.field = field; }
 }
 
+/** 받침에 맞는 조사: josa('나이', '은', '는') → '나이는' */
+export function josa(word, withJong, withoutJong) {
+  const c = String(word).trim().slice(-1).charCodeAt(0);
+  const hasJong = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 !== 0 : /[0-9]$/.test(word) ? /[013678]$/.test(word) : false;
+  return word + (hasJong ? withJong : withoutJong);
+}
+
 function needWon(v, name, field, { max = 10_000_000_000 } = {}) {
-  if (!Number.isFinite(v) || !Number.isInteger(v) || v < 0) throw new InputError(`${name}을(를) 0 이상의 숫자로 넣어 주세요.`, field);
-  if (v > max) throw new InputError(`${name}이(가) 너무 큽니다.`, field);
+  if (!Number.isFinite(v) || !Number.isInteger(v) || v < 0) throw new InputError(`${josa(name, '을', '를')} 0 이상의 숫자로 넣어 주세요.`, field);
+  if (v > max) throw new InputError(`${josa(name, '이', '가')} 너무 커요.`, field);
   return v;
 }
 function needInt(v, name, field, lo, hi) {
-  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${name}은(는) ${lo}~${hi} 사이로 넣어 주세요.`, field);
+  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${josa(name, '은', '는')} ${lo}~${hi} 사이로 넣어 주세요.`, field);
   return v;
 }
 
@@ -31,10 +38,10 @@ function needInt(v, name, field, lo, hi) {
 const DAY = 86_400_000;
 export function parseDate(s, name = '날짜', field) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
-  if (!m) throw new InputError(`${name}을(를) 2026-01-31 처럼 넣어 주세요.`, field);
+  if (!m) throw new InputError(`${josa(name, '을', '를')} 2026-01-31처럼 넣어 주세요.`, field);
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   const d = new Date(t);
-  if (d.getUTCMonth() !== +m[2] - 1) throw new InputError(`${name}이(가) 없는 날짜입니다.`, field);
+  if (d.getUTCMonth() !== +m[2] - 1) throw new InputError(`${name}: 없는 날짜예요.`, field);
   return t;
 }
 export const fmtDate = (t) => new Date(t).toISOString().slice(0, 10);
@@ -62,7 +69,7 @@ export function pick(periods, ym) {
 }
 function need(periods, ym, what) {
   const p = pick(periods, ym);
-  if (!p) throw new InputError(`${ym} 의 ${what} 자료가 없습니다(${periods[0]?.from} 부터 계산할 수 있어요).`);
+  if (!p) throw new InputError(`${ym}의 ${what} 자료가 없어요(${periods[0]?.from}부터 계산할 수 있어요).`);
   return p;
 }
 export function minimumWage(R, year) {
@@ -302,7 +309,7 @@ export function insuredIndex(years) {
   return 4;
 }
 export function unemployment({ leaveDate, age, disabled = false, insuredYears, monthlyWage, wages3m = null, dailyHours = 8 }, R) {
-  const leave = parseDate(leaveDate, '퇴사일(이직일)', 'leaveDate');
+  const leave = parseDate(leaveDate, '퇴사일', 'leaveDate');
   needInt(age, '나이', 'age', 15, 100);
   if (!Number.isFinite(insuredYears) || insuredYears < 0 || insuredYears > 60) throw new InputError('고용보험 가입 기간을 0~60년 사이로 넣어 주세요.', 'insuredYears');
   if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) throw new InputError('1일 소정근로시간을 넣어 주세요.', 'dailyHours');
