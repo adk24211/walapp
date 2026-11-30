@@ -18,6 +18,8 @@
 import * as E from '../../assets/js/calc/engine.mjs';
 
 export const STATUS = { applied: '적용', decided: '확정', pending: '추진 중', unknown: '미발표' };
+// 이 페이지를 처음 낸 날 — changes.md 의 첫 changelog 줄과 같아야 한다(테스트가 본다). 변경 이력은 이날 뒤의 일만 적는다.
+export const PAGE_SINCE = '2026-11-30';
 const GROUP_ORDER = [STATUS.applied, STATUS.decided, STATUS.pending, STATUS.unknown];
 
 export const SAMPLE_ANNUALS = [30_000_000, 40_000_000, 50_000_000, 70_000_000, 100_000_000];
@@ -155,13 +157,18 @@ function milestoneRows(R, Y, today) {
       if (y === null) return m.status !== '확정';
       return y < Y && m.status !== '확정';     // 날짜가 지났는데 아직 확정되지 않은 것은 남긴다
     })
-    .map((m) => finish({
-      key: m.key, name: m.title, kind: 'milestone', calc: m.calc || null, backed: true,
-      effective: m.date ? (m.date.length === 7 ? `${m.date}-01` : m.date) : null, date: m.date,
-      status: status[m.status], what: m.what, on: m.on || null,
-      decided_on: m.status === '확정' ? m.on || null : null,
-      ...sources(m),
-    }, today))
+    .map((m) => {
+      const effective = m.date ? (m.date.length === 7 ? `${m.date}-01` : m.date) : null;
+      return finish({
+        key: m.key, name: m.title, kind: 'milestone', calc: m.calc || null, backed: true,
+        effective, date: m.date,
+        status: status[m.status], what: m.what, on: m.on || null,
+        decided_on: m.status === '확정' ? m.on || null : null,
+        // 목표일이 지났는데 아직 확정되지 않았다 — 화면에서 '시행' 이라고 말하지 않는다
+        overdue: m.status !== '확정' && Boolean(effective) && effective <= today,
+        ...sources(m),
+      }, today);
+    })
     .sort((a, b) => (a.effective || '9999').localeCompare(b.effective || '9999'));
 }
 
@@ -333,19 +340,66 @@ function calendar(R, today) {
   return out.sort((a, b) => a.month - b.month);
 }
 
-/** 건강보험료 상한(근로자 몫) — 보수월액 상한을 엔진에 넣은 값 */
+/** 건강보험료 상한(근로자 몫) — 보수월액 상한을 엔진에 넣은 값.
+ *  provisional 이면 그 기간의 상·하한이 아직 발표 전이라 직전 값을 이어 쓰는 중이고,
+ *  announced_from 은 지금 쓰는 상·하한이 실제로 고시된 기간의 시작 달이다. */
 function healthCap(R, ym) {
   const h = E.pick(R.health, ym);
+  const bandPending = (p) => (p.pending || []).some((x) => x.fields.includes('base_ceiling') || x.fields.includes('base_floor'));
+  const announced = R.health.filter((p) => p.from <= ym && !bandPending(p)).sort((a, b) => a.from.localeCompare(b.from)).pop() || h;
   const i = E.insurance({ monthlyPay: h.base_ceiling, ym }, R);
-  return { ym, base_ceiling: h.base_ceiling, base_floor: h.base_floor, employee: i.health.employee, ltc: i.ltc.employee, provisional: Boolean(h.provisional) };
+  return { ym, from: h.from, announced_from: announced.from, base_ceiling: h.base_ceiling, base_floor: h.base_floor,
+    employee: i.health.employee, ltc: i.ltc.employee, provisional: bandPending(h) };
+}
+
+/** 빌드한 날에 보여 주는 해: 1~6월이면 올해, 7~12월이면 내년 */
+const boardYear = (day) => (+day.slice(5, 7) >= 7 ? +day.slice(0, 4) + 1 : +day.slice(0, 4));
+const titleFor = (Y, mode) => (mode === 'applied' ? `${Y}년 1월에 바뀐 월급·4대보험` : `${Y}년 1월부터 바뀌는 월급·4대보험`);
+
+/** 변경 이력 — 날짜가 지나 글이 넘어간 날(1월 1일·7월 1일)과, 공개 뒤에 값이 새로 정해진 날.
+ *  지난 줄은 그대로 두고, 다음에 넘어가는 날 하나만 '예정'(planned)으로 낸다. 손으로 적지 않아도 되게.
+ *  값이 정해진 줄의 날짜는 정한 기관의 날(decided_on)이다. 그 뒤 루틴이 자료에 넣은 날과 며칠 다를 수 있다. */
+function changeLog(R, today, since = PAGE_SINCE) {
+  const out = [];
+  const flips = [];
+  for (let y = +since.slice(0, 4); y <= +today.slice(0, 4) + 1; y++) {
+    // 제목 전체(…월급·4대보험)를 따옴표로 넣으면 좁은 화면에서 가운뎃점 앞에서 줄이 꺾여서, 무엇이 바뀌는지만 쓴다
+    flips.push({ date: `${y}-01-01`, text: `${y}년 1월 1일에 적용되는 값을 '이미 적용된 것'으로 옮기고, 제목을 바뀐 것을 말하는 쪽으로 바꿈` });
+    flips.push({ date: `${y}-07-01`, text: `${y + 1}년 표로 넘어가 제목을 ${y + 1}년 1월부터 바뀌는 것으로 바꾸고, 값마다 상태를 새로 매김` });
+  }
+  for (const f of flips) if (f.date > since && f.date <= today) out.push(f);
+  const upcoming = flips.find((f) => f.date > today);
+  if (upcoming) out.push({ ...upcoming, planned: true });
+
+  // 그동안 보여 준 표(공개한 해부터 오늘의 해까지, 1~6월에는 다음 해의 '이미 정해진 것' 까지)
+  const lastY = boardYear(today) + (today >= `${boardYear(today)}-01-01` ? 1 : 0);
+  const byDate = new Map();
+  const seen = new Set();
+  for (let Y = boardYear(since); Y <= lastY; Y++) {
+    for (const r of boardFor(R, Y, today)) {
+      const d = r.decided_on;
+      if (!d || d <= since || d > today) continue;
+      const id = `${r.key}|${d}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const name = r.kind === 'milestone' ? r.name : `${Y}년 ${r.name}`;
+      if (!byDate.has(d)) byDate.set(d, { names: [], by: [] });
+      const e = byDate.get(d);
+      e.names.push(name);
+      if (r.decided_by && !e.by.includes(r.decided_by)) e.by.push(r.decided_by);
+    }
+  }
+  for (const [date, e] of byDate) {
+    out.push({ date, text: `${e.names.join(', ')}: 값이 정해져 '확정된 것'으로 옮김${e.by.length ? `(${e.by.join(', ')})` : ''}` });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function buildChanges({ R, tables, today }) {
   const ym = E.ymOf(today);
-  const thisYear = +ym.slice(0, 4), month = +ym.slice(5, 7);
-  const Y = month >= 7 ? thisYear + 1 : thisYear;
+  const Y = boardYear(today);
   const mode = today >= `${Y}-01-01` ? 'applied' : 'upcoming';
-  const title = mode === 'applied' ? `${Y}년 1월에 바뀐 월급·4대보험` : `${Y}년 1월부터 바뀌는 월급·4대보험`;
+  const title = titleFor(Y, mode);
   const items = boardFor(R, Y, today);
   const salary = salaryCompare(R, tables, Y);
   salary.undecided = items.filter((i) => SALARY_KEYS.includes(i.key) && i.status !== STATUS.decided && i.status !== STATUS.applied).map((i) => i.name);
@@ -368,5 +422,7 @@ export function buildChanges({ R, tables, today }) {
     unemployment: unemploymentCompare(R, Y),
     calendar: calendar(R, today),
     health_cap: { now: healthCap(R, ym), after: healthCap(R, `${Y}-01`) },
+    // changes.md 의 front matter changelog 에 덧붙는다(_plugins/from_data.rb 의 '+'). sitemap lastmod 도 이 날짜를 센다
+    log: changeLog(R, today),
   };
 }

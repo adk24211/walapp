@@ -167,7 +167,7 @@
           "proposed": {
             "employee_ppm": 10000
           },
-          "what": "실업급여 보험료율을 근로자와 회사 합쳐 1.8%에서 2.0%로 올리는 안"
+          "what": "실업급여 보험료율을 근로자와 회사 모두 올리는 안"
         }
       ]
     }
@@ -320,11 +320,26 @@
       "key": "employment_coverage",
       "title": "고용보험 가입 기준이 근로시간에서 월 보수로",
       "date": "2027-01",
+      "status": "확정",
+      "on": "2026-03-17",
+      "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 되는 금액은 시행령으로 정해요.",
+      "basis": "고용보험법(2026.3.17 개정)",
+      "url": "https://www.law.go.kr/법령/고용보험법",
+      "checked": [
+        "https://www.newsis.com/view/NISX20260710_0003703799",
+        "https://www.daeryunlaw.com/newsletter/news/191"
+      ],
+      "calc": "/insurance/"
+    },
+    {
+      "key": "employment_coverage_amount",
+      "title": "고용보험 가입 기준 금액",
+      "date": "2027-01",
       "status": "추진 중",
       "on": "2026-07-10",
-      "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 될 '월 보수 80만 원'은 시행령 개정안을 입법예고(2026.7.10)한 단계라 아직 확정이 아니에요.",
-      "basis": "고용보험법(2026.3.17 개정), 고용보험법 시행령 개정안 입법예고(2026.7.10)",
-      "url": "https://www.law.go.kr/법령/고용보험법",
+      "what": "시행령 개정안이 기준을 '월 보수 80만 원'으로 정하는 안을 입법예고(2026.7.10)했어요. 시행령이 확정되기 전이라 아직 정해진 금액이 아니에요.",
+      "basis": "고용보험법 시행령 개정안 입법예고(2026.7.10)",
+      "url": "https://www.law.go.kr/법령/고용보험법시행령",
       "checked": [
         "https://www.newsis.com/view/NISX20260710_0003703799",
         "https://www.daeryunlaw.com/newsletter/news/191"
@@ -356,9 +371,9 @@
       "basis": "근로기준법 제60조(2026.6.9 개정, 법률 제21784호)",
       "url": "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
       "checked": [
-        "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
         "https://magazine.hankyung.com/business/article/202606023425b"
       ],
+      "needs_check": "law.go.kr 원문을 이 작업 환경에서 직접 열지 못했어요(검색 색인의 '[시행 2027. 6. 10.] [법률 제21784호, 2026. 6. 9., 일부개정]'과는 같아요). 법령 원문으로 시행일과 법률 번호를 확인하면 이 줄을 지우고, 확인한 원문 주소를 checked 에 남겨요.",
       "calc": "/annual-leave/"
     }
   ],

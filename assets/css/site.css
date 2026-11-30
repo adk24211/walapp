@@ -426,6 +426,8 @@ b,strong{font-weight:700}
 .prose .change-list .ch-val .new{font-size:23px}
 .prose h3 small{margin-left:6px;font-family:var(--f-text);font-size:15px;color:var(--muted)}
 .grp-lead{font-size:15.5px;color:var(--muted)}
+.ch-note cite{display:block;margin-top:2px;font-style:normal;font-size:13.5px;color:var(--muted)}
+.ch-note cite .src{font-size:14px}
 .prose p.grp-lead{margin:2px 0 0}
 .prose .chg-hand{margin:0 0 10px;font-size:23px}
 .prose .rates.cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}

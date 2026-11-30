@@ -31,4 +31,9 @@ console.log(`요율 자료 확인 — 오늘 ${today}, 자료 끝 ${R.supported_
   const names = (s) => C.items.filter((i) => i.status === s).map((i) => i.name);
   const open = [[STATUS.pending, names(STATUS.pending)], [STATUS.unknown, names(STATUS.unknown)]].filter(([, n]) => n.length);
   if (open.length) console.log(`::notice::${C.title}: ${open.map(([s, n]) => `${s} ${n.join(', ')}`).join(' / ')}`);
+  // 목표일이 지났는데 아직 확정이 아닌 일정 — 화면은 '목표였지만 아직' 이라고 말하지만, 실제로 정해졌는지 바로 확인할 것
+  const overdue = C.items.filter((i) => i.overdue).map((i) => `${i.name}(${i.date})`);
+  if (overdue.length) console.log(`::warning::목표일이 지났는데 아직 '추진 중' 인 일정: ${overdue.join(', ')}. 시행령·고시가 나왔는지 확인해 rates.json milestones 를 고쳐 주세요.`);
+  // 공식 원문으로 아직 확인하지 못한 일정(needs_check) — 원문을 열 수 있는 곳에서 확인하고 지운다
+  for (const m of R.milestones || []) if (m.needs_check) console.log(`::notice::${m.title}: ${m.needs_check}`);
 }

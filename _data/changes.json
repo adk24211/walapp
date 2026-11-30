@@ -127,7 +127,7 @@
    "pending_what": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)",
    "proposed_on": "2026-09-01",
    "proposed_by": "고용보험위원회 개편안",
-   "proposed_what": "실업급여 보험료율을 근로자와 회사 합쳐 1.8%에서 2.0%로 올리는 안",
+   "proposed_what": "실업급여 보험료율을 근로자와 회사 모두 올리는 안",
    "proposed": 10000
   },
   {
@@ -227,12 +227,33 @@
    "backed": true,
    "effective": "2027-01-01",
    "date": "2027-01",
+   "status": "확정",
+   "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 되는 금액은 시행령으로 정해요.",
+   "on": "2026-03-17",
+   "decided_on": "2026-03-17",
+   "overdue": false,
+   "basis": "고용보험법(2026.3.17 개정)",
+   "url": "https://www.law.go.kr/법령/고용보험법",
+   "checked": [
+    "https://www.newsis.com/view/NISX20260710_0003703799",
+    "https://www.daeryunlaw.com/newsletter/news/191"
+   ]
+  },
+  {
+   "key": "employment_coverage_amount",
+   "name": "고용보험 가입 기준 금액",
+   "kind": "milestone",
+   "calc": "/insurance/",
+   "backed": true,
+   "effective": "2027-01-01",
+   "date": "2027-01",
    "status": "추진 중",
-   "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 될 '월 보수 80만 원'은 시행령 개정안을 입법예고(2026.7.10)한 단계라 아직 확정이 아니에요.",
+   "what": "시행령 개정안이 기준을 '월 보수 80만 원'으로 정하는 안을 입법예고(2026.7.10)했어요. 시행령이 확정되기 전이라 아직 정해진 금액이 아니에요.",
    "on": "2026-07-10",
    "decided_on": null,
-   "basis": "고용보험법(2026.3.17 개정), 고용보험법 시행령 개정안 입법예고(2026.7.10)",
-   "url": "https://www.law.go.kr/법령/고용보험법",
+   "overdue": false,
+   "basis": "고용보험법 시행령 개정안 입법예고(2026.7.10)",
+   "url": "https://www.law.go.kr/법령/고용보험법시행령",
    "checked": [
     "https://www.newsis.com/view/NISX20260710_0003703799",
     "https://www.daeryunlaw.com/newsletter/news/191"
@@ -250,10 +271,10 @@
    "what": "근로기준법이 바뀌어(2026.6.9 공포) 시행일부터 법령이 정한 범위에서 연차를 시간 단위로 나눠 쓸 수 있어요. 한 번에 쓰는 단위와 1년 한도는 시행령으로 정하는데, 시행령은 아직 입법예고 단계예요.",
    "on": "2026-06-09",
    "decided_on": "2026-06-09",
+   "overdue": false,
    "basis": "근로기준법 제60조(2026.6.9 개정, 법률 제21784호)",
    "url": "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
    "checked": [
-    "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
     "https://magazine.hankyung.com/business/article/202606023425b"
    ]
   },
@@ -269,6 +290,7 @@
    "what": "보건복지부가 직장가입자 보수월액보험료 상한을 '2년 전 평균 보험료의 30배'에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 보건복지부는 확정된 내용이 없다고 했고, 시행 시기도 정해지지 않았어요.",
    "on": "2026-07-23",
    "decided_on": null,
+   "overdue": false,
    "basis": "보건복지부 건강보험료 부과체계 개편안(2026.7.23 건강보험정책심의위원회 소위원회 보고)",
    "url": "https://www.mohw.go.kr",
    "checked": [
@@ -392,6 +414,26 @@
      "decided_by": "최저임금위원회 의결"
     },
     {
+     "key": "employment_coverage",
+     "name": "고용보험 가입 기준이 근로시간에서 월 보수로",
+     "kind": "milestone",
+     "calc": "/insurance/",
+     "backed": true,
+     "effective": "2027-01-01",
+     "date": "2027-01",
+     "status": "확정",
+     "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 되는 금액은 시행령으로 정해요.",
+     "on": "2026-03-17",
+     "decided_on": "2026-03-17",
+     "overdue": false,
+     "basis": "고용보험법(2026.3.17 개정)",
+     "url": "https://www.law.go.kr/법령/고용보험법",
+     "checked": [
+      "https://www.newsis.com/view/NISX20260710_0003703799",
+      "https://www.daeryunlaw.com/newsletter/news/191"
+     ]
+    },
+    {
      "key": "hourly_leave",
      "name": "연차를 시간 단위로 나눠 쓰기",
      "kind": "milestone",
@@ -403,10 +445,10 @@
      "what": "근로기준법이 바뀌어(2026.6.9 공포) 시행일부터 법령이 정한 범위에서 연차를 시간 단위로 나눠 쓸 수 있어요. 한 번에 쓰는 단위와 1년 한도는 시행령으로 정하는데, 시행령은 아직 입법예고 단계예요.",
      "on": "2026-06-09",
      "decided_on": "2026-06-09",
+     "overdue": false,
      "basis": "근로기준법 제60조(2026.6.9 개정, 법률 제21784호)",
      "url": "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
      "checked": [
-      "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771",
       "https://magazine.hankyung.com/business/article/202606023425b"
      ]
     }
@@ -434,7 +476,7 @@
      "pending_what": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)",
      "proposed_on": "2026-09-01",
      "proposed_by": "고용보험위원회 개편안",
-     "proposed_what": "실업급여 보험료율을 근로자와 회사 합쳐 1.8%에서 2.0%로 올리는 안",
+     "proposed_what": "실업급여 보험료율을 근로자와 회사 모두 올리는 안",
      "proposed": 10000
     },
     {
@@ -465,19 +507,20 @@
      "max_hours": 8
     },
     {
-     "key": "employment_coverage",
-     "name": "고용보험 가입 기준이 근로시간에서 월 보수로",
+     "key": "employment_coverage_amount",
+     "name": "고용보험 가입 기준 금액",
      "kind": "milestone",
      "calc": "/insurance/",
      "backed": true,
      "effective": "2027-01-01",
      "date": "2027-01",
      "status": "추진 중",
-     "what": "고용보험법이 바뀌어(2026.3.17 공포) 가입 대상을 근로시간 대신 보수로 정해요. 기준이 될 '월 보수 80만 원'은 시행령 개정안을 입법예고(2026.7.10)한 단계라 아직 확정이 아니에요.",
+     "what": "시행령 개정안이 기준을 '월 보수 80만 원'으로 정하는 안을 입법예고(2026.7.10)했어요. 시행령이 확정되기 전이라 아직 정해진 금액이 아니에요.",
      "on": "2026-07-10",
      "decided_on": null,
-     "basis": "고용보험법(2026.3.17 개정), 고용보험법 시행령 개정안 입법예고(2026.7.10)",
-     "url": "https://www.law.go.kr/법령/고용보험법",
+     "overdue": false,
+     "basis": "고용보험법 시행령 개정안 입법예고(2026.7.10)",
+     "url": "https://www.law.go.kr/법령/고용보험법시행령",
      "checked": [
       "https://www.newsis.com/view/NISX20260710_0003703799",
       "https://www.daeryunlaw.com/newsletter/news/191"
@@ -495,6 +538,7 @@
      "what": "보건복지부가 직장가입자 보수월액보험료 상한을 '2년 전 평균 보험료의 30배'에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 보건복지부는 확정된 내용이 없다고 했고, 시행 시기도 정해지지 않았어요.",
      "on": "2026-07-23",
      "decided_on": null,
+     "overdue": false,
      "basis": "보건복지부 건강보험료 부과체계 개편안(2026.7.23 건강보험정책심의위원회 소위원회 보고)",
      "url": "https://www.mohw.go.kr",
      "checked": [
@@ -557,7 +601,7 @@
  ],
  "counts": {
   "적용": 0,
-  "확정": 6,
+  "확정": 7,
   "추진 중": 4,
   "미발표": 2
  },
@@ -992,6 +1036,8 @@
  "health_cap": {
   "now": {
    "ym": "2026-11",
+   "from": "2026-01",
+   "announced_from": "2026-01",
    "base_ceiling": 127725730,
    "base_floor": 280528,
    "employee": 4591730,
@@ -1000,11 +1046,20 @@
   },
   "after": {
    "ym": "2027-01",
+   "from": "2027-01",
+   "announced_from": "2026-01",
    "base_ceiling": 127725730,
    "base_floor": 280528,
    "employee": 4591730,
    "ltc": 638240,
    "provisional": true
   }
- }
+ },
+ "log": [
+  {
+   "date": "2027-01-01",
+   "text": "2027년 1월 1일에 적용되는 값을 '이미 적용된 것'으로 옮기고, 제목을 바뀐 것을 말하는 쪽으로 바꿈",
+   "planned": true
+  }
+ ]
 }

@@ -66,7 +66,13 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
   <section class="changes" aria-labelledby="h-chg">
     <div class="changes-intro">
       <h2 id="h-chg">{{ ex.year | plus: 1 }}년 1월에 바뀌는 것</h2>
-      <p>1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. 무엇이 확정됐고 무엇이 아직 추진 중인지, 연봉별로 매달 얼마나 달라지는지는 <a href="{{ '/changes/' | relative_url }}">{{ site.data.changes.title }}</a>에 정리했어요. 값마다의 근거는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
+      {%- comment -%}
+        /changes/ 는 7~12월에는 이 상자와 같은 해(내년 1월)를, 1~6월에는 올해 1월에 바뀐 것을 다룬다.
+        같은 해일 때만 '연봉별로 매달 얼마나' 를 말한다. 해가 다르면 그 페이지에 이 상자의 내용이 없다.
+      {%- endcomment %}
+      {%- assign chg = site.data.changes %}
+      {%- assign box_year = ex.year | plus: 1 %}
+      <p>1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. {% if chg.year == box_year %}값마다 확정됐는지 아직 추진 중인지{% if chg.salary.lines.size > 0 %}, 연봉별로 매달 얼마나 달라지는지{% endif %}는{% else %}올해 1월에 바뀐 것과 아직 정해지지 않은 것은{% endif %} <a href="{{ '/changes/' | relative_url }}">{{ chg.title }}</a>에 정리했어요. 값마다의 근거는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
     </div>
     <ul class="change-list">
       {%- for c in nc %}

@@ -58,7 +58,9 @@ limits:
 {%- endif %}
 
 {% assign cu = site.data.changes.unemployment -%}
+{%- if cu.min_wage_decided %}
 그만두는 날이 {{ cu.before_day | kdate }}인지 {{ cu.after_day | kdate }}인지에 따라 하한이 얼마나 달라지는지는 [{{ site.data.changes.title }}]({{ '/changes/#unemployment' | relative_url }})에 계산해 두었어요.
+{% endif %}
 
 {% include ad.html slot="in_article" %}
 
