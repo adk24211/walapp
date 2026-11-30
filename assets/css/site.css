@@ -156,7 +156,13 @@ b,strong{font-weight:700}
 .seg span small{font-family:var(--f-text);font-size:14.5px;opacity:.9}
 .seg label:hover span{background:var(--panel)}
 .seg input:checked + span{background:var(--ink);color:var(--sheet)}
-.seg input:focus-visible + span{outline:3px solid var(--focus);outline-offset:-6px;border-radius:10px}
+/* 키보드 초점은 묶음 바깥에 그린다 — 안쪽에 그리면 고른 칸의 진한 채움(--ink) 위라 밤에 1.4:1 로 거의 안 보였다.
+   라디오 묶음은 화살표로 옮기면 초점과 선택이 함께 움직이므로 묶음 테두리만으로 어디인지 안다. */
+.seg:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+@supports not selector(:has(*)){
+  .seg input:focus-visible + span{outline:3px solid var(--focus);outline-offset:-6px;border-radius:10px}
+  .seg input:checked:focus-visible + span{outline-color:var(--sheet)}
+}
 
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .pair > div{display:flex;flex-direction:column;gap:6px;min-width:0}
