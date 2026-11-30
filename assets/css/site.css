@@ -110,7 +110,7 @@ b,strong{font-weight:700}
 .page-intro h1{font-size:42px}
 .lede{font-size:19px;margin-top:10px;color:var(--text)}
 .basis-line{margin-top:12px;font-size:15px;color:var(--muted)}
-.basis-line a,.prose a,.notes a,.limits a,.byline-inline a,.changes-intro a,.principle-text a,.notice-box a,.table-cap a{color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.basis-line a,.prose a,.notes a,.limits a,.byline-inline a,.changes-intro a,.principle-text a,.notice-box a,.table-cap a,.quick-alt a{color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
 .basis-line a{white-space:nowrap}
 .kicker{font-family:var(--f-head);font-size:16px;color:var(--muted);margin-bottom:6px}
 
@@ -133,6 +133,9 @@ b,strong{font-weight:700}
    통째로 nowrap 하면 큰 금액(…, 월 8억 3,333만 3,333원)이 320px 에서 화면을 넘는다 — 덩어리마다만 묶는다(app.mjs). */
 .hint b{font-family:var(--f-head);font-weight:400;color:var(--ink);margin-right:4px}
 .hint b:empty{display:none}
+/* 방식마다 바뀌는 안내('이만큼 받으려면 …')는 만 원 표시 아래 제 줄에 — 둘이 한 문장처럼 붙어 읽히지 않게 */
+.hint [data-hint-for]{display:block}
+.hint [data-hint-for]:empty{display:none}
 .field-err{margin-top:8px;color:var(--warn);font-size:15px;line-height:1.5}
 .form-err{margin:0 0 16px;padding:10px 14px;border:2px solid var(--warn);border-radius:var(--r-box);color:var(--warn);font-size:15px;background:var(--field)}
 .form-err:empty{display:none}
@@ -178,7 +181,9 @@ b,strong{font-weight:700}
 .stepper:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .unit{margin-left:8px;font-family:var(--f-head);font-size:17px;color:var(--muted)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:16px}
-.check input{width:22px;height:22px;accent-color:var(--ink)}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--ink)}
+.check small{font-size:14.5px;color:var(--muted);white-space:nowrap}
+.check[hidden]{display:none}
 
 .more{margin:0 0 20px;border-top:1.5px dashed var(--sage-line);border-bottom:1.5px dashed var(--sage-line)}
 .more > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:12px 0;cursor:pointer;list-style:none;font-family:var(--f-head);font-size:17px;color:var(--ink)}
@@ -415,6 +420,8 @@ b,strong{font-weight:700}
 .quick{margin-top:26px;max-width:640px}
 .quick-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .quick .go{width:auto;min-height:56px;margin:0;padding:0 26px;font-size:19px}
+.quick-alt{margin-top:6px;font-size:15.5px;color:var(--muted)}
+.quick-alt a{display:inline-flex;align-items:center;min-height:44px}
 
 .calcs{margin-top:96px}
 .calcs-head{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
@@ -622,6 +629,8 @@ b,strong{font-weight:700}
 /* 아주 좁은 폰: 44px 버튼 스테퍼 둘이 나란히 들어가지 않는다(입력칸이 몇 px 만 남는다) — 한 줄에 하나씩 */
 @media (max-width: 380px){
   .pair{grid-template-columns:minmax(0,1fr)}
+  /* 세 칸짜리 선택(연봉·월급·실수령액)이 320px 에서 '실수령 / 액' 으로 갈라지지 않게 */
+  .seg span{padding:6px 3px;font-size:16px}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */

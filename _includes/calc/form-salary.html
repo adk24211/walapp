@@ -1,18 +1,24 @@
 {%- assign d = include.v.defaults -%}
 <form class="calc-form" id="calc-form" method="dialog" novalidate>
   {% include calc/form-head.html %}
+  {%- comment -%}
+    넣을 금액: 연봉·월급이면 실수령액을, 실수령액이면 그만큼 받는 데 필요한 연봉을 찾는다(views.mjs 의 salaryFromNet).
+    아래 라벨·안내 글은 app.mjs 가 고른 칸에 맞춰 바꾼다(BASIS_TEXT). 처음 그림은 연봉 기준.
+  {%- endcomment %}
   <div class="frow">
-    <span class="flabel" id="l-basis">급여 기준</span>
+    <span class="flabel" id="l-basis">넣을 금액</span>
     <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-basis">
       <label><input type="radio" name="basis" value="year"{% if d.basis == "year" %} checked{% endif %}><span>연봉</span></label>
       <label><input type="radio" name="basis" value="month"{% if d.basis == "month" %} checked{% endif %}><span>월급</span></label>
+      <label><input type="radio" name="basis" value="net"{% if d.basis == "net" %} checked{% endif %}><span>실수령액</span></label>
     </div></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small>세전</small></label>
+    <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small data-small-for="basis">세전</small></label>
     <div class="fcell">
       <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
-      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> 퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
+      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> <span data-hint-for="basis"></span></p>
+      <label class="check" data-sev><input type="checkbox" name="severanceIncluded" value="1"{% if d.severanceIncluded %} checked{% endif %}><span>퇴직금 포함 연봉 <small>연봉 ÷ 13이 월급이에요</small></span></label>
     </div>
   </div>
   <details class="more">
