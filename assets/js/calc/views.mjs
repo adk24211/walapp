@@ -57,7 +57,7 @@ export function defaults(today, R) {
   return {
     salary: { basis: 'year', amount: 40_000_000, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: E.ymOf(today) },
     insurance: { pay: 3_000_000, companySize: 'under150', ym: E.ymOf(today) },
-    weekly: { hourly: mw, weeklyHours: 20 },
+    weekly: { hourly: mw, weeklyHours: 20, year },
     minimum: { year, weeklyHours: 40, monthlyPay: null },
     severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 },
     leave: { startDate: `${year - 3}-03-02`, asOfDate: today, used: 0, wageType: 'monthly', wage: 3_000_000, dailyHours: 8, daysPerWeek: 5 },
@@ -84,21 +84,35 @@ export function provisionalItems(R, ym, keys) {
   return [...new Set(out)];
 }
 function rateNotes(R, ym, keys) {
-  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${R.supported_until.replace('-', '년 ')}월까지)으로 계산했어요.`];
+  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`];
   const items = provisionalItems(R, ym, keys);
   if (!items.length) return [];
-  return [`아직 정해지지 않은 값 — ${items.join(', ')}. 이 값들은 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
+  return [`아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
 }
 
 const DISCLAIM = '참고용 계산이에요 · 실제 급여명세서나 증빙이 아니에요';
 
+/** 금액이 터무니없이 적으면 그 칸에서 막는다. 연봉 4,000만 원을 '4000'처럼 만 원 단위로 넣으면
+ *  실수령액이 음수가 되거나 '월급의 9270.3%가 공제돼요' 같은 말이 나왔다. 아주 적은 금액이 실제로
+ *  있을 수 있는 칸(비과세 등)에는 쓰지 않는다. 기준은 입력 칸 이름별로 부르는 쪽이 정한다. */
+function needPlausible(v, min, field, hourlyEx = null) {
+  if (v == null || !(v < min)) return;
+  // 시급은 만 원 단위로 넣는 사람이 없다 — '10만 원이면 100,000' 같은 말 대신 원 단위 예를 보인다
+  if (hourlyEx) throw new E.InputError(v > 0 ? `시급은 원 단위로 넣어 주세요. 예: ${comma(hourlyEx)}` : '시급을 넣어 주세요.', field);
+  const asWon = v * 10_000;
+  const hint = v > 0 && asWon >= min ? ` ${manwon(asWon)}이면 ${comma(asWon)}이에요.` : '';
+  throw new E.InputError(v > 0 ? `금액을 원 단위로 넣었는지 확인해 주세요.${hint}` : '금액을 넣어 주세요.', field);
+}
+
 // ── 연봉 실수령액 ────────────────────────────────────────────────────────
 function salary(inp, R, tables) {
+  needPlausible(inp.amount, inp.basis === 'year' ? 1_000_000 : 100_000, 'amount');
   const p = E.netPay({
     annual: inp.basis === 'year' ? inp.amount : null,
     monthly: inp.basis === 'month' ? inp.amount : undefined,
     nonTaxable: inp.nonTaxable, family: inp.family, children: inp.children, ratio: inp.ratio, ym: inp.ym,
   }, R, tables);
+  if (p.net < 0) throw new E.InputError('공제액이 월급보다 많아요. 금액을 원 단위로 넣었는지 확인해 주세요.', 'amount');
   const { ins, tax } = p;
   const pens = ins.pension, h = ins.health;
   const hTotal = E.floor10(Math.floor(h.base * h.rate_ppm / 1e6));
@@ -183,8 +197,10 @@ function salary(inp, R, tables) {
 
 // ── 4대보험 ──────────────────────────────────────────────────────────────
 function insurance(inp, R) {
+  needPlausible(inp.pay, 100_000, 'pay');
   const i = E.insurance({ monthlyPay: inp.pay, ym: inp.ym, companySize: inp.companySize }, R);
   const stability = i.employment.employer - i.employment.employee;
+  const stabRaw = ppmText(inp.pay, i.employment.stability_ppm);   // 버리기 전 값 — 같으면 '버림' 을 적지 않는다
   const ltcPct = Math.round(i.ltc.ltc_ppm / i.ltc.rate_ppm * 10000) / 100;
   const steps = [
     { name: '국민연금', amount: won(i.pension.employee), tag: '식',
@@ -198,10 +214,11 @@ function insurance(inp, R) {
     { name: '고용보험(근로자)', amount: won(i.employment.employee), tag: '식',
       calc: `${comma(inp.pay)}원 × ${pct(i.employment.employee_ppm)} = ${ppmText(inp.pay, i.employment.employee_ppm)}원 → 10원 미만 버림` },
     { name: '고용보험(회사)', amount: won(i.employment.employer), tag: '식',
-      calc: `실업급여 ${comma(i.employment.employee)}원 + 고용안정·직업능력개발 ${comma(inp.pay)}원 × ${pct(i.employment.stability_ppm)} → ${comma(stability)}원`,
+      calc: `실업급여 ${comma(i.employment.employee)}원 + 고용안정·직업능력개발(${comma(inp.pay)}원 × ${pct(i.employment.stability_ppm)} = ${stabRaw}원`
+        + `${stabRaw !== comma(stability) ? ` → 10원 미만 버림 ${comma(stability)}원` : ''}) = ${comma(i.employment.employer)}원`,
       why: `${i.employment.sizeLabel} 회사의 요율이에요. 두 가지를 따로 버려서 더해요.` },
     { name: '근로자 합계', amount: won(i.totalEmployee), tag: '식', total: true,
-      calc: `${comma(i.pension.employee)} + ${comma(i.health.employee)} + ${comma(i.ltc.employee)} + ${comma(i.employment.employee)}` },
+      calc: `${comma(i.pension.employee)} + ${comma(i.health.employee)} + ${comma(i.ltc.employee)} + ${comma(i.employment.employee)} = ${comma(i.totalEmployee)}원` },
   ];
   return {
     key: 'insurance',
@@ -236,8 +253,12 @@ function insurance(inp, R) {
 }
 
 // ── 주휴수당 ─────────────────────────────────────────────────────────────
-function weekly(inp) {
+function weekly(inp, R) {
+  // 최저임금보다 적은 시급 — 계산은 하되 알린다. 그해 최저임금이 아직 정해지지 않았으면 직전 해 값과 비교한다
+  const mw = E.minimumWage(R, inp.year ?? +E.todayKST().slice(0, 4));
+  needPlausible(inp.hourly, 1_000, 'hourly', mw.hourly);
   const w = E.weeklyHolidayPay({ hourly: inp.hourly, weeklyHours: inp.weeklyHours });
+  const notes = inp.hourly < mw.hourly ? [`입력한 시급이 ${mw.year}년 최저임금 ${comma(mw.hourly)}원보다 적어요. 최저임금 위반일 수 있어요.`] : [];
   const basePay = Math.floor(inp.hourly * Math.round(inp.weeklyHours * 100) / 100);
   const capped = Math.min(inp.weeklyHours, 40);
   const steps = w.eligible ? [
@@ -268,7 +289,7 @@ function weekly(inp) {
       check: w.eligible ? `${hoursText(w.hours)} × ${comma(inp.hourly)}원` : '' },
     after: w.eligible ? `주휴수당까지 넣어 계산한 실제 시급은 약 ${comma(Math.floor((basePay + w.weekly) / inp.weeklyHours))}원이에요.` : '주 15시간이 되면 주휴수당이 생겨요.',
     summary: `1주 주휴수당 ${comma(w.weekly)}원, 한 달 약 ${comma(w.monthly)}원`,
-    notes: [],
+    notes,
     steps,
     copy: `[월앱 주휴수당 · 참고용]\n시급 ${comma(inp.hourly)}원 · 1주 ${inp.weeklyHours}시간\n1주 주휴수당 ${comma(w.weekly)}원 · 한 달 약 ${comma(w.monthly)}원`,
   };
@@ -277,11 +298,15 @@ function weekly(inp) {
 // ── 최저임금 월급 ────────────────────────────────────────────────────────
 function minimum(inp, R) {
   const m = E.minimumWageMonthly({ year: inp.year, weeklyHours: inp.weeklyHours, monthlyPay: inp.monthlyPay ?? null }, R);
-  const exactCenti = (Math.round(inp.weeklyHours * 100) + Math.round(m.holiday * 100)) * 365 / 84;   // ×100
+  // 비교에 넣는 시간은 40시간까지. 넘는 시간은 연장근로라 엔진이 뺐다(m.counted · m.over40)
+  const w = m.counted;
+  // 연장 시간은 소정근로시간이 아니라서 '소정근로시간 40시간 + 연장 8시간' 처럼 쓰지 않는다
+  const hoursLabel = m.over40 ? `1주 ${inp.weeklyHours}시간 중 소정근로 ${w}시간` : `1주 소정근로시간 ${w}시간`;
+  const exactCenti = (Math.round(w * 100) + Math.round(m.holiday * 100)) * 365 / 84;   // ×100
   const rows = [
     { label: '시급', basis: `${inp.year}년 최저임금${m.assumed ? '(결정 전, 직전 값)' : ''}`, amount: m.hourly },
-    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${Math.min(inp.weeklyHours, 40)} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(m.holiday) },
-    { label: '월 환산 시간', basis: `(${inp.weeklyHours} + ${+m.holiday.toFixed(2)}) × 365 ÷ 7 ÷ 12`, amount: null, text: `${m.hours}시간` },
+    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${w} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(m.holiday) },
+    { label: '월 환산 시간', basis: `(${w} + ${+m.holiday.toFixed(2)}) × 365 ÷ 7 ÷ 12`, amount: null, text: `${m.hours}시간` },
     { label: '최소 월급', basis: `시급 × ${m.hours}시간`, amount: m.minimumMonthly, kind: 'sum' },
   ];
   const groups = [{ name: '최저임금', rows }];
@@ -293,8 +318,9 @@ function minimum(inp, R) {
     ] });
   }
   const steps = [
-    { name: '주휴시간', amount: hoursText(m.holiday), tag: '법', calc: inp.weeklyHours >= 15 ? `${Math.min(inp.weeklyHours, 40)}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
-    { name: '월 환산 시간', amount: `${m.hours}시간`, tag: '식', calc: `(${inp.weeklyHours} + ${+m.holiday.toFixed(2)})시간 × 365 ÷ 7 ÷ 12 = ${(exactCenti / 100).toFixed(2)} → 반올림` },
+    { name: '주휴시간', amount: hoursText(m.holiday), tag: '법', calc: inp.weeklyHours >= 15 ? `${w}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
+    { name: '월 환산 시간', amount: `${m.hours}시간`, tag: '식', calc: `(${w} + ${+m.holiday.toFixed(2)})시간 × 365 ÷ 7 ÷ 12 = ${(exactCenti / 100).toFixed(2)} → 반올림`,
+      why: m.over40 ? `1주 ${inp.weeklyHours}시간 가운데 40시간까지만 소정근로시간이에요(근로기준법 제50조, 상시 5명 이상 사업장).` : '' },
     { name: '최소 월급', amount: won(m.minimumMonthly), tag: '식', calc: `${comma(m.hourly)}원 × ${m.hours}시간`, total: m.monthlyPay == null },
   ];
   if (m.monthlyPay != null) {
@@ -303,27 +329,38 @@ function minimum(inp, R) {
       calc: m.ok ? `${comma(m.monthlyPay)}원 ≥ ${comma(m.minimumMonthly)}원` : `${comma(m.monthlyPay)}원 < ${comma(m.minimumMonthly)}원`,
       why: '기본급·고정수당·매달 주는 상여금과 현금 복리후생비만 넣어야 해요. 연장·야간·휴일수당은 빼요.' });
   }
+  // 40시간을 넘게 정했으면: 5명 이상 사업장 기준(40시간까지)으로 계산하고, 5명 미만 사업장 기준(정한 시간 전부)도 알린다
+  const notes = [];
+  if (m.over40) {
+    notes.push(`40시간을 넘는 ${m.over40}시간은 연장근로라 최저임금 비교에서 뺐어요(상시 5명 이상 사업장). 그 시간 임금은 따로 받아야 해요.`);
+    const all = m.minimumMonthlyAll;
+    const mine = m.monthlyPay == null ? '' : m.monthlyPay >= all ? ' 내 월급은 이 기준으로도 최저임금 이상이에요.' : ` 이 기준이면 내 월급이 ${comma(all - m.monthlyPay)}원 모자라요.`;
+    notes.push(`상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 ${inp.weeklyHours}시간 전부가 소정근로시간이에요. 이때 최소 월급은 ${comma(all)}원(${m.hoursAll}시간)이에요.${mine}`);
+  }
   const net = m.monthlyPay == null
-    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `${manwon(m.minimumMonthly)} · 1주 ${inp.weeklyHours}시간 기준`, check: `${comma(m.hourly)}원 × ${m.hours}시간` }
+    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `${manwon(m.minimumMonthly)} · 1주 ${w}시간 기준`, check: `${comma(m.hourly)}원 × ${m.hours}시간` }
     : m.ok
       ? { label: '최저임금 이상', amount: m.monthlyPay - m.minimumMonthly, unit: '원 더', sub: `최소 월급 ${manwon(m.minimumMonthly)}보다 많아요`, check: `시간당 ${comma(m.perHour)}원 ≥ ${comma(m.hourly)}원` }
       : { label: '최저임금 미만', amount: m.shortfall, unit: '원 부족', sub: `최소 월급 ${manwon(m.minimumMonthly)}보다 적어요`, check: `시간당 ${comma(m.perHour)}원 < ${comma(m.hourly)}원`, warn: true };
   return {
     key: 'minimum',
     caption: `${inp.year}년 최저임금 시급 ${comma(m.hourly)}원${m.assumed ? '(결정 전)' : ''}`,
-    title: '최저임금 계산표', subtitle: `${inp.year}년 · 1주 소정근로시간 ${inp.weeklyHours}시간`, note: DISCLAIM, colHead: '시간·금액(원)',
-    fields: [['적용 연도', `${inp.year}년`], ['시급', `${comma(m.hourly)}원`], ['1주 소정근로시간', `${inp.weeklyHours}시간`], ['월 환산 시간', `${m.hours}시간`]],
+    title: '최저임금 계산표', subtitle: `${inp.year}년 · ${hoursLabel}`, note: DISCLAIM, colHead: '시간·금액(원)',
+    fields: [['적용 연도', `${inp.year}년`], ['시급', `${comma(m.hourly)}원`], ['1주 소정근로시간', `${w}시간`], ['월 환산 시간', `${m.hours}시간`]],
     groups, net,
     after: m.assumed ? `${inp.year}년 최저임금은 아직 결정 전이라 직전 해 금액으로 계산했어요.` : `${inp.year}년 1월 1일부터 12월 31일까지 적용되는 금액이에요.`,
     summary: m.monthlyPay == null ? `${inp.year}년 최소 월급 ${comma(m.minimumMonthly)}원` : (m.ok ? `최저임금 이상, ${comma(m.monthlyPay - m.minimumMonthly)}원 더 많아요` : `최저임금보다 ${comma(m.shortfall)}원 적어요`),
-    notes: [],
+    notes,
     steps,
-    copy: `[월앱 최저임금 · ${inp.year}년 · 참고용]\n시급 ${comma(m.hourly)}원 · 1주 ${inp.weeklyHours}시간 → 월 ${m.hours}시간\n최소 월급 ${comma(m.minimumMonthly)}원` + (m.monthlyPay != null ? `\n내 월급 ${comma(m.monthlyPay)}원 → ${m.ok ? '최저임금 이상' : `${comma(m.shortfall)}원 부족`}` : ''),
+    copy: `[월앱 최저임금 · ${inp.year}년 · 참고용]\n시급 ${comma(m.hourly)}원 · ${m.over40 ? hoursLabel : `1주 ${w}시간`} → 월 ${m.hours}시간\n최소 월급 ${comma(m.minimumMonthly)}원`
+      + (m.monthlyPay != null ? `\n내 월급 ${comma(m.monthlyPay)}원 → ${m.ok ? '최저임금 이상' : `${comma(m.shortfall)}원 부족`}` : '')
+      + (m.over40 ? `\n상시 5명 미만 사업장이면 ${m.hoursAll}시간 → 최소 월급 ${comma(m.minimumMonthlyAll)}원` : ''),
   };
 }
 
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
 function severance(inp) {
+  if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
   const s = E.severance(inp);
   const tenure = s.years ? `${s.years}년 ${s.restDays}일` : `${s.restDays}일`;
   const avg = centsText(s.avgDailyCents);
@@ -367,11 +404,15 @@ function severance(inp) {
 }
 
 // ── 연차 ─────────────────────────────────────────────────────────────────
-function leave(inp) {
+function leave(inp, R) {
+  // 통상임금은 비워도 되는 칸이다. 0을 넣어도 비운 것과 같이 본다('금액을 넣어 주세요' 라고 막지 않게)
+  const wageType = inp.wageType !== 'none' && inp.wage === 0 ? 'none' : inp.wageType;
+  if (wageType === 'monthly') needPlausible(inp.wage, 100_000, 'wage');
+  else if (wageType === 'hourly') needPlausible(inp.wage, 1_000, 'wage', E.minimumWage(R, +String(inp.asOfDate ?? '').slice(0, 4) || +E.todayKST().slice(0, 4)).hourly);
   const a = E.annualLeave({
     startDate: inp.startDate, asOfDate: inp.asOfDate, used: inp.used, dailyHours: inp.dailyHours, daysPerWeek: inp.daysPerWeek ?? 5,
-    hourly: inp.wageType === 'hourly' ? inp.wage : null,
-    monthlyOrdinary: inp.wageType === 'monthly' ? inp.wage : null,
+    hourly: wageType === 'hourly' ? inp.wage : null,
+    monthlyOrdinary: wageType === 'monthly' ? inp.wage : null,
   });
   const span = `${a.years ? `${a.years}년 ` : ''}${a.months % 12}개월`;
   const days = (d) => `${+(+d).toFixed(2)}일`;
@@ -380,27 +421,39 @@ function leave(inp) {
     : a.kind === 'monthly'
       ? `입사 첫해 — 한 달 개근마다 1일(지금까지 ${a.months}개월, 최대 11일)`
       : `근속 ${a.years}년 — 기본 15일${a.base > 15 ? ` + 가산 ${a.base - 15}일(첫 1년 뒤 2년마다 1일)` : ''}${a.base === 25 ? ', 최대 25일' : ''}`;
-  const ptTxt = a.partTime && a.kind !== 'none' ? `주 ${a.weeklyHours}시간 근무라 시간으로 비례해요: ${a.base}일 × ${a.weeklyHours} ÷ 40 × 8시간 = ${a.totalHours}시간` : '';
+  const pt = a.partTime && a.kind !== 'none';   // 단시간근로자 — 연차를 시간으로 센다(시행령 별표 2)
+  // ÷ 40 × 8 = ÷ 5 = 일수 × (백분의 일 시간) ÷ 500. 소수 셋째 자리까지 생길 수 있어 정수로 정확히 보인다
+  // (toFixed(2) 로 자르면 1일 × 20.01 ÷ 5 = 4.002 가 4 가 되어 '4시간 → 올려서 5시간' 처럼 보였다).
+  const rawNum = a.base * Math.round(a.weeklyHours * 100);
+  const ptTxt = pt ? `주 ${a.weeklyHours}시간 근무라 시간으로 비례해요: ${a.base}일 × ${a.weeklyHours} ÷ 40 × 8시간 = ${ratioText(rawNum, 500)}시간`
+    + (rawNum % 500 ? ` → 1시간 미만 끝수는 1시간으로 쳐서 ${a.totalHours}시간` : '') : '';
+  // 남은 시간 — 하루 시간이 7.33처럼 홀수 백분의 일이고 반차를 쓰면 60.005시간처럼 셋째 자리가 생긴다
+  const leftH = (h) => `${ratioText(Math.round(h * 1000), 1000)}시간`;
+  const curTxt = pt ? `${hoursText(a.totalHours)}(${days(a.current)})` : days(a.current);
+  const unusedTxt = pt ? `${leftH(a.unusedHours)}(${days(a.unused)})` : days(a.unused);
   const steps = [
     { name: '근속 기간', amount: span, tag: '식', calc: `${dateLabel(a.start)} ~ ${dateLabel(a.asOf)}` },
-    { name: '지금 연차', amount: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간` : days(a.current), tag: '법', calc: ruleTxt,
+    { name: '지금 연차', amount: pt ? hoursText(a.totalHours) : days(a.current), tag: '법', calc: ruleTxt,
       why: ptTxt || (a.kind === 'annual' ? '1년 동안 80% 이상 출근했다고 보고 계산했어요.' : a.kind === 'monthly' ? '한 달을 개근할 때마다 생겨요.' : '') },
-    { name: '남은 연차', amount: a.partTime && a.kind !== 'none' ? `${a.unusedHours}시간` : days(a.unused), tag: '식',
-      calc: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간 − 쓴 ${a.used}일 × ${a.dailyHours}시간` : `${days(a.current)} − 쓴 연차 ${a.used}일` },
+    { name: '남은 연차', amount: pt ? leftH(a.unusedHours) : days(a.unused), tag: '식',
+      calc: pt ? `${hoursText(a.totalHours)} − 쓴 ${a.used}일 × ${a.dailyHours}시간` : `${days(a.current)} − 쓴 연차 ${a.used}일` },
   ];
   if (a.dailyOrdinary != null && a.kind !== 'none') {
     const mh = E.monthlyHours(a.weeklyHours).hours;
     steps.push({ name: a.partTime ? '시간당 통상임금' : '1일 통상임금', amount: a.partTime ? `${comma(Math.floor(a.hourly))}원` : won(a.dailyOrdinary), tag: '식',
-      calc: inp.wageType === 'monthly'
+      calc: wageType === 'monthly'
         ? `월 통상임금 ${comma(inp.wage)}원 ÷ ${mh}시간${a.partTime ? '' : ` × ${a.dailyHours}시간`} → 원 미만 버림`
         : `시급 ${comma(inp.wage)}원${a.partTime ? '' : ` × ${a.dailyHours}시간`}` });
     steps.push({ name: '연차수당', amount: won(a.leavePay), tag: '식', total: true,
-      calc: a.partTime ? `시간당 통상임금 × 남은 ${a.unusedHours}시간 → 원 미만 버림` : `${comma(a.dailyOrdinary)}원 × ${days(a.unused)}`,
+      calc: a.partTime ? `시간당 통상임금 × 남은 ${leftH(a.unusedHours)} → 원 미만 버림`
+        : `${comma(a.dailyOrdinary)}원 × ${days(a.unused)}${a.leavePay !== a.dailyOrdinary * a.unused ? ' → 원 미만 버림' : ''}`,
       why: '회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.' });
   }
+  // 다음에 생기는 연차 — 단시간근로자는 통상근로자 일수가 아니라 비례한 시간으로
+  const nextTxt = pt ? `${hoursText(a.nextHours)}(하루 ${a.dailyHours}시간으로 ${days(a.nextHours / a.dailyHours)})` : `${a.nextDays}일`;
   const after = a.kind === 'none'
     ? '1주 소정근로시간이 15시간 이상이 되면 연차가 생겨요.'
-    : `${dateLabel(a.nextGrant)}부터 ${a.kind === 'monthly' ? '15일' : `${a.nextDays}일`}이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).`;
+    : `${dateLabel(a.nextGrant)}부터 ${nextTxt}이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).`;
   return {
     key: 'leave',
     caption: `입사일 기준 · ${dateLabel(a.asOf)} 현재`,
@@ -408,31 +461,33 @@ function leave(inp) {
     fields: [['입사일', dateLabel(a.start)], ['기준일', dateLabel(a.asOf)], ['근속', span], ['근무', `주 ${a.daysPerWeek}일 · 하루 ${a.dailyHours}시간`]],
     groups: [
       { name: '연차', rows: [
-        { label: a.kind === 'monthly' ? '첫해 연차' : a.kind === 'none' ? '연차' : `${a.years + 1}년 차 연차`, basis: a.kind === 'monthly' ? '한 달 개근마다 1일' : a.kind === 'none' ? '주 15시간 미만' : a.partTime ? `${a.base}일을 시간으로 비례` : '근로기준법 제60조', amount: null, text: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간` : days(a.current) },
+        { label: a.kind === 'monthly' ? '첫해 연차' : a.kind === 'none' ? '연차' : `${a.years + 1}년 차 연차`, basis: a.kind === 'monthly' ? '한 달 개근마다 1일' : a.kind === 'none' ? '주 15시간 미만' : a.partTime ? `${a.base}일을 시간으로 비례` : '근로기준법 제60조', amount: null, text: pt ? hoursText(a.totalHours) : days(a.current) },
         { label: '쓴 연차', basis: '입력값', amount: null, text: `${a.used}일`, kind: 'minus' },
-        { label: '남은 연차', basis: '', amount: null, text: a.partTime && a.kind !== 'none' ? `${a.unusedHours}시간` : days(a.unused), kind: 'sum' },
+        { label: '남은 연차', basis: '', amount: null, text: pt ? leftH(a.unusedHours) : days(a.unused), kind: 'sum' },
       ] },
       ...(a.leavePay != null && a.kind !== 'none' ? [{ name: '연차수당', rows: [
         a.partTime
-          ? { label: '시간당 통상임금', basis: inp.wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간` : '시급', amount: Math.floor(a.hourly) }
-          : { label: '1일 통상임금', basis: inp.wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간 × ${a.dailyHours}시간` : `시급 × ${a.dailyHours}시간`, amount: a.dailyOrdinary },
-        { label: '연차수당', basis: a.partTime ? `× 남은 ${a.unusedHours}시간` : `× 남은 ${days(a.unused)}`, amount: a.leavePay, kind: 'sum' },
+          ? { label: '시간당 통상임금', basis: wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간` : '시급', amount: Math.floor(a.hourly) }
+          : { label: '1일 통상임금', basis: wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간 × ${a.dailyHours}시간` : `시급 × ${a.dailyHours}시간`, amount: a.dailyOrdinary },
+        { label: '연차수당', basis: a.partTime ? `× 남은 ${leftH(a.unusedHours)}` : `× 남은 ${days(a.unused)}`, amount: a.leavePay, kind: 'sum' },
       ] }] : []),
     ],
-    net: { label: '지금 연차', amount: a.current, unit: '일',
-      sub: a.kind === 'none' ? '주 15시간 미만이라 연차가 없어요' : a.leavePay != null ? `남은 연차를 수당으로 받으면 ${manwon(a.leavePay)}` : `남은 연차 ${days(a.unused)}`,
-      check: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간 ÷ 하루 ${a.dailyHours}시간` : ruleTxt, warn: a.kind === 'none' },
+    // 단시간근로자는 큰 숫자를 시간으로 — 일수로 바꾸면 12.83일처럼 소수가 되고, 법도 시간으로 준다
+    net: { label: '지금 연차', amount: pt ? a.totalHours : a.current, unit: pt ? '시간' : '일',
+      sub: a.kind === 'none' ? '주 15시간 미만이라 연차가 없어요' : a.leavePay != null ? `남은 연차를 수당으로 받으면 ${manwon(a.leavePay)}` : `남은 연차 ${unusedTxt}`,
+      check: pt ? `하루 ${a.dailyHours}시간으로 치면 ${days(a.current)}` : ruleTxt, warn: a.kind === 'none' },
     after,
-    summary: `지금 연차 ${days(a.current)}, 남은 연차 ${days(a.unused)}${a.leavePay != null && a.kind !== 'none' ? `, 연차수당 ${comma(a.leavePay)}원` : ''}`,
+    summary: `지금 연차 ${curTxt}, 남은 연차 ${unusedTxt}${a.leavePay != null && a.kind !== 'none' ? `, 연차수당 ${comma(a.leavePay)}원` : ''}`,
     notes: [],
     steps,
-    copy: `[월앱 연차 · 참고용]\n입사 ${dateLabel(a.start)} · ${dateLabel(a.asOf)} 기준 · 주 ${a.daysPerWeek}일 하루 ${a.dailyHours}시간\n지금 연차 ${days(a.current)} · 남은 연차 ${days(a.unused)}` + (a.leavePay != null && a.kind !== 'none' ? `\n연차수당 ${comma(a.leavePay)}원` : ''),
+    copy: `[월앱 연차 · 참고용]\n입사 ${dateLabel(a.start)} · ${dateLabel(a.asOf)} 기준 · 주 ${a.daysPerWeek}일 하루 ${a.dailyHours}시간\n지금 연차 ${curTxt} · 남은 연차 ${unusedTxt}` + (a.leavePay != null && a.kind !== 'none' ? `\n연차수당 ${comma(a.leavePay)}원` : ''),
   };
 }
 
 // ── 실업급여 ─────────────────────────────────────────────────────────────
 export const RULE_LABEL = { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한(상한보다 높음)' };
 function unemployment(inp, R) {
+  if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
   const u = E.unemployment(inp, R);
   const ruleTxt = { raw: '평균임금의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
   const steps = [
@@ -469,7 +524,12 @@ function unemployment(inp, R) {
       check: ruleTxt },
     after: '이직 다음 날부터 12개월 안에 다 받아야 해요. 늦게 신청하면 남은 날수를 못 받을 수 있어요.',
     summary: `하루 ${comma(u.daily)}원, ${u.days}일, 총 ${comma(u.total)}원`,
-    notes: rateNotes(R, u.ym, ['unemployment']),
+    notes: [
+      // 고용보험법 개정(법률 제21473호, 2026.3.17 공포, 구직급여 부분은 2028.1.1 시행): 2028년부터 이직하는 사람은
+      // 이직 전 1년간 보수로 계산한다. 이 계산기는 아직 지금 방식(이직 전 3개월 평균임금)만 안다.
+      ...(u.ym >= '2028-01' ? ['2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요(고용보험법 2026.3.17 개정). 이 결과는 지금 방식(이직 전 3개월 평균임금)으로 계산한 참고값이에요.'] : []),
+      ...rateNotes(R, u.ym, ['unemployment']),
+    ],
     steps,
     copy: `[월앱 실업급여 · 참고용]\n${dateLabel(u.leave)} 이직 · ${inp.age}세 · 고용보험 ${u.insuredLabel}\n하루 ${comma(u.daily)}원(${ruleTxt}) × ${u.days}일 = ${comma(u.total)}원`,
   };

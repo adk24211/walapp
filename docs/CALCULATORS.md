@@ -84,10 +84,14 @@ node scripts/check_hosts.mjs _site_check
 - [x] 건강보험료율 7.19% 동결 — 넣었다
 - [x] 2027년 장기요양보험료율 0.9994%(건강보험료의 13.90%) — 2026.10.30 장기요양위원회 의결, 넣었다
 - [ ] **2027년 건강보험 보수월액 상·하한** — 발표되면(지금은 2026년 값, provisional)
+      · `rates.md` 건강보험 절의 보험료 상한 문장(9,183,480원/4,591,730원)도 새 고시 값으로 고친다
 - [ ] **2027년 고용보험료율** — 근로자 0.9%→1.0% 인상 추진 중. 시행령이 바뀌면 `employment` 2027-01 항목을 고친다(provisional)
 - [ ] **2027년 구직급여 상한액** — 하한(68,480원)이 지금 상한(68,100원)보다 높아 법대로 하한을 쓰는 중.
       상한을 하한의 103% 로 바꾸는 개편안이 추진 중(provisional)
 - [ ] 2027년 7월 국민연금 기준소득월액 상·하한 — 2027년 상반기 발표
+- [ ] **고용보험 가입 기준 '월 보수 80만 원'** — 법(2026.3.17 개정)은 보수 기준으로 바꾸는 것까지 정했고, 80만 원은
+      시행령 개정안 입법예고(2026.7.10~8.19) 단계다. 시행령이 공포되면 `insurance.md` 의 '가입 대상이 바뀌는 2027년'
+      문장을 확정 표현으로 되돌리고 근거(시행령 조문)를 적는다
 
 연습: `node scripts/calc/build_examples.mjs 2027-01` 로 2027년 1월 빌드를 미리 만들어 보고,
 `bundle exec jekyll build -d _site_check --future` 뒤 계산기 페이지의 문장이 자연스러운지 본다. 끝나면 인자 없이 다시 돌려 되돌린다.
@@ -102,9 +106,45 @@ node scripts/check_hosts.mjs _site_check
 
 - 지금은 자동 광고 스크립트만 실려 있다(`_config.yml` 의 `ads_enabled`). **AdSense 콘솔에서 앵커·전면(vignette) 형식은 꺼 둘 것** — 2026-08 크롬 '위험한 사이트' 경고의 원인이었다.
 - 수동 광고 단위 두 개(반응형 `in_article`, 세로형 `sidebar`)를 만들어 `_config.yml` 의 `adsense_slots` 에 ID 를 넣으면,
-  계산기 결과 아래·본문 중간·넓은 화면의 곁단에 실린다. 그 뒤에는 자동 광고를 끄는 것을 권한다 —
-  자동 광고는 입력칸과 버튼 사이에도 광고를 끼울 수 있다.
+  계산기 결과 아래·본문 중간·넓은 화면(1101px 이상)의 곁단에 실린다. 그 전까지 약관 제5조는 '광고라고 표시한 칸' 을 말하지 않는다.
+  ID 를 채우면 약관 제5조 문장이 바뀌니 `terms.md` 의 `updated` 를 그날로 바꿀 것.
+- **자동 광고(페이지 안 광고)는 수동 광고를 넣은 뒤에도 켜 둔다.** 홈의 좁은 화면(곁단 광고가 숨는다), `/rates/`, `/about/` 에는
+  수동 광고 자리가 없어서, 끄면 그 화면들에는 광고가 하나도 없다. 대신 자동 광고가 입력칸·버튼 사이에 들어오지 않게
+  콘솔의 **제외된 영역**을 쓴다 — 광고 › 사이트별 › adk24211.github.io › 수정 › 광고 설정 에서 미리보기를 열고,
+  `#calc-work`(계산기 입력칸·좁은 화면의 답 상자·복사/인쇄 버튼)와 `#quick-form`(홈 빠른 계산) 안의 광고 자리를 '제외됨' 으로
+  표시한 뒤 '사이트에 적용'. 계산기 한 쪽에서 표시하고 비슷한 페이지에 적용하면 된다.
+  두 id 는 `_layouts/calculator.html`·`index.html` 에 고정해 두었다 — 이름을 바꾸면 제외 설정이 조용히 풀린다.
+  한계: `.work` 바로 뒤(복사·인쇄 버튼 아래)에 붙는 자동 광고는 이것으로 막지 못하고, CI 는 자동 광고를 잴 수 없다
+  (`check_calculators.mjs` 는 수동 광고 자리만 잰다).
+- **ads.txt** — 실제로 읽히는 파일은 `adk24211/adk24211.github.io` 저장소의 루트 `ads.txt` 다(크롤러는 호스트 루트만 읽는다).
+  이 저장소의 `ads.txt` 는 `/walapp/ads.txt` 로 서빙되어 읽히지 않으니, 게시자 ID 를 바꾸면 두 곳을 함께 바꿀 것.
 - 약관·처리방침·404 에는 광고 스크립트를 넣지 않는다(`no_ads: true`).
+
+## 검색엔진 등록
+
+- **Google Search Console** — `_config.yml` 의 `google_site_verification` 으로 소유 확인을 마쳤다.
+- **네이버 서치어드바이저** — 아직 등록하지 않았다(2026-11-30 현재). 코드 쪽 준비(`naver_site_verification` 값이 있을 때만
+  `<meta name="naver-site-verification">` 를 내는 `_layouts/default.html`)는 되어 있고, 남은 일은 운영자 계정으로 해야 한다.
+  1. searchadvisor.naver.com › 웹마스터 도구 › 사이트 관리 › 사이트 등록 에 `https://adk24211.github.io` 를 넣는다
+     (호스트 루트를 받지 않으면 `https://adk24211.github.io/walapp/`).
+  2. 소유확인에서 'HTML 태그' 를 골라 content 값을 복사해 `_config.yml` 의 `naver_site_verification` 에 넣고,
+     같은 meta 를 루트 저장소(`adk24211/adk24211.github.io`)의 `index.html` `<head>` 에도 넣는다. 둘 다 배포된 뒤 '소유확인'.
+  3. 요청 › 사이트맵 제출: `https://adk24211.github.io/walapp/sitemap.xml`
+  4. 요청 › 웹 페이지 수집: `/walapp/`, 계산기 7개 주소, `/walapp/rates/`
+  5. 검증 › robots.txt 로 루트 robots.txt(Sitemap 줄이 있다)를 읽게 한다.
+- **해마다 1월 1일 요율이 바뀐 뒤** — 네이버 '웹 페이지 수집' 을 바뀐 계산기 주소로 다시 요청한다.
+  sitemap 의 `<lastmod>` 는 changelog 날짜로 저절로 바뀐다(`_plugins/lastmod.rb` — planned 줄도 날짜가 지나면 센다).
+- (선택) Daum 웹마스터도구 — 루트 robots.txt 에 PIN 주석 줄을 넣는 방식으로 등록할 수 있다.
+
+### 파비콘과 사이트 이름은 루트에서 정해진다
+
+Google 은 사이트 이름과 파비콘을 호스트 단위(`https://adk24211.github.io/`)로 정하고, `/walapp/` 같은 하위 경로의 홈은 쓰지 않는다.
+그래서 루트 저장소의 `index.html` 이 파비콘 링크·`og:site_name`·WebSite JSON-LD 를 갖고, `/favicon.ico` 도 루트 저장소에 둔다.
+루트 페이지가 `/walapp/` 로 바로 넘기므로 이 저장소의 파비콘도 같은 그림이어야 한다.
+
+- 파비콘: 흰 '월' 한 글자, 바탕 #2A5B4B(theme-color). `assets/images/favicon.ico`(16·32·48px)와 `favicon-192.png`.
+  32·48·192px 은 로고와 같은 나눔명조 ExtraBold, 16px 은 작은 크기에서 읽히게 IBM Plex Sans KR Bold 로 그렸다.
+- 파비콘을 바꾸면 이 저장소의 두 파일과 루트 저장소의 `favicon.ico` 를 함께 바꾼다.
 
 ## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
 

@@ -624,6 +624,7 @@
    "leavePay": 688992,
    "nextGrant": "2027-03-02",
    "nextDays": 16,
+   "nextHours": 128,
    "schedule": [
     {
      "label": "입사 첫해(한 달 개근마다 1일)",

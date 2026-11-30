@@ -80,6 +80,14 @@ module Jekyll
       "#{comma(whole.to_s)}.#{cents.to_s.rjust(2, "0")}"
     end
 
+    # 글 속 연월: "2026-03" → "2026년 3월". 날짜("2026-03-01")가 와도 연월만 쓴다.
+    def kym(input)
+      return input if input.nil?
+      m = input.to_s.match(/\A(\d{4})-(\d{2})/)
+      return input unless m
+      "#{m[1].to_i}년 #{m[2].to_i}월"
+    end
+
     # 점 표기 날짜: "2026-11-29" → "2026.11.29"
     def dotdate(input)
       return input if input.nil?

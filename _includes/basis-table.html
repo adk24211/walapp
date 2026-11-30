@@ -33,4 +33,4 @@
 </tbody>
 </table>
 </div>
-<p class="table-cap">값을 마지막으로 확인한 날 {{ R.checked_on }}. 기간별 전체 값과 확인한 자료는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
+<p class="table-cap">값을 마지막으로 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time>이에요. 기간별 전체 값과 확인한 자료는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>

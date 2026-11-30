@@ -8,6 +8,11 @@
  *  ④ 광고 자리는 입력칸·버튼에서 150px 이상 떨어져 있다(실수 클릭 방지, AdSense 정책)
  *  ⑤ 모바일(390px)에서 계산하기를 누르면 답이 버튼 바로 아래(한 화면 안)에 보인다
  *  ⑥ 자바스크립트 오류 없음, 가로 넘침 없음
+ *  ⑦ 공유 주소로 들어오면 값을 채워 계산하고 주소창에서 지운다. 답이 화면 안에 보인다
+ *  ⑧ 비운 선택 칸(비과세·통상임금)도 공유 주소에 남아, 받은 사람이 같은 결과를 본다
+ *  ⑨ 지난 기준 달(ym)이 든 공유 주소는 오늘 기준 달을 덮어쓰지 않는다
+ *  ⑩ 값을 바꾸고 계산하기를 누르지 않으면 지난 결과라고 표시하고, 되돌리면 표시를 지운다
+ *  ⑪ 연차: 반차(0.5일)를 받고, 스테퍼가 소수를 지키고, 스테퍼 이름이 겹치지 않는다
  *
  *   bundle exec jekyll build -d _site_check && node scripts/check_calculators.mjs _site_check
  */
@@ -60,6 +65,20 @@ const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 let failed = 0;
 const fail = (msg) => { failed++; console.log(`  ✗ ${msg}`); };
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
+const amountOf = (t) => Number(t.replace(/[^\d.]/g, ''));
+const localOnly = (route) => (route.request().url().startsWith(base.split('/walapp')[0]) ? route.continue() : route.abort());
+async function open(url, viewport = { width: 1280, height: 900 }, before) {
+  const page = await browser.newPage({ viewport });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', localOnly);
+  if (before) await before(page);
+  await page.goto(base + url, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  page.jsErrors = errors;
+  return page;
+}
+const asOf = fs.readFileSync(path.join(ROOT, 'salary', 'index.html'), 'utf8').match(/data-asof="(\d{4}-\d{2}-\d{2})"/)?.[1];
 
 for (const [key, sc] of Object.entries(SCENARIOS)) {
   console.log(`▸ ${key}  ${sc.url}`);
@@ -96,9 +115,12 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     if (sc.ym) sc.input.ym = await page.$eval('#calc-form [name="ym"]:checked, #calc-form input[type="hidden"][name="ym"]', (e) => e.value);
     await page.click('#calc-form button[type="submit"]');
     await page.waitForTimeout(250);
-    const shown = Number((await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent)).replace(/[^\d]/g, ''));
-    const expected = V.buildView(key, sc.input, R, tables).net.amount;
+    const shown = amountOf(await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent));
+    const view = V.buildView(key, sc.input, R, tables);
+    const expected = view.net.amount;
     if (shown !== expected) fail(`${vp.name}: 화면 ${shown.toLocaleString()} ≠ 엔진 ${expected.toLocaleString()}`);
+    const unit = await page.$eval('[data-slot="slip"] .net-amt small', (e) => e.textContent);
+    if (unit !== view.net.unit) fail(`${vp.name}: 단위 '${unit}' ≠ 엔진 '${view.net.unit}'`);
     const err = await page.$eval('[data-slot="error"]', (e) => e.textContent);
     if (err) fail(`${vp.name}: 정상 입력인데 오류 문구 "${err}"`);
 
@@ -138,7 +160,7 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     await page.click('#calc-form button[type="submit"]');
     await page.waitForTimeout(150);
     const badErr = await page.$eval('[data-slot="error"]', (e) => e.textContent);
-    const after = Number((await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent)).replace(/[^\d]/g, ''));
+    const after = amountOf(await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent));
     if (!badErr) fail(`${vp.name}: 잘못된 값(${JSON.stringify(sc.bad)})인데 오류 문구가 없습니다`);
     if (after !== expected) fail(`${vp.name}: 오류가 났는데 결과가 바뀌었습니다`);
     const errState = await page.evaluate(() => ({
@@ -168,11 +190,155 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     family: document.querySelector('#calc-form [name="family"]').value }));
   const expected = V.buildView('salary', { basis: 'year', amount: 50_000_000, nonTaxable: 200_000, family: 2, children: 0, ratio: 100,
     ym: await page.$eval('#calc-form [name="ym"]:checked, #calc-form input[type="hidden"][name="ym"]', (e) => e.value) }, R, tables).net.amount;
-  const shown = Number((await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent)).replace(/[^\d]/g, ''));
+  const shown = amountOf(await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent));
   if (/[#?]/.test(st.href.replace(base, ''))) fail(`공유 주소의 입력값이 주소창에 남아 있습니다: ${st.href}`);
   if (st.amount !== '50,000,000' || st.family !== '2') fail(`공유 주소의 값을 채우지 못했습니다(${st.amount}, ${st.family})`);
   if (shown !== expected) fail(`공유 주소: 화면 ${shown.toLocaleString()} ≠ 엔진 ${expected.toLocaleString()}`);
   else console.log(`  ✓ 값 채움·주소 지움 — ${shown.toLocaleString()}`);
+  await page.close();
+
+  // 홈 빠른 계산(?annual=)·공유 주소로 들어오면 답이 화면 안에 있어야 한다 — 좁은 화면은 답 상자, 넓은 화면은 합계
+  for (const vp of [{ width: 390, height: 844, name: '모바일' }, { width: 1366, height: 900, name: '데스크톱' }]) {
+    const pg = await open('/salary/?annual=52000000', vp);
+    const r = await pg.evaluate(() => {
+      const ans = document.querySelector('[data-slot="answer"]');
+      const el = getComputedStyle(ans).display !== 'none' ? ans : document.querySelector('.slip .net');
+      const b = el.getBoundingClientRect();
+      return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight, which: el === ans ? '답 상자' : '합계' };
+    });
+    if (r.top < 0 || r.bottom > r.h) fail(`${vp.name}: 빠른 계산으로 들어왔는데 ${r.which}가 화면 밖(${r.top}~${r.bottom}, 화면 ${r.h})`);
+    else console.log(`  ✓ ${vp.name}: 들어오자마자 ${r.which}가 화면 안(${r.top}~${r.bottom})`);
+    await pg.close();
+  }
+  // 연봉을 만 원 단위로 넣은 빠른 계산('4000') — 음수 실수령액 대신 그 칸의 오류, 칸이 화면 안
+  {
+    const pg = await open('/salary/?annual=4000', { width: 390, height: 844 });
+    const r = await pg.evaluate(() => {
+      const b = document.querySelector('#f-amount').getBoundingClientRect();
+      return { err: document.querySelector('[data-slot="error"]').textContent, invalid: document.querySelector('#f-amount').getAttribute('aria-invalid'),
+        top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight };
+    });
+    if (!/4,000만\s원이면 40,000,000이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
+    else if (r.top < 0 || r.bottom > r.h) fail(`연봉 4000: 오류가 난 칸이 화면 밖(${r.top}~${r.bottom})`);
+    else console.log(`  ✓ 연봉 4000 → "${r.err}"`);
+    await pg.close();
+  }
+}
+
+// ⑧ 비운 선택 칸도 공유 주소에 — 빠지면 받은 사람에게 빌드 기본값(비과세 20만 원 등)이 돌아온다
+{
+  console.log('▸ 비운 칸과 공유 주소');
+  for (const c of [{ url: '/salary/', clear: 'nonTaxable' }, { url: '/annual-leave/', clear: 'wage' }]) {
+    const page = await open(c.url);
+    await page.evaluate(() => {
+      window.__copied = '';
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+    });
+    await page.fill(`#calc-form [name="${c.clear}"]`, '');
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const sent = norm(await page.$eval('.slip .net', (e) => e.textContent));
+    await page.click('[data-act="copy"]');
+    await page.waitForTimeout(100);
+    const link = String(await page.evaluate(() => window.__copied)).trim().split('\n').pop();
+    await page.close();
+    if (!new RegExp(`[#&]${c.clear}=(&|$)`).test(link)) { fail(`${c.url}: 비운 ${c.clear} 칸이 공유 주소에 없습니다 — ${link}`); continue; }
+    const recv = await open(link.replace(base, ''));
+    const got = norm(await recv.$eval('.slip .net', (e) => e.textContent));
+    const field = await recv.$eval(`#calc-form [name="${c.clear}"]`, (e) => e.value);
+    if (field !== '') fail(`${c.url}: 공유 주소를 열었는데 ${c.clear} 칸이 '${field}'로 돌아왔습니다`);
+    if (got !== sent) fail(`${c.url}: 보낸 결과 "${sent}" ≠ 받은 결과 "${got}"`);
+    else console.log(`  ✓ ${c.url} ${c.clear} 비움 — 받은 사람도 "${got.slice(0, 40)}"`);
+    if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
+    await recv.close();
+  }
+}
+
+// ⑨ 10~12월에 복사한 링크(ym=그해 12월)를 1월에 열면: 라디오가 하나뿐이어도 값을 덮어쓰지 않고 오늘 기준 달로 계산
+{
+  console.log('▸ 지난 기준 달이 든 공유 주소');
+  const y = +asOf.slice(0, 4);
+  const page = await open(`/salary/#annual=40000000&ym=${y}-12`, undefined,
+    (p) => p.clock.setFixedTime(new Date(`${y + 1}-01-02T03:00:00Z`)));
+  const st = await page.evaluate(() => ({
+    // 1~9월에 만든 사이트는 라디오 대신 숨은 칸 하나 — 숨은 칸은 늘 '고른 값'으로 센다
+    radios: [...document.querySelectorAll('#calc-form [name="ym"]')].map((r) => r.value + (r.type === 'hidden' || r.checked ? '*' : '')).join(','),
+    caption: document.querySelector('[data-slot="caption"]').textContent,
+    err: document.querySelector('[data-slot="error"]').textContent,
+    net: document.querySelector('.slip .net-amt').textContent,
+  }));
+  const exp = V.buildView('salary', { basis: 'year', amount: 40_000_000, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: `${y + 1}-01` }, R, tables).net.amount;
+  const before = failed;
+  if (st.radios !== `${y + 1}-01*`) fail(`기준 달 라디오가 바뀌었습니다: ${st.radios}`);
+  if (!st.caption.startsWith(`${y + 1}년 1월 요율`)) fail(`기준 달 설명이 '${st.caption}'입니다(${y + 1}년 1월이어야)`);
+  if (st.err) fail(`오류 문구 "${st.err}"`);
+  if (amountOf(st.net) !== exp) fail(`화면 ${st.net} ≠ ${y + 1}년 1월 요율 ${exp.toLocaleString()}`);
+  if (failed === before) console.log(`  ✓ ${y + 1}-01-02에 ym=${y}-12 링크 — ${st.caption} · ${st.net}`);
+  await page.close();
+  // 손으로 만든 주소의 없는 달은 무시한다(오류가 남아 고칠 수 없게 되지 않게)
+  const p2 = await open('/salary/#annual=40000000&ym=1999-01');
+  const st2 = await p2.evaluate(() => ({ err: document.querySelector('[data-slot="error"]').textContent,
+    ym: document.querySelector('#calc-form [name="ym"]:checked, #calc-form input[type="hidden"][name="ym"]')?.value }));
+  if (st2.err || st2.ym === '1999-01') fail(`없는 기준 달 ym=1999-01 이 들어갔습니다(${st2.ym}, "${st2.err}")`);
+  else console.log(`  ✓ 없는 기준 달은 무시 — ${st2.ym}`);
+  await p2.close();
+}
+
+// ⑩ 값을 바꾸고 계산하기를 누르지 않으면 — 버튼 아래 답과 명세서를 '지난 결과'로 표시
+{
+  console.log('▸ 바꾼 뒤 계산 전');
+  const page = await open('/salary/', { width: 390, height: 844 });
+  const state = () => page.evaluate(() => ({ stale: !!document.querySelector('.slip-area.is-stale'), ans: document.querySelector('[data-slot="answer"]').textContent }));
+  const before = failed;
+  await page.fill('#calc-form [name="amount"]', '60000000');
+  await page.click('#calc-form [data-for="f-family"][data-step="1"]');
+  const s1 = await state();
+  if (!s1.stale || !/계산하기를 누르면/.test(s1.ans)) fail(`값을 바꿨는데 지난 결과 표시가 없습니다(${JSON.stringify(s1)})`);
+  await page.click('#calc-form [data-for="f-family"][data-step="-1"]');
+  await page.fill('#calc-form [name="amount"]', '40000000');
+  const s2 = await state();
+  if (s2.stale || !/월 실수령액/.test(s2.ans)) fail(`처음 값으로 되돌렸는데 지난 결과 표시가 남았습니다(${JSON.stringify(s2)})`);
+  await page.fill('#calc-form [name="amount"]', '60000000');
+  await page.click('#calc-form button[type="submit"]');
+  await page.waitForTimeout(250);
+  const s3 = await state();
+  if (s3.stale || !/월 실수령액/.test(s3.ans)) fail(`다시 계산했는데 지난 결과 표시가 남았습니다(${JSON.stringify(s3)})`);
+  if (failed === before) console.log('  ✓ 바꾸면 표시, 되돌리거나 계산하면 지움');
+  await page.close();
+}
+
+// ⑪ 연차: 반차와 스테퍼
+{
+  console.log('▸ 연차 반차·스테퍼');
+  const page = await open('/annual-leave/');
+  const before = failed;
+  await page.fill('#f-used', '1.5');
+  await page.click('#calc-form [data-for="f-used"][data-step="1"]');
+  const v1 = await page.$eval('#f-used', (e) => e.value);
+  await page.click('#calc-form [data-for="f-dpw"][data-step="1"]');
+  await page.click('#calc-form [data-for="f-dpw"][data-step="-1"]');
+  const dpw = await page.$eval('#f-dpw', (e) => e.value);
+  await page.click('#calc-form button[type="submit"]');
+  await page.waitForTimeout(250);
+  const err1 = await page.$eval('[data-slot="error"]', (e) => e.textContent);
+  const sub = await page.$eval('.slip .net-sub', (e) => e.textContent);
+  if (v1 !== '2.5') fail(`쓴 날 1.5 에서 + 를 누르면 2.5 여야 하는데 '${v1}'`);
+  if (dpw !== '5') fail(`주 근무일 스테퍼가 정수를 지키지 않습니다('${dpw}')`);
+  if (err1) fail(`반차 2.5일인데 오류 "${err1}"`);
+  const labels = await page.$$eval('#calc-form .stepper button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
+  if (new Set(labels).size !== labels.length) fail(`스테퍼 버튼 이름이 겹칩니다: ${labels.join(', ')}`);
+  await page.fill('#f-used', '30');
+  await page.click('#calc-form button[type="submit"]');
+  await page.waitForTimeout(150);
+  const err2 = await page.$eval('[data-slot="error"]', (e) => e.textContent);
+  if (!err2) fail('쓴 날 30일인데 오류가 없습니다');
+  await page.fill('#f-used', '20');
+  await page.click('#calc-form button[type="submit"]');
+  await page.waitForTimeout(150);
+  const err3 = await page.$eval('[data-slot="error"]', (e) => e.textContent);
+  if (!/많아요/.test(err3)) fail(`생긴 연차보다 많이 쓴 20일인데 오류가 "${err3}"`);
+  if (failed === before) console.log(`  ✓ 1.5 + 1 = ${v1} · ${sub} · 20일 → "${err3}"`);
+  if (page.jsErrors.length) fail(`자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
   await page.close();
 }
 await browser.close();

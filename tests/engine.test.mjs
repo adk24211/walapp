@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as E from '../assets/js/calc/engine.mjs';
+import * as V from '../assets/js/calc/views.mjs';
+import * as H from '../assets/js/calc/render.mjs';
 
 const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
 const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
@@ -226,6 +228,192 @@ test('연차 — 주 15시간 미만은 없고, 단시간근로자는 시간으�
   assert.equal(six.totalHours, 90); assert.equal(six.current, 15);
   assert.throws(() => E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 0 }), /하루 소정근로시간/);
   assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
+// ── 감사(2026-11-30)가 찾은 것 ─────────────────────────────────────────────
+test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로라 최저임금·연차수당 시급에서 뺀다', () => {
+  assert.equal(E.monthlyHours(48).hours, 209);
+  assert.equal(E.monthlyHours(45).hours, 209);
+  assert.equal(E.monthlyHours(40).hours, 209);
+  const m = E.minimumWageMonthly({ year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R);
+  assert.equal(m.hours, 209);
+  assert.equal(m.minimumMonthly, 2_156_880);
+  assert.equal(m.ok, true);
+  assert.equal(m.counted, 40);
+  assert.equal(m.over40, 8);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 30 }, R).over40, 0);
+  // 5명 미만 사업장은 40시간 제한이 없다 — 정한 48시간 전부로 243시간, 2,507,760원도 함께 낸다
+  assert.equal(m.hoursAll, 243);
+  assert.equal(m.minimumMonthlyAll, 2_507_760);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).hoursAll, undefined);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 52 }, R).hoursAll, 261);
+  // 주 6일 × 8시간도 월 통상임금 ÷ 209시간
+  const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 });
+  assert.equal(six.leavePay, 1_837_312);
+  // 화면: 40시간으로 계산하고, 뺀 8시간을 알린다
+  const v = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R, tables);
+  assert.equal(v.net.label, '최저임금 이상');
+  assert.match(v.notes.join(' '), /40시간을 넘는 8시간은 연장근로라/);
+  // 연장 시간은 소정근로시간이 아니다 — 칸은 40시간, 나눈 것은 제목에
+  assert.deepEqual(v.fields.find((f) => f[0] === '1주 소정근로시간'), ['1주 소정근로시간', '40시간']);
+  assert.equal(v.subtitle, '2026년 · 1주 48시간 중 소정근로 40시간');
+  assert.doesNotMatch(v.copy, /소정근로시간 40시간 \+ 연장/);
+  // 5명 미만 가게: 주 6일 × 8시간에 220만 원이면 243시간 기준으로는 307,760원 모자란다고 알린다
+  const small = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_200_000 }, R, tables);
+  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 이때 최소 월급은 2,507,760원\(243시간\)이에요\. 이 기준이면 내 월급이 307,760원 모자라요\./);
+  assert.match(small.copy, /상시 5명 미만 사업장이면 243시간 → 최소 월급 2,507,760원/);
+  assert.match(V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_600_000 }, R, tables).notes[1], /이 기준으로도 최저임금 이상이에요/);
+  const mh = v.steps.find((s) => s.name === '월 환산 시간');
+  assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
+  assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
+});
+
+test('2월 29일 입사자의 기념일은 평년에 3월 1일(민법 제160조)', () => {
+  const a = E.annualLeave({ startDate: '2024-02-29', asOfDate: '2025-02-28' });
+  assert.equal(a.kind, 'monthly');
+  assert.equal(a.nextGrant, '2025-03-01');
+  assert.equal(E.annualLeave({ startDate: '2024-02-29', asOfDate: '2025-03-01' }).nextGrant, '2026-03-01');
+  assert.equal(E.annualLeave({ startDate: '2024-02-29', asOfDate: '2027-03-01' }).nextGrant, '2028-02-29');
+  const s = E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-28', monthlyWage: 3_000_000 });
+  assert.equal(s.years, 1);
+  assert.equal(s.restDays, 0);
+  const s2 = E.severance({ startDate: '2024-02-29', lastWorkDate: '2026-03-05', monthlyWage: 3_000_000 });
+  assert.equal(s2.years, 2);
+  assert.equal(s2.restDays, 5);     // 2026-03-01 이 2년 되는 날, 퇴직일 03-06 까지 5일
+  // 보통 날짜는 그대로
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
+test('연차 시간은 백분의 일 시간 정수로 — 15.600000000000001 이나 1원 모자람이 없게', () => {
+  const a = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.6, daysPerWeek: 6 });
+  assert.equal(a.weeklyHours, 15.6);
+  assert.equal(a.totalHours, 50);            // 16일 × 15.6 ÷ 40 × 8 = 49.92 → 50
+  const b = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.51, daysPerWeek: 6, used: 2 });
+  assert.equal(b.unusedHours, 43.98);
+  const c = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 5.2, daysPerWeek: 3, used: 1, hourly: 10_320 });
+  assert.equal(c.unusedHours, 44.8);
+  assert.equal(c.leavePay, 462_336);         // 10,320 × 44.8 — 부동소수로는 462,335
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 5.1, daysPerWeek: 3 }).weeklyHours, 15.3);
+  // 15시간·40시간 경계도 정수로 본다
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.5, daysPerWeek: 6 }).kind, 'annual');
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 6.67, daysPerWeek: 6 }).partTime, false);
+  assert.throws(() => E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 0.004 }), /하루 소정근로시간/);
+});
+
+test('쓴 연차는 반차(0.5일) 단위로 받고, 생긴 연차보다 많이 쓰면 알려 준다', () => {
+  const base = { startDate: '2023-03-02', asOfDate: '2026-11-30', hourly: 12_000 };
+  const half = E.annualLeave({ ...base, used: 7.5 });
+  assert.equal(half.current, 16);
+  assert.equal(half.unused, 8.5);
+  assert.equal(half.leavePay, 96_000 * 8.5);
+  assert.equal(E.annualLeave({ ...base, used: 0.5 }).unused, 15.5);
+  assert.throws(() => E.annualLeave({ ...base, used: 1.3 }), /0\.5일\(반차\) 단위/);
+  assert.throws(() => E.annualLeave({ ...base, used: -1 }), /0~25일/);
+  assert.throws(() => E.annualLeave({ ...base, used: 25.5 }), /0~25일/);
+  assert.throws(() => E.annualLeave({ ...base, used: NaN }), /0~25일/);
+  // 생긴 연차보다 많이 쓰면 조용히 0일로 만들지 않는다
+  assert.throws(() => E.annualLeave({ ...base, used: 20 }), (e) => e.field === 'used' && /쓴 날\(20일\)이 지금 생긴 연차\(16일\)보다 많아요/.test(e.message));
+  assert.throws(() => E.annualLeave({ startDate: '2026-03-01', asOfDate: '2026-09-05', used: 8 }), /지금 생긴 연차\(6일\)/);
+  assert.equal(E.annualLeave({ ...base, used: 16 }).unused, 0);
+  // 단시간근로자: 77시간 = 9.63일. 9.5일(76시간)은 되고 10일(80시간)은 많다
+  const pt = { startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 3 };
+  assert.equal(E.annualLeave({ ...pt, used: 9.5 }).unusedHours, 1);
+  assert.throws(() => E.annualLeave({ ...pt, used: 10 }), /9\.63일/);
+  // 반차 × 홀수 1일 통상임금은 원 미만을 버린다
+  const odd = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 7, daysPerWeek: 6, used: 0.5, hourly: 10_321 });
+  assert.equal(odd.dailyOrdinary, 72_247);
+  assert.equal(odd.leavePay, 1_119_828);
+});
+
+test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를 버리지 않고, 올림을 보여 준다', () => {
+  const inp = { startDate: '2023-03-02', asOfDate: '2026-11-30', used: 0, wageType: 'none', wage: 0, dailyHours: 6, daysPerWeek: 4 };
+  const v = V.buildView('leave', inp, R, tables);
+  assert.equal(v.net.amount, 77);
+  assert.equal(v.net.unit, '시간');
+  assert.equal(v.net.check, '하루 6시간으로 치면 12.83일');
+  const ans = H.answerHTML(v);
+  assert.match(ans, /77<small>시간<\/small>/);
+  assert.doesNotMatch(ans, />12</);
+  assert.match(H.slipHTML(v), /<p class="net-amt">77<small>시간<\/small><\/p>/);
+  const now = v.steps.find((s) => s.name === '지금 연차');
+  assert.match(now.why, /16일 × 24 ÷ 40 × 8시간 = 76\.8시간 → 1시간 미만 끝수는 1시간으로 쳐서 77시간/);
+  assert.match(v.after, /^2027\.03\.02부터 77시간\(하루 6시간으로 12\.83일\)이 새로 생겨요/);
+  assert.match(v.summary, /^지금 연차 77시간\(12\.83일\)/);
+  // 나누어떨어지면 올림 문구를 붙이지 않는다
+  const even = V.buildView('leave', { ...inp, startDate: '2025-03-02', dailyHours: 8, daysPerWeek: 3 }, R, tables);
+  assert.match(even.steps.find((s) => s.name === '지금 연차').why, /= 72시간$/);
+  // 통상근로자는 그대로 일수
+  const full = V.buildView('leave', { ...inp, dailyHours: 8, daysPerWeek: 5 }, R, tables);
+  assert.equal(full.net.amount, 16); assert.equal(full.net.unit, '일');
+  assert.match(full.after, /^2027\.03\.02부터 16일이 새로 생겨요/);
+  // 큰 숫자는 어떤 경우에도 소수를 버리지 않는다
+  assert.match(H.answerHTML({ net: { label: '지금 연차', amount: 9.63, unit: '일', sub: '' } }), /9\.63<small>/);
+  assert.match(H.answerHTML({ net: { label: '금액', amount: 2_935_813, unit: '원', sub: '' } }), /2,935,813<small>/);
+  // 반차로 1일 통상임금 × 15.5일이 원 미만을 남기면 버린다고 적는다
+  const half = V.buildView('leave', { ...inp, used: 0.5, wageType: 'hourly', wage: 10_321, dailyHours: 7, daysPerWeek: 6 }, R, tables);
+  assert.match(half.steps.find((s) => s.name === '연차수당').calc, /72,247원 × 15\.5일 → 원 미만 버림/);
+  // 비례 시간은 소수 셋째 자리까지 정확히 — 20.004 를 '20시간' 으로 보이고 '올려서 21시간' 이라 하지 않는다
+  const first = V.buildView('leave', { ...inp, startDate: '2026-10-15', dailyHours: 6.67, daysPerWeek: 3 }, R, tables);
+  assert.match(first.steps.find((s) => s.name === '지금 연차').why, /1일 × 20\.01 ÷ 40 × 8시간 = 4\.002시간 → 1시간 미만 끝수는 1시간으로 쳐서 5시간/);
+  // 하루 7.33시간에 반차를 쓰면 남은 시간이 110 − 10.995 = 99.005시간 — 시급 × 남은 시간이 화면 금액과 맞게 셋째 자리까지
+  const odd = V.buildView('leave', { ...inp, startDate: '2025-03-02', used: 1.5, wageType: 'hourly', wage: 10_320, dailyHours: 7.33, daysPerWeek: 5 }, R, tables);
+  const pay = odd.steps.find((s) => s.name === '연차수당');
+  assert.match(pay.calc, /남은 99\.005시간/);
+  assert.equal(pay.amount, '1,021,731원');     // 10,320 × 99.005 = 1,021,731.6
+  assert.match(odd.summary, /남은 연차 99\.005시간/);
+});
+
+test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음수 실수령액·10290% 대신', () => {
+  const ym = '2026-11';
+  const bad = (key, inp, field, re) => assert.throws(() => V.buildView(key, inp, R, tables),
+    (e) => e instanceof E.InputError && e.field === field && (!re || re.test(e.message)));
+  const sal = { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym };
+  bad('salary', { ...sal, amount: 4000 }, 'amount', /원 단위로 넣었는지 확인해 주세요\. 4,000만\s원이면 40,000,000이에요/);
+  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /300만\s원이면 3,000,000이에요/);
+  bad('salary', { ...sal, amount: 0 }, 'amount');
+  assert.ok(V.buildView('salary', { ...sal, amount: 1_000_000 }, R, tables).net.amount > 0);
+  assert.ok(V.buildView('salary', { ...sal, basis: 'month', amount: 100_000, nonTaxable: 200_000 }, R, tables).net.amount > 0);
+  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /300만\s원이면/);
+  const sev = { startDate: '2023-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
+  bad('severance', { ...sev, monthlyWage: 300 }, 'monthlyWage');
+  bad('unemployment', { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 300, dailyHours: 8 }, 'monthlyWage');
+  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly');
+  const lv = { startDate: '2023-03-02', asOfDate: '2026-11-30', used: 0, wageType: 'monthly', wage: 300, dailyHours: 8, daysPerWeek: 5 };
+  bad('leave', lv, 'wage');
+  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage');
+  assert.equal(V.buildView('leave', { ...lv, wageType: 'none', wage: 0 }, R, tables).net.amount, 16);
+  // 시급 칸에는 '10만 원이면' 같은 만 원 안내를 하지 않는다
+  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
+  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
+  // 비워도 되는 통상임금 칸에 0을 넣으면 비운 것과 같다
+  const zero = V.buildView('leave', { ...lv, wage: 0 }, R, tables);
+  assert.equal(zero.net.amount, 16);
+  assert.equal(zero.steps.find((s) => s.name === '연차수당'), undefined);
+  assert.equal(V.buildView('leave', { ...lv, wageType: 'hourly', wage: 0 }, R, tables).net.amount, 16);
+  // 최저임금보다 적은 시급은 계산하되 알린다
+  assert.match(V.buildView('weekly', { hourly: 9_000, weeklyHours: 20, year: 2026 }, R, tables).notes.join(' '), /2026년 최저임금 10,320원보다 적어요/);
+  assert.equal(V.buildView('weekly', { hourly: 10_320, weeklyHours: 20, year: 2026 }, R, tables).notes.length, 0);
+});
+
+test('안내 문구 — 오래된 요율·발표 전 값·2028년 실업급여 법 개정', () => {
+  const ym = '2027-07';
+  const sal = V.buildView('salary', { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym }, R, tables);
+  assert.match(sal.notes[0], /마지막으로 확인한 값\(2027년 6월까지\)으로 계산했어요/);
+  const un = (leaveDate) => V.buildView('unemployment', { leaveDate, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 }, R, tables);
+  assert.deepEqual(un('2027-02-15').notes, ['아직 정해지지 않은 값이 있어요: 2027년 구직급여 상한액. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.']);
+  const n28 = un('2028-03-02').notes;
+  assert.match(n28[0], /^2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요/);
+  assert.match(n28[1], /2027년 6월까지/);
+  assert.equal(un('2027-12-31').notes.some((n) => /2028년 1월 1일/.test(n)), false);
+});
+
+test('4대보험 계산 과정 — 식이 행 금액으로 끝난다', () => {
+  const v = V.buildView('insurance', { pay: 3_000_000, companySize: 'under150', ym: '2026-11' }, R, tables);
+  const step = (name) => v.steps.find((s) => s.name === name);
+  assert.equal(step('고용보험(회사)').calc, '실업급여 27,000원 + 고용안정·직업능력개발(3,000,000원 × 0.25% = 7,500원) = 34,500원');
+  assert.equal(step('근로자 합계').calc, '142,500 + 107,850 + 14,170 + 27,000 = 291,520원');
+  const odd = V.buildView('insurance', { pay: 3_123_456, companySize: 'under150', ym: '2026-11' }, R, tables);
+  assert.match(odd.steps.find((s) => s.name === '고용보험(회사)').calc, /3,123,456원 × 0\.25% = 7,808\.64원 → 10원 미만 버림 7,800원\) = /);
 });
 
 test('자녀 수 오류는 할 일을 알려 준다', () => {
