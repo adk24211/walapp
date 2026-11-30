@@ -261,7 +261,8 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
   const page = await open(`/salary/#annual=40000000&ym=${y}-12`, undefined,
     (p) => p.clock.setFixedTime(new Date(`${y + 1}-01-02T03:00:00Z`)));
   const st = await page.evaluate(() => ({
-    radios: [...document.querySelectorAll('#calc-form [name="ym"]')].map((r) => r.value + (r.checked ? '*' : '')).join(','),
+    // 1~9월에 만든 사이트는 라디오 대신 숨은 칸 하나 — 숨은 칸은 늘 '고른 값'으로 센다
+    radios: [...document.querySelectorAll('#calc-form [name="ym"]')].map((r) => r.value + (r.type === 'hidden' || r.checked ? '*' : '')).join(','),
     caption: document.querySelector('[data-slot="caption"]').textContent,
     err: document.querySelector('[data-slot="error"]').textContent,
     net: document.querySelector('.slip .net-amt').textContent,

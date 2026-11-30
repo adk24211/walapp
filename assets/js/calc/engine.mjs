@@ -243,6 +243,12 @@ export function minimumWageMonthly({ year, weeklyHours = 40, monthlyPay = null }
   const countedC = Math.min(centi(weeklyHours), 4000);
   const counted = countedC / 100, over40 = (centi(weeklyHours) - countedC) / 100;
   const out = { year, hourly: mw.hourly, assumed: mw.assumed, basis: mw.basis, weeklyHours, counted, over40, holiday, hours, minimumMonthly };
+  // 상시 5명 미만 사업장은 제50조(주 40시간)가 적용되지 않아(시행령 별표 1) 정한 시간 전부가 소정근로시간이다.
+  // 그 경우의 월 환산 시간·최소 월급도 함께 낸다. 주휴시간은 그래도 8시간까지.
+  if (over40 > 0) {
+    out.hoursAll = Math.round((centi(weeklyHours) + holidayCenti(weeklyHours)) * 365 / 8400);
+    out.minimumMonthlyAll = mw.hourly * out.hoursAll;
+  }
   if (monthlyPay != null) {
     needWon(monthlyPay, '월급', 'monthlyPay');
     out.monthlyPay = monthlyPay;

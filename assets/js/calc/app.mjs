@@ -78,7 +78,7 @@ function init(root) {
       const min = Number(input.dataset.min ?? 0), max = Number(input.dataset.max ?? 99);
       // 소수를 받는 칸(inputmode="decimal", 쓴 연차의 반차)은 0.5 단위를 지키고, 나머지(가족·자녀·주 근무일)는 정수.
       // 전에는 숫자만 남겨 읽어서 '1.5' 가 15 가 되고 + 를 누르면 16 이 됐다.
-      const isDec = input.inputMode === 'decimal';
+      const isDec = input.getAttribute('inputmode') === 'decimal';   // IDL inputMode 가 없는 브라우저도 있어 속성으로 읽는다
       let cur = parseFloat(String(input.value).replace(',', '.')) || 0;
       if (!isDec) cur = Math.round(cur);
       const next = Math.min(max, Math.max(min, cur + Number(btn.dataset.step)));

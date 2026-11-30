@@ -242,6 +242,11 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.equal(m.counted, 40);
   assert.equal(m.over40, 8);
   assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 30 }, R).over40, 0);
+  // 5명 미만 사업장은 40시간 제한이 없다 — 정한 48시간 전부로 243시간, 2,507,760원도 함께 낸다
+  assert.equal(m.hoursAll, 243);
+  assert.equal(m.minimumMonthlyAll, 2_507_760);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).hoursAll, undefined);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 52 }, R).hoursAll, 261);
   // 주 6일 × 8시간도 월 통상임금 ÷ 209시간
   const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 });
   assert.equal(six.leavePay, 1_837_312);
@@ -249,6 +254,15 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   const v = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R, tables);
   assert.equal(v.net.label, '최저임금 이상');
   assert.match(v.notes.join(' '), /40시간을 넘는 8시간은 연장근로라/);
+  // 연장 시간은 소정근로시간이 아니다 — 칸은 40시간, 나눈 것은 제목에
+  assert.deepEqual(v.fields.find((f) => f[0] === '1주 소정근로시간'), ['1주 소정근로시간', '40시간']);
+  assert.equal(v.subtitle, '2026년 · 1주 48시간 중 소정근로 40시간');
+  assert.doesNotMatch(v.copy, /소정근로시간 40시간 \+ 연장/);
+  // 5명 미만 가게: 주 6일 × 8시간에 220만 원이면 243시간 기준으로는 307,760원 모자란다고 알린다
+  const small = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_200_000 }, R, tables);
+  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 이때 최소 월급은 2,507,760원\(243시간\)이에요\. 이 기준이면 내 월급이 307,760원 모자라요\./);
+  assert.match(small.copy, /상시 5명 미만 사업장이면 243시간 → 최소 월급 2,507,760원/);
+  assert.match(V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_600_000 }, R, tables).notes[1], /이 기준으로도 최저임금 이상이에요/);
   const mh = v.steps.find((s) => s.name === '월 환산 시간');
   assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
   assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
@@ -338,6 +352,15 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   // 반차로 1일 통상임금 × 15.5일이 원 미만을 남기면 버린다고 적는다
   const half = V.buildView('leave', { ...inp, used: 0.5, wageType: 'hourly', wage: 10_321, dailyHours: 7, daysPerWeek: 6 }, R, tables);
   assert.match(half.steps.find((s) => s.name === '연차수당').calc, /72,247원 × 15\.5일 → 원 미만 버림/);
+  // 비례 시간은 소수 셋째 자리까지 정확히 — 20.004 를 '20시간' 으로 보이고 '올려서 21시간' 이라 하지 않는다
+  const first = V.buildView('leave', { ...inp, startDate: '2026-10-15', dailyHours: 6.67, daysPerWeek: 3 }, R, tables);
+  assert.match(first.steps.find((s) => s.name === '지금 연차').why, /1일 × 20\.01 ÷ 40 × 8시간 = 4\.002시간 → 1시간 미만 끝수는 1시간으로 쳐서 5시간/);
+  // 하루 7.33시간에 반차를 쓰면 남은 시간이 110 − 10.995 = 99.005시간 — 시급 × 남은 시간이 화면 금액과 맞게 셋째 자리까지
+  const odd = V.buildView('leave', { ...inp, startDate: '2025-03-02', used: 1.5, wageType: 'hourly', wage: 10_320, dailyHours: 7.33, daysPerWeek: 5 }, R, tables);
+  const pay = odd.steps.find((s) => s.name === '연차수당');
+  assert.match(pay.calc, /남은 99\.005시간/);
+  assert.equal(pay.amount, '1,021,731원');     // 10,320 × 99.005 = 1,021,731.6
+  assert.match(odd.summary, /남은 연차 99\.005시간/);
 });
 
 test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음수 실수령액·10290% 대신', () => {
@@ -359,6 +382,14 @@ test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음�
   bad('leave', lv, 'wage');
   bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage');
   assert.equal(V.buildView('leave', { ...lv, wageType: 'none', wage: 0 }, R, tables).net.amount, 16);
+  // 시급 칸에는 '10만 원이면' 같은 만 원 안내를 하지 않는다
+  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
+  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
+  // 비워도 되는 통상임금 칸에 0을 넣으면 비운 것과 같다
+  const zero = V.buildView('leave', { ...lv, wage: 0 }, R, tables);
+  assert.equal(zero.net.amount, 16);
+  assert.equal(zero.steps.find((s) => s.name === '연차수당'), undefined);
+  assert.equal(V.buildView('leave', { ...lv, wageType: 'hourly', wage: 0 }, R, tables).net.amount, 16);
   // 최저임금보다 적은 시급은 계산하되 알린다
   assert.match(V.buildView('weekly', { hourly: 9_000, weeklyHours: 20, year: 2026 }, R, tables).notes.join(' '), /2026년 최저임금 10,320원보다 적어요/);
   assert.equal(V.buildView('weekly', { hourly: 10_320, weeklyHours: 20, year: 2026 }, R, tables).notes.length, 0);
