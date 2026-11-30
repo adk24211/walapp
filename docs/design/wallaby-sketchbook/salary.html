@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연봉 실수령액 계산기 (2026년) | Walapp</title>
+<meta name="description" content="연봉을 넣으면 4대보험 네 가지와 세금 두 가지가 각각 얼마씩 빠지는지 보여 드려요. 2026년 11월 요율로 계산해요.">
+<link rel="icon" href="favicon.ico">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="index.html" aria-label="Walapp 처음으로">
+      <span class="brand-badge"><img src="logo.png" width="256" height="256" alt=""></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기">
+      <ul>
+        <li><a href="salary.html" aria-current="page">연봉 실수령액</a></li>
+        <li><a href="#">4대보험</a></li>
+        <li><a href="#">주휴수당</a></li>
+        <li><a href="#">최저임금 월급</a></li>
+        <li><a href="#">퇴직금</a></li>
+        <li><a href="#">연차·연차수당</a></li>
+        <li><a href="#">실업급여</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="page-intro">
+      <h1>연봉 실수령액 계산기</h1>
+      <p class="lede">연봉을 넣으면 4대보험 네 가지와 세금 두 가지가 각각 얼마씩 빠지는지 한 줄씩 보여 드려요.</p>
+      <p class="basis-line">2026년 11월 요율과 2026년 3월 시행 간이세액표로 계산해요. <a href="#">계산 기준과 출처</a></p>
+    </section>
+
+    <div class="calc">
+      <!-- 입력 -->
+      <form class="calc-form" action="#result" onsubmit="return false">
+        <fieldset class="field">
+          <legend class="label">급여 기준</legend>
+          <div class="seg seg-2">
+            <input type="radio" name="basis" id="b-year" value="year" checked><label for="b-year">연봉</label>
+            <input type="radio" name="basis" id="b-month" value="month"><label for="b-month">월급</label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="label" for="pay">연봉 <span class="label-sub">세전</span></label>
+          <div class="money">
+            <input id="pay" class="js-money" data-read="pay-read" inputmode="numeric" autocomplete="off" value="40,000,000">
+            <span class="unit">원</span>
+          </div>
+          <p class="help"><strong class="readout" id="pay-read">4,000만&nbsp;원</strong> 퇴직금이 포함된 연봉이면 연봉을 13으로 나눠 월급으로 넣어 주세요.</p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="nontax">비과세액 <span class="label-sub">한 달</span></label>
+          <div class="money">
+            <input id="nontax" class="js-money" data-read="nontax-read" inputmode="numeric" autocomplete="off" value="200,000">
+            <span class="unit">원</span>
+          </div>
+          <p class="help"><strong class="readout" id="nontax-read">20만&nbsp;원</strong> 식대는 한 달 20만&nbsp;원까지 비과세예요. 모르면 그대로 두세요.</p>
+        </div>
+
+        <div class="field field-pair">
+          <div>
+            <label class="label" for="family">가족 수 <span class="label-sub">본인 포함</span></label>
+            <div class="stepper">
+              <button type="button" aria-label="가족 수 줄이기" data-step="-1" data-for="family">−</button>
+              <input id="family" inputmode="numeric" value="1">
+              <button type="button" aria-label="가족 수 늘리기" data-step="1" data-for="family">+</button>
+              <span class="unit">명</span>
+            </div>
+          </div>
+          <div>
+            <label class="label" for="kids">8~20세 자녀</label>
+            <div class="stepper">
+              <button type="button" aria-label="자녀 수 줄이기" data-step="-1" data-for="kids">−</button>
+              <input id="kids" inputmode="numeric" value="0">
+              <button type="button" aria-label="자녀 수 늘리기" data-step="1" data-for="kids">+</button>
+              <span class="unit">명</span>
+            </div>
+          </div>
+          <p class="help">연말정산 때 기본공제를 받는 사람 수예요. 본인도 1명으로 쳐요.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">원천징수 비율</legend>
+          <div class="seg seg-3">
+            <input type="radio" name="wh" id="wh80" value="80"><label for="wh80">80%</label>
+            <input type="radio" name="wh" id="wh100" value="100" checked><label for="wh100">100%</label>
+            <input type="radio" name="wh" id="wh120" value="120"><label for="wh120">120%</label>
+          </div>
+          <p class="help">대부분 100%예요. 회사에 따로 신청한 경우만 바꾸세요.</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="label">어느 달 요율로 계산할까요</legend>
+          <div class="seg seg-2">
+            <input type="radio" name="month" id="m-now" value="2026-11" checked><label for="m-now">2026년 11월</label>
+            <input type="radio" name="month" id="m-next" value="2027-01"><label for="m-next">2027년 1월부터</label>
+          </div>
+        </fieldset>
+
+        <button class="go" type="submit">계산하기</button>
+        <p class="privacy">입력한 숫자는 이 기기 밖으로 보내지 않아요.</p>
+      </form>
+
+      <!-- 결과 -->
+      <section class="result" id="result" aria-labelledby="result-title">
+        <div class="peek" aria-hidden="true">
+          <span class="peek-win"><img src="logo-full.png" width="890" height="672" alt=""></span>
+          <svg class="peek-paws" viewBox="560 200 345 50" focusable="false">
+            <path class="paw" d="M722 250 C 720 228, 733 217, 751 217 C 769 217, 782 228, 780 250"/>
+            <path class="paw-line" d="M742 224 V 236 M 760 224 V 236"/>
+            <path class="paw" d="M800 250 C 798 228, 811 217, 829 217 C 847 217, 860 228, 858 250"/>
+            <path class="paw-line" d="M820 224 V 236 M 838 224 V 236"/>
+          </svg>
+        </div>
+
+        <div class="result-top">
+          <h2 id="result-title" class="result-title">월 실수령액</h2>
+          <div class="result-tools">
+            <button type="button" class="tool">결과 복사</button>
+            <button type="button" class="tool">인쇄</button>
+          </div>
+        </div>
+
+        <div class="answer">
+          <p class="answer-num"><span class="circled"><span class="n">2,935,813</span><span class="u">원</span><svg class="circle-mark" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 262 22 C 222 4, 96 2, 40 18 C 6 28, 2 66, 30 82 C 70 102, 230 100, 276 76 C 300 62, 298 30, 250 14 C 232 8, 214 6, 198 6"/></svg></span></p>
+          <p class="hand-note answer-note"><svg class="hand-arrow" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><path d="M56 34 C 44 34, 26 30, 14 12 M 6 18 L 13 10 L 22 14"/></svg>매달 통장에 들어오는 돈</p>
+          <p class="answer-sub">293만&nbsp;5,813원이에요. 1년이면 약 3,523만&nbsp;원이에요.</p>
+          <p class="answer-cond">연봉 40,000,000원, 비과세 200,000원, 가족&nbsp;1명, 원천징수 100%로 계산했어요.</p>
+        </div>
+
+        <figure class="split" aria-label="월급 3,333,333원이 나뉘는 비율">
+          <div class="split-bar" aria-hidden="true">
+            <span class="s-keep" style="width:88.08%"></span>
+            <span class="s-ins" style="width:9.13%"></span>
+            <span class="s-tax" style="width:2.79%"></span>
+          </div>
+          <figcaption class="split-legend">
+            <span><i class="sw sw-keep"></i>손에 남는 돈 <b>88.1%</b></span>
+            <span><i class="sw sw-ins"></i>4대보험 <b>9.1%</b></span>
+            <span><i class="sw sw-tax"></i>세금 <b>2.8%</b></span>
+          </figcaption>
+        </figure>
+
+        <div class="ledger">
+          <h3 class="ledger-h">받는 돈</h3>
+          <dl class="rows">
+            <div class="row"><dt>월 급여<small>40,000,000원 ÷ 12</small></dt><dd>3,333,333</dd></div>
+            <div class="row row-sub"><dt>비과세<small>식대 등</small></dt><dd>200,000</dd></div>
+            <div class="row"><dt>과세 대상<small>월 급여에서 비과세를 뺀 금액</small></dt><dd>3,133,333</dd></div>
+          </dl>
+
+          <h3 class="ledger-h">빠지는 돈</h3>
+          <dl class="rows">
+            <div class="row"><dt>국민연금<small>4.75%, 기준소득월액 3,133,000원</small></dt><dd>148,810</dd></div>
+            <div class="row"><dt>건강보험<small>3.595%</small></dt><dd>112,640</dd></div>
+            <div class="row"><dt>장기요양보험<small>건강보험료 × 13.14%</small></dt><dd>14,800</dd></div>
+            <div class="row"><dt>고용보험<small>0.9%</small></dt><dd>28,190</dd></div>
+            <div class="row"><dt>소득세<small>간이세액표 3,120~3,140천 원 구간, 가족&nbsp;1명</small></dt><dd>84,620</dd></div>
+            <div class="row"><dt>지방소득세<small>소득세의 10%</small></dt><dd>8,460</dd></div>
+            <div class="row row-total"><dt>빠지는 돈 합계<small>4대보험 304,440원, 세금 93,080원</small></dt><dd>397,520</dd></div>
+          </dl>
+          <p class="units">금액 단위는 원이에요.</p>
+        </div>
+
+        <p class="check hand-note"><span class="check-k">검산</span> <span class="nw">3,333,333 − 397,520</span> <span class="nw">= 2,935,813원</span></p>
+        <p class="result-foot">월급의 11.9%가 빠져요. 1년이면 477만&nbsp;240원이에요.</p>
+      </section>
+
+      <!-- 빠진 것 -->
+      <aside class="not-included" aria-labelledby="ni-title">
+        <h2 id="ni-title">이 계산에 들어 있지 않은 것</h2>
+        <ul>
+          <li>상여금이나 성과급이 나오는 달의 소득세</li>
+          <li>중소기업 취업자 소득세 감면</li>
+          <li>연말정산 때 돌려받거나 더 내는 돈</li>
+          <li>노조비, 사내 대출 상환 같은 회사별 공제</li>
+          <li>작년 소득으로 매긴 국민연금과 건강보험료 (연봉이 막 오른 경우)</li>
+        </ul>
+      </aside>
+    </div>
+
+    <aside class="ad" aria-label="광고">
+      <p class="ad-label">광고</p>
+      <div class="ad-slot"></div>
+    </aside>
+
+    <article class="explain">
+      <section class="ex-sec" id="what">
+        <h2>무엇이 어떤 기준으로 빠지나요</h2>
+        <p>월급에서는 4대보험 네 가지와 세금 두 가지가 빠져요. 회사가 매달 미리 떼고(원천징수) 나머지를 입금해요. 산재보험도 4대보험이지만 회사만 내서 월급에서는 빠지지 않아요.</p>
+        <dl class="rates">
+          <div><dt><span class="rate">4.75%</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 천 원 미만을 버리고 41만&nbsp;원~659만&nbsp;원 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
+          <div><dt><span class="rate">3.595%</span>건강보험</dt><dd>과세 대상에 곱해요. 전체 7.19%를 회사와 반씩 내요.<cite>국민건강보험법 시행령 제44조</cite></dd></div>
+          <div><dt><span class="rate">13.14%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요.<cite>노인장기요양보험법</cite></dd></div>
+          <div><dt><span class="rate">0.9%</span>고용보험</dt><dd>과세 대상에 곱해요.<cite>고용보험료징수법 시행령 제12조</cite></dd></div>
+          <div><dt><span class="rate rate-word">표</span>소득세</dt><dd>식으로 계산하지 않고, 간이세액표에서 과세 대상과 가족 수가 만나는 칸을 그대로 읽어요.<cite>소득세법 시행령 별표 2</cite></dd></div>
+          <div><dt><span class="rate">10%</span>지방소득세</dt><dd>소득세에 곱해요.<cite>지방세법</cite></dd></div>
+        </dl>
+        <p class="aside-p">보험료와 세금은 모두 10원 미만을 버려요. 4대사회보험 정보연계센터 모의계산과 같은 순서로 끝수를 버려서, 손으로 다시 계산해 봐도 같은 금액이 나와요.</p>
+      </section>
+
+      <section class="ex-sec ex-table" id="table">
+        <div class="ex-head">
+          <h2>연봉 실수령액표</h2>
+          <p class="ex-when">2026년 11월 기준</p>
+        </div>
+        <p>비과세 식대 20만&nbsp;원, 공제대상 가족&nbsp;1명(본인), 8~20세 자녀 없음으로 계산했어요. 세금은 소득세와 지방소득세를 더한 값이에요.</p>
+        <p class="mobile-note">형광펜 칠한 줄이 위에서 계산한 연봉이에요.</p>
+        <div class="table-wrap">
+          <table class="pay-table">
+            <thead>
+              <tr><th scope="col">연봉</th><th scope="col" class="c-month">월 급여</th><th scope="col">4대보험</th><th scope="col">세금</th><th scope="col">월 실수령액</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">2,400만&nbsp;원</th><td class="c-month">2,000,000</td><td>174,910</td><td>16,620</td><td class="c-net">1,808,470</td></tr>
+              <tr><th scope="row">3,000만&nbsp;원</th><td class="c-month">2,500,000</td><td>223,490</td><td>32,070</td><td class="c-net">2,244,440</td></tr>
+              <tr><th scope="row">3,600만&nbsp;원</th><td class="c-month">3,000,000</td><td>272,080</td><td>62,480</td><td class="c-net">2,665,440</td></tr>
+              <tr class="is-mine"><th scope="row">4,000만&nbsp;원</th><td class="c-month">3,333,333</td><td>304,440</td><td>93,080</td><td class="c-net"><mark>2,935,813</mark><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></td></tr>
+              <tr><th scope="row">4,500만&nbsp;원</th><td class="c-month">3,750,000</td><td>344,950</td><td>145,320</td><td class="c-net">3,259,730</td></tr>
+              <tr><th scope="row">5,000만&nbsp;원</th><td class="c-month">4,166,666</td><td>385,400</td><td>209,680</td><td class="c-net">3,571,586</td></tr>
+              <tr><th scope="row">6,000만&nbsp;원</th><td class="c-month">5,000,000</td><td>466,430</td><td>338,160</td><td class="c-net">4,195,410</td></tr>
+              <tr><th scope="row">7,000만&nbsp;원</th><td class="c-month">5,833,333</td><td>547,370</td><td>464,660</td><td class="c-net">4,821,303</td></tr>
+              <tr><th scope="row">8,000만&nbsp;원</th><td class="c-month">6,666,666</td><td>628,330</td><td>671,250</td><td class="c-net">5,367,086</td></tr>
+              <tr><th scope="row">1억&nbsp;원</th><td class="c-month">8,333,333</td><td>717,020</td><td>1,085,390</td><td class="c-net">6,530,923</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>연봉이 3,000만&nbsp;원에서 4,000만&nbsp;원으로 오르면 월 급여는 83만&nbsp;3,333원 늘지만 실수령액은 69만&nbsp;1,373원 늘어요. 차이 14만&nbsp;1,960원 가운데 4대보험이 8만&nbsp;950원, 세금이 6만&nbsp;1,010원이에요. 4대보험은 월급에 거의 비례해서 늘고, 소득세는 월급이 많을수록 더 가파르게 늘어요. 그래서 연봉이 높을수록 오른 금액 가운데 손에 남는 몫이 줄어요.</p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="ground" aria-hidden="true">
+    <span class="ground-arch"><img src="logo.png" width="256" height="256" alt=""></span>
+  </div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="#">소개</a></li>
+      <li><a href="#">계산 기준과 출처</a></li>
+      <li><a href="#">개인정보처리방침</a></li>
+      <li><a href="#">이용약관</a></li>
+      <li><a href="#">오류 신고</a></li>
+      <li><a href="#">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+<script>
+/* 금액 입력칸: 입력하는 동안 세 자리마다 쉼표를 넣고, 아래에 '만 원' 단위로 읽어 줘요. */
+(function () {
+  function digits(s) { return (s || '').replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13); }
+  function comma(d) { return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function read(n) {
+    if (!n) return '0원';
+    var eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), rest = n % 1e4, p = [];
+    if (eok) p.push(comma(String(eok)) + '억');
+    if (man) p.push(comma(String(man)) + '만');
+    if (rest) return p.concat(comma(String(rest))).join(' ') + '원';
+    return p.join(' ') + ' 원';
+  }
+  document.querySelectorAll('.js-money').forEach(function (el) {
+    var out = el.dataset.read && document.getElementById(el.dataset.read);
+    el.addEventListener('input', function () {
+      var pos = el.selectionStart || 0;
+      var before = digits(el.value.slice(0, pos)).length;
+      var d = digits(el.value);
+      el.value = comma(d);
+      var i = 0, seen = 0;
+      while (i < el.value.length && seen < before) { if (/\d/.test(el.value[i])) seen++; i++; }
+      el.setSelectionRange(i, i);
+      if (out) out.textContent = read(Number(d || 0));
+    });
+  });
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.dataset.for);
+      var v = Math.max(t.id === 'family' ? 1 : 0, (parseInt(t.value, 10) || 0) + Number(b.dataset.step));
+      t.value = v;
+    });
+  });
+})();
+</script>
+</body>
+</html>
