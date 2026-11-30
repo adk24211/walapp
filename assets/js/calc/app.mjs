@@ -76,8 +76,13 @@ function init(root) {
     btn.addEventListener('click', () => {
       const input = form.querySelector('#' + btn.dataset.for);
       const min = Number(input.dataset.min ?? 0), max = Number(input.dataset.max ?? 99);
-      const next = Math.min(max, Math.max(min, (parseInt(digits(input.value), 10) || 0) + Number(btn.dataset.step)));
-      input.value = String(next);
+      // 소수를 받는 칸(inputmode="decimal", 쓴 연차의 반차)은 0.5 단위를 지키고, 나머지(가족·자녀·주 근무일)는 정수.
+      // 전에는 숫자만 남겨 읽어서 '1.5' 가 15 가 되고 + 를 누르면 16 이 됐다.
+      const isDec = input.inputMode === 'decimal';
+      let cur = parseFloat(String(input.value).replace(',', '.')) || 0;
+      if (!isDec) cur = Math.round(cur);
+      const next = Math.min(max, Math.max(min, cur + Number(btn.dataset.step)));
+      input.value = String(isDec ? Math.round(next * 2) / 2 : next);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
@@ -157,11 +162,15 @@ function init(root) {
         }
         const el = form.elements[k];
         if (!el) continue;
-        if (el instanceof RadioNodeList) {
-          const r = [...el].find((x) => x.value === val);
+        // 라디오는 고르기만 하고 value 는 절대 바꾸지 않는다. 그룹에 라디오가 하나뿐이면 form.elements[k] 가
+        // RadioNodeList 가 아니라 input 하나라서, 전에는 1월에 연 ym=지난해 12월 링크가 그 라디오의 value 를 덮어써
+        // '2027년 1월' 이라고 적힌 채 12월 요율로 계산했다. 화면의 선택지에 없는 값은 무시하고 오늘 기준 달로 계산한다.
+        if (el instanceof RadioNodeList || el.type === 'radio') {
+          const r = (el instanceof RadioNodeList ? [...el] : [el]).find((x) => x.value === val);
           if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); touched = true; }
           continue;
         }
+        if (el.type === 'hidden') continue;   // 숨은 기준 달(1~9월 빌드)은 오늘에 맞춘 값을 그대로 둔다 — 사용자가 고칠 수 없는 칸
         if (el.type === 'checkbox') { el.checked = val === '1'; touched = true; continue; }
         if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === val)) continue;
         el.value = val; if (el.hasAttribute('data-money')) formatMoneyInput(el); touched = true;
@@ -222,7 +231,8 @@ function init(root) {
       if (!el.name || el.type === 'submit' || el.type === 'button' || el.type === 'hidden') continue;
       if (el.type === 'radio' && !el.checked) continue;
       if (el.type === 'checkbox') { if (el.checked) q.set(el.name, '1'); continue; }
-      if (el.value === '') continue;
+      // 비운 선택 칸(비과세·통상임금)은 빈 값으로 남긴다 — 빠지면 받은 사람에게 빌드 기본값이 돌아와 결과가 달라진다
+      if (el.value === '') { if (el.hasAttribute('data-optional')) q.set(el.name, ''); continue; }
       q.set(el.name, el.hasAttribute('data-money') ? digits(el.value) : el.value);
     }
     return q.toString();
@@ -250,19 +260,38 @@ function init(root) {
     slot('caption').textContent = v.caption;
     slot('after').textContent = v.after;
     if (announce) slot('summary').textContent = v.summary;
-    if (scroll) {
-      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const ans = slot('answer');
-      if (getComputedStyle(ans).display !== 'none') ans.scrollIntoView({ behavior: smooth, block: 'start' });
-      else {
-        // 넓은 화면: 결과 합계가 이미 보이면 움직이지 않는다
-        const net = root.querySelector('.slip .net');
-        const r = net?.getBoundingClientRect();
-        if (r && (r.top < 0 || r.bottom > innerHeight)) net.scrollIntoView({ behavior: smooth, block: 'nearest' });
-      }
-    }
+    if (scroll) revealResult(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     return v;
   }
+
+  // 답이 보이게 옮긴다 — 좁은 화면은 계산하기 아래의 답 상자를 맨 위로, 넓은 화면은 결과 합계가 화면 밖일 때만.
+  // 계산하기를 누를 때와 공유 주소·홈 빠른 계산으로 들어올 때 같은 규칙을 쓴다.
+  function revealResult(behavior) {
+    const ans = slot('answer');
+    if (ans && getComputedStyle(ans).display !== 'none') ans.scrollIntoView({ behavior, block: 'start' });
+    else {
+      const net = root.querySelector('.slip .net');
+      const r = net?.getBoundingClientRect();
+      if (r && (r.top < 0 || r.bottom > innerHeight)) net.scrollIntoView({ behavior, block: 'nearest' });
+    }
+  }
+
+  // 값을 바꾸고 계산하기를 아직 누르지 않았으면, 버튼 아래 답과 명세서가 지난 결과라고 표시한다.
+  // 휴대폰에서는 입력칸과 결과가 한 화면에 없어서, 전 결과를 내 답으로 읽기 쉽다. 처음 값으로 되돌리면 표시를 지운다.
+  function markDirty() {
+    if (!lastView) return;
+    const dirty = snapshot() !== lastInputs;
+    const ans = slot('answer');
+    if (dirty) {
+      root.querySelector('.slip-area')?.classList.add('is-stale');
+      if (ans) { ans.classList.add('warn'); ans.textContent = '값을 바꿨어요. 계산하기를 누르면 새 결과가 나와요.'; }
+    } else {
+      clearErrors();   // 지난 오류 문구가 되살아난 답과 엇갈리지 않게
+      if (ans) ans.innerHTML = answerHTML(lastView);
+    }
+  }
+  form.addEventListener('input', markDirty);   // 스테퍼도 'input' 을 보낸다
+  form.addEventListener('change', markDirty);
 
   root.querySelector('[data-act="copy"]')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget;
@@ -280,6 +309,6 @@ function init(root) {
   const fromURL = prefill();
   ready.then(() => {
     run({ announce: false, scroll: false });
-    if (fromURL) root.querySelector('.slip-area').scrollIntoView({ block: 'start' });
+    if (fromURL) revealResult('auto');
   }).catch(() => {});
 }

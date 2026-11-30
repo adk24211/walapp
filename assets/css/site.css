@@ -518,3 +518,9 @@ h1{font-family:var(--f-serif);font-weight:800;font-size:var(--fs-h1);line-height
   .is-stale .slip{opacity:1}
   .slip-area::after{content:"월앱 — " attr(data-url);display:block;margin-top:10px;font-size:10pt;color:#555}
 }
+
+/* 감사 반영 — 코드 */
+/* 공유 주소·홈 빠른 계산으로 들어와 답 상자로 옮길 때, 이중선이 화면 끝에 붙지 않게 */
+.answer{scroll-margin-top:8px}
+/* 값을 바꾸고 아직 계산하지 않았을 때(또는 오류 때) 버튼 아래 답 상자는 지난 결과라는 안내만 보인다 */
+.answer.warn{border-color:var(--warn);color:var(--warn);font-weight:600}
