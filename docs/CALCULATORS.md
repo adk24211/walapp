@@ -118,6 +118,32 @@ node scripts/check_hosts.mjs _site_check
   이 저장소의 `ads.txt` 는 `/walapp/ads.txt` 로 서빙되어 읽히지 않으니, 게시자 ID 를 바꾸면 두 곳을 함께 바꿀 것.
 - 약관·처리방침·404 에는 광고 스크립트를 넣지 않는다(`no_ads: true`).
 
+## 검색엔진 등록
+
+- **Google Search Console** — `_config.yml` 의 `google_site_verification` 으로 소유 확인을 마쳤다.
+- **네이버 서치어드바이저** — 아직 등록하지 않았다(2026-11-30 현재). 코드 쪽 준비(`naver_site_verification` 값이 있을 때만
+  `<meta name="naver-site-verification">` 를 내는 `_layouts/default.html`)는 되어 있고, 남은 일은 운영자 계정으로 해야 한다.
+  1. searchadvisor.naver.com › 웹마스터 도구 › 사이트 관리 › 사이트 등록 에 `https://adk24211.github.io` 를 넣는다
+     (호스트 루트를 받지 않으면 `https://adk24211.github.io/walapp/`).
+  2. 소유확인에서 'HTML 태그' 를 골라 content 값을 복사해 `_config.yml` 의 `naver_site_verification` 에 넣고,
+     같은 meta 를 루트 저장소(`adk24211/adk24211.github.io`)의 `index.html` `<head>` 에도 넣는다. 둘 다 배포된 뒤 '소유확인'.
+  3. 요청 › 사이트맵 제출: `https://adk24211.github.io/walapp/sitemap.xml`
+  4. 요청 › 웹 페이지 수집: `/walapp/`, 계산기 7개 주소, `/walapp/rates/`
+  5. 검증 › robots.txt 로 루트 robots.txt(Sitemap 줄이 있다)를 읽게 한다.
+- **해마다 1월 1일 요율이 바뀐 뒤** — 네이버 '웹 페이지 수집' 을 바뀐 계산기 주소로 다시 요청한다.
+  sitemap 의 `<lastmod>` 는 changelog 날짜로 저절로 바뀐다(`_plugins/lastmod.rb` — planned 줄도 날짜가 지나면 센다).
+- (선택) Daum 웹마스터도구 — 루트 robots.txt 에 PIN 주석 줄을 넣는 방식으로 등록할 수 있다.
+
+### 파비콘과 사이트 이름은 루트에서 정해진다
+
+Google 은 사이트 이름과 파비콘을 호스트 단위(`https://adk24211.github.io/`)로 정하고, `/walapp/` 같은 하위 경로의 홈은 쓰지 않는다.
+그래서 루트 저장소의 `index.html` 이 파비콘 링크·`og:site_name`·WebSite JSON-LD 를 갖고, `/favicon.ico` 도 루트 저장소에 둔다.
+루트 페이지가 `/walapp/` 로 바로 넘기므로 이 저장소의 파비콘도 같은 그림이어야 한다.
+
+- 파비콘: 흰 '월' 한 글자, 바탕 #2A5B4B(theme-color). `assets/images/favicon.ico`(16·32·48px)와 `favicon-192.png`.
+  32·48·192px 은 로고와 같은 나눔명조 ExtraBold, 16px 은 작은 크기에서 읽히게 IBM Plex Sans KR Bold 로 그렸다.
+- 파비콘을 바꾸면 이 저장소의 두 파일과 루트 저장소의 `favicon.ico` 를 함께 바꾼다.
+
 ## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
 
 - 계산은 브라우저 안에서만 한다. 서버가 없다.
