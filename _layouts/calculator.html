@@ -28,6 +28,8 @@ layout: default
     바꾸면 콘솔 설정이 조용히 풀려 입력칸·버튼 사이에 자동 광고가 들어올 수 있다(docs/CALCULATORS.md 의 광고).
     입력칸(#calc-form)뿐 아니라 좁은 화면의 답 상자와 복사·인쇄 버튼까지 감싼다.
     class="work" 는 검사(check_seo·check_layout)가 계산기 페이지를 알아보는 표시라 다른 class 를 붙이지 않는다.
+    답 상자(.answer)는 aria-hidden 이다. 화면 낭독기는 어느 폭에서나 결과지의 같은 숫자를 '월 실수령액' 제목 바로 아래에서
+    읽는다(좁은 화면에서는 site.css 가 그 줄을 눈에만 안 보이게 뺀다). 그래서 한 화면에 낭독되는 답은 늘 하나다.
   {%- endcomment %}
   <div id="calc-work" class="work" data-calc="{{ page.calc }}" data-asof="{{ site.data.views.as_of }}">
     <section class="form-area" aria-labelledby="f-title">
@@ -42,7 +44,7 @@ layout: default
         <button class="btn" type="button" data-act="copy">결과 복사</button>
         <button class="btn" type="button" data-act="print">인쇄</button>
       </div>
-      <p class="stale-msg" aria-hidden="true">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
+      <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
       <div data-slot="notes">{{ v.notes_html }}</div>
       <div class="slip" data-slot="slip">{{ v.slip_html }}</div>
       <div class="after-slip">

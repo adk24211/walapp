@@ -420,8 +420,6 @@ b,strong{font-weight:700}
   .ans-amt{margin-top:8px}
   .ans-sub{display:block;margin-top:10px;font-size:15.5px;color:var(--text)}
   .answer.warn{border-color:var(--warn);color:var(--warn);font-family:var(--f-head);font-size:17px}
-  /* 답은 버튼 아래 상자에 이미 있다 — 결과지에서는 큰 숫자를 되풀이하지 않고 내역부터 보여 준다 */
-  .slip .net-amt,.slip .net-sub{display:none}
   .rate-note{max-width:none}
   .slip-area{margin-top:120px}
   .limits{margin-top:36px}
@@ -434,6 +432,12 @@ b,strong{font-weight:700}
   .bubble h1{font-size:34px}
   .hero .lede,.quick{grid-column:1 / -1;max-width:none}
   .changes{grid-template-columns:minmax(0,1fr)}
+}
+/* 답은 버튼 아래 상자에 이미 보인다 — 결과지에서는 큰 숫자를 눈으로 되풀이하지 않고 내역부터 보여 준다.
+   다만 화면 낭독기는 답 상자(aria-hidden)가 아니라 이 줄을 '월 실수령액' 제목 바로 아래에서 읽으므로 화면 밖으로만 뺀다.
+   screen 으로 묶는 까닭: A4 인쇄 폭(약 700px)에서도 920px 조건이 맞아, 인쇄한 결과지에서 큰 숫자가 사라지지 않게. */
+@media screen and (max-width: 920px){
+  .slip .net-amt,.slip .net-sub{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-width: 640px){
   :root{--gut:16px}
