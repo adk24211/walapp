@@ -37,7 +37,7 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
 <tbody>
-<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액({{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }})</td></tr>
+<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span>)</td></tr>
 <tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
 <tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료의 {{ n.ltc_of_health_pct }}%를 반씩</td><td class="txt">건강보험료</td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>

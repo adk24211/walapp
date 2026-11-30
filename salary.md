@@ -59,7 +59,7 @@ limits:
 
 {% comment %}
   '내 줄' 형광펜: 위 계산기에서 계산한 연봉(월급)과 같은 줄. 빌드 때는 기본값(연봉 4,000만 원) 줄에 칠해 두고,
-  계산할 때마다 app.mjs 가 data-annual·data-monthly 로 줄을 찾아 옮긴다. 표에 없는 금액이면 지우고 안내도 숨긴다.
+  계산할 때마다 app.mjs 가 data-annual·data-monthly 와 실수령액(data-net)이 모두 같은 줄을 찾아 옮긴다(가족 수·비과세 등이 표의 가정과 다르면 칠하지 않는다). 표에 없는 금액이면 지우고 안내도 숨긴다.
   넓은 화면은 표 오른쪽 여백의 손글씨 메모, 좁은 화면은 표 위 한 줄로 알린다(둘 다 눈으로 보는 표시라 aria-hidden,
   낭독기에는 그 칸에 숨은 글로 알린다).
 {% endcomment %}
@@ -71,7 +71,7 @@ limits:
 <tbody>
 {%- for row in ex.salary.by_annual %}
 {%- assign mine = false %}{% if row.annual == ex.salary.basic.annual %}{% assign mine = true %}{% endif %}
-<tr data-annual="{{ row.annual }}" data-monthly="{{ row.monthly }}"{% if mine %} class="is-mine"{% endif %}><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b>{% if mine %}<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></span>{% endif %}</td></tr>
+<tr data-annual="{{ row.annual }}" data-monthly="{{ row.monthly }}" data-net="{{ row.net }}"{% if mine %} class="is-mine"{% endif %}><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b>{% if mine %}<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></span>{% endif %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>

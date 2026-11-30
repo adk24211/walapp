@@ -245,10 +245,11 @@ function init(root) {
   // 연봉 실수령액표의 '내 줄' 형광펜 — 방금 계산한 연봉(월급으로 넣었으면 월급)과 같은 줄로 옮긴다.
   // 표에 없는 금액이면 칠한 줄도, '형광펜 칠한 줄이…' 안내도 지운다(안내가 다른 줄을 가리키지 않게).
   const payTable = key === 'salary' ? document.getElementById('pay-table') : null;
-  function markMine(inp) {
+  // 표의 가정(식대 비과세·가족 1명·자녀 0명·100%·이 달 요율)과 같은 계산일 때만 칠한다 — 연봉만 같고 가족 수가 다르면 실수령액이 달라서 '위에서 계산한 연봉' 이 거짓말이 된다.
+  function markMine(inp, v) {
     if (!payTable) return;
     const attr = inp.basis === 'month' ? 'monthly' : 'annual';
-    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === inp.amount);
+    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === inp.amount && Number(tr.dataset.net) === v.net.amount);
     payTable.querySelectorAll('tr.is-mine').forEach((tr) => tr.classList.remove('is-mine'));
     const note = payTable.querySelector('.mine-note');
     if (row) { row.classList.add('is-mine'); if (note) row.cells[row.cells.length - 1].append(note); }
@@ -278,7 +279,7 @@ function init(root) {
     slot('steps').innerHTML = stepsHTML(v);
     slot('caption').textContent = v.caption;
     slot('after').textContent = v.after;
-    markMine(inp);
+    markMine(inp, v);
     if (announce) slot('summary').textContent = v.summary;
     if (scroll) revealResult(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     return v;
