@@ -1,6 +1,8 @@
 // 보기(view) → HTML 문자열. 빌드(Node)와 브라우저가 같은 함수를 쓴다.
 import { comma } from './views.mjs';
 
+/** 결과의 큰 숫자 — 정수는 1,234 처럼, 소수(단시간근로자 연차 9.63일 등)는 버리지 않고 둘째 자리까지 */
+const num = (n) => (Number.isInteger(n) ? comma(n) : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function amountCell(r) {
@@ -30,7 +32,7 @@ ${groups}
 </table>
 <div class="net${v.net.warn ? ' warn' : ''}">
 <p class="net-label"><strong>${esc(v.net.label)}</strong>${sealHTML}</p>
-<p class="net-amt">${comma(v.net.amount)}<small>${esc(unit)}</small></p>
+<p class="net-amt">${num(v.net.amount)}<small>${esc(unit)}</small></p>
 <p class="net-sub">${esc(v.net.sub)}</p>
 ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
 </div>`.trim();
@@ -39,7 +41,7 @@ ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
 /** 결과 맨 위의 한 줄 답(좁은 화면에서 계산하기 바로 아래 보이도록) */
 export function answerHTML(v) {
   const unit = v.net.unit || '원';
-  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt">${comma(v.net.amount)}<small>${esc(unit)}</small></b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
+  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt">${num(v.net.amount)}<small>${esc(unit)}</small></b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
 }
 
 export function notesHTML(v) {

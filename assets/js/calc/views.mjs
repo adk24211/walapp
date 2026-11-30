@@ -384,13 +384,19 @@ function leave(inp) {
     : a.kind === 'monthly'
       ? `입사 첫해 — 한 달 개근마다 1일(지금까지 ${a.months}개월, 최대 11일)`
       : `근속 ${a.years}년 — 기본 15일${a.base > 15 ? ` + 가산 ${a.base - 15}일(첫 1년 뒤 2년마다 1일)` : ''}${a.base === 25 ? ', 최대 25일' : ''}`;
-  const ptTxt = a.partTime && a.kind !== 'none' ? `주 ${a.weeklyHours}시간 근무라 시간으로 비례해요: ${a.base}일 × ${a.weeklyHours} ÷ 40 × 8시간 = ${a.totalHours}시간` : '';
+  const pt = a.partTime && a.kind !== 'none';   // 단시간근로자 — 연차를 시간으로 센다(시행령 별표 2)
+  // ÷ 40 × 8 = ÷ 5. 올리기 전 값을 보이고, 1시간 미만 끝수를 올렸으면 그렇다고 적는다
+  const rawH = +(a.base * a.weeklyHours / 5).toFixed(2);
+  const ptTxt = pt ? `주 ${a.weeklyHours}시간 근무라 시간으로 비례해요: ${a.base}일 × ${a.weeklyHours} ÷ 40 × 8시간 = ${rawH}시간`
+    + (rawH !== a.totalHours ? ` → 1시간 미만 끝수는 1시간으로 쳐서 ${a.totalHours}시간` : '') : '';
+  const curTxt = pt ? `${hoursText(a.totalHours)}(${days(a.current)})` : days(a.current);
+  const unusedTxt = pt ? `${hoursText(a.unusedHours)}(${days(a.unused)})` : days(a.unused);
   const steps = [
     { name: '근속 기간', amount: span, tag: '식', calc: `${dateLabel(a.start)} ~ ${dateLabel(a.asOf)}` },
-    { name: '지금 연차', amount: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간` : days(a.current), tag: '법', calc: ruleTxt,
+    { name: '지금 연차', amount: pt ? hoursText(a.totalHours) : days(a.current), tag: '법', calc: ruleTxt,
       why: ptTxt || (a.kind === 'annual' ? '1년 동안 80% 이상 출근했다고 보고 계산했어요.' : a.kind === 'monthly' ? '한 달을 개근할 때마다 생겨요.' : '') },
-    { name: '남은 연차', amount: a.partTime && a.kind !== 'none' ? `${a.unusedHours}시간` : days(a.unused), tag: '식',
-      calc: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간 − 쓴 ${a.used}일 × ${a.dailyHours}시간` : `${days(a.current)} − 쓴 연차 ${a.used}일` },
+    { name: '남은 연차', amount: pt ? hoursText(a.unusedHours) : days(a.unused), tag: '식',
+      calc: pt ? `${hoursText(a.totalHours)} − 쓴 ${a.used}일 × ${a.dailyHours}시간` : `${days(a.current)} − 쓴 연차 ${a.used}일` },
   ];
   if (a.dailyOrdinary != null && a.kind !== 'none') {
     const mh = E.monthlyHours(a.weeklyHours).hours;
@@ -399,12 +405,15 @@ function leave(inp) {
         ? `월 통상임금 ${comma(inp.wage)}원 ÷ ${mh}시간${a.partTime ? '' : ` × ${a.dailyHours}시간`} → 원 미만 버림`
         : `시급 ${comma(inp.wage)}원${a.partTime ? '' : ` × ${a.dailyHours}시간`}` });
     steps.push({ name: '연차수당', amount: won(a.leavePay), tag: '식', total: true,
-      calc: a.partTime ? `시간당 통상임금 × 남은 ${a.unusedHours}시간 → 원 미만 버림` : `${comma(a.dailyOrdinary)}원 × ${days(a.unused)}`,
+      calc: a.partTime ? `시간당 통상임금 × 남은 ${hoursText(a.unusedHours)} → 원 미만 버림`
+        : `${comma(a.dailyOrdinary)}원 × ${days(a.unused)}${a.leavePay !== a.dailyOrdinary * a.unused ? ' → 원 미만 버림' : ''}`,
       why: '회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.' });
   }
+  // 다음에 생기는 연차 — 단시간근로자는 통상근로자 일수가 아니라 비례한 시간으로
+  const nextTxt = pt ? `${hoursText(a.nextHours)}(하루 ${a.dailyHours}시간으로 ${days(a.nextHours / a.dailyHours)})` : `${a.nextDays}일`;
   const after = a.kind === 'none'
     ? '1주 소정근로시간이 15시간 이상이 되면 연차가 생겨요.'
-    : `${dateLabel(a.nextGrant)}부터 ${a.kind === 'monthly' ? '15일' : `${a.nextDays}일`}이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).`;
+    : `${dateLabel(a.nextGrant)}부터 ${nextTxt}이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).`;
   return {
     key: 'leave',
     caption: `입사일 기준 · ${dateLabel(a.asOf)} 현재`,
@@ -412,25 +421,26 @@ function leave(inp) {
     fields: [['입사일', dateLabel(a.start)], ['기준일', dateLabel(a.asOf)], ['근속', span], ['근무', `주 ${a.daysPerWeek}일 · 하루 ${a.dailyHours}시간`]],
     groups: [
       { name: '연차', rows: [
-        { label: a.kind === 'monthly' ? '첫해 연차' : a.kind === 'none' ? '연차' : `${a.years + 1}년 차 연차`, basis: a.kind === 'monthly' ? '한 달 개근마다 1일' : a.kind === 'none' ? '주 15시간 미만' : a.partTime ? `${a.base}일을 시간으로 비례` : '근로기준법 제60조', amount: null, text: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간` : days(a.current) },
+        { label: a.kind === 'monthly' ? '첫해 연차' : a.kind === 'none' ? '연차' : `${a.years + 1}년 차 연차`, basis: a.kind === 'monthly' ? '한 달 개근마다 1일' : a.kind === 'none' ? '주 15시간 미만' : a.partTime ? `${a.base}일을 시간으로 비례` : '근로기준법 제60조', amount: null, text: pt ? hoursText(a.totalHours) : days(a.current) },
         { label: '쓴 연차', basis: '입력값', amount: null, text: `${a.used}일`, kind: 'minus' },
-        { label: '남은 연차', basis: '', amount: null, text: a.partTime && a.kind !== 'none' ? `${a.unusedHours}시간` : days(a.unused), kind: 'sum' },
+        { label: '남은 연차', basis: '', amount: null, text: pt ? hoursText(a.unusedHours) : days(a.unused), kind: 'sum' },
       ] },
       ...(a.leavePay != null && a.kind !== 'none' ? [{ name: '연차수당', rows: [
         a.partTime
           ? { label: '시간당 통상임금', basis: inp.wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간` : '시급', amount: Math.floor(a.hourly) }
           : { label: '1일 통상임금', basis: inp.wageType === 'monthly' ? `월 ${comma(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간 × ${a.dailyHours}시간` : `시급 × ${a.dailyHours}시간`, amount: a.dailyOrdinary },
-        { label: '연차수당', basis: a.partTime ? `× 남은 ${a.unusedHours}시간` : `× 남은 ${days(a.unused)}`, amount: a.leavePay, kind: 'sum' },
+        { label: '연차수당', basis: a.partTime ? `× 남은 ${hoursText(a.unusedHours)}` : `× 남은 ${days(a.unused)}`, amount: a.leavePay, kind: 'sum' },
       ] }] : []),
     ],
-    net: { label: '지금 연차', amount: a.current, unit: '일',
-      sub: a.kind === 'none' ? '주 15시간 미만이라 연차가 없어요' : a.leavePay != null ? `남은 연차를 수당으로 받으면 ${manwon(a.leavePay)}` : `남은 연차 ${days(a.unused)}`,
-      check: a.partTime && a.kind !== 'none' ? `${a.totalHours}시간 ÷ 하루 ${a.dailyHours}시간` : ruleTxt, warn: a.kind === 'none' },
+    // 단시간근로자는 큰 숫자를 시간으로 — 일수로 바꾸면 12.83일처럼 소수가 되고, 법도 시간으로 준다
+    net: { label: '지금 연차', amount: pt ? a.totalHours : a.current, unit: pt ? '시간' : '일',
+      sub: a.kind === 'none' ? '주 15시간 미만이라 연차가 없어요' : a.leavePay != null ? `남은 연차를 수당으로 받으면 ${manwon(a.leavePay)}` : `남은 연차 ${unusedTxt}`,
+      check: pt ? `하루 ${a.dailyHours}시간으로 치면 ${days(a.current)}` : ruleTxt, warn: a.kind === 'none' },
     after,
-    summary: `지금 연차 ${days(a.current)}, 남은 연차 ${days(a.unused)}${a.leavePay != null && a.kind !== 'none' ? `, 연차수당 ${comma(a.leavePay)}원` : ''}`,
+    summary: `지금 연차 ${curTxt}, 남은 연차 ${unusedTxt}${a.leavePay != null && a.kind !== 'none' ? `, 연차수당 ${comma(a.leavePay)}원` : ''}`,
     notes: [],
     steps,
-    copy: `[월앱 연차 · 참고용]\n입사 ${dateLabel(a.start)} · ${dateLabel(a.asOf)} 기준 · 주 ${a.daysPerWeek}일 하루 ${a.dailyHours}시간\n지금 연차 ${days(a.current)} · 남은 연차 ${days(a.unused)}` + (a.leavePay != null && a.kind !== 'none' ? `\n연차수당 ${comma(a.leavePay)}원` : ''),
+    copy: `[월앱 연차 · 참고용]\n입사 ${dateLabel(a.start)} · ${dateLabel(a.asOf)} 기준 · 주 ${a.daysPerWeek}일 하루 ${a.dailyHours}시간\n지금 연차 ${curTxt} · 남은 연차 ${unusedTxt}` + (a.leavePay != null && a.kind !== 'none' ? `\n연차수당 ${comma(a.leavePay)}원` : ''),
   };
 }
 

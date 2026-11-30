@@ -311,6 +311,35 @@ test('쓴 연차는 반차(0.5일) 단위로 받고, 생긴 연차보다 많이 
   assert.equal(odd.leavePay, 1_119_828);
 });
 
+test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를 버리지 않고, 올림을 보여 준다', () => {
+  const inp = { startDate: '2023-03-02', asOfDate: '2026-11-30', used: 0, wageType: 'none', wage: 0, dailyHours: 6, daysPerWeek: 4 };
+  const v = V.buildView('leave', inp, R, tables);
+  assert.equal(v.net.amount, 77);
+  assert.equal(v.net.unit, '시간');
+  assert.equal(v.net.check, '하루 6시간으로 치면 12.83일');
+  const ans = H.answerHTML(v);
+  assert.match(ans, /77<small>시간<\/small>/);
+  assert.doesNotMatch(ans, />12</);
+  assert.match(H.slipHTML(v), /<p class="net-amt">77<small>시간<\/small><\/p>/);
+  const now = v.steps.find((s) => s.name === '지금 연차');
+  assert.match(now.why, /16일 × 24 ÷ 40 × 8시간 = 76\.8시간 → 1시간 미만 끝수는 1시간으로 쳐서 77시간/);
+  assert.match(v.after, /^2027\.03\.02부터 77시간\(하루 6시간으로 12\.83일\)이 새로 생겨요/);
+  assert.match(v.summary, /^지금 연차 77시간\(12\.83일\)/);
+  // 나누어떨어지면 올림 문구를 붙이지 않는다
+  const even = V.buildView('leave', { ...inp, startDate: '2025-03-02', dailyHours: 8, daysPerWeek: 3 }, R, tables);
+  assert.match(even.steps.find((s) => s.name === '지금 연차').why, /= 72시간$/);
+  // 통상근로자는 그대로 일수
+  const full = V.buildView('leave', { ...inp, dailyHours: 8, daysPerWeek: 5 }, R, tables);
+  assert.equal(full.net.amount, 16); assert.equal(full.net.unit, '일');
+  assert.match(full.after, /^2027\.03\.02부터 16일이 새로 생겨요/);
+  // 큰 숫자는 어떤 경우에도 소수를 버리지 않는다
+  assert.match(H.answerHTML({ net: { label: '지금 연차', amount: 9.63, unit: '일', sub: '' } }), /9\.63<small>/);
+  assert.match(H.answerHTML({ net: { label: '금액', amount: 2_935_813, unit: '원', sub: '' } }), /2,935,813<small>/);
+  // 반차로 1일 통상임금 × 15.5일이 원 미만을 남기면 버린다고 적는다
+  const half = V.buildView('leave', { ...inp, used: 0.5, wageType: 'hourly', wage: 10_321, dailyHours: 7, daysPerWeek: 6 }, R, tables);
+  assert.match(half.steps.find((s) => s.name === '연차수당').calc, /72,247원 × 15\.5일 → 원 미만 버림/);
+});
+
 test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
