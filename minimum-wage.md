@@ -28,19 +28,21 @@ limits:
 {%- assign n = ex.now -%}
 {%- assign m = ex.minimum -%}
 
-## {{ m.year }}년과 {{ m.next_year }}년 최저임금
+## {{ m.year }}년{% unless m.next_assumed %}과 {{ m.next_year }}년{% endunless %} 최저임금
 
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
 <tbody>
 <tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: 8 | comma }}</td><td><b>{{ m.hourly | times: 209 | comma }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | comma }}</td></tr>
-<tr><th scope="row">{{ m.next_year }}년{% if m.next_assumed %} (결정 전){% endif %}</th><td>{{ m.next_hourly | comma }}</td><td>{{ m.next_hourly | times: 8 | comma }}</td><td><b>{{ m.next_hourly | times: 209 | comma }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | comma }}</td></tr>
+{%- unless m.next_assumed %}
+<tr><th scope="row">{{ m.next_year }}년</th><td>{{ m.next_hourly | comma }}</td><td>{{ m.next_hourly | times: 8 | comma }}</td><td><b>{{ m.next_hourly | times: 209 | comma }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | comma }}</td></tr>
+{%- endunless %}
 </tbody>
 </table>
 </div>
 
-{% unless m.next_assumed %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endunless %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요.
+{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요.
 
 ## 209시간은 어디서 나왔나요
 
@@ -54,10 +56,10 @@ limits:
 
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
-<thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">{{ m.year }}년 최소 월급</th><th scope="col">{{ m.next_year }}년</th></tr></thead>
+<thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">{{ m.year }}년 최소 월급</th>{% unless m.next_assumed %}<th scope="col">{{ m.next_year }}년</th>{% endunless %}</tr></thead>
 <tbody>
 {%- for r in m.by_hours %}
-<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.holiday }}시간</td><td>{{ r.hours }}시간</td><td><b>{{ r.monthly | comma }}</b></td><td>{{ r.next_monthly | comma }}</td></tr>
+<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.holiday }}시간</td><td>{{ r.hours }}시간</td><td><b>{{ r.monthly | comma }}</b></td>{% unless m.next_assumed %}<td>{{ r.next_monthly | comma }}</td>{% endunless %}</tr>
 {%- endfor %}
 </tbody>
 </table>
