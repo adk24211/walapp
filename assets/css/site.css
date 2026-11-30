@@ -115,7 +115,8 @@ b,strong{font-weight:700}
 .kicker{font-family:var(--f-head);font-size:16px;color:var(--muted);margin-bottom:6px}
 
 /* ── 계산기: 입력칸 | 결과지 ───────────── */
-.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip" "limits slip" "notes notes";column-gap:56px;row-gap:40px;align-items:start}
+/* 결과지가 두 줄(입력칸·'들어 있지 않은 것')에 걸친다. 남는 높이는 둘째 줄이 받게 해(1fr) 입력칸 아래에 구멍이 나지 않게. */
+.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip" "limits slip" "notes notes";grid-template-rows:auto 1fr;column-gap:56px;row-gap:40px;align-items:start}
 .form-area{grid-area:form}
 .slip-area{grid-area:slip}
 .limits{grid-area:limits}
@@ -430,7 +431,7 @@ b,strong{font-weight:700}
   .calc-nav ul{justify-content:flex-start;margin-left:-10px}
 }
 @media (max-width: 920px){
-  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "answer" "slip" "limits" "notes";row-gap:0}
+  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "answer" "slip" "limits" "notes";grid-template-rows:none;row-gap:0}
   .answer{display:block;container-type:inline-size;margin-top:16px;padding:16px 18px 18px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-sheet);scroll-margin-top:12px}
   .ans-label{display:block;font-family:var(--f-head);font-size:19px;color:var(--ink)}
   .ans-amt{margin-top:8px}
