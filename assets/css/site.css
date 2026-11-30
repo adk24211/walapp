@@ -189,8 +189,10 @@ b,strong{font-weight:700}
 /* 결과지 — 로고 왈라비가 위로 빼꼼 */
 .slip-area{position:relative;margin-top:104px;padding:28px 32px 26px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-sheet)}
 .slip-area::before{content:"";position:absolute;inset:-6px -3px -4px -7px;pointer-events:none;border:1.5px solid var(--sage-line);transform:rotate(-.5deg);border-radius:24px 30px 20px 30px / 30px 20px 32px 22px}
-.peek{--s:.44;position:absolute;right:34px;bottom:calc(100% + 2px);width:calc(345px * var(--s));height:calc(250px * var(--s));pointer-events:none}
-.peek::before{content:"";position:absolute;left:12%;top:8%;width:78%;aspect-ratio:1;border-radius:50%;background:var(--peek-bg)}
+/* 밤에는 머리 뒤에 연한 세이지 원(--peek-bg, 낮에는 투명)을 받친다. 귀 끝과 코끝까지 덮게 머리보다 크게 그리고,
+   결과지 테두리를 덮지 않게 빼꼼 상자의 아래 끝에서 자른다. */
+.peek{--s:.44;position:absolute;right:34px;bottom:calc(100% + 2px);width:calc(345px * var(--s));height:calc(250px * var(--s));pointer-events:none;clip-path:inset(-30px -30px 0 -30px)}
+.peek::before{content:"";position:absolute;left:-4%;top:-6%;width:110%;aspect-ratio:1;border-radius:50%;background:var(--peek-bg)}
 /* 로고 그림에서 머리만 잘라 보인다(배경 그림이라 잘린 부분이 화면 밖 요소로 잡히지 않는다) */
 .peek-win{position:absolute;inset:0;background:url("../images/logo-full.png") no-repeat calc(-560px * var(--s)) calc(18px * var(--s)) / calc(890px * var(--s)) auto}
 .actions{position:absolute;top:24px;right:26px;display:flex;gap:6px;z-index:1}
