@@ -9,7 +9,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 {%- assign R = site.data.rates -%}
 {%- assign ex = site.data.examples -%}
 
-<p class="meta-line">마지막으로 값을 확인한 날 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time> · 지금 계산 기준 {{ ex.label }}</p>
+<p class="meta-line">마지막으로 값을 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time>이고, 지금 계산기는 {{ ex.label }} 값을 써요.</p>
 
 ## 국민연금
 
