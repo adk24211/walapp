@@ -364,6 +364,27 @@ test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음�
   assert.equal(V.buildView('weekly', { hourly: 10_320, weeklyHours: 20, year: 2026 }, R, tables).notes.length, 0);
 });
 
+test('안내 문구 — 오래된 요율·발표 전 값·2028년 실업급여 법 개정', () => {
+  const ym = '2027-07';
+  const sal = V.buildView('salary', { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym }, R, tables);
+  assert.match(sal.notes[0], /마지막으로 확인한 값\(2027년 6월까지\)으로 계산했어요/);
+  const un = (leaveDate) => V.buildView('unemployment', { leaveDate, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 }, R, tables);
+  assert.deepEqual(un('2027-02-15').notes, ['아직 정해지지 않은 값이 있어요: 2027년 구직급여 상한액. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.']);
+  const n28 = un('2028-03-02').notes;
+  assert.match(n28[0], /^2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요/);
+  assert.match(n28[1], /2027년 6월까지/);
+  assert.equal(un('2027-12-31').notes.some((n) => /2028년 1월 1일/.test(n)), false);
+});
+
+test('4대보험 계산 과정 — 식이 행 금액으로 끝난다', () => {
+  const v = V.buildView('insurance', { pay: 3_000_000, companySize: 'under150', ym: '2026-11' }, R, tables);
+  const step = (name) => v.steps.find((s) => s.name === name);
+  assert.equal(step('고용보험(회사)').calc, '실업급여 27,000원 + 고용안정·직업능력개발(3,000,000원 × 0.25% = 7,500원) = 34,500원');
+  assert.equal(step('근로자 합계').calc, '142,500 + 107,850 + 14,170 + 27,000 = 291,520원');
+  const odd = V.buildView('insurance', { pay: 3_123_456, companySize: 'under150', ym: '2026-11' }, R, tables);
+  assert.match(odd.steps.find((s) => s.name === '고용보험(회사)').calc, /3,123,456원 × 0\.25% = 7,808\.64원 → 10원 미만 버림 7,800원\) = /);
+});
+
 test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);

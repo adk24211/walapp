@@ -84,10 +84,10 @@ export function provisionalItems(R, ym, keys) {
   return [...new Set(out)];
 }
 function rateNotes(R, ym, keys) {
-  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${R.supported_until.replace('-', '년 ')}월까지)으로 계산했어요.`];
+  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`];
   const items = provisionalItems(R, ym, keys);
   if (!items.length) return [];
-  return [`아직 정해지지 않은 값 — ${items.join(', ')}. 이 값들은 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
+  return [`아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
 }
 
 const DISCLAIM = '참고용 계산이에요 · 실제 급여명세서나 증빙이 아니에요';
@@ -198,6 +198,7 @@ function insurance(inp, R) {
   needPlausible(inp.pay, 100_000, 'pay');
   const i = E.insurance({ monthlyPay: inp.pay, ym: inp.ym, companySize: inp.companySize }, R);
   const stability = i.employment.employer - i.employment.employee;
+  const stabRaw = ppmText(inp.pay, i.employment.stability_ppm);   // 버리기 전 값 — 같으면 '버림' 을 적지 않는다
   const ltcPct = Math.round(i.ltc.ltc_ppm / i.ltc.rate_ppm * 10000) / 100;
   const steps = [
     { name: '국민연금', amount: won(i.pension.employee), tag: '식',
@@ -211,10 +212,11 @@ function insurance(inp, R) {
     { name: '고용보험(근로자)', amount: won(i.employment.employee), tag: '식',
       calc: `${comma(inp.pay)}원 × ${pct(i.employment.employee_ppm)} = ${ppmText(inp.pay, i.employment.employee_ppm)}원 → 10원 미만 버림` },
     { name: '고용보험(회사)', amount: won(i.employment.employer), tag: '식',
-      calc: `실업급여 ${comma(i.employment.employee)}원 + 고용안정·직업능력개발 ${comma(inp.pay)}원 × ${pct(i.employment.stability_ppm)} → ${comma(stability)}원`,
+      calc: `실업급여 ${comma(i.employment.employee)}원 + 고용안정·직업능력개발(${comma(inp.pay)}원 × ${pct(i.employment.stability_ppm)} = ${stabRaw}원`
+        + `${stabRaw !== comma(stability) ? ` → 10원 미만 버림 ${comma(stability)}원` : ''}) = ${comma(i.employment.employer)}원`,
       why: `${i.employment.sizeLabel} 회사의 요율이에요. 두 가지를 따로 버려서 더해요.` },
     { name: '근로자 합계', amount: won(i.totalEmployee), tag: '식', total: true,
-      calc: `${comma(i.pension.employee)} + ${comma(i.health.employee)} + ${comma(i.ltc.employee)} + ${comma(i.employment.employee)}` },
+      calc: `${comma(i.pension.employee)} + ${comma(i.health.employee)} + ${comma(i.ltc.employee)} + ${comma(i.employment.employee)} = ${comma(i.totalEmployee)}원` },
   ];
   return {
     key: 'insurance',
@@ -504,7 +506,12 @@ function unemployment(inp, R) {
       check: ruleTxt },
     after: '이직 다음 날부터 12개월 안에 다 받아야 해요. 늦게 신청하면 남은 날수를 못 받을 수 있어요.',
     summary: `하루 ${comma(u.daily)}원, ${u.days}일, 총 ${comma(u.total)}원`,
-    notes: rateNotes(R, u.ym, ['unemployment']),
+    notes: [
+      // 고용보험법 개정(법률 제21473호, 2026.3.17 공포, 구직급여 부분은 2028.1.1 시행): 2028년부터 이직하는 사람은
+      // 이직 전 1년간 보수로 계산한다. 이 계산기는 아직 지금 방식(이직 전 3개월 평균임금)만 안다.
+      ...(u.ym >= '2028-01' ? ['2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요(고용보험법 2026.3.17 개정). 이 결과는 지금 방식(이직 전 3개월 평균임금)으로 계산한 참고값이에요.'] : []),
+      ...rateNotes(R, u.ym, ['unemployment']),
+    ],
     steps,
     copy: `[월앱 실업급여 · 참고용]\n${dateLabel(u.leave)} 이직 · ${inp.age}세 · 고용보험 ${u.insuredLabel}\n하루 ${comma(u.daily)}원(${ruleTxt}) × ${u.days}일 = ${comma(u.total)}원`,
   };
