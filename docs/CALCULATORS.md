@@ -144,8 +144,7 @@ Google 은 사이트 이름과 파비콘을 호스트 단위(`https://adk24211.g
 - 파비콘: Walapp 왈라비 로고(`docs/design/wallaby-sketchbook/` 의 예전 로고 그대로). `assets/images/favicon.ico`,
   같은 로고로 만든 `favicon-192.png`(투명)·`apple-touch-icon.png`(180px, 종이색 바탕)·`og-wordmark.png`(1200×630).
 - 파비콘을 바꾸면 이 저장소의 파일과 루트 저장소의 `favicon.ico` 를 함께 바꾼다.
-  **2026-11-30 디자인 전환 때 루트 저장소는 건드리지 않았다** — 루트의 `favicon.ico`·`og:site_name`(월앱)을 Walapp 로고·이름으로
-  바꾸는 일이 남아 있다.
+  루트 저장소도 2026-11-30 에 Walapp 이름(제목·`og:site_name`·WebSite JSON-LD)과 왈라비 `favicon.ico` 로 맞췄다(adk24211.github.io#5).
 
 ## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
 
