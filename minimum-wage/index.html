@@ -19,7 +19,7 @@
         history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
       } catch (e) {}
     })();
-  </script><title>최저임금 월급 계산기 (2026년 기준) · 월앱</title>
+  </script><title>최저임금 월급 계산기 (2026·2027년 기준) · 월앱</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="최저임금 월급 계산기" />
@@ -37,9 +37,10 @@
 <meta name="twitter:title" content="최저임금 월급 계산기" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"월앱"},"description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"월앱","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-29T00:00:00+09:00","description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
 <!-- End Jekyll SEO tag -->
 
+  
   
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
   <script>
@@ -55,6 +56,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
   
   <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
   <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,8 +72,8 @@
       <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
     </a>
     <p class="top-note">
-      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026-11-30</span></span><br>
-      <span class="up">다음 변경 2027-01-01</span><span class="long"> · 최저임금 10,700원</span>
+      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026.11.30</span></span><br>
+      <span class="up">다음 변경 <span class="nw tnum">2027.01.01</span></span><span class="long"> · 최저임금 10,700원</span>
     </p>
   </div>
   <nav class="calc-nav" aria-label="계산기 목록">
@@ -96,11 +98,10 @@
     <ul class="meta">
       <li>2026년 11월 기준</li>
       <li><span class="k">근거</span> 최저임금법, 연도별 최저임금 고시</li>
-      <li><span class="k">마지막 확인</span> <time class="tnum" datetime="2026-11-30">2026-11-30</time></li>
+      <li><span class="k">마지막 확인</span> <time class="tnum" datetime="2026-11-30">2026.11.30</time></li>
     </ul>
   </div>
-
-  <div class="work" data-calc="minimum" data-asof="2026-11-30">
+  <div id="calc-work" class="work" data-calc="minimum" data-asof="2026-11-30">
     <section class="form-area" aria-labelledby="f-title">
       <form class="sheet" id="calc-form" method="dialog" novalidate>
   <div class="sheet-head"><h2 id="f-title">기입란</h2><p>값을 바꾸고 계산하기를 누르세요</p></div>
@@ -202,7 +203,7 @@
       </section>
 
       <div class="prose sec" id="guide">
-<h2 id="2026년과-2027년-최저임금">2026년과 2027년 최저임금</h2>
+<h2 id="years">2026년과 2027년 최저임금</h2>
 
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
@@ -273,20 +274,30 @@
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 11월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320</td><td class="txt" data-k="근거">고용노동부 고시 (2026년 적용 최저임금) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener">근거</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700</td><td class="txt" data-k="근거">최저임금위원회 의결 (2026.7.14) · 고용노동부 고시 <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener">근거</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow">확인1</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow">확인2</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320</td><td class="txt" data-k="근거">고용노동부 고시 (2026년 적용 최저임금) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700</td><td class="txt" data-k="근거">최저임금위원회 의결 (2026.7.14) · 고용노동부 고시 <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
 </tbody>
 </table>
 </div>
-<p class="table-cap">값을 마지막으로 확인한 날 2026-11-30. 기간별 전체 값과 확인한 자료는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
+<p class="table-cap">값을 마지막으로 확인한 날은 <time datetime="2026-11-30">2026년 11월 30일</time>이에요. 기간별 전체 값과 확인한 자료는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
 
       </section>
 
       <section class="sec" id="log" aria-labelledby="h-log">
         <h2 class="sec-h" id="h-log">변경 이력</h2>
         <ol class="log" reversed>
-          <li><time datetime="2026-11-29">2026-11-29</time><span class="kind"><span>반영</span></span><span>계산기 공개 — 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)</span></li>
+          <li class="plan"><time datetime="2027-01-01">2027.01.01</time><span class="kind"><span>예정</span></span><span>2027년 최저임금 시급 10,700원이 기본값이 돼요</span></li>
+          <li><time datetime="2026-11-29">2026.11.29</time><span class="kind"><span>반영</span></span><span>계산기 공개 — 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)</span></li>
         </ol>
+      </section>
+      <section class="sec rel-inline" aria-labelledby="h-rel">
+        <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
+        <ul class="related">
+          <li><a href="/walapp/weekly-holiday-pay/"><strong>주휴수당</strong> <span>주 15시간 이상 일하면 받는 유급휴일 하루치</span></a></li>
+          <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
+          <li><a href="/walapp/insurance/"><strong>4대보험</strong> <span>국민연금·건강·장기요양·고용보험의 근로자·회사 부담</span></a></li>
+        </ul>
+        <p class="byline-inline">작성 월앱 운영자(개인) · 검산 최저임금 고시 금액과 월 209시간(주 40시간) 환산으로 대조 · 확인일 <span class="tnum">2026.11.30</span> · <a href="/walapp/about/#contact">오류 신고</a></p>
       </section>
     </div>
 
@@ -294,7 +305,7 @@
       <div class="side-box">
         <h2>이 페이지</h2>
         <ol class="toc">
-          <li><a href="#how"><b>1</b>내 숫자로 본 계산 과정</a></li><li><a href="#2026년과-2027년-최저임금"><b>2</b>2026년과 2027년 최저임금</a></li><li><a href="#209시간은-어디서-나왔나요"><b>3</b>209시간은 어디서 나왔나요</a></li><li><a href="#주-근로시간별-최소-월급"><b>4</b>주 근로시간별 최소 월급</a></li><li><a href="#내-월급이-최저임금보다-적은지-볼-때"><b>5</b>내 월급이 최저임금보다 적은지 볼 때</a></li><li><a href="#예외"><b>6</b>예외</a></li><li><a href="#자주-묻는-것"><b>7</b>자주 묻는 것</a></li><li><a href="#basis"><b>8</b>이 계산기가 쓰는 기준</a></li>
+          <li><a href="#how"><b>1</b>내 숫자로 본 계산 과정</a></li><li><a href="#years"><b>2</b>2026년과 2027년 최저임금</a></li><li><a href="#209시간은-어디서-나왔나요"><b>3</b>209시간은 어디서 나왔나요</a></li><li><a href="#주-근로시간별-최소-월급"><b>4</b>주 근로시간별 최소 월급</a></li><li><a href="#내-월급이-최저임금보다-적은지-볼-때"><b>5</b>내 월급이 최저임금보다 적은지 볼 때</a></li><li><a href="#예외"><b>6</b>예외</a></li><li><a href="#자주-묻는-것"><b>7</b>자주 묻는 것</a></li><li><a href="#basis"><b>8</b>이 계산기가 쓰는 기준</a></li>
           <li><a href="#log"><b>·</b>변경 이력</a></li>
         </ol>
       </div>
@@ -303,7 +314,7 @@
         <dl>
           <div><dt>작성</dt><dd>월앱 운영자(개인)</dd></div>
           <div><dt>검산</dt><dd>최저임금 고시 금액과 월 209시간(주 40시간) 환산으로 대조</dd></div>
-          <div><dt>확인일</dt><dd class="tnum">2026-11-30</dd></div>
+          <div><dt>확인일</dt><dd class="tnum">2026.11.30</dd></div>
           <div><dt>오류 신고</dt><dd><a href="/walapp/about/#contact">알려 주세요</a> · 영업일 7일 안에 답해요</dd></div>
         </dl>
       </div>
@@ -311,9 +322,9 @@
       <div class="side-box" style="margin-top:40px">
         <h2>같이 보는 계산기</h2>
         <ul class="related">
-          <li><a href="/walapp/weekly-holiday-pay/"><strong>주휴수당</strong><span>주 15시간 이상 일하면 받는 유급휴일 하루치</span></a></li>
-          <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong><span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
-          <li><a href="/walapp/insurance/"><strong>4대보험</strong><span>국민연금·건강·장기요양·고용보험의 근로자·회사 부담</span></a></li>
+          <li><a href="/walapp/weekly-holiday-pay/"><strong>주휴수당</strong> <span>주 15시간 이상 일하면 받는 유급휴일 하루치</span></a></li>
+          <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
+          <li><a href="/walapp/insurance/"><strong>4대보험</strong> <span>국민연금·건강·장기요양·고용보험의 근로자·회사 부담</span></a></li>
         </ul>
       </div>
     </aside>
