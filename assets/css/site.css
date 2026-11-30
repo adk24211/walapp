@@ -170,7 +170,7 @@ b,strong{font-weight:700}
 .pair > div > div{display:flex;align-items:center;min-width:0}
 .stepper{display:inline-flex;align-items:center;height:52px;min-width:0;background:var(--field);border:2px solid var(--ink);border-radius:14px 12px 15px 13px / 12px 15px 13px 14px;padding:0 4px;vertical-align:middle}
 .pair .stepper{flex:1}
-.stepper button{width:40px;height:40px;flex:none;border:0;background:transparent;border-radius:10px;cursor:pointer;font-family:var(--f-num);font-weight:800;font-size:24px;color:var(--ink);line-height:1}
+.stepper button{width:44px;height:44px;flex:none;border:0;background:transparent;border-radius:10px;cursor:pointer;font-family:var(--f-num);font-weight:800;font-size:24px;color:var(--ink);line-height:1}
 .stepper button:hover{background:var(--panel)}
 .stepper input{width:3.2em;min-width:0;flex:1;border:0;background:transparent;text-align:center;outline:none;font-family:var(--f-num);font-weight:800;font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums}
 .stepper:focus-within{outline:3px solid var(--focus);outline-offset:2px}
@@ -486,7 +486,8 @@ b,strong{font-weight:700}
   .calc-nav .long{display:none}
   .calc-nav .short{display:inline}
   .calc-nav ul{margin-left:-8px;gap:0}
-  .calc-nav a{font-size:15.5px;padding:6px 8px 9px}
+  .calc-nav a{display:flex;align-items:center;min-height:44px;font-size:15.5px;padding:4px 8px 6px}   /* 손가락 44px */
+  .brand{min-height:44px}
   .pen-rule{margin-top:4px}
 
   .page-intro{padding:24px 0 22px}
@@ -497,7 +498,6 @@ b,strong{font-weight:700}
   .calc-form{padding:20px 16px 18px}
   .money input{font-size:22px}
   .pair{gap:10px}
-  .stepper button{width:34px}
   .unit{margin-left:6px}
   .slip-area{padding:22px 18px 22px;margin-top:104px}
   .peek{--s:.38;right:22px}
@@ -563,6 +563,10 @@ b,strong{font-weight:700}
   .site-foot{margin-top:88px}
   .ground{height:96px}
   .ground-arch{transform:scale(.84);transform-origin:0 100%}
+}
+/* 아주 좁은 폰: 44px 버튼 스테퍼 둘이 나란히 들어가지 않는다(입력칸이 몇 px 만 남는다) — 한 줄에 하나씩 */
+@media (max-width: 380px){
+  .pair{grid-template-columns:minmax(0,1fr)}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
