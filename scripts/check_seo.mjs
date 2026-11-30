@@ -8,7 +8,8 @@
  *  · JSON-LD 가 BlogPosting 같은 엉뚱한 타입을 주장하지 않는가
  *  · 옮긴 주소(redirect)는 noindex + canonical 로 새 주소를 가리키는가
  *  · 계산기 페이지 본문 끝에 다른 계산기 링크가 2개 이상 있는가 — 곁단은 1100px 이하에서 숨으니,
- *    좁은 화면용 목록(.rel-inline)을 센다. 실제로 보이는지는 CSS 가 정한다(site.css 의 .rel-inline).
+ *    좁은 화면용 목록(.rel-inline)을 센다. 마크업만 보는 값싼 사전 점검이고, 실제로 보이는지는
+ *    check_layout.mjs 가 브라우저로 잰다(1100px 이하에서 보이는 링크 2개 이상).
  *
  *   node scripts/check_seo.mjs [빌드경로]
  */
