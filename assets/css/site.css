@@ -129,7 +129,9 @@ b,strong{font-weight:700}
 .flabel small,.label small{font-family:var(--f-text);font-size:15px;color:var(--muted)}
 .fcell{min-width:0}
 .hint{margin-top:8px;font-size:15px;line-height:1.6;color:var(--muted)}
-.hint b{font-family:var(--f-head);font-weight:400;color:var(--ink);margin-right:8px;white-space:nowrap}
+/* 입력칸 아래 '4,000만 원' 같은 만 원 표시. 뒤의 안내 문장과는 진짜 띄어쓰기로 떼어 낭독기가 '원퇴직금이' 로 붙여 읽지 않게.
+   통째로 nowrap 하면 큰 금액(…, 월 8억 3,333만 3,333원)이 320px 에서 화면을 넘는다 — 덩어리마다만 묶는다(app.mjs). */
+.hint b{font-family:var(--f-head);font-weight:400;color:var(--ink);margin-right:4px}
 .hint b:empty{display:none}
 .field-err{margin-top:8px;color:var(--warn);font-size:15px;line-height:1.5}
 .form-err{margin:0 0 16px;padding:10px 14px;border:2px solid var(--warn);border-radius:var(--r-box);color:var(--warn);font-size:15px;background:var(--field)}

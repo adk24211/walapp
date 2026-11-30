@@ -5,7 +5,7 @@
     <label class="flabel" for="f-pay">월 보수<small>비과세 뺀 금액</small></label>
     <div class="fcell">
       <div class="money"><input id="f-pay" name="pay" inputmode="numeric" autocomplete="off" value="{{ d.pay | comma }}" aria-describedby="h-pay" data-money required><span>원</span></div>
-      <p class="hint" id="h-pay"><b data-live="pay">{{ d.pay | manwon }}</b>식대 같은 비과세 금액은 빼고 넣으세요</p>
+      <p class="hint" id="h-pay"><b data-live="pay">{{ d.pay | manwon }}</b> 식대 같은 비과세 금액은 빼고 넣으세요</p>
     </div>
   </div>
   <div class="frow">

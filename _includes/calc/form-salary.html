@@ -12,7 +12,7 @@
     <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small>세전</small></label>
     <div class="fcell">
       <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
-      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b>퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
+      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> 퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
     </div>
   </div>
   <details class="more">

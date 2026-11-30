@@ -62,9 +62,14 @@ function init(root) {
     }
     const live = form.querySelector(`[data-live="${el.name}"]`);
     if (live) {
-      let t = d ? manwon(Number(d)) : '';
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') t += `, 월 ${manwon(Math.floor(Number(d) / 12))}`;
-      live.textContent = t;
+      // 금액 덩어리('4,000만 원', '월 333만 3,333원')는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
+      const parts = d ? [manwon(Number(d))] : [];
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / 12))}`);
+      live.textContent = '';
+      parts.forEach((t, i) => {
+        if (i) live.append(', ');
+        const s = document.createElement('span'); s.className = 'nw'; s.textContent = t; live.append(s);
+      });
     }
   }
   form.querySelectorAll('[data-money]').forEach((el) => {
