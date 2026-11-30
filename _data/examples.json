@@ -340,11 +340,45 @@
    },
    "mid": 1,
    "biggest": "severance",
+   "params": {
+    "base": {
+     "nonTaxable": 200000,
+     "family": 1,
+     "children": 0,
+     "ratio": 100
+    },
+    "nontax0": {
+     "nonTaxable": 0
+    },
+    "severance": {
+     "severanceIncluded": true
+    },
+    "ratio80": {
+     "ratio": 80
+    },
+    "ratio120": {
+     "ratio": 120
+    },
+    "family4": {
+     "family": 4,
+     "children": 2
+    }
+   },
    "other_ym": "2027-01",
    "other_is_next": true,
    "other_provisional": [
     "2027년 건강보험 보수월액 상·하한",
     "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
+   ],
+   "other_changes": [
+    {
+     "from": "2027-01",
+     "past": false,
+     "what": [
+      "국민연금 보험료율",
+      "장기요양보험료율"
+     ]
+    }
    ],
    "band": {
     "from": "2026-07",

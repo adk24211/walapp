@@ -95,22 +95,54 @@ raise.gap = raise.gross - raise.net;
 const provWhat = (ymX) => [...new Set(['pension_rate', 'pension_band', 'health', 'employment']
   .map((k) => E.pick(R[k], ymX)).filter((p) => p && p.provisional).map((p) => p.provisional_what || p.basis))];
 const whyDiffer = (() => {
-  const base = { nonTaxable: mealNT, family: 1, children: 0, ratio: 100, ym };
+  const base = { nonTaxable: mealNT, family: 1, children: 0, ratio: 100 };
+  // 가정 하나씩만 바꾼 값 — 페이지의 줄 이름과 문장('원천징수 80%로', '가족 4명(8~20세 자녀 2명)')도 이것을 읽는다
+  const params = {
+    nontax0: { nonTaxable: 0 },
+    severance: { severanceIncluded: true },
+    ratio80: { ratio: 80 },
+    ratio120: { ratio: 120 },
+    family4: { family: 4, children: 2 },
+  };
   const annuals = [30, 50, 100].map((m) => m * 1_000_000);
-  const netOf = (annual, o = {}, RR = R) => E.netPay({ annual, ...base, ...o }, RR, tables).net;
+  const netOf = (annual, o = {}, RR = R) => E.netPay({ annual, ...base, ym, ...o }, RR, tables).net;
   // 요율이 다른 달: 10~12월에는 내년 1월(곧 바뀔 요율), 그 밖에는 지난해 12월(바뀌기 전 요율)
   const otherYm = +ym.slice(5, 7) >= 10 ? `${year + 1}-01` : `${year - 1}-12`;
-  // 국민연금 상·하한을 7월에 바뀌기 전 값으로: 지금 상·하한 항목(과 그 뒤)을 뺀 자료로 계산한다
-  const prevBand = R.pension_band.filter((p) => p.from < pb.from).pop() || null;
+  // 두 달 사이에 실제로 바뀌는(바뀐) 요율 — 바뀌는 달마다 묶는다. 이름은 모두 받침으로 끝난다(페이지가 '이' 를 붙인다).
+  const otherChanges = (() => {
+    const [lo, hi] = otherYm < ym ? [otherYm, ym] : [ym, otherYm];
+    const items = [
+      ['국민연금 보험료율', R.pension_rate, (x) => x.total_ppm],
+      ['국민연금 상·하한', R.pension_band, (x) => `${x.floor}-${x.ceiling}`],
+      ['건강보험료율', R.health, (x) => x.rate_ppm],
+      ['장기요양보험료율', R.health, (x) => x.ltc_ppm],
+      ['고용보험료율', R.employment, (x) => x.employee_ppm],
+    ];
+    const groups = [];
+    for (const [what, list, val] of items) {
+      const a = E.pick(list, lo), b = E.pick(list, hi);
+      if (!a || !b || val(a) === val(b)) continue;
+      let g = groups.find((x) => x.from === b.from);
+      if (!g) groups.push(g = { from: b.from, past: b.from <= ym, what: [] });
+      g.what.push(what);
+    }
+    return groups.sort((x, y) => (x.from < y.from ? -1 : 1));
+  })();
+  // 국민연금 상·하한을 7월에 바뀌기 전 값으로: 지금 상·하한 항목(과 그 뒤)을 뺀 자료로 계산한다.
+  // 지금 상·하한이 12개월을 넘게 묵었거나(다음 7월 값이 자료에 아직 없다) 자료가 다루는 달을 지났으면 줄을 뺀다 —
+  // '7월부터 올랐어요' 가 지난해 이야기를 최신처럼 말하게 되니까.
+  const monthsSince = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+  const bandFresh = monthsSince(pb.from, ym) < 12 && !(R.supported_until && ym > R.supported_until);
+  const prevBand = bandFresh ? R.pension_band.filter((p) => p.from < pb.from).pop() || null : null;
   const Rold = prevBand ? { ...R, pension_band: R.pension_band.filter((p) => p.from < pb.from) } : null;
   const variants = {
-    nontax0: (a) => netOf(a, { nonTaxable: 0 }),
-    severance: (a) => netOf(a, { severanceIncluded: true }),
+    nontax0: (a) => netOf(a, params.nontax0),
+    severance: (a) => netOf(a, params.severance),
     other_ym: (a) => netOf(a, { ym: otherYm }),
     old_band: Rold ? (a) => netOf(a, {}, Rold) : null,
-    ratio80: (a) => netOf(a, { ratio: 80 }),
-    ratio120: (a) => netOf(a, { ratio: 120 }),
-    family4: (a) => netOf(a, { family: 4, children: 2 }),
+    ratio80: (a) => netOf(a, params.ratio80),
+    ratio120: (a) => netOf(a, params.ratio120),
+    family4: (a) => netOf(a, params.family4),
   };
   const baseNet = annuals.map((a) => netOf(a));
   const d = {};
@@ -123,22 +155,22 @@ const whyDiffer = (() => {
   const mid = 1;
   const biggest = Object.entries(d).sort((x, y) => Math.abs(y[1][mid]) - Math.abs(x[1][mid]))[0]?.[0] ?? null;
   return {
-    annuals, base: baseNet, d, mid, biggest,
-    other_ym: otherYm, other_is_next: otherYm > ym, other_provisional: provWhat(otherYm),
+    annuals, base: baseNet, d, mid, biggest, params: { base, ...params },
+    other_ym: otherYm, other_is_next: otherYm > ym, other_provisional: provWhat(otherYm), other_changes: otherChanges,
     band: prevBand && { from: pb.from, floor: pb.floor, ceiling: pb.ceiling, prev_from: prevBand.from, prev_floor: prevBand.floor, prev_ceiling: prevBand.ceiling },
   };
 })();
 
 // ── 실수령액으로 연봉 찾기(salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
 const reverseRows = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_000_000].map((targetNet) => {
-  const r = E.annualForNet({ targetNet, nonTaxable: mealNT, family: 1, children: 0, ratio: 100, ym }, R, tables);
+  const r = E.annualForNet({ targetNet, ...whyDiffer.params.base, ym }, R, tables);   // 페이지가 같은 가정(params.base)을 적는다
   return { target: targetNet, annual: r.annual, monthly: r.pay.gross, net: r.pay.net, below_annual: r.below.annual, below_net: r.below.net,
            steps: r.path.length, dip: r.dip };
 });
 // 연봉이 만 원 늘었는데 실수령액이 준 첫 곳(연봉 4,000만 원부터 찾는다) — 간이세액표 칸이 바뀌는 자리
 const { manRange } = await import('../../assets/js/calc/views.mjs');
 const dipExample = (() => {
-  const row = (annual) => E.netPay({ annual, nonTaxable: mealNT, family: 1, children: 0, ratio: 100, ym }, R, tables);
+  const row = (annual) => E.netPay({ annual, ...whyDiffer.params.base, ym }, R, tables);
   const bracketText = (b) => (b ? `${manRange(b[0], b[1])} 구간` : '');
   for (let a = 40_000_000; a < 60_000_000; a += 10_000) {
     const x = row(a), y = row(a + 10_000);

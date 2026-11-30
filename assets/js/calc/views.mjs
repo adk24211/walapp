@@ -133,12 +133,12 @@ function salaryFromNet(inp, R, tables) {
   const T = r.targetNet, p = r.pay, stepMan = r.step === 10_000 ? '만 원' : manwon(r.step);
   const v = salaryView(p, { ...inp, basis: 'year', amount: r.annual, severanceIncluded: sev }, R);
   const famLabel = inp.family === 1 ? '1명(본인)' : `${inp.family}명`;
-  const divWord = r.divisor === 13 ? '13(퇴직금 포함 연봉)' : '12';
+  const divWord = r.divisor === 13 ? '13(퇴직금 포함 연봉)을' : '12를';   // 조사까지: 13(십삼)을, 12(십이)를
   const checkTxt = `연봉 ${comma(r.annual)}원이면 ${comma(p.net)}원으로 목표 이상이고, ${stepMan} 적은 ${comma(r.below.annual)}원이면 ${comma(r.below.net)}원으로 목표보다 ${comma(T - r.below.net)}원 적어요.`;
   v.steps.forEach((s) => { s.total = false; });
   v.steps.unshift({ name: '찾는 방법', amount: won(r.annual), tag: '식',
     calc: `연봉 ${r.path.map((a) => comma(a)).join(' → ')}원`,
-    why: `처음에는 공제가 없다고 보고 목표 ${comma(T)}원에 ${divWord}를 곱해 ${stepMan} 단위로 올린 연봉에서 시작해요. 그 연봉의 공제액을 목표에 더하고 다시 ${divWord}를 곱해 다음 연봉으로 넘어가요. 공제액은 연봉이 늘면 줄지 않아서, 지나온 연봉보다 적은 연봉은 모두 목표에 못 미쳐요. 실수령액이 처음 목표에 닿은 연봉이 답이에요.` });
+    why: `처음에는 공제가 없다고 보고 목표 ${comma(T)}원에 ${divWord} 곱해 ${stepMan} 단위로 올린 연봉에서 시작해요. 그 연봉의 공제액을 목표에 더하고 다시 ${divWord} 곱해 다음 연봉으로 넘어가요. 공제액은 연봉이 늘면 줄지 않아서, 지나온 연봉보다 적은 연봉은 모두 목표에 못 미쳐요. 실수령액이 처음 목표에 닿은 연봉이 답이에요.` });
   v.steps.push({ name: '검산', amount: won(p.net), tag: '식', total: true,
     calc: `${comma(p.net)}원 ≥ 목표 ${comma(T)}원 > ${comma(r.below.net)}원`, why: checkTxt });
   v.groups.push({ name: '검산', rows: [
@@ -161,7 +161,7 @@ function salaryFromNet(inp, R, tables) {
       sub: `월 실수령액이 ${manwon(T)} 이상이 되는 가장 적은 연봉이에요(${stepMan} 단위). 월 급여로는 ${manwon(p.gross)}이에요.`,
       check: `검산: 연봉 ${comma(r.annual)}원이면 ${comma(p.net)} ≥ ${comma(T)}원` },
     after: r.dip
-      ? `연봉이 이보다 많아도 덜 남는 곳이 있어요. 연봉 ${comma(r.dip.annual)}원이면 ${comma(r.dip.net)}원이에요. 간이세액표 칸이 바뀌는 곳에서는 소득세가 월급이 오른 것보다 더 늘기 때문이에요.`
+      ? `연봉이 이보다 많아도 매달 덜 남는 곳이 있어요. 연봉 ${comma(r.dip.annual)}원이면 ${comma(r.dip.net)}원이에요. 간이세액표 칸이 바뀌는 곳에서는 소득세가 월급이 오른 것보다 더 늘기 때문이에요. 매달 떼는 소득세만 그렇고, 1년 세금은 연말정산에서 실제 총급여로 다시 계산하므로 연봉이 많은 쪽이 손해는 아니에요.`
       : `찾은 연봉에서는 월급의 ${share}%가 공제돼요.`,
     summary: `필요한 연봉 ${comma(r.annual)}원, 월 실수령액 ${comma(p.net)}원`,
     found: { annual: r.annual, gross: p.gross, net: p.net },

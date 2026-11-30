@@ -549,6 +549,10 @@ test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연�
   const vs = V.buildView('salary', { ...base, basis: 'net', amount: 3_000_000, severanceIncluded: true }, R, tables);
   assert.equal(vs.net.amount, E.annualForNet({ ...base, targetNet: 3_000_000, severanceIncluded: true }, R, tables).annual);
   assert.match(vs.steps[1].calc, /÷ 13/);
+  // '찾는 방법' 의 조사: 13(십삼)은 '을', 12(십이)는 '를'
+  assert.match(vs.steps[0].why, /13\(퇴직금 포함 연봉\)을 곱해/);
+  assert.doesNotMatch(vs.steps[0].why, /\)를 곱해/);
+  assert.match(v.steps[0].why, /12를 곱해/);
   // 찾은 연봉보다 많은데 덜 남는 연봉이 있으면 그 연봉과 실수령액을 알린다
   const nAt = (x) => E.netPay({ ...base, annual: x }, R, tables).net;
   let a = 30_000_000;
@@ -557,4 +561,7 @@ test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연�
   assert.equal(vd.net.amount, a);
   assert.match(vd.after, new RegExp(`연봉 ${V.comma(a + 10_000)}원이면 ${V.comma(nAt(a + 10_000))}원`));
   assert.match(vd.after, /간이세액표/);
+  // 매달 떼는 소득세만 그렇고 1년 세금은 연말정산에서 총급여로 다시 계산한다는 것을 함께 말한다
+  assert.match(vd.after, /매달 떼는 소득세만 그렇고/);
+  assert.match(vd.after, /연말정산/);
 });
