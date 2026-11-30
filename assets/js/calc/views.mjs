@@ -57,7 +57,7 @@ export function defaults(today, R) {
   return {
     salary: { basis: 'year', amount: 40_000_000, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: E.ymOf(today) },
     insurance: { pay: 3_000_000, companySize: 'under150', ym: E.ymOf(today) },
-    weekly: { hourly: mw, weeklyHours: 20 },
+    weekly: { hourly: mw, weeklyHours: 20, year },
     minimum: { year, weeklyHours: 40, monthlyPay: null },
     severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 },
     leave: { startDate: `${year - 3}-03-02`, asOfDate: today, used: 0, wageType: 'monthly', wage: 3_000_000, dailyHours: 8, daysPerWeek: 5 },
@@ -92,13 +92,25 @@ function rateNotes(R, ym, keys) {
 
 const DISCLAIM = '참고용 계산이에요 · 실제 급여명세서나 증빙이 아니에요';
 
+/** 금액이 터무니없이 적으면 그 칸에서 막는다. 연봉 4,000만 원을 '4000'처럼 만 원 단위로 넣으면
+ *  실수령액이 음수가 되거나 '월급의 9270.3%가 공제돼요' 같은 말이 나왔다. 아주 적은 금액이 실제로
+ *  있을 수 있는 칸(비과세 등)에는 쓰지 않는다. 기준은 입력 칸 이름별로 부르는 쪽이 정한다. */
+function needPlausible(v, min, field) {
+  if (v == null || !(v < min)) return;
+  const asWon = v * 10_000;
+  const hint = v > 0 && asWon >= min ? ` ${manwon(asWon)}이면 ${comma(asWon)}이에요.` : '';
+  throw new E.InputError(v > 0 ? `금액을 원 단위로 넣었는지 확인해 주세요.${hint}` : '금액을 넣어 주세요.', field);
+}
+
 // ── 연봉 실수령액 ────────────────────────────────────────────────────────
 function salary(inp, R, tables) {
+  needPlausible(inp.amount, inp.basis === 'year' ? 1_000_000 : 100_000, 'amount');
   const p = E.netPay({
     annual: inp.basis === 'year' ? inp.amount : null,
     monthly: inp.basis === 'month' ? inp.amount : undefined,
     nonTaxable: inp.nonTaxable, family: inp.family, children: inp.children, ratio: inp.ratio, ym: inp.ym,
   }, R, tables);
+  if (p.net < 0) throw new E.InputError('공제액이 월급보다 많아요. 금액을 원 단위로 넣었는지 확인해 주세요.', 'amount');
   const { ins, tax } = p;
   const pens = ins.pension, h = ins.health;
   const hTotal = E.floor10(Math.floor(h.base * h.rate_ppm / 1e6));
@@ -183,6 +195,7 @@ function salary(inp, R, tables) {
 
 // ── 4대보험 ──────────────────────────────────────────────────────────────
 function insurance(inp, R) {
+  needPlausible(inp.pay, 100_000, 'pay');
   const i = E.insurance({ monthlyPay: inp.pay, ym: inp.ym, companySize: inp.companySize }, R);
   const stability = i.employment.employer - i.employment.employee;
   const ltcPct = Math.round(i.ltc.ltc_ppm / i.ltc.rate_ppm * 10000) / 100;
@@ -236,8 +249,12 @@ function insurance(inp, R) {
 }
 
 // ── 주휴수당 ─────────────────────────────────────────────────────────────
-function weekly(inp) {
+function weekly(inp, R) {
+  needPlausible(inp.hourly, 1_000, 'hourly');
   const w = E.weeklyHolidayPay({ hourly: inp.hourly, weeklyHours: inp.weeklyHours });
+  // 최저임금보다 적은 시급 — 계산은 하되 알린다. 그해 최저임금이 아직 정해지지 않았으면 직전 해 값과 비교한다
+  const mw = E.minimumWage(R, inp.year ?? +E.todayKST().slice(0, 4));
+  const notes = inp.hourly < mw.hourly ? [`입력한 시급이 ${mw.year}년 최저임금 ${comma(mw.hourly)}원보다 적어요. 최저임금 위반일 수 있어요.`] : [];
   const basePay = Math.floor(inp.hourly * Math.round(inp.weeklyHours * 100) / 100);
   const capped = Math.min(inp.weeklyHours, 40);
   const steps = w.eligible ? [
@@ -268,7 +285,7 @@ function weekly(inp) {
       check: w.eligible ? `${hoursText(w.hours)} × ${comma(inp.hourly)}원` : '' },
     after: w.eligible ? `주휴수당까지 넣어 계산한 실제 시급은 약 ${comma(Math.floor((basePay + w.weekly) / inp.weeklyHours))}원이에요.` : '주 15시간이 되면 주휴수당이 생겨요.',
     summary: `1주 주휴수당 ${comma(w.weekly)}원, 한 달 약 ${comma(w.monthly)}원`,
-    notes: [],
+    notes,
     steps,
     copy: `[월앱 주휴수당 · 참고용]\n시급 ${comma(inp.hourly)}원 · 1주 ${inp.weeklyHours}시간\n1주 주휴수당 ${comma(w.weekly)}원 · 한 달 약 ${comma(w.monthly)}원`,
   };
@@ -328,6 +345,7 @@ function minimum(inp, R) {
 
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
 function severance(inp) {
+  if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
   const s = E.severance(inp);
   const tenure = s.years ? `${s.years}년 ${s.restDays}일` : `${s.restDays}일`;
   const avg = centsText(s.avgDailyCents);
@@ -372,6 +390,8 @@ function severance(inp) {
 
 // ── 연차 ─────────────────────────────────────────────────────────────────
 function leave(inp) {
+  if (inp.wageType === 'monthly') needPlausible(inp.wage, 100_000, 'wage');
+  else if (inp.wageType === 'hourly') needPlausible(inp.wage, 1_000, 'wage');
   const a = E.annualLeave({
     startDate: inp.startDate, asOfDate: inp.asOfDate, used: inp.used, dailyHours: inp.dailyHours, daysPerWeek: inp.daysPerWeek ?? 5,
     hourly: inp.wageType === 'hourly' ? inp.wage : null,
@@ -447,6 +467,7 @@ function leave(inp) {
 // ── 실업급여 ─────────────────────────────────────────────────────────────
 export const RULE_LABEL = { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한(상한보다 높음)' };
 function unemployment(inp, R) {
+  if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
   const u = E.unemployment(inp, R);
   const ruleTxt = { raw: '평균임금의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
   const steps = [

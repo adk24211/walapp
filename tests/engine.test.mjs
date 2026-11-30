@@ -340,6 +340,30 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   assert.match(half.steps.find((s) => s.name === '연차수당').calc, /72,247원 × 15\.5일 → 원 미만 버림/);
 });
 
+test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음수 실수령액·10290% 대신', () => {
+  const ym = '2026-11';
+  const bad = (key, inp, field, re) => assert.throws(() => V.buildView(key, inp, R, tables),
+    (e) => e instanceof E.InputError && e.field === field && (!re || re.test(e.message)));
+  const sal = { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym };
+  bad('salary', { ...sal, amount: 4000 }, 'amount', /원 단위로 넣었는지 확인해 주세요\. 4,000만\s원이면 40,000,000이에요/);
+  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /300만\s원이면 3,000,000이에요/);
+  bad('salary', { ...sal, amount: 0 }, 'amount');
+  assert.ok(V.buildView('salary', { ...sal, amount: 1_000_000 }, R, tables).net.amount > 0);
+  assert.ok(V.buildView('salary', { ...sal, basis: 'month', amount: 100_000, nonTaxable: 200_000 }, R, tables).net.amount > 0);
+  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /300만\s원이면/);
+  const sev = { startDate: '2023-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
+  bad('severance', { ...sev, monthlyWage: 300 }, 'monthlyWage');
+  bad('unemployment', { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 300, dailyHours: 8 }, 'monthlyWage');
+  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly');
+  const lv = { startDate: '2023-03-02', asOfDate: '2026-11-30', used: 0, wageType: 'monthly', wage: 300, dailyHours: 8, daysPerWeek: 5 };
+  bad('leave', lv, 'wage');
+  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage');
+  assert.equal(V.buildView('leave', { ...lv, wageType: 'none', wage: 0 }, R, tables).net.amount, 16);
+  // 최저임금보다 적은 시급은 계산하되 알린다
+  assert.match(V.buildView('weekly', { hourly: 9_000, weeklyHours: 20, year: 2026 }, R, tables).notes.join(' '), /2026년 최저임금 10,320원보다 적어요/);
+  assert.equal(V.buildView('weekly', { hourly: 10_320, weeklyHours: 20, year: 2026 }, R, tables).notes.length, 0);
+});
+
 test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
