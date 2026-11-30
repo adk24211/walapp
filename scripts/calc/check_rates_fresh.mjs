@@ -20,3 +20,15 @@ if (daysLeft < 0) console.log(`::warning::요율 자료가 ${R.supported_until}�
 else if (daysLeft <= 30) console.log(`::warning::요율 자료가 ${daysLeft}일 뒤(${R.supported_until})에 끝나요. 다음 기간 값을 준비해 주세요.`);
 if (pending.length) console.log(`::notice::발표 전이라 직전 값으로 계산 중인 항목: ${pending.join(', ')}`);
 console.log(`요율 자료 확인 — 오늘 ${today}, 자료 끝 ${R.supported_until}(${daysLeft}일 남음), 확인일 ${R.checked_on}`);
+
+// /changes/ 페이지가 '추진 중'·'미발표' 로 말하고 있는 항목 — 매일 공식 발표를 확인할 목록이다.
+// 정해지면 rates.json 에 decided(언제·누가)를 적고 pending 을 지운다(docs/CALCULATORS.md '새해에 바뀌는 것').
+{
+  const { buildChanges, STATUS } = await import('./changes.mjs');
+  const tables = {};
+  for (const t of R.income_tax.tables) tables[t.data] = JSON.parse(fs.readFileSync(new URL(`../../_data/${t.data}.json`, import.meta.url)));
+  const C = buildChanges({ R, tables, today });
+  const names = (s) => C.items.filter((i) => i.status === s).map((i) => i.name);
+  const open = [[STATUS.pending, names(STATUS.pending)], [STATUS.unknown, names(STATUS.unknown)]].filter(([, n]) => n.length);
+  if (open.length) console.log(`::notice::${C.title}: ${open.map(([s, n]) => `${s} ${n.join(', ')}`).join(' / ')}`);
+}

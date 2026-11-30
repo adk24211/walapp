@@ -31,6 +31,7 @@
 | 예시 숫자·미리 그린 결과(빌드 때 생성) | `scripts/calc/build_examples.mjs` → `_data/examples.json`, `_data/views.json` |
 | 계산기 목록(메뉴·홈 색인) | `_data/calculators.yml` |
 | 계산기 페이지(해설 본문·입력값 안내·변경 이력) | `salary.md` 등 7개 |
+| 새해에 바뀌는 것(상태별 목록·연봉별 차이·월급이 달라지는 달) | `changes.md`(/changes/) ← `_data/changes.json` ← `scripts/calc/changes.mjs`(build_examples 가 부른다). 한 줄 모양은 `_includes/change-item.html`, 해마다 바뀌는 제목은 `_plugins/from_data.rb` |
 | 입력칸 | `_includes/calc/form-*.html` |
 | 화면 | `_layouts/calculator.html`, `assets/css/site.css` |
 
@@ -38,7 +39,7 @@
 
 | 검사 | 무엇을 막나 |
 |---|---|
-| `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 |
+| `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 / /changes/ 의 줄에 근거·확인 자료가 없거나, provisional 과 pending·decided 가 어긋나거나, 2026.11·2027.1·2027.8 빌드에서 상태가 틀리면(`tests/changes.test.mjs`) |
 | `scripts/check_calculators.mjs` | 화면 금액 ≠ 엔진 금액, 미리 그린 명세서 ≠ 다시 그린 명세서, 오류 문구 누락, 광고가 입력칸·버튼에서 150px 안, 모바일에서 답이 버튼에서 먼 경우 |
 | `scripts/check_layout.mjs` | 4폭(1440·768·390·320)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
 | `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
@@ -83,6 +84,8 @@ node scripts/check_hosts.mjs _site_check
 - [x] 최저임금 10,700원 — 최저임금위원회 의결(2026.7.14), 이미 넣었다
 - [x] 건강보험료율 7.19% 동결 — 넣었다
 - [x] 2027년 장기요양보험료율 0.9994%(건강보험료의 13.90%) — 2026.10.30 장기요양위원회 의결, 넣었다
+정해지면 값과 함께 /changes/ 용 자료도 고친다: `pending` 을 지우고 `decided`(언제·누가)를 적는다(아래 '새해에 바뀌는 것').
+
 - [ ] **2027년 건강보험 보수월액 상·하한** — 발표되면(지금은 2026년 값, provisional)
       · `rates.md` 건강보험 절의 보험료 상한 문장(9,183,480원/4,591,730원)도 새 고시 값으로 고친다
 - [ ] **2027년 고용보험료율** — 근로자 0.9%→1.0% 인상 추진 중. 시행령이 바뀌면 `employment` 2027-01 항목을 고친다(provisional)
@@ -96,6 +99,44 @@ node scripts/check_hosts.mjs _site_check
 
 연습: `node scripts/calc/build_examples.mjs 2027-01` 로 2027년 1월 빌드를 미리 만들어 보고,
 `bundle exec jekyll build -d _site_check --future` 뒤 계산기 페이지의 문장이 자연스러운지 본다. 끝나면 인자 없이 다시 돌려 되돌린다.
+/changes/ 는 `2027-08` 로도 본다(다음 해로 넘어간 상태).
+
+## 새해에 바뀌는 것 (/changes/)
+
+새해에 바뀌는 값을 **확정 · 추진 중 · 미발표 · 적용** 으로 나눠 보여 주고, 연봉별 실수령액 차이(전해 12월 요율 대 1월 요율),
+최저임금 월급, 12월 31일과 1월 1일 이직의 실업급여 하한, 해마다 월급이 달라지는 달을 계산해 싣는 페이지다.
+글에 숫자·날짜·상태를 박지 않는다. 모두 `_data/rates.json` 과 엔진에서 `scripts/calc/changes.mjs` 가 만든다.
+
+**어느 해를 보여 주나** — 빌드한 날이 1~6월이면 올해('2027년 1월에 바뀐 월급·4대보험'), 7~12월이면 내년
+('2028년 1월부터 바뀌는 월급·4대보험'). 매일 빌드하므로 1월 1일·7월 1일 아침에 저절로 넘어간다. 1~6월에는 다음 해에
+이미 정해진 것(예: 국민연금 다음 단계)을 따로 보여 준다. 제목·og:title·h1 은 `from_data` 로 자료에서 채운다.
+
+**상태는 이렇게 정해진다**
+
+| 자료 | 상태 |
+|---|---|
+| 그해 항목이 없다 | 미발표. 단, 직전 항목의 정부안이 아직 `추진 중` 이면 그것을 이어 말한다 |
+| 항목이 있고 그 값이 `pending` 에 있다(`provisional: true`) | `pending[].status` — `추진 중`(정부안·개정안이 나옴) 또는 `미발표` |
+| 항목이 있고 `pending` 이 아니다 | 확정, 시행일이 지나면 적용. `decided[]`(fields·on·by)가 있어야 한다(테스트가 막는다) |
+| 최저임금 | 그해 값이 있으면 확정(`decided` 의 의결일). 구직급여 하한은 최저임금을 따른다 |
+| `milestones[]`(요율이 아닌 일정: 법 시행·개편안) | 자료의 `status` 그대로, 확정이고 `date` 가 지나면 적용 |
+
+- 한 항목 안에서 값마다 상태가 다를 수 있다. 예: 건강보험 2027-01 은 요율(2026.9.8)·장기요양(2026.10.30)은 `decided`,
+  보수월액 상·하한은 `pending`(미발표).
+- 정부안에 값이 있으면 `pending[].proposed` 에 적는다(예: 고용보험 근로자 `employee_ppm: 10000`). 그러면 연봉별 표에
+  '정부안이면 추가로' 칸이 생기고, 엔진이 그 값으로 한 번 더 계산한다. 계산기는 이 값을 쓰지 않는다.
+- `pending[].by`·`what` 은 글에서 '…에 나온 {by}은 {what}이에요' 로 쓰이므로 받침 있는 말('…개편안', '…안')로 끝낸다.
+- 화면에 나오는 줄은 모두 `basis` 와 `checked`(확인한 자료 주소)가 있어야 한다(미발표 줄만 예외). `tests/changes.test.mjs` 가 본다.
+- `pay_calendar[]` 는 해마다 돌아오는 날(1월 1일, 2월 연말정산, 간이세액표 개정, 4월 건강보험 정산, 7월 1일, 8월 5일 최저임금 고시 기한)이다.
+  간이세액표 달은 `income_tax.tables` 의 마지막 항목에서 읽는다.
+
+**정해졌을 때 할 일**(매일 확인할 목록은 `check_rates_fresh.mjs` 의 notice 에 나온다)
+
+1. 값을 고치거나 새 항목을 넣고, 그 값의 `pending` 을 지운 뒤 `decided` 에 `{fields, on, by}` 를 적는다. 모든 값이 정해졌으면
+   `provisional`·`provisional_what` 도 지운다. `basis`·`checked` 를 새 자료로 바꾼다.
+2. 시행일이 1월이 아니면(예: 7월 시행) 그 달 항목을 새로 넣고, 1월 항목의 `pending` 은 '1월에는 그대로' 라는 뜻으로 `decided` 로 바꾼다.
+3. milestone 은 `status` 를 바꾸고 `on`·`what`·`checked` 를 고친다. 세부 기준(시행령 숫자)은 법제처 원문으로 확인한 뒤에만 `what` 에 적는다.
+4. `changes.md` 의 `changelog` 에 한 줄 남긴다(무엇이 언제 확정됐는지).
 
 ## 매달 할 일
 
