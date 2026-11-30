@@ -18,8 +18,6 @@ function init(root) {
   const key = root.dataset.calc;
   const form = root.querySelector('#calc-form');
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
-  const sealEl = root.querySelector('.seal i');
-  const seal = sealEl ? sealEl.textContent : '';
   const builtOn = root.dataset.asof || '';
   const today = E.todayKST();
 
@@ -64,9 +62,14 @@ function init(root) {
     }
     const live = form.querySelector(`[data-live="${el.name}"]`);
     if (live) {
-      let t = d ? manwon(Number(d)) : '';
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') t += ` · 월 ${manwon(Math.floor(Number(d) / 12))}`;
-      live.textContent = t;   // 뒤의 ' · ' 는 CSS 가 붙인다(비어 있으면 안 붙는다)
+      // 금액 덩어리('4,000만 원', '월 333만 3,333원')는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
+      const parts = d ? [manwon(Number(d))] : [];
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / 12))}`);
+      live.textContent = '';
+      parts.forEach((t, i) => {
+        if (i) live.append(', ');
+        const s = document.createElement('span'); s.className = 'nw'; s.textContent = t; live.append(s);
+      });
     }
   }
   form.querySelectorAll('[data-money]').forEach((el) => {
@@ -211,6 +214,7 @@ function init(root) {
     const ans = slot('answer');
     if (ans) { ans.classList.add('warn'); ans.textContent = '입력값을 확인해 주세요. 아래는 지난 계산 결과예요.'; }
     if (input && input.setAttribute) {
+      input.closest('details')?.setAttribute('open', '');   // 접어 둔 부가 조건 칸이면 펼쳐서 보여 준다
       input.setAttribute('aria-invalid', 'true');
       const cell = input.closest('.fcell');
       if (cell) {
@@ -238,12 +242,28 @@ function init(root) {
     return q.toString();
   }
 
+  // 연봉 실수령액표의 '내 줄' 형광펜 — 방금 계산한 연봉(월급으로 넣었으면 월급)과 같은 줄로 옮긴다.
+  // 표에 없는 금액이면 칠한 줄도, '형광펜 칠한 줄이…' 안내도 지운다(안내가 다른 줄을 가리키지 않게).
+  const payTable = key === 'salary' ? document.getElementById('pay-table') : null;
+  // 표의 가정(식대 비과세·가족 1명·자녀 0명·100%·이 달 요율)과 같은 계산일 때만 칠한다 — 연봉만 같고 가족 수가 다르면 실수령액이 달라서 '위에서 계산한 연봉' 이 거짓말이 된다.
+  function markMine(inp, v) {
+    if (!payTable) return;
+    const attr = inp.basis === 'month' ? 'monthly' : 'annual';
+    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === inp.amount && Number(tr.dataset.net) === v.net.amount);
+    payTable.querySelectorAll('tr.is-mine').forEach((tr) => tr.classList.remove('is-mine'));
+    const note = payTable.querySelector('.mine-note');
+    if (row) { row.classList.add('is-mine'); if (note) row.cells[row.cells.length - 1].append(note); }
+    if (note) note.hidden = !row;
+    const cue = document.querySelector('.mine-cue');
+    if (cue) cue.hidden = !row;
+  }
+
   let lastView = null, lastInputs = '';
   function run({ announce = true, scroll = false } = {}) {
     clearErrors();
-    let v;
+    let v, inp;
     try {
-      const inp = readInput();
+      inp = readInput();
       for (const [k, val] of Object.entries(inp)) {
         if (typeof val === 'number' && Number.isNaN(val)) { const err = new InputError('비어 있거나 숫자가 아닌 칸이 있어요.', k); err.empty = true; throw err; }
       }
@@ -253,12 +273,13 @@ function init(root) {
       throw e;
     }
     lastView = v; lastInputs = snapshot();
-    slot('slip').innerHTML = slipHTML(v, { seal });
+    slot('slip').innerHTML = slipHTML(v);
     slot('answer').innerHTML = answerHTML(v);
     slot('notes').innerHTML = notesHTML(v);
     slot('steps').innerHTML = stepsHTML(v);
     slot('caption').textContent = v.caption;
     slot('after').textContent = v.after;
+    markMine(inp, v);
     if (announce) slot('summary').textContent = v.summary;
     if (scroll) revealResult(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     return v;
@@ -304,9 +325,16 @@ function init(root) {
   });
   root.querySelector('[data-act="print"]')?.addEventListener('click', () => window.print());
 
+  // 부가 조건(비과세·가족 수 등)은 좁은 화면에서만 접어 둔다 — 휴대폰에서 답이 계산하기 버튼 바로 아래 오게.
+  // 넓은 화면은 입력칸 옆에 결과가 있어 접을 까닭이 없다. 공유 주소로 그 칸의 값이 들어오면 펼친다.
+  // 넓은 화면에서 펼치는 일은 details 바로 뒤의 짧은 인라인 스크립트가 그리기 전에 한다(화면 밀림 방지). 아래 줄은 그 대비.
+  const more = [...form.querySelectorAll('details.more')];
+  if (matchMedia('(min-width: 921px)').matches) more.forEach((d) => { d.open = true; });
+
   // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
   syncToToday();
   const fromURL = prefill();
+  for (const d of more) if ([...incoming.keys()].some((k) => d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
   ready.then(() => {
     const v = run({ announce: false, scroll: false });
     // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 답 상자로 다시 옮기지 않는다

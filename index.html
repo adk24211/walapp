@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
   <script>
     // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
     // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
@@ -19,25 +19,25 @@
         history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
       } catch (e) {}
     })();
-  </script><title>월앱 — 월급·4대보험·퇴직금·실업급여 계산기</title>
+  </script><title>Walapp | 월급·4대보험·퇴직금·실업급여 계산기</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="월앱" />
-<meta name="author" content="월앱" />
+<meta property="og:title" content="Walapp" />
+<meta name="author" content="Walapp" />
 <meta property="og:locale" content="ko_KR" />
 <meta name="description" content="연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요." />
 <meta name="twitter:description" property="og:description" content="연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요." />
 <link rel="canonical" href="https://adk24211.github.io/walapp/" />
 <meta property="og:url" content="https://adk24211.github.io/walapp/" />
-<meta property="og:site_name" content="월앱" />
+<meta property="og:site_name" content="Walapp" />
 <meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
-<meta name="twitter:title" content="월앱" />
+<meta name="twitter:title" content="Walapp" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","author":{"@type":"Organization","name":"월앱","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요.","headline":"월앱","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","name":"월앱","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/"}</script>
+{"@context":"https://schema.org","@type":"WebSite","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요.","headline":"Walapp","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","name":"Walapp","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -60,137 +60,132 @@
   <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
   <a href="#main" class="skip">본문 바로가기</a>
-  <header>
-  <div class="wrap top">
-    <a class="mark" href="/walapp/" aria-label="월앱 처음으로">
-      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
-      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-badge"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
     </a>
-    <p class="top-note">
-      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026.11.30</span></span><br>
-      <span class="up">다음 변경 <span class="nw tnum">2027.01.01</span></span><span class="long"> · 최저임금 10,700원</span>
-    </p>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
   </div>
-  <nav class="calc-nav" aria-label="계산기 목록">
-    <ul class="wrap">
-      <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
-      <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
-      <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
-      <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
-      <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
-      <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
-      <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
-      <li><a href="/walapp/" class="all" aria-current="page"><span class="long">전체 보기</span><span class="short">전체</span></a></li>
-    </ul>
-  </nav>
+  <div class="pen-rule" aria-hidden="true"></div>
 </header>
 
   <main id="main" class="wrap">
-  <div class="doc-head">
-    <p class="form-no"><span>근로·급여 계산 서식 7종</span><span>개인이 운영해요 · <a href="/walapp/about/">소개</a></span></p>
-    <h1>연봉 4,000만 원이면 매달 293만 5,813원을 받아요</h1>
-    <p class="lead">2026년 11월 요율로 계산한 값이에요(비과세 식대 20만 원, 가족 1명). 월앱은 이렇게 월급·4대보험·퇴직금·실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
-    <form class="quick" id="quick-form" action="/walapp/salary/" method="get">
-      <label class="flabel" for="q-annual">내 연봉<small>세전</small></label>
-      <div class="fcell"><div class="money"><input id="q-annual" name="annual" inputmode="numeric" autocomplete="off" placeholder="40,000,000" aria-describedby="q-hint"><span>원</span></div></div>
-      <button class="go" type="submit">실수령액 보기</button>
-    </form>
-    <p class="hint" id="q-hint" style="max-width:720px">비과세 20만 원·가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
-  </div>
-
-  <div class="home-grid">
-    <div>
-      <section class="sec" aria-labelledby="h-idx">
-        <h2 class="sec-h" id="h-idx">계산기 목록 <small>예시는 모두 2026년 11월 요율로 계산한 값이에요</small></h2>
-        <table class="idx">
-          <thead><tr><th scope="col">번호</th><th scope="col">계산기</th><th scope="col">예시</th><th scope="col" class="basis">근거</th></tr></thead>
-          <tbody>
-            <tr>
-              <td class="no">01</td>
-              <td class="name"><a href="/walapp/salary/">연봉 실수령액</a><p>4대보험·소득세를 뺀 월 실수령액과 공제 내역</p></td>
-              <td class="ex"><b>월 293만 5,813원</b><span>연봉 4,000만 원, 가족 1명</span></td>
-              <td class="basis">소득세법 시행령 별표 2</td>
-            </tr>
-            <tr>
-              <td class="no">02</td>
-              <td class="name"><a href="/walapp/insurance/">4대보험</a><p>국민연금·건강·장기요양·고용보험의 근로자·회사 부담</p></td>
-              <td class="ex"><b>근로자 월 29만 1,520원</b><span>월 보수 300만 원</span></td>
-              <td class="basis">4대보험 요율 고시</td>
-            </tr>
-            <tr>
-              <td class="no">03</td>
-              <td class="name"><a href="/walapp/weekly-holiday-pay/">주휴수당</a><p>주 15시간 이상 일하면 받는 유급휴일 하루치</p></td>
-              <td class="ex"><b>주 8만 2,560원</b><span>주 40시간, 시급 10,320원</span></td>
-              <td class="basis">근로기준법 제55조</td>
-            </tr>
-            <tr>
-              <td class="no">04</td>
-              <td class="name"><a href="/walapp/minimum-wage/">최저임금 월급</a><p>주 근로시간별 최소 월급과 내 월급 비교</p></td>
-              <td class="ex"><b>월 215만 6,880원</b><span>시급 10,320원 × 209시간</span></td>
-              <td class="basis">최저임금 고시</td>
-            </tr>
-            <tr>
-              <td class="no">05</td>
-              <td class="name"><a href="/walapp/severance/">퇴직금</a><p>마지막 3개월 평균임금 × 30일 × 재직일수 ÷ 365</p></td>
-              <td class="ex"><b>880만 4,347원</b><span>월 300만 원, 3년 근무(세전)</span></td>
-              <td class="basis">근로자퇴직급여 보장법 제8조</td>
-            </tr>
-            <tr>
-              <td class="no">06</td>
-              <td class="name"><a href="/walapp/annual-leave/">연차·연차수당</a><p>근속연수별 연차 일수와 못 쓴 연차의 수당</p></td>
-              <td class="ex"><b>연 16일</b><span>3년 근무, 출근율 80% 이상</span></td>
-              <td class="basis">근로기준법 제60조</td>
-            </tr>
-            <tr>
-              <td class="no">07</td>
-              <td class="name"><a href="/walapp/unemployment/">실업급여</a><p>하루 구직급여와 받을 수 있는 날수·총액</p></td>
-              <td class="ex"><b>하루 6만 6,048원</b><span>월 300만 원 · 180일</span></td>
-              <td class="basis">고용보험법 제45~50조</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="table-cap">값을 마지막으로 확인한 날 <time datetime="2026-11-30">2026년 11월 30일</time> · 자료: <a href="/walapp/rates/">계산 기준과 출처</a></p>
-      </section>
-
-      <section class="sec" aria-labelledby="h-rule">
-        <h2 class="sec-h" id="h-rule">계산 원칙</h2>
-        <table class="principles">
-          <tbody>
-            <tr><th scope="row">요율은 법령·고시에서</th><td>4대보험 요율과 최저임금은 고시를, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겨요. 값마다 근거와 확인한 자료를 <a href="/walapp/rates/">출처 페이지</a>에 적어 두었어요.</td></tr>
-            <tr><th scope="row">끝수는 실제 방식대로</th><td>보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 천 원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나오게 적어요.</td></tr>
-            <tr><th scope="row">공식 결과와 대조</th><td>4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건과 1원 단위까지 같아야, 간이세액표는 원문 PDF와 646개 구간이 모두 같아야 사이트가 배포돼요.</td></tr>
-            <tr><th scope="row">입력값은 보내지 않기</th><td>계산은 브라우저 안에서 끝나요. 금액과 날짜는 어디로도 보내지 않고, 회원가입도 없어요.</td></tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
-
-    <aside class="home-side" aria-label="바뀌는 요율">
-      <div class="change-box">
-        <div class="head"><span class="tag-up">예고</span><h2>2027년 1월에 바뀌는 것</h2></div>
-        <dl>
-          <div><dt>최저임금 시급</dt><dd>10,320원 → <b>10,700원</b><br><span class="up">+380원 인상</span><small>월 209시간 환산 2,236,300원</small></dd></div>
-          <div><dt>국민연금 보험료율</dt><dd>9.5% → <b>10%</b><br><span class="up">+0.5%p · 근로자 4.75% → 5%</span><small>과세 월급 300만 원이면 매달 7,500원 더 빠져요</small></dd></div>
-          <div><dt>건강보험료율</dt><dd><b>7.19%</b> 동결</dd></div>
-          <div><dt>장기요양보험료율</dt><dd>0.9448% → <b>0.9994%</b><br><span class="up">+0.0546%p</span><small>건강보험료에 곱하는 비율로는 13.90%예요</small></dd></div>
-          <div><dt>고용보험료율</dt><dd><small>근로자 0.9% → 1.0% 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</small></dd></div>
-        </dl>
-        <p class="foot">1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. 자료: <a href="/walapp/rates/">계산 기준과 출처</a></p>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-art" aria-hidden="true"><picture><source type="image/webp" srcset="/walapp/assets/images/logo-full.webp"><img src="/walapp/assets/images/logo-full.png" width="890" height="672" alt=""></picture></div>
+    <div class="hero-talk">
+      <div class="bubble">
+        <svg class="bubble-tail" viewBox="0 0 40 34" aria-hidden="true" focusable="false"><path d="M40 6 C 26 10, 14 8, 2 2 C 10 14, 22 24, 40 28"/></svg>
+        <h1 id="hero-h">연봉 4,000만 원이면 매달 <mark class="hl">293만 5,813원</mark>을 받아요</h1>
       </div>
-      
-    </aside>
-  </div>
+      <p class="lede">2026년 11월 요율로, 비과세 식대 20만 원에 가족 1명일 때 계산한 값이에요. Walapp은 이렇게 월급과 4대보험, 퇴직금, 실업급여를 계산하고 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+      <form class="quick" id="quick-form" action="/walapp/salary/" method="get">
+        <label class="label" for="q-annual">내 연봉 <small>세전</small></label>
+        <div class="quick-row">
+          <div class="money"><input id="q-annual" name="annual" inputmode="numeric" autocomplete="off" value="40,000,000" aria-describedby="q-hint"><span>원</span></div>
+          <button class="go" type="submit">실수령액 보기</button>
+        </div>
+        <p class="hint" id="q-hint">비과세 20만 원, 가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="calcs" aria-labelledby="h-idx">
+    <div class="calcs-head">
+      <h2 id="h-idx">계산기 7개</h2>
+      <p class="hand-note">예시는 모두 2026년 11월 요율로 계산했어요</p>
+    </div>
+    <ul class="calc-list">
+      <li><a href="/walapp/salary/">
+        <span class="cl-name">연봉 실수령액</span>
+        <span class="cl-eg"><b>월 293만 5,813원</b><span>연봉 4,000만 원, 가족 1명</span></span>
+        <span class="cl-desc">4대보험·소득세를 뺀 월 실수령액과 공제 내역</span>
+      </a></li>
+      <li><a href="/walapp/insurance/">
+        <span class="cl-name">4대보험</span>
+        <span class="cl-eg"><b>근로자 월 29만 1,520원</b><span>월 보수 300만 원</span></span>
+        <span class="cl-desc">국민연금·건강·장기요양·고용보험의 근로자·회사 부담</span>
+      </a></li>
+      <li><a href="/walapp/weekly-holiday-pay/">
+        <span class="cl-name">주휴수당</span>
+        <span class="cl-eg"><b>주 8만 2,560원</b><span>주 40시간, 시급 10,320원</span></span>
+        <span class="cl-desc">주 15시간 이상 일하면 받는 유급휴일 하루치</span>
+      </a></li>
+      <li><a href="/walapp/minimum-wage/">
+        <span class="cl-name">최저임금 월급</span>
+        <span class="cl-eg"><b>월 215만 6,880원</b><span>시급 10,320원 × 209시간</span></span>
+        <span class="cl-desc">주 근로시간별 최소 월급과 내 월급 비교</span>
+      </a></li>
+      <li><a href="/walapp/severance/">
+        <span class="cl-name">퇴직금</span>
+        <span class="cl-eg"><b>880만 4,347원</b><span>월 300만 원, 3년 근무, 세전</span></span>
+        <span class="cl-desc">마지막 3개월 평균임금 × 30일 × 재직일수 ÷ 365</span>
+      </a></li>
+      <li><a href="/walapp/annual-leave/">
+        <span class="cl-name">연차·연차수당</span>
+        <span class="cl-eg"><b>연 16일</b><span>3년 근무, 출근율 80% 이상</span></span>
+        <span class="cl-desc">근속연수별 연차 일수와 못 쓴 연차의 수당</span>
+      </a></li>
+      <li><a href="/walapp/unemployment/">
+        <span class="cl-name">실업급여</span>
+        <span class="cl-eg"><b>하루 6만 6,048원</b><span>월 300만 원, 180일</span></span>
+        <span class="cl-desc">하루 구직급여와 받을 수 있는 날수·총액</span>
+      </a></li>
+      <li class="cl-rates"><a href="/walapp/rates/">
+        <span class="cl-name">계산 기준과 출처</span>
+        <span class="cl-desc">요율과 간이세액표를 어느 법령, 어느 고시에서 가져왔는지 기간별로 모아 두었어요. 마지막으로 확인한 날은 <time datetime="2026-11-30">2026.11.30</time>이에요.</span>
+      </a></li>
+    </ul>
+  </section>
+  <section class="changes" aria-labelledby="h-chg">
+    <div class="changes-intro">
+      <h2 id="h-chg">2027년 1월에 바뀌는 것</h2>
+      <p>1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. 자세한 근거는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
+    </div>
+    <ul class="change-list">
+      <li><span class="ch-name">최저임금 시급</span><span class="ch-val">10,320원<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg> <b class="new">10,700원</b></span><span class="ch-note">380원 올라요. 월 209시간 환산 2,236,300원이에요.</span></li>
+      <li><span class="ch-name">국민연금 보험료율</span><span class="ch-val">9.5%<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg> <b class="new">10%</b></span><span class="ch-note">근로자 몫은 4.75%에서 5%가 돼요. 과세 월급이 300만 원이면 매달 7,500원 더 빠져요.</span></li>
+      <li><span class="ch-name">건강보험료율</span><span class="ch-val"><b class="new">7.19%</b> <span class="ch-same">그대로예요</span></span></li>
+      <li><span class="ch-name">장기요양보험료율</span><span class="ch-val">0.9448%<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg> <b class="new">0.9994%</b></span><span class="ch-note">건강보험료에 곱하는 비율로는 13.90%예요.</span></li>
+      <li><span class="ch-name">고용보험료율</span><span class="ch-val">0.9%<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg> <b class="new">1.0%</b> <span class="ch-same">추진 중</span></span><span class="ch-note">근로자 몫 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</span></li>
+    </ul>
+  </section>
+
+  <section class="principles" aria-labelledby="h-rule">
+    <h2 id="h-rule">이렇게 계산해요</h2>
+    <div class="principle-text">
+      <p><b>요율은 법령과 고시에서 가져와요.</b> 4대보험 요율과 최저임금은 고시를, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겨요. 값마다 근거와 확인한 자료를 <a href="/walapp/rates/">출처 페이지</a>에 적어 두었어요.</p>
+      <p><b>끝수는 실제 방식대로 버려요.</b> 보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 천 원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나와요.</p>
+      <p><b>공식 결과와 대조해요.</b> 4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건과 1원 단위까지 같아야, 간이세액표는 원문 PDF와 646개 구간이 모두 같아야 사이트가 배포돼요.</p>
+      <p><b>입력값은 보내지 않아요.</b> 계산은 브라우저 안에서 끝나요. 금액과 날짜는 어디로도 보내지 않고, 회원가입도 없어요.</p>
+    </div>
+  </section>
+
+  
 </main>
 <script src="/walapp/assets/js/ads.js" defer></script>
 <script src="/walapp/assets/js/home.js" defer></script>
 
   <footer class="site-foot">
-  <div class="wrap">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
     <ul class="foot-links">
       <li><a href="/walapp/about/">소개</a></li>
       <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
@@ -199,8 +194,7 @@
       <li><a href="/walapp/about/#contact">오류 신고</a></li>
       <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
     </ul>
-    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
-    <p class="copy">월앱 · 근로·급여 계산 서식 7종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
   </div>
 </footer>
 

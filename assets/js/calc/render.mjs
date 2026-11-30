@@ -10,38 +10,44 @@ function amountCell(r) {
   return comma(r.amount);
 }
 
-/** 계산표 본문(제목·기입란·장부·결과). seal 은 요율을 확인한 날 'YY.MM.DD' — 페이지당 하나만, 인쇄에는 안 나온다.
+/** 연필 동그라미를 두를 큰 숫자. 글자 수(--len)를 바깥 상자에 넘겨 CSS 가 상자 폭에 맞춰 글자 크기를 줄인다 —
+ *  9자리 퇴직금도 320px 화면에서 넘치지 않게. 동그라미는 CSS 테두리라 숫자가 길어져도 찌그러지지 않는다. */
+const bigLen = (v) => num(v.net.amount).length + (v.net.unit || '원').length * 1.6;
+const bigNumber = (v) => `${num(v.net.amount)}<small>${esc(v.net.unit || '원')}</small>`;
+
+/** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 한 줄씩 장부 → 검산 메모 → 인쇄할 때만 보이는 '참고용' 한 줄.
+ *  화면에는 바닥글이 같은 말을 하지만, 인쇄하면 바닥글이 빠져 명세서처럼 보이는 종이만 남기 때문이다.
+ *  두 번째 인자(옛 도장 날짜)는 받기만 하고 쓰지 않는다 — 결과지에 도장을 찍지 않는다.
  *  좁은 화면에서 표를 grid 로 접어도 표의 뜻이 남도록 role 을 명시한다(WebKit 이 display 를 바꾸면 표 의미를 버린다). */
-export function slipHTML(v, { seal = '' } = {}) {
-  const fields = v.fields.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('');
+export function slipHTML(v) {
+  const cond = v.fields.map(([k, val]) => `${esc(k)} ${esc(val)}`).join(', ');
   const groups = v.groups.map((g) => {
     const rows = g.rows.map((r) => {
       const cls = r.kind === 'sum' ? ' class="sum"' : r.kind === 'minus' ? ' class="minus"' : '';
       return `<tr role="row"${cls}><th scope="row" role="rowheader">${esc(r.label)}</th><td class="basis" role="cell">${esc(r.basis)}</td><td class="n" role="cell">${amountCell(r)}</td></tr>`;
     }).join('');
-    return `<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader">${esc(g.name)}</th></tr>${rows}</tbody>`;
+    return `<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>${esc(g.name)}</span></th></tr>${rows}</tbody>`;
   }).join('');
-  const sealHTML = seal ? `<span class="seal" aria-hidden="true" title="요율을 확인한 날"><b>요율</b><i>${esc(seal)}</i></span>` : '';
-  const unit = v.net.unit || '원';
+  const colHead = v.colHead || '금액(원)';
   return `
-<div class="slip-title"><h2 id="r-title">${esc(v.title)}</h2><p>${esc(v.subtitle)}</p>${v.note ? `<p class="slip-note">${esc(v.note)}</p>` : ''}</div>
-<dl class="slip-fields">${fields}</dl>
-<table class="ledger" role="table"><caption class="vh">${esc(v.title)} — 항목, 산출 근거, ${esc(v.colHead || '금액(원)')}</caption>
-<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" class="b" role="columnheader">산출 근거</th><th scope="col" class="n" role="columnheader">${esc(v.colHead || '금액(원)')}</th></tr></thead>
+<div class="net${v.net.warn ? ' warn' : ''}" style="--len:${bigLen(v)}">
+<h2 id="r-title" class="net-label">${esc(v.net.label)}</h2>
+<p class="net-amt">${bigNumber(v)}</p>
+<p class="net-sub">${esc(v.net.sub)}</p>
+<p class="net-cond">넣은 값: ${cond}</p>
+</div>
+<table class="ledger" role="table"><caption class="vh">${esc(v.title)}: 항목, 계산 근거, ${esc(colHead)}</caption>
+<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">${esc(colHead)}</th></tr></thead>
 ${groups}
 </table>
-<div class="net${v.net.warn ? ' warn' : ''}">
-<p class="net-label"><strong>${esc(v.net.label)}</strong>${sealHTML}</p>
-<p class="net-amt">${num(v.net.amount)}<small>${esc(unit)}</small></p>
-<p class="net-sub">${esc(v.net.sub)}</p>
+<p class="units">${/원/.test(colHead) ? '단위를 적지 않은 금액은 원이에요.' : ''}</p>
 ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
-</div>`.trim();
+${v.note ? `<p class="print-note">${esc(v.note)}</p>` : ''}`.trim();
 }
 
-/** 결과 맨 위의 한 줄 답(좁은 화면에서 계산하기 바로 아래 보이도록) */
+/** 좁은 화면에서 계산하기 버튼 바로 아래 보이는 답 */
 export function answerHTML(v) {
-  const unit = v.net.unit || '원';
-  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt">${num(v.net.amount)}<small>${esc(unit)}</small></b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
+  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt" style="--len:${bigLen(v)}">${bigNumber(v)}</b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
 }
 
 export function notesHTML(v) {
@@ -49,11 +55,12 @@ export function notesHTML(v) {
   return v.notes.map((n) => `<p class="rate-note">${esc(n)}</p>`).join('');
 }
 
+const SRC = { '표': '표에서 읽은 값', '법': '법령이 정한 값' };
 export function stepsHTML(v) {
   return v.steps.map((s) => `
 <li${s.total ? ' class="total"' : ''}>
-<p class="s-head"><span class="s-name">${esc(s.name)}</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">${esc(s.amount)}</span></p>
-<p class="s-calc"><span class="tag" title="${s.tag === '표' ? '표에서 읽음' : s.tag === '법' ? '법령이 정한 값' : '계산식'}">${esc(s.tag)}</span><span>${esc(s.calc)}</span></p>
+<p class="s-head"><span class="s-name">${esc(s.name)}</span><span class="s-amt">${esc(s.amount)}</span></p>
+<p class="s-calc">${esc(s.calc)}${SRC[s.tag] ? ` <span class="s-src">(${SRC[s.tag]})</span>` : ''}</p>
 ${s.why ? `<p class="s-why">${esc(s.why)}</p>` : ''}
 </li>`.trim()).join('\n');
 }
