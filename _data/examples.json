@@ -1,8 +1,8 @@
 {
  "_about": "scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것 — 다음 빌드에서 덮어쓴다.",
- "as_of": "2026-11-30",
- "ym": "2026-11",
- "label": "2026년 11월",
+ "as_of": "2026-12-01",
+ "ym": "2026-12",
+ "label": "2026년 12월",
  "year": 2026,
  "provisional": false,
  "stale": false,
@@ -68,7 +68,8 @@
     "bracket": [
      1800000,
      1810000
-    ]
+    ],
+    "next_net": 1803480
    },
    {
     "annual": 30000000,
@@ -86,7 +87,8 @@
     "bracket": [
      2300000,
      2310000
-    ]
+    ],
+    "next_net": 2238060
    },
    {
     "annual": 36000000,
@@ -104,7 +106,8 @@
     "bracket": [
      2800000,
      2810000
-    ]
+    ],
+    "next_net": 2657670
    },
    {
     "annual": 40000000,
@@ -122,7 +125,8 @@
     "bracket": [
      3120000,
      3140000
-    ]
+    ],
+    "next_net": 2927123
    },
    {
     "annual": 45000000,
@@ -140,7 +144,8 @@
     "bracket": [
      3540000,
      3560000
-    ]
+    ],
+    "next_net": 3249880
    },
    {
     "annual": 50000000,
@@ -158,7 +163,8 @@
     "bracket": [
      3960000,
      3980000
-    ]
+    ],
+    "next_net": 3560576
    },
    {
     "annual": 60000000,
@@ -176,7 +182,8 @@
     "bracket": [
      4800000,
      4820000
-    ]
+    ],
+    "next_net": 4182100
    },
    {
     "annual": 70000000,
@@ -194,7 +201,8 @@
     "bracket": [
      5620000,
      5640000
-    ]
+    ],
+    "next_net": 4805683
    },
    {
     "annual": 80000000,
@@ -212,7 +220,8 @@
     "bracket": [
      6460000,
      6480000
-    ]
+    ],
+    "next_net": 5349146
    },
    {
     "annual": 100000000,
@@ -230,8 +239,14 @@
     "bracket": [
      8120000,
      8140000
-    ]
+    ],
+    "next_net": 6512223
    }
+  ],
+  "next_ym": "2027-01",
+  "next_provisional": [
+   "2027년 건강보험 보수월액 상·하한",
+   "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
   ],
   "family_300": [
    {
@@ -274,7 +289,184 @@
     "childCredit": 45830,
     "net": 2727920
    }
-  ]
+  ],
+  "why_differ": {
+   "annuals": [
+    30000000,
+    50000000,
+    100000000
+   ],
+   "base": [
+    2244440,
+    3571586,
+    6530923
+   ],
+   "d": {
+    "nontax0": [
+     -26520,
+     -48810,
+     -59820
+    ],
+    "severance": [
+     -166518,
+     -238473,
+     -449516
+    ],
+    "other_ym": [
+     -6380,
+     -11010,
+     -18700
+    ],
+    "old_band": [
+     0,
+     0,
+     10450
+    ],
+    "ratio80": [
+     6420,
+     41950,
+     217090
+    ],
+    "ratio120": [
+     -6410,
+     -41930,
+     -217070
+    ],
+    "family4": [
+     32070,
+     163020,
+     295530
+    ]
+   },
+   "mid": 1,
+   "biggest": "severance",
+   "params": {
+    "base": {
+     "nonTaxable": 200000,
+     "family": 1,
+     "children": 0,
+     "ratio": 100
+    },
+    "nontax0": {
+     "nonTaxable": 0
+    },
+    "severance": {
+     "severanceIncluded": true
+    },
+    "ratio80": {
+     "ratio": 80
+    },
+    "ratio120": {
+     "ratio": 120
+    },
+    "family4": {
+     "family": 4,
+     "children": 2
+    }
+   },
+   "other_ym": "2027-01",
+   "other_is_next": true,
+   "other_provisional": [
+    "2027년 건강보험 보수월액 상·하한",
+    "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
+   ],
+   "other_changes": [
+    {
+     "from": "2027-01",
+     "past": false,
+     "what": [
+      "국민연금 보험료율",
+      "장기요양보험료율"
+     ]
+    }
+   ],
+   "band": {
+    "from": "2026-07",
+    "floor": 410000,
+    "ceiling": 6590000,
+    "prev_from": "2025-07",
+    "prev_floor": 400000,
+    "prev_ceiling": 6370000
+   }
+  },
+  "reverse": [
+   {
+    "target": 2000000,
+    "annual": 26620000,
+    "monthly": 2218333,
+    "net": 2000413,
+    "below_annual": 26610000,
+    "below_net": 1999680,
+    "steps": 4,
+    "dip": null
+   },
+   {
+    "target": 2500000,
+    "annual": 33540000,
+    "monthly": 2795000,
+    "net": 2500140,
+    "below_annual": 33530000,
+    "below_net": 2499396,
+    "steps": 4,
+    "dip": null
+   },
+   {
+    "target": 3000000,
+    "annual": 40960000,
+    "monthly": 3413333,
+    "net": 3000533,
+    "below_annual": 40950000,
+    "below_net": 2999770,
+    "steps": 5,
+    "dip": null
+   },
+   {
+    "target": 3500000,
+    "annual": 48860000,
+    "monthly": 4071666,
+    "net": 3500506,
+    "below_annual": 48850000,
+    "below_net": 3499763,
+    "steps": 6,
+    "dip": null
+   },
+   {
+    "target": 4000000,
+    "annual": 56800000,
+    "monthly": 4733333,
+    "net": 4000643,
+    "below_annual": 56790000,
+    "below_net": 3999880,
+    "steps": 6,
+    "dip": null
+   },
+   {
+    "target": 5000000,
+    "annual": 73270000,
+    "monthly": 6105833,
+    "net": 5000463,
+    "below_annual": 73260000,
+    "below_net": 4999670,
+    "steps": 9,
+    "dip": null
+   }
+  ],
+  "dip": {
+   "annual": 40070000,
+   "net": 2941066,
+   "taxable": 3139166,
+   "tax": 93080,
+   "bracket": "312만~314만 원 구간",
+   "next_annual": 40080000,
+   "next_net": 2939920,
+   "next_taxable": 3140000,
+   "next_tax": 94960,
+   "next_bracket": "314만~316만 원 구간",
+   "gross_up": 834,
+   "ins_up": 100,
+   "tax_up": 1880,
+   "drop": 1146
+  }
  },
  "next_ym": "2027-01",
  "next_changes": [
@@ -308,12 +500,16 @@
    "label": "장기요양보험료율",
    "from_ppm": 9448,
    "to_ppm": 9994,
-   "diff_ppm": 546
+   "diff_ppm": 546,
+   "to_of_health_pct": "13.90"
   },
   {
    "key": "employment_pending",
    "label": "고용보험료율",
-   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
+   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)",
+   "from_ppm": 9000,
+   "proposed_ppm": 10000,
+   "status": "추진 중"
   }
  ],
  "raise_30_40": {
@@ -690,14 +886,14 @@
  },
  "unemployment": {
   "low": {
-   "leave": "2026-11-01",
-   "ym": "2026-11",
-   "periodStart": "2026-08-02",
-   "periodEnd": "2026-11-01",
-   "periodDays": 92,
+   "leave": "2026-12-01",
+   "ym": "2026-12",
+   "periodStart": "2026-09-02",
+   "periodEnd": "2026-12-01",
+   "periodDays": 91,
    "wages3m": 9000000,
-   "avgDaily": 97826,
-   "raw": 58695,
+   "avgDaily": 98901,
+   "raw": 59340,
    "floor": 66048,
    "cap": 68100,
    "daily": 66048,
@@ -714,14 +910,14 @@
    "provisional": false
   },
   "high": {
-   "leave": "2026-11-01",
-   "ym": "2026-11",
-   "periodStart": "2026-08-02",
-   "periodEnd": "2026-11-01",
-   "periodDays": 92,
+   "leave": "2026-12-01",
+   "ym": "2026-12",
+   "periodStart": "2026-09-02",
+   "periodEnd": "2026-12-01",
+   "periodDays": 91,
    "wages3m": 18000000,
-   "avgDaily": 195652,
-   "raw": 117391,
+   "avgDaily": 197802,
+   "raw": 118681,
    "floor": 66048,
    "cap": 68100,
    "daily": 68100,
@@ -738,14 +934,14 @@
    "provisional": false
   },
   "part": {
-   "leave": "2026-11-01",
-   "ym": "2026-11",
-   "periodStart": "2026-08-02",
-   "periodEnd": "2026-11-01",
-   "periodDays": 92,
+   "leave": "2026-12-01",
+   "ym": "2026-12",
+   "periodStart": "2026-09-02",
+   "periodEnd": "2026-12-01",
+   "periodDays": 91,
    "wages3m": 3300000,
-   "avgDaily": 35869,
-   "raw": 21521,
+   "avgDaily": 36263,
+   "raw": 21757,
    "floor": 33024,
    "cap": 68100,
    "daily": 33024,
@@ -786,7 +982,7 @@
     270
    ]
   },
-  "leave_day": "2026-11-01",
+  "leave_day": "2026-12-01",
   "rule_labels": {
    "raw": "60% 그대로",
    "floor": "하한",

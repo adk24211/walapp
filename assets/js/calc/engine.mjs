@@ -93,7 +93,8 @@ export const isStale = (R, ym) => ym > R.supported_until;
 // 4대사회보험 정보연계센터 모의계산과 같은 규칙:
 //  · 국민연금: 기준소득월액 = 월 소득의 천원 미만 버림 → 하한·상한 → × 요율의 절반 → 10원 미만 버림
 //  · 건강보험: 보수월액(하한·상한 적용) × 요율 = 전체 보험료(10원 미만 버림) → 절반씩, 10원 미만 버림.
-//    절반의 요율을 바로 곱하면 상한 구간에서 10원이 어긋난다(모의계산 127,725,730원 → 4,591,730원).
+//    (절반의 요율을 바로 곱해도 원 미만·10원 미만을 버리는 한 늘 같은 값이 나온다 — tests/verification.test.mjs.
+//    상한 구간의 10원 차이는 아래의 고시 금액과의 차이다: 모의계산 127,725,730원 → 4,591,730원.)
 //    ⚠️ 상한의 10원 차이: 고시(보건복지부고시 제2025-222호)는 보험료 자체의 상한을 9,183,480원(각자 4,591,740원)으로
 //    정했지만, 정보연계센터 모의계산은 상한 보수월액 × 요율을 10원 미만 버림해 4,591,730원을 낸다. 이 계산기는
 //    모의계산(tests/fixtures)을 따른다 — 월 보수 127,725,731원 이상에서만 10원이 다르다. 건강보험공단이 실제로
@@ -162,6 +163,8 @@ export function childCredit(children, ym, R) {
   const c = need(R.income_tax.child_credit, ym, '자녀 세액공제');
   return children === 1 ? c.one : c.two + c.per_extra * (children - 2);
 }
+/** 근로자가 고를 수 있는 원천징수 비율(소득세법 시행령 제194조 제1항) — 검산 기록 페이지도 이 목록을 읽는다 */
+export const WITHHOLDING_RATIOS = [80, 100, 120];
 export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, ym }, R, tables) {
   const pay = needWon(taxablePay, '과세 대상 급여', 'pay');
   needInt(family, '공제대상 가족 수', 'family', 1, 30, '명');
@@ -171,7 +174,7 @@ export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, y
       ? '자녀를 넣으려면 가족 수부터 늘려 주세요. 가족 수는 본인과 자녀를 모두 센 숫자예요.'
       : `8~20세 자녀는 본인을 뺀 가족 수(${family - 1}명)보다 많을 수 없어요.`, 'children');
   }
-  if (![80, 100, 120].includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
+  if (!WITHHOLDING_RATIOS.includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
   const meta = need(R.income_tax.tables, ym, '근로소득 간이세액표');
   const T = tables[meta.data];
   if (!T) throw new InputError(`간이세액표(${meta.data})를 불러오지 못했어요.`);
@@ -184,9 +187,11 @@ export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, y
 }
 
 // ── 연봉·월급 실수령액 ──────────────────────────────────────────────────
-export function netPay({ annual, monthly, nonTaxable = 0, family = 1, children = 0, ratio = 100, ym, companySize = 'under150' }, R, tables) {
+// severanceIncluded: 퇴직금이 들어 있는 연봉. 13분의 1은 퇴직할 때 받는 몫이라 월급은 연봉 ÷ 13 이다.
+// (퇴직금을 매달 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않는다 — 대법원 2007다90760. 해설은 salary.md)
+export function netPay({ annual, monthly, severanceIncluded = false, nonTaxable = 0, family = 1, children = 0, ratio = 100, ym, companySize = 'under150' }, R, tables) {
   let gross;
-  if (annual != null) gross = Math.floor(needWon(annual, '연봉', 'amount') / 12);
+  if (annual != null) gross = Math.floor(needWon(annual, '연봉', 'amount') / (severanceIncluded ? 13 : 12));
   else gross = needWon(monthly, '월급', 'amount');
   const nt = needWon(nonTaxable, '비과세액', 'nonTaxable');
   const taxable = Math.max(0, gross - nt);
@@ -199,6 +204,47 @@ export function netPay({ annual, monthly, nonTaxable = 0, family = 1, children =
     deductions, net, annualNet: net * 12,
     provisional: ins.provisional, stale: ins.stale,
   };
+}
+
+// ── 실수령액으로 연봉 찾기 ──────────────────────────────────────────────
+// 월 실수령액이 targetNet 이상이 되는 가장 적은 연봉(step 원 단위, 기본 만 원).
+//
+// 실수령액으로 이분 탐색하면 틀린다: 간이세액표 칸이 바뀌는 곳에서는 연봉이 만 원 늘어도 소득세가
+// 그보다 많이 늘어 실수령액이 잠깐 줄어든다(실수령액은 연봉에 대해 단조가 아니다).
+// 대신 공제액 D(연봉)를 쓴다. 4대보험(하한·상한 포함)과 간이세액표는 모두 급여가 늘면 줄지 않으므로 D 는 단조다.
+//   a₀ = 연봉 ÷ 12 가 목표에 닿는 첫 연봉(공제가 0이어도 이만큼은 있어야 한다)
+//   aₖ₊₁ = 연봉 ÷ 12 가 '목표 + D(aₖ)' 에 닿는 첫 연봉
+// a 가 [aₖ, aₖ₊₁) 이면 D(a) ≥ D(aₖ) 이라 실수령액 = 연봉 ÷ 12 − D(a) < 목표다. 그래서 'aₖ 보다 적은 연봉은
+// 모두 목표에 못 미친다' 가 단계마다 유지되고, 실수령액이 목표에 닿는 첫 aₖ 가 답이다. 수열은 늘기만 하고
+// 공제가 월급보다 천천히 늘어 몇십 번 안에 멈춘다. 퇴직금 포함 연봉이면 12 대신 13.
+export function annualForNet({ targetNet, step = 10_000, scan = 100, severanceIncluded = false, nonTaxable = 0, family = 1, children = 0, ratio = 100, ym, companySize = 'under150' }, R, tables) {
+  const target = needWon(targetNet, '월 실수령액', 'amount');
+  needInt(step, '찾는 단위', 'amount', 1, 1_000_000, '원');
+  const div = severanceIncluded ? 13 : 12;
+  const MAX = 10_000_000_000;
+  const at = (annual) => netPay({ annual, severanceIncluded, nonTaxable, family, children, ratio, ym, companySize }, R, tables);
+  const firstWith = (monthlyGross) => {   // 연봉 ÷ div(원 미만 버림)가 monthlyGross 이상인 가장 적은 step 단위 연봉
+    const a = Math.ceil((div * monthlyGross) / step) * step;
+    if (a > MAX) throw new InputError('목표 실수령액이 너무 커요. 연봉 100억 원 안에서 찾을 수 있어요.', 'amount');
+    return a;
+  };
+  let annual = firstWith(target);
+  let pay = at(annual);
+  const path = [annual];
+  while (pay.net < target) {
+    annual = firstWith(target + pay.deductions);
+    pay = at(annual);
+    path.push(annual);
+    if (path.length > 200) throw new Error('실수령액으로 연봉을 찾지 못했어요(반복 200번).');
+  }
+  const below = annual - step >= 0 ? { annual: annual - step, net: at(annual - step).net } : null;
+  // 찾은 연봉보다 많은데도 실수령액이 목표에 못 미치는 첫 연봉(scan 칸 위까지). 화면이 '더 받아도 덜 남는 곳' 을 알린다.
+  let dip = null;
+  for (let k = 1; k <= scan && annual + k * step <= MAX; k++) {
+    const n = at(annual + k * step).net;
+    if (n < target) { dip = { annual: annual + k * step, net: n }; break; }
+  }
+  return { targetNet: target, step, divisor: div, severanceIncluded, annual, pay, below, dip, path };
 }
 
 // ── 주휴수당 ─────────────────────────────────────────────────────────────

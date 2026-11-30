@@ -12,6 +12,8 @@ related: [salary, minimum-wage, unemployment]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 요율, 국민연금 기준소득월액 41만~659만 원(2026.7~)" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때). 고용보험료율 인상 추진 중이라고 표시" }
+  - { date: "2026-11-30", text: "끝수 설명 고침(건강보험은 절반 요율을 바로 곱해도 같은 결과), 장기요양 줄의 근거를 반올림한 비율 대신 두 요율로 표시, 검산 기록 링크 추가" }
+  - { date: "2026-11-30", text: "국민연금 상·하한이 바뀌는 7월 전후로 결과가 달라지는 이유를 더하고, 본문에서 실수령액, 최저임금, 실업급여 계산기로 이음" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자·회사 각 5%)·장기요양 0.9994%가 기본값이 돼요. 건강보험 상·하한과 고용보험료율은 정해지면 반영해요", planned: true }
 basis_text: 국민연금법·국민건강보험법·고용보험료징수법, 요율 고시
 notes:
@@ -30,6 +32,7 @@ limits:
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
 {%- assign i = ex.insurance.basic -%}
+{%- assign vins = site.data.verification.insurance -%}
 
 ## 4대보험 요율과 부담 <small>{{ ex.label }}</small> {#rates}
 
@@ -39,7 +42,7 @@ limits:
 <tbody>
 <tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span>)</td></tr>
 <tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
-<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료의 {{ n.ltc_of_health_pct }}%를 반씩</td><td class="txt">건강보험료</td></tr>
+<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료 × {{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}(약 {{ n.ltc_of_health_pct }}%)를 반씩</td><td class="txt">건강보험료</td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">고용안정·직업능력개발</th><td class="txt">0.25~0.85%</td><td>없음</td><td class="txt">회사 규모별</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">산재보험</th><td class="txt">업종별</td><td>없음</td><td class="txt">전액</td><td class="txt">보수총액</td></tr>
@@ -47,13 +50,13 @@ limits:
 </table>
 </div>
 
-월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요.
+월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요. 4대보험에 소득세와 지방소득세까지 뺀 한 달 실수령액은 [연봉 실수령액 계산기]({{ '/salary/' | relative_url }})에서 볼 수 있어요.
 
 ## 끝수는 이렇게 버려요 {#rounding}
 
-국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | manwon }}보다 적으면 {{ n.pension_floor | manwon }}, {{ n.pension_ceiling | manwon }}보다 많으면 {{ n.pension_ceiling | manwon }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱하면 상한 근처에서 10원이 달라져요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 곱해요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
+국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | manwon }}보다 적으면 {{ n.pension_floor | manwon }}, {{ n.pension_ceiling | manwon }}보다 많으면 {{ n.pension_ceiling | manwon }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율({{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }})을 곱해요. 이 값은 약 {{ n.ltc_of_health_pct }}%지만, 반올림한 {{ n.ltc_of_health_pct }}%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
 
-이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 10만 원부터 1억 3,000만 원까지, 회사 규모 네 가지를 섞은 96가지 경우의 모의계산 결과와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요.
+이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 {{ vins.min_pay | manwon }}부터 {{ vins.max_pay | manwon }}까지, 회사 규모 {{ vins.sizes.size }}가지를 섞은 {{ vins.cases }}가지 경우의 모의계산 결과({{ vins.month | kym }} 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 [검산 기록]({{ '/verification/' | relative_url }}#rounding)에 있어요.
 
 ## 월급별 4대보험 <small>{{ ex.label }}, 150인 미만 회사</small> {#by-pay}
 
@@ -68,19 +71,21 @@ limits:
 </table>
 </div>
 
-첫 줄 {{ ex.insurance.by_pay[0].pay | comma }}원은 {{ ex.year }}년 최저임금으로 주 40시간 일한 월급이에요. 월 보수 300만 원이면 근로자가 {{ i.employee | manwon }}, 회사가 {{ i.employer | manwon }}(산재보험 제외)을 내요.
+첫 줄 {{ ex.insurance.by_pay[0].pay | comma }}원은 {{ ex.year }}년 [최저임금]({{ '/minimum-wage/' | relative_url }})으로 주 40시간 일한 월급이에요. 월 보수 300만 원이면 근로자가 {{ i.employee | manwon }}, 회사가 {{ i.employer | manwon }}(산재보험 제외)을 내요.
 
 {% include ad.html slot="in_article" %}
 
 ## 보험료 기준이 실제 월급과 다를 수 있어요 {#base}
 
-국민연금은 매년 7월에 전년도 소득을 기준으로 기준소득월액이 바뀌어요. 그 사이에 월급이 올라도 다음 7월까지는 예전 기준으로 낼 수 있어요. 건강보험은 회사가 신고한 보수월액으로 매달 내고, 다음 해 4월에 실제 받은 보수로 정산해요. 그해 연봉이 올랐다면 4월 급여에서 차액이 더 빠져요. 고용보험은 매달 실제 지급한 보수로 계산해요.
+국민연금은 매년 7월에 전년도 소득을 기준으로 기준소득월액이 바뀌어요. 그 사이에 월급이 올라도 다음 7월까지는 예전 기준으로 낼 수 있어요. 기준소득월액의 상·하한도 같은 7월에 바뀌어서, 상한을 넘는 월급이면 어느 해 상한으로 계산했는지에 따라 국민연금이 달라져요. 이런 가정마다 실수령액이 얼마나 달라지는지는 [계산기마다 실수령액이 다른 이유]({{ '/salary/#why-differ' | relative_url }})에 계산해 두었어요. 건강보험은 회사가 신고한 보수월액으로 매달 내고, 다음 해 4월에 실제 받은 보수로 정산해요. 그해 연봉이 올랐다면 4월 급여에서 차액이 더 빠져요. 고용보험은 매달 실제 지급한 보수로 계산해요. 고용보험에 가입한 기간은 그만둔 뒤 [실업급여]({{ '/unemployment/' | relative_url }})를 며칠 받을 수 있는지를 정해요.
 
 입사한 달에는 건강보험을 1일에 입사했으면 그 달부터, 아니면 다음 달부터 내요. 국민연금도 원칙은 다음 달부터지만 1일에 입사했거나 본인이 원하면 그 달부터 내요.
 
 ## 가입 대상이 바뀌는 2027년 {#coverage}
 
 국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 80만 원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.
+
+새해에 바뀌는 보험료율과 상·하한이 지금 어떤 상태인지는 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.{% if site.data.changes.salary.lines.size > 0 %} 연봉별로 매달 얼마나 달라지는지도 계산해 두었어요.{% endif %}
 
 ## 자주 묻는 것 {#faq}
 

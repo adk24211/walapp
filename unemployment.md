@@ -57,6 +57,11 @@ limits:
 {{ ex.year }}년에는 하루 8시간 기준 하한 {{ n.unemployment_floor_8h | comma }}원이 상한 {{ n.unemployment_cap | comma }}원보다 높아요. 이럴 때는 법에 따라 하한액을 받아서, 하루 8시간 일한 사람은 월급과 상관없이 하루 {{ n.unemployment_floor_8h | comma }}원이에요.{% if n.unemployment_cap_provisional %} 상한액이 새로 정해지면 달라질 수 있어요.{% endif %}
 {%- endif %}
 
+{% assign cu = site.data.changes.unemployment -%}
+{%- if cu.min_wage_decided %}
+그만두는 날이 {{ cu.before_day | kdate }}인지 {{ cu.after_day | kdate }}인지에 따라 하한이 얼마나 달라지는지는 [{{ site.data.changes.title }}]({{ '/changes/#unemployment' | relative_url }})에 계산해 두었어요.
+{% endif %}
+
 {% include ad.html slot="in_article" %}
 
 ## 실업급여 받는 기간(소정급여일수) {#days}

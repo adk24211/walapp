@@ -13,6 +13,7 @@ basis: [minimum_wage]
 related: [weekly-holiday-pay, salary, insurance]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)" }
+  - { date: "2026-11-30", text: "최소 월급이 세전 금액이라는 안내와 주휴수당, 실수령액 계산기로 가는 길을 본문에 더함" }
   - { date: "2027-01-01", text: "2027년 최저임금 시급 10,700원이 기본값이 돼요", planned: true }
 basis_text: 최저임금법, 연도별 최저임금 고시
 notes:
@@ -45,13 +46,13 @@ limits:
 </table>
 </div>
 
-{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요.
+{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
 
 ## 209시간은 어디서 나왔나요
 
 <p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
 
-주 40시간 일하면 주휴시간 8시간이 붙어 1주 48시간분을 받아요. 1년은 약 52.14주이고 12로 나누면 한 달 4.345주예요. 48 × 4.345 = 208.6을 반올림한 209시간이 월 환산 기준시간이에요. 주 근로시간이 다르면 이 숫자도 달라져요.
+주 40시간 일하면 [주휴시간]({{ '/weekly-holiday-pay/' | relative_url }}) 8시간이 붙어 1주 48시간분을 받아요. 1년은 약 52.14주이고 12로 나누면 한 달 4.345주예요. 48 × 4.345 = 208.6을 반올림한 209시간이 월 환산 기준시간이에요. 주 근로시간이 다르면 이 숫자도 달라져요.
 
 {% include ad.html slot="in_article" %}
 
@@ -83,6 +84,10 @@ limits:
 </div>
 
 이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 2,000만 원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).
+
+{% comment %} 실수령액 계산기를 '월급' 칸에 이 해 주 40시간 최소 월급을 넣은 채로 연다(공유 주소와 같은 # 뒤 값) {% endcomment -%}
+{%- assign m40 = m.by_hours[0] -%}
+위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 {{ m40.weeklyHours }}시간 최소 월급 {{ m40.monthly | manwon }}을 받을 때 통장에 들어오는 금액은 [이 월급을 넣은 연봉 실수령액 계산기]({{ '/salary/' | relative_url }}#basis=month&amount={{ m40.monthly }})에서 바로 볼 수 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 [주휴수당 계산기]({{ '/weekly-holiday-pay/' | relative_url }})로 한 주에 얼마가 붙는지 볼 수 있어요.
 
 ## 예외
 

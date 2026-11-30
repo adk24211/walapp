@@ -77,9 +77,13 @@ const nextChanges = [];
       employee_diff_300: Math.floor(3_000_000 * (b.total_ppm - a.total_ppm) / 2 / 1e6), provisional: !!b.provisional }); }
   if (has(R.health, nextYm)) { const a = E.pick(R.health, ym), b = E.pick(R.health, nextYm);
     nextChanges.push({ key: 'health', label: '건강보험료율', from_ppm: a.rate_ppm, to_ppm: b.rate_ppm, same: a.rate_ppm === b.rate_ppm });
-    if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm }); }
-  if (has(R.employment, nextYm)) { const b = E.pick(R.employment, nextYm);
-    if (b.provisional) nextChanges.push({ key: 'employment_pending', label: '고용보험료율', note: b.provisional_what || b.basis }); }
+    if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm,
+      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2) }); }
+  if (has(R.employment, nextYm)) { const a = E.pick(R.employment, ym), b = E.pick(R.employment, nextYm);
+    // 정부안 값(pending.proposed)이 있으면 그 값을 함께 낸다 — 홈 상자가 '0.9% → 1.0%' 를 박아 두지 않게
+    const pend = (b.pending || []).find((x) => x.fields.includes('employee_ppm'));
+    if (b.provisional) nextChanges.push({ key: 'employment_pending', label: '고용보험료율', note: b.provisional_what || b.basis,
+      from_ppm: a.employee_ppm, proposed_ppm: pend?.proposed?.employee_ppm ?? null, status: pend?.status || null }); }
 }
 
 // ── 연봉 3,000만 → 4,000만 원: 월 급여가 오른 만큼 실수령액이 안 오르는 이유를 숫자로 ──
@@ -88,6 +92,104 @@ const insOf = (r) => r.pension + r.health + r.ltc + r.employment;
 const raise = { gross: s40.monthly - s30.monthly, net: s40.net - s30.net,
   ins: insOf(s40) - insOf(s30), tax: (s40.incomeTax + s40.localTax) - (s30.incomeTax + s30.localTax) };
 raise.gap = raise.gross - raise.net;
+
+// ── 계산기마다 실수령액이 다른 이유(salary.md #why-differ) ──
+// 같은 연봉이라도 계산기가 깔고 있는 가정 하나만 달라도 실수령액이 달라진다. 가정을 하나씩만 바꿔
+// 엔진으로 다시 계산하고, 기본(비과세 식대·가족 1명·100%·이 달 요율)과의 차이를 낸다. 숫자는 모두 이 계산이다.
+const provWhat = (ymX) => [...new Set(['pension_rate', 'pension_band', 'health', 'employment']
+  .map((k) => E.pick(R[k], ymX)).filter((p) => p && p.provisional).map((p) => p.provisional_what || p.basis))];
+const whyDiffer = (() => {
+  const base = { nonTaxable: mealNT, family: 1, children: 0, ratio: 100 };
+  // 가정 하나씩만 바꾼 값 — 페이지의 줄 이름과 문장('원천징수 80%로', '가족 4명(8~20세 자녀 2명)')도 이것을 읽는다
+  const params = {
+    nontax0: { nonTaxable: 0 },
+    severance: { severanceIncluded: true },
+    ratio80: { ratio: 80 },
+    ratio120: { ratio: 120 },
+    family4: { family: 4, children: 2 },
+  };
+  const annuals = [30, 50, 100].map((m) => m * 1_000_000);
+  const netOf = (annual, o = {}, RR = R) => E.netPay({ annual, ...base, ym, ...o }, RR, tables).net;
+  // 요율이 다른 달: 10~12월에는 내년 1월(곧 바뀔 요율), 그 밖에는 지난해 12월(바뀌기 전 요율)
+  const otherYm = +ym.slice(5, 7) >= 10 ? `${year + 1}-01` : `${year - 1}-12`;
+  // 두 달 사이에 실제로 바뀌는(바뀐) 요율 — 바뀌는 달마다 묶는다. 이름은 모두 받침으로 끝난다(페이지가 '이' 를 붙인다).
+  const otherChanges = (() => {
+    const [lo, hi] = otherYm < ym ? [otherYm, ym] : [ym, otherYm];
+    const items = [
+      ['국민연금 보험료율', R.pension_rate, (x) => x.total_ppm],
+      ['국민연금 상·하한', R.pension_band, (x) => `${x.floor}-${x.ceiling}`],
+      ['건강보험료율', R.health, (x) => x.rate_ppm],
+      ['장기요양보험료율', R.health, (x) => x.ltc_ppm],
+      ['고용보험료율', R.employment, (x) => x.employee_ppm],
+    ];
+    const groups = [];
+    for (const [what, list, val] of items) {
+      const a = E.pick(list, lo), b = E.pick(list, hi);
+      if (!a || !b || val(a) === val(b)) continue;
+      let g = groups.find((x) => x.from === b.from);
+      if (!g) groups.push(g = { from: b.from, past: b.from <= ym, what: [] });
+      g.what.push(what);
+    }
+    return groups.sort((x, y) => (x.from < y.from ? -1 : 1));
+  })();
+  // 국민연금 상·하한을 7월에 바뀌기 전 값으로: 지금 상·하한 항목(과 그 뒤)을 뺀 자료로 계산한다.
+  // 지금 상·하한이 12개월을 넘게 묵었거나(다음 7월 값이 자료에 아직 없다) 자료가 다루는 달을 지났으면 줄을 뺀다 —
+  // '7월부터 올랐어요' 가 지난해 이야기를 최신처럼 말하게 되니까.
+  const monthsSince = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+  const bandFresh = monthsSince(pb.from, ym) < 12 && !(R.supported_until && ym > R.supported_until);
+  const prevBand = bandFresh ? R.pension_band.filter((p) => p.from < pb.from).pop() || null : null;
+  const Rold = prevBand ? { ...R, pension_band: R.pension_band.filter((p) => p.from < pb.from) } : null;
+  const variants = {
+    nontax0: (a) => netOf(a, params.nontax0),
+    severance: (a) => netOf(a, params.severance),
+    other_ym: (a) => netOf(a, { ym: otherYm }),
+    old_band: Rold ? (a) => netOf(a, {}, Rold) : null,
+    ratio80: (a) => netOf(a, params.ratio80),
+    ratio120: (a) => netOf(a, params.ratio120),
+    family4: (a) => netOf(a, params.family4),
+  };
+  const baseNet = annuals.map((a) => netOf(a));
+  const d = {};
+  for (const [k, f] of Object.entries(variants)) {
+    if (!f) continue;
+    // 자료가 없는 달(간이세액표 시행 전 등)이면 그 줄만 뺀다 — 페이지는 줄이 있을 때만 그린다
+    try { d[k] = annuals.map((a, i) => f(a) - baseNet[i]); } catch (e) { if (!(e instanceof E.InputError)) throw e; }
+  }
+  // 가운데 연봉에서 차이가 가장 큰 가정 — 본문이 '가장 커요' 라고 말해도 되는지
+  const mid = 1;
+  const biggest = Object.entries(d).sort((x, y) => Math.abs(y[1][mid]) - Math.abs(x[1][mid]))[0]?.[0] ?? null;
+  return {
+    annuals, base: baseNet, d, mid, biggest, params: { base, ...params },
+    other_ym: otherYm, other_is_next: otherYm > ym, other_provisional: provWhat(otherYm), other_changes: otherChanges,
+    band: prevBand && { from: pb.from, floor: pb.floor, ceiling: pb.ceiling, prev_from: prevBand.from, prev_floor: prevBand.floor, prev_ceiling: prevBand.ceiling },
+  };
+})();
+
+// ── 실수령액으로 연봉 찾기(salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
+const reverseRows = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_000_000].map((targetNet) => {
+  const r = E.annualForNet({ targetNet, ...whyDiffer.params.base, ym }, R, tables);   // 페이지가 같은 가정(params.base)을 적는다
+  return { target: targetNet, annual: r.annual, monthly: r.pay.gross, net: r.pay.net, below_annual: r.below.annual, below_net: r.below.net,
+           steps: r.path.length, dip: r.dip };
+});
+// 연봉이 만 원 늘었는데 실수령액이 준 첫 곳(연봉 4,000만 원부터 찾는다) — 간이세액표 칸이 바뀌는 자리
+const { manRange } = await import('../../assets/js/calc/views.mjs');
+const dipExample = (() => {
+  const row = (annual) => E.netPay({ annual, ...whyDiffer.params.base, ym }, R, tables);
+  const bracketText = (b) => (b ? `${manRange(b[0], b[1])} 구간` : '');
+  for (let a = 40_000_000; a < 60_000_000; a += 10_000) {
+    const x = row(a), y = row(a + 10_000);
+    if (y.net < x.net && !x.tax.formula && !y.tax.formula) {
+      return { annual: a, net: x.net, taxable: x.taxable, tax: x.tax.incomeTax + x.tax.localTax, bracket: bracketText(x.tax.bracket),
+               next_annual: a + 10_000, next_net: y.net, next_taxable: y.taxable, next_tax: y.tax.incomeTax + y.tax.localTax, next_bracket: bracketText(y.tax.bracket),
+               gross_up: y.gross - x.gross, ins_up: y.ins.totalEmployee - x.ins.totalEmployee, tax_up: (y.tax.incomeTax + y.tax.localTax) - (x.tax.incomeTax + x.tax.localTax),
+               drop: x.net - y.net };
+    }
+  }
+  return null;
+})();
+// 10~12월: 실수령액표에 내년 1월 요율 열을 붙인다(발표 전 값은 지금 값으로 계산하고 그렇다고 적는다)
+const tableNextYm = +ym.slice(5, 7) >= 10 ? `${year + 1}-01` : null;
+const nextNetOf = (annual) => E.netPay({ annual, nonTaxable: mealNT, family: 1, children: 0, ratio: 100, ym: tableNextYm }, R, tables).net;
 
 const out = {
   _about: 'scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것 — 다음 빌드에서 덮어쓴다.',
@@ -101,8 +203,16 @@ const out = {
   now,
   salary: {
     basic: salaryRow(40_000_000),
-    by_annual: [24, 30, 36, 40, 45, 50, 60, 70, 80, 100].map((m) => salaryRow(m * 1_000_000)),
+    by_annual: [24, 30, 36, 40, 45, 50, 60, 70, 80, 100].map((m) => {
+      const row = salaryRow(m * 1_000_000);
+      return tableNextYm ? { ...row, next_net: nextNetOf(row.annual) } : row;
+    }),
+    next_ym: tableNextYm,
+    next_provisional: tableNextYm ? provWhat(tableNextYm) : [],
     family_300: familyCases,
+    why_differ: whyDiffer,
+    reverse: reverseRows,
+    dip: dipExample,
   },
   next_ym: nextYm,
   next_changes: nextChanges,
@@ -154,6 +264,13 @@ const out = {
 };
 fs.writeFileSync(new URL('_data/examples.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월 ${out.salary.basic.net.toLocaleString('ko-KR')}원)`);
+
+// ── 새해에 바뀌는 것(/changes/) ─────────────────────────────────────────
+// 상태(확정·추진 중·미발표·적용)와 연봉별 차이를 rates.json 과 엔진으로 만든다. 날짜가 지나면 저절로 바뀐다.
+const { buildChanges } = await import('./changes.mjs');
+const changes = buildChanges({ R, tables, today });
+fs.writeFileSync(new URL('_data/changes.json', root), JSON.stringify(changes, null, 1) + '\n');
+console.log(`_data/changes.json — ${changes.title} (${Object.entries(changes.counts).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')})`);
 
 // ── 미리 그린 결과(_data/views.json) ─────────────────────────────────────
 // 계산기 페이지는 기본값으로 계산한 명세서를 HTML 에 넣어 둔다. 브라우저의 계산기와

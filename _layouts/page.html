@@ -8,8 +8,13 @@ layout: default
     {%- if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
     {%- if page.updated %}<p class="basis-line">마지막으로 고친 날 <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%Y-%m-%d" | dotdate }}</time></p>{% endif %}
   </div>
-  <div class="prose">
+  {%- comment -%} wide: 글은 읽기 폭(780px) 그대로, 표만 본문 폭 전체를 쓴다(/verification/ 의 넓은 대조표) {%- endcomment %}
+  <div class="prose{% if page.wide_tables %} wide{% endif %}">
 {{ content }}
   </div>
+  {%- comment -%} 변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include {%- endcomment -%}
+  {%- if page.changelog %}
+{% include changelog.html %}
+  {%- endif %}
 </main>
 {%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}

@@ -8,6 +8,8 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 ---
 {%- assign R = site.data.rates -%}
 {%- assign ex = site.data.examples -%}
+{%- assign vins = site.data.verification.insurance -%}
+{%- assign min_cases = site.data.verification.law.cases | where: "calc", "minimum" -%}
 
 <p class="meta-line">마지막으로 값을 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time>이고, 지금 계산기는 {{ ex.label }} 값을 써요.</p>
 
@@ -129,11 +131,11 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 ## 계산이 맞는지 어떻게 확인하나요
 
-사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요.
+사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요. 대조한 경우와 결과는 [검산 기록]({{ '/verification/' | relative_url }})에 표로 모두 실었어요.
 
-- **4대보험**: 4대사회보험 정보연계센터 모의계산 결과 96건(월 10만 원~1억 3,000만 원, 회사 규모 네 가지)과 1원 단위까지 같은지 대조해요. 이 96건은 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록을 그대로 가져왔어요.
-- **간이세액표**: 법제처에 올라온 소득세법 시행령 별표 2 원문 PDF를 다시 읽어, 사이트가 쓰는 표와 646개 구간이 모두 같은지 대조해요. 원문 PDF는 공개 저장소에 함께 보관해요.
-- **최저임금 월급**: 고용노동부가 발표한 월 환산액(2026년 2,156,880원, 2027년 2,236,300원)과 같은지 확인해요.
+- **4대보험**: 4대사회보험 정보연계센터 모의계산 결과 {{ vins.cases }}건(월 <span class="nw">{{ vins.min_pay | manwon }}~{{ vins.max_pay | manwon }}</span>, 회사 규모 {{ vins.sizes.size }}가지)과 1원 단위까지 같은지 대조해요. 이 {{ vins.cases }}건은 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록을 그대로 가져왔어요.
+- **간이세액표**: 법제처에 올라온 소득세법 시행령 별표 2 원문 PDF를 다시 읽어, 사이트가 쓰는 표와 {{ site.data.verification.withholding.last.rows }}개 구간이 모두 같은지 대조해요. 원문 PDF는 공개 저장소에 함께 보관해요.
+- **최저임금 월급**: 고용노동부가 발표한 월 환산액({% for c in min_cases %}{{ c.input.year }}년 {{ c.expect.minimumMonthly | comma }}원{% unless forloop.last %}, {% endunless %}{% endfor %})과 같은지 확인해요.
 - **나머지**: 법조문의 계산식을 손으로 푼 예시(퇴직금 기간 계산, 윤년, 연차 가산, 구직급여 상·하한)와 같은지 확인해요.
 
 계산은 모두 이 페이지를 연 브라우저 안에서 해요. 입력한 금액과 날짜는 어디로도 보내지 않아요.
@@ -144,4 +146,4 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 - **3월 전후**: 근로소득 간이세액표 개정(해마다 있는 것은 아니에요)
 - **7월 1일**: 국민연금 기준소득월액 상·하한
 
-계산기는 오늘 날짜에 맞는 값을 골라요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요. 틀린 값을 찾으셨다면 [알려 주세요]({{ '/about/#contact' | relative_url }}). 확인하고 바로 고칠게요.
+이번에 바뀌는 값 가운데 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인지는 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 상태별로 정리해요. 계산기는 오늘 날짜에 맞는 값을 골라요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요. 틀린 값을 찾으셨다면 [알려 주세요]({{ '/about/#contact' | relative_url }}). 확인하고 바로 고칠게요.
