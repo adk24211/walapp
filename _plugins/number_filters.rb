@@ -89,9 +89,12 @@ module Jekyll
     end
 
     # 점 표기 날짜: "2026-11-29" → "2026.11.29"
+    # 날짜 점 표기 — 사이트 전체가 한 가지(2026.3.1, 2026.11.30, 달만 있으면 2026.7)를 쓴다. 앞의 0은 뗀다.
     def dotdate(input)
       return input if input.nil?
-      input.to_s.tr("-", ".")
+      m = input.to_s.match(/\A(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/)
+      return input.to_s.tr("-", ".") unless m
+      [m[1], m[2].to_i, m[3] && m[3].to_i].compact.join(".")
     end
   end
 end

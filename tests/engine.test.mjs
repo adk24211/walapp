@@ -337,7 +337,7 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   assert.match(H.slipHTML(v), /<p class="net-amt">77<small>시간<\/small><\/p>/);
   const now = v.steps.find((s) => s.name === '지금 연차');
   assert.match(now.why, /16일 × 24 ÷ 40 × 8시간 = 76\.8시간 → 1시간 미만 끝수는 1시간으로 쳐서 77시간/);
-  assert.match(v.after, /^2027\.03\.02부터 77시간\(하루 6시간으로 12\.83일\)이 새로 생겨요/);
+  assert.match(v.after, /^2027\.3\.2부터 77시간\(하루 6시간으로 12\.83일\)이 새로 생겨요/);
   assert.match(v.summary, /^지금 연차 77시간\(12\.83일\)/);
   // 나누어떨어지면 올림 문구를 붙이지 않는다
   const even = V.buildView('leave', { ...inp, startDate: '2025-03-02', dailyHours: 8, daysPerWeek: 3 }, R, tables);
@@ -345,7 +345,7 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   // 통상근로자는 그대로 일수
   const full = V.buildView('leave', { ...inp, dailyHours: 8, daysPerWeek: 5 }, R, tables);
   assert.equal(full.net.amount, 16); assert.equal(full.net.unit, '일');
-  assert.match(full.after, /^2027\.03\.02부터 16일이 새로 생겨요/);
+  assert.match(full.after, /^2027\.3\.2부터 16일이 새로 생겨요/);
   // 큰 숫자는 어떤 경우에도 소수를 버리지 않는다
   assert.match(H.answerHTML({ net: { label: '지금 연차', amount: 9.63, unit: '일', sub: '' } }), /9\.63<small>/);
   assert.match(H.answerHTML({ net: { label: '금액', amount: 2_935_813, unit: '원', sub: '' } }), /2,935,813<small>/);

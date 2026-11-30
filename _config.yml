@@ -1,4 +1,4 @@
-title: 월앱
+title: Walapp
 tagline: 월급·4대보험·퇴직금·실업급여 계산기
 description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기예요.
 baseurl: "/walapp"
@@ -12,10 +12,10 @@ lang: ko_KR
 # 날짜가 '미래' 인 페이지도 빌드한다(빌드 시점 시간대 차이로 오늘 페이지가 빠지는 것을 막는다).
 future: true
 
-# JSON-LD 의 author. 브랜드 이름(월앱)이라 Person 이 아니라 Organization 으로 적는다.
+# JSON-LD 의 author. 브랜드 이름(Walapp)이라 Person 이 아니라 Organization 으로 적는다.
 # name 은 publisher(Organization) 이름으로도 쓰이니 사이트 이름과 같게 둘 것(jekyll-seo-tag).
 author:
-  name: 월앱
+  name: Walapp
   type: Organization
   url: https://adk24211.github.io/walapp/about/
 logo: /assets/images/og-wordmark.png

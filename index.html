@@ -1,6 +1,6 @@
 ---
 layout: default
-title: 월앱
+title: Walapp
 description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요.
 ---
 {%- assign ex = site.data.examples -%}
@@ -11,7 +11,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
   <div class="doc-head">
     <p class="form-no"><span>근로·급여 계산 서식 {{ site.data.calculators | size }}종</span><span>개인이 운영해요 · <a href="{{ '/about/' | relative_url }}">소개</a></span></p>
     <h1>연봉 4,000만 원이면 매달 {{ ex.salary.basic.net | manwon }}을 받아요</h1>
-    <p class="lead">{{ ex.label }} 요율로 계산한 값이에요(비과세 식대 20만 원, 가족 1명). 월앱은 이렇게 월급·4대보험·퇴직금·실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+    <p class="lead">{{ ex.label }} 요율로 계산한 값이에요(비과세 식대 20만 원, 가족 1명). Walapp은 이렇게 월급·4대보험·퇴직금·실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
     {%- comment -%}
       id="quick-form" 은 AdSense 콘솔의 '제외된 영역'(자동 광고를 넣지 않을 곳)이 가리키는 선택자다. 이름을 바꾸지 말 것.
     {%- endcomment %}
