@@ -77,9 +77,13 @@ const nextChanges = [];
       employee_diff_300: Math.floor(3_000_000 * (b.total_ppm - a.total_ppm) / 2 / 1e6), provisional: !!b.provisional }); }
   if (has(R.health, nextYm)) { const a = E.pick(R.health, ym), b = E.pick(R.health, nextYm);
     nextChanges.push({ key: 'health', label: '건강보험료율', from_ppm: a.rate_ppm, to_ppm: b.rate_ppm, same: a.rate_ppm === b.rate_ppm });
-    if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm }); }
-  if (has(R.employment, nextYm)) { const b = E.pick(R.employment, nextYm);
-    if (b.provisional) nextChanges.push({ key: 'employment_pending', label: '고용보험료율', note: b.provisional_what || b.basis }); }
+    if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm,
+      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2) }); }
+  if (has(R.employment, nextYm)) { const a = E.pick(R.employment, ym), b = E.pick(R.employment, nextYm);
+    // 정부안 값(pending.proposed)이 있으면 그 값을 함께 낸다 — 홈 상자가 '0.9% → 1.0%' 를 박아 두지 않게
+    const pend = (b.pending || []).find((x) => x.fields.includes('employee_ppm'));
+    if (b.provisional) nextChanges.push({ key: 'employment_pending', label: '고용보험료율', note: b.provisional_what || b.basis,
+      from_ppm: a.employee_ppm, proposed_ppm: pend?.proposed?.employee_ppm ?? null, status: pend?.status || null }); }
 }
 
 // ── 연봉 3,000만 → 4,000만 원: 월 급여가 오른 만큼 실수령액이 안 오르는 이유를 숫자로 ──
@@ -154,6 +158,13 @@ const out = {
 };
 fs.writeFileSync(new URL('_data/examples.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월 ${out.salary.basic.net.toLocaleString('ko-KR')}원)`);
+
+// ── 새해에 바뀌는 것(/changes/) ─────────────────────────────────────────
+// 상태(확정·추진 중·미발표·적용)와 연봉별 차이를 rates.json 과 엔진으로 만든다. 날짜가 지나면 저절로 바뀐다.
+const { buildChanges } = await import('./changes.mjs');
+const changes = buildChanges({ R, tables, today });
+fs.writeFileSync(new URL('_data/changes.json', root), JSON.stringify(changes, null, 1) + '\n');
+console.log(`_data/changes.json — ${changes.title} (${Object.entries(changes.counts).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')})`);
 
 // ── 미리 그린 결과(_data/views.json) ─────────────────────────────────────
 // 계산기 페이지는 기본값으로 계산한 명세서를 HTML 에 넣어 둔다. 브라우저의 계산기와

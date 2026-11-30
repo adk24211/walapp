@@ -419,6 +419,23 @@ b,strong{font-weight:700}
 .principle-text p{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.7}
 .principle-text b{font-family:var(--f-head);font-weight:400;font-size:18px;color:var(--ink);display:block}
 
+/* ── 새해에 바뀌는 것(/changes/) — 홈의 .change-list·급여 페이지의 .rates 를 본문 안에서 그대로 쓴다 ── */
+.prose .change-list,.prose .related{padding-left:0}
+.prose .change-list{margin:12px 0 8px}
+.prose .change-list li,.prose .related li,.prose .log li{margin:0}
+.prose .change-list .ch-val .new{font-size:23px}
+.prose h3 small{margin-left:6px;font-family:var(--f-text);font-size:15px;color:var(--muted)}
+.grp-lead{font-size:15.5px;color:var(--muted)}
+.ch-note cite{display:block;margin-top:2px;font-style:normal;font-size:13.5px;color:var(--muted)}
+.ch-note cite .src{font-size:14px}
+.prose p.grp-lead{margin:2px 0 0}
+.prose .chg-hand{margin:0 0 10px;font-size:23px}
+.prose .rates.cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}
+.prose .sec{margin-top:80px}
+/* 칸이 많은 표는 머리글을 두 줄로 접어 본문 폭(780px) 안에 넣는다 */
+.num-table.wrap-head thead th{white-space:normal;overflow-wrap:normal;min-width:4.6em}
+.num-table.wrap-head thead th:first-child{min-width:0}
+
 /* ── 404·안내 ───────────────────────── */
 .page .prose{margin-top:0}
 .lost{display:flex;align-items:center;gap:20px}
@@ -524,6 +541,9 @@ b,strong{font-weight:700}
   .rate{position:absolute;left:0;top:16px;width:92px;margin:0;font-size:23px}
   .rates > div:first-child .rate{top:6px}
   .rates dd{margin-top:2px;font-size:15px}
+  .prose .rates.cal{grid-template-columns:minmax(0,1fr);gap:0}
+  .prose .change-list .ch-val .new{font-size:21px}
+  .prose .chg-hand{font-size:20px}
   .num-table th,.num-table td{padding:8px 8px;font-size:14.5px}
   .sticky-first tbody th,.sticky-first thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--rule)}
   .sticky-first tbody tr.is-mine th{background:linear-gradient(transparent 10%,var(--hl-soft) 10%,var(--hl-soft) 90%,transparent 90%),var(--paper)}
@@ -606,4 +626,5 @@ b,strong{font-weight:700}
   .ledger .grp th span,.calc-steps .total .s-amt,.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
+  .change-list li,.rates > div,.num-table tr{break-inside:avoid}
 }

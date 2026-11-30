@@ -308,12 +308,16 @@
    "label": "장기요양보험료율",
    "from_ppm": 9448,
    "to_ppm": 9994,
-   "diff_ppm": 546
+   "diff_ppm": 546,
+   "to_of_health_pct": "13.90"
   },
   {
    "key": "employment_pending",
    "label": "고용보험료율",
-   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
+   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)",
+   "from_ppm": 9000,
+   "proposed_ppm": 10000,
+   "status": "추진 중"
   }
  ],
  "raise_30_40": {
