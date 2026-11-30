@@ -54,6 +54,12 @@ export function addMonths(t, n) {
   const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
   return Date.UTC(y, mo, Math.min(day, last));
 }
+/** start 로부터 n년이 차고 난 다음 날(기념일). 보통은 n년 뒤 같은 날이지만, 2월 29일 입사자는
+ *  평년에 1년이 2월 28일 끝에 차므로(민법 제160조 제3항) 3월 1일이다. addMonths 는 말일(28일)을 준다. */
+export function anniversary(start, years) {
+  const t = addMonths(start, years * 12);
+  return new Date(t).getUTCDate() < new Date(start).getUTCDate() ? addDays(t, 1) : t;
+}
 /** 한국 시간 기준 오늘 'YYYY-MM-DD' */
 export function todayKST(now = Date.now()) {
   return new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
@@ -251,7 +257,7 @@ export function calendarSpan(start, end) {
   if (e.getUTCDate() < s.getUTCDate()) months -= 1;
   months = Math.max(0, months);
   const years = Math.floor(months / 12);
-  return { months, years, restDays: daysBetween(addMonths(start, years * 12), end) };
+  return { months, years, restDays: daysBetween(anniversary(start, years), end) };
 }
 
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
@@ -339,7 +345,7 @@ export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, day
   return {
     start: fmtDate(start), asOf: fmtDate(asOf), months, years, kind, base, current, totalHours, used, unused, unusedHours,
     dailyHours, daysPerWeek, weeklyHours, partTime, hourly: hourlyUsed, dailyOrdinary, leavePay,
-    nextGrant: kind === 'monthly' || kind === 'annual' ? fmtDate(addMonths(start, (years + 1) * 12)) : null,
+    nextGrant: kind === 'monthly' || kind === 'annual' ? fmtDate(anniversary(start, years + 1)) : null,
     nextDays: leaveDaysForYear(years + 1),
     schedule,
   };

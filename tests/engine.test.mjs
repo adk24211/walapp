@@ -254,6 +254,22 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
 });
 
+test('2월 29일 입사자의 기념일은 평년에 3월 1일(민법 제160조)', () => {
+  const a = E.annualLeave({ startDate: '2024-02-29', asOfDate: '2025-02-28' });
+  assert.equal(a.kind, 'monthly');
+  assert.equal(a.nextGrant, '2025-03-01');
+  assert.equal(E.annualLeave({ startDate: '2024-02-29', asOfDate: '2025-03-01' }).nextGrant, '2026-03-01');
+  assert.equal(E.annualLeave({ startDate: '2024-02-29', asOfDate: '2027-03-01' }).nextGrant, '2028-02-29');
+  const s = E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-28', monthlyWage: 3_000_000 });
+  assert.equal(s.years, 1);
+  assert.equal(s.restDays, 0);
+  const s2 = E.severance({ startDate: '2024-02-29', lastWorkDate: '2026-03-05', monthlyWage: 3_000_000 });
+  assert.equal(s2.years, 2);
+  assert.equal(s2.restDays, 5);     // 2026-03-01 이 2년 되는 날, 퇴직일 03-06 까지 5일
+  // 보통 날짜는 그대로
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
 test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
