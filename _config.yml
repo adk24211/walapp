@@ -32,7 +32,7 @@ google_site_verification: "5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4"
 # 네이버 서치어드바이저 사이트 소유 확인(HTML 태그 방식의 content 값).
 # 비어 있으면 meta 를 내지 않는다(_layouts/default.html). 값을 받으면 루트 저장소의 index.html <head> 에도
 # 같은 meta 를 넣는다 — 절차는 docs/CALCULATORS.md 의 '검색엔진 등록'.
-naver_site_verification: ""
+naver_site_verification: "85bc73c68e4f017ec8327507a1264183c7975822"
 
 # Google Analytics(GA4) 측정 ID. 페이지 경로만 보낸다(_layouts/default.html).
 google_analytics: "G-NS58PGSBFP"
