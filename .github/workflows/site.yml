@@ -39,6 +39,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       # 엔진 검사: 4대보험 공식 모의계산 96건, 간이세액표 원문 646개 구간, 법령 계산식 예시.
+      # 검산 기록(_data/verification.json)이 지금 자료로 다시 만든 것과 같은지도 본다(tests/verification.test.mjs).
       # 하나라도 틀리면 여기서 멈춘다 — 틀린 금액을 배포하지 않는다.
       - name: Test the calculation engine
         run: node --test tests/*.test.mjs
@@ -52,6 +53,12 @@ jobs:
         run: node scripts/calc/build_examples.mjs
         env:
           TZ: Asia/Seoul
+
+      # /verification/ 의 표(_data/verification.json)를 검사와 같은 고정 자료·엔진·원문 PDF 로 다시 만든다.
+      # 날짜와 상관없는 파일이라 커밋된 것과 같아야 한다(다르면 위의 엔진 검사가 이미 실패했다).
+      # 대조가 하나라도 다르면 여기서도 멈춘다.
+      - name: Build the verification record
+        run: node scripts/calc/build_verification.mjs
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1

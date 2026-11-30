@@ -1,0 +1,1108 @@
+{
+ "_about": "scripts/calc/build_verification.mjs 가 만든 파일. 손으로 고치지 말 것. tests/verification.test.mjs 가 지금 자료로 다시 만든 것과 같은지 본다.",
+ "insurance": {
+  "file": "tests/fixtures/4insure-2026-10.json",
+  "endpoint": "https://www.4insure.or.kr/pbiz/ntcn/selectInscSmlCalcAjax.do",
+  "fetched_on": "2026-10-28",
+  "month": "2026-10",
+  "cases": 96,
+  "pays": 24,
+  "sizes": [
+   {
+    "code": "A",
+    "key": "under150",
+    "label": "150인 미만",
+    "ppm": 2500
+   },
+   {
+    "code": "B",
+    "key": "priority",
+    "label": "150인 이상 우선지원대상기업",
+    "ppm": 4500
+   },
+   {
+    "code": "C",
+    "key": "under1000",
+    "label": "150인 이상 1,000인 미만",
+    "ppm": 6500
+   },
+   {
+    "code": "D",
+    "key": "over1000",
+    "label": "1,000인 이상·국가·지방자치단체",
+    "ppm": 8500
+   }
+  ],
+  "fields": 9,
+  "compared": 864,
+  "matched": 864,
+  "cases_matched": 96,
+  "diff_total": 0,
+  "min_pay": 100000,
+  "max_pay": 130000000,
+  "rates": {
+   "pension_total_ppm": 95000,
+   "pension_employee_ppm": 47500,
+   "pension_floor": 410000,
+   "pension_ceiling": 6590000,
+   "health_ppm": 71900,
+   "health_employee_ppm": 35950,
+   "health_floor": 280528,
+   "health_ceiling": 127725730,
+   "ltc_ppm": 9448,
+   "ltc_of_health_ppm": 131400,
+   "employment_ppm": 9000
+  },
+  "rates_from": "2026-07",
+  "rates_until": "2026-12",
+  "next_change": "2027-01",
+  "next_changed": [
+   "국민연금 보험료율",
+   "장기요양보험료율"
+  ],
+  "rows": [
+   {
+    "pay": 100000,
+    "pension_base": 410000,
+    "pension_mark": "floor",
+    "pension": 19470,
+    "health": 10080,
+    "health_mark": "floor",
+    "ltc": 1320,
+    "employment": 900,
+    "employer_employment": [
+     1150,
+     1350,
+     1550,
+     1750
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 280000,
+    "pension_base": 410000,
+    "pension_mark": "floor",
+    "pension": 19470,
+    "health": 10080,
+    "health_mark": "floor",
+    "ltc": 1320,
+    "employment": 2520,
+    "employer_employment": [
+     3220,
+     3780,
+     4340,
+     4900
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 300000,
+    "pension_base": 410000,
+    "pension_mark": "floor",
+    "pension": 19470,
+    "health": 10780,
+    "health_mark": null,
+    "ltc": 1410,
+    "employment": 2700,
+    "employer_employment": [
+     3450,
+     4050,
+     4650,
+     5250
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 409999,
+    "pension_base": 410000,
+    "pension_mark": "floor",
+    "pension": 19470,
+    "health": 14730,
+    "health_mark": null,
+    "ltc": 1930,
+    "employment": 3680,
+    "employer_employment": [
+     4700,
+     5520,
+     6340,
+     7160
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 410000,
+    "pension_base": 410000,
+    "pension_mark": null,
+    "pension": 19470,
+    "health": 14730,
+    "health_mark": null,
+    "ltc": 1930,
+    "employment": 3690,
+    "employer_employment": [
+     4710,
+     5530,
+     6350,
+     7170
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 999999,
+    "pension_base": 999000,
+    "pension_mark": "cut",
+    "pension": 47450,
+    "health": 35940,
+    "health_mark": null,
+    "ltc": 4720,
+    "employment": 8990,
+    "employer_employment": [
+     11480,
+     13480,
+     15480,
+     17480
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 1234567,
+    "pension_base": 1234000,
+    "pension_mark": "cut",
+    "pension": 58610,
+    "health": 44380,
+    "health_mark": null,
+    "ltc": 5830,
+    "employment": 11110,
+    "employer_employment": [
+     14190,
+     16660,
+     19130,
+     21600
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 2000000,
+    "pension_base": 2000000,
+    "pension_mark": null,
+    "pension": 95000,
+    "health": 71900,
+    "health_mark": null,
+    "ltc": 9440,
+    "employment": 18000,
+    "employer_employment": [
+     23000,
+     27000,
+     31000,
+     35000
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 2061123,
+    "pension_base": 2061000,
+    "pension_mark": "cut",
+    "pension": 97890,
+    "health": 74090,
+    "health_mark": null,
+    "ltc": 9730,
+    "employment": 18550,
+    "employer_employment": [
+     23700,
+     27820,
+     31940,
+     36060
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 2156880,
+    "pension_base": 2156000,
+    "pension_mark": "cut",
+    "pension": 102410,
+    "health": 77530,
+    "health_mark": null,
+    "ltc": 10180,
+    "employment": 19410,
+    "employer_employment": [
+     24800,
+     29110,
+     33420,
+     37740
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 2500000,
+    "pension_base": 2500000,
+    "pension_mark": null,
+    "pension": 118750,
+    "health": 89870,
+    "health_mark": null,
+    "ltc": 11800,
+    "employment": 22500,
+    "employer_employment": [
+     28750,
+     33750,
+     38750,
+     43750
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 3000000,
+    "pension_base": 3000000,
+    "pension_mark": null,
+    "pension": 142500,
+    "health": 107850,
+    "health_mark": null,
+    "ltc": 14170,
+    "employment": 27000,
+    "employer_employment": [
+     34500,
+     40500,
+     46500,
+     52500
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 3333333,
+    "pension_base": 3333000,
+    "pension_mark": "cut",
+    "pension": 158310,
+    "health": 119830,
+    "health_mark": null,
+    "ltc": 15740,
+    "employment": 29990,
+    "employer_employment": [
+     38320,
+     44980,
+     51650,
+     58320
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 4567891,
+    "pension_base": 4567000,
+    "pension_mark": "cut",
+    "pension": 216930,
+    "health": 164210,
+    "health_mark": null,
+    "ltc": 21570,
+    "employment": 41110,
+    "employer_employment": [
+     52520,
+     61660,
+     70800,
+     79930
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 5000000,
+    "pension_base": 5000000,
+    "pension_mark": null,
+    "pension": 237500,
+    "health": 179750,
+    "health_mark": null,
+    "ltc": 23620,
+    "employment": 45000,
+    "employer_employment": [
+     57500,
+     67500,
+     77500,
+     87500
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 6370000,
+    "pension_base": 6370000,
+    "pension_mark": null,
+    "pension": 302570,
+    "health": 229000,
+    "health_mark": null,
+    "ltc": 30090,
+    "employment": 57330,
+    "employer_employment": [
+     73250,
+     85990,
+     98730,
+     111470
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 6589999,
+    "pension_base": 6589000,
+    "pension_mark": "cut",
+    "pension": 312970,
+    "health": 236910,
+    "health_mark": null,
+    "ltc": 31130,
+    "employment": 59300,
+    "employer_employment": [
+     75770,
+     88950,
+     102130,
+     115310
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 6590000,
+    "pension_base": 6590000,
+    "pension_mark": null,
+    "pension": 313020,
+    "health": 236910,
+    "health_mark": null,
+    "ltc": 31130,
+    "employment": 59310,
+    "employer_employment": [
+     75780,
+     88960,
+     102140,
+     115320
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 6599999,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 237260,
+    "health_mark": null,
+    "ltc": 31170,
+    "employment": 59390,
+    "employer_employment": [
+     75880,
+     89080,
+     102280,
+     115480
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 7000000,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 251650,
+    "health_mark": null,
+    "ltc": 33060,
+    "employment": 63000,
+    "employer_employment": [
+     80500,
+     94500,
+     108500,
+     122500
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 9876543,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 355060,
+    "health_mark": null,
+    "ltc": 46650,
+    "employment": 88880,
+    "employer_employment": [
+     113570,
+     133320,
+     153070,
+     172830
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 10000000,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 359500,
+    "health_mark": null,
+    "ltc": 47240,
+    "employment": 90000,
+    "employer_employment": [
+     115000,
+     135000,
+     155000,
+     175000
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 12345678,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 443820,
+    "health_mark": null,
+    "ltc": 58320,
+    "employment": 111110,
+    "employer_employment": [
+     141970,
+     166660,
+     191350,
+     216040
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   },
+   {
+    "pay": 130000000,
+    "pension_base": 6590000,
+    "pension_mark": "ceiling",
+    "pension": 313020,
+    "health": 4591730,
+    "health_mark": "ceiling",
+    "ltc": 603370,
+    "employment": 1170000,
+    "employer_employment": [
+     1495000,
+     1755000,
+     2015000,
+     2275000
+    ],
+    "cases": 4,
+    "compared": 36,
+    "matched": 36,
+    "diff": 0,
+    "mismatches": []
+   }
+  ],
+  "rules": [
+   {
+    "key": "pension_thousand",
+    "wrong": 28,
+    "fields": [
+     "국민연금 기준소득월액",
+     "국민연금 근로자",
+     "국민연금 회사"
+    ],
+    "example": {
+     "pay": 999999,
+     "size": "150인 미만",
+     "field": "국민연금 기준소득월액",
+     "official": 999000,
+     "alt": 999999
+    }
+   },
+   {
+    "key": "pension_band",
+    "wrong": 40,
+    "fields": [
+     "국민연금 기준소득월액",
+     "국민연금 근로자",
+     "국민연금 회사"
+    ],
+    "example": {
+     "pay": 100000,
+     "size": "150인 미만",
+     "field": "국민연금 기준소득월액",
+     "official": 410000,
+     "alt": 100000
+    }
+   },
+   {
+    "key": "health_band",
+    "wrong": 12,
+    "fields": [
+     "건강보험 근로자",
+     "건강보험 회사",
+     "장기요양 근로자",
+     "장기요양 회사"
+    ],
+    "example": {
+     "pay": 100000,
+     "size": "150인 미만",
+     "field": "건강보험 근로자",
+     "official": 10080,
+     "alt": 3590
+    }
+   },
+   {
+    "key": "health_half",
+    "wrong": 0,
+    "fields": [],
+    "example": null
+   },
+   {
+    "key": "ltc_ratio",
+    "wrong": 24,
+    "fields": [
+     "장기요양 근로자",
+     "장기요양 회사"
+    ],
+    "example": {
+     "pay": 5000000,
+     "size": "150인 미만",
+     "field": "장기요양 근로자",
+     "official": 23620,
+     "alt": 23610
+    }
+   },
+   {
+    "key": "ltc_on_health",
+    "wrong": 4,
+    "fields": [
+     "장기요양 근로자",
+     "장기요양 회사"
+    ],
+    "example": {
+     "pay": 2500000,
+     "size": "150인 미만",
+     "field": "장기요양 근로자",
+     "official": 11800,
+     "alt": 11810
+    }
+   },
+   {
+    "key": "employment_whole",
+    "wrong": 20,
+    "fields": [
+     "고용보험 근로자",
+     "고용보험 회사"
+    ],
+    "example": {
+     "pay": 1234567,
+     "size": "150인 미만",
+     "field": "고용보험 근로자",
+     "official": 11110,
+     "alt": 11100
+    }
+   },
+   {
+    "key": "employer_split",
+    "wrong": 25,
+    "fields": [
+     "고용보험 회사"
+    ],
+    "example": {
+     "pay": 409999,
+     "size": "150인 미만",
+     "field": "고용보험 회사",
+     "official": 4700,
+     "alt": 4710
+    }
+   },
+   {
+    "key": "floor_not_round",
+    "wrong": 88,
+    "fields": [
+     "국민연금 근로자",
+     "국민연금 회사",
+     "건강보험 근로자",
+     "건강보험 회사",
+     "장기요양 근로자",
+     "장기요양 회사",
+     "고용보험 근로자",
+     "고용보험 회사"
+    ],
+    "example": {
+     "pay": 100000,
+     "size": "150인 미만",
+     "field": "국민연금 근로자",
+     "official": 19470,
+     "alt": 19480
+    }
+   }
+  ]
+ },
+ "withholding": [
+  {
+   "data": "withholding_2026_03",
+   "from": "2026-03",
+   "basis": "소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터)",
+   "url": "https://www.law.go.kr/법령/소득세법시행령",
+   "pdf": "docs/sources/income-tax-annex2-2026-02-27.pdf",
+   "revised": "2026-02-27",
+   "revised_pdf": "2026-02-27",
+   "rows": 646,
+   "pdf_rows": 646,
+   "families": 11,
+   "first_pay": 770000,
+   "top_pay": 10000000,
+   "cells_compared": 8398,
+   "cells_matched": 8398,
+   "at_10000_ok": true,
+   "lookups": 14223,
+   "lookups_matched": 14223,
+   "formulas": 6,
+   "formulas_matched": 6,
+   "child_credit_ok": true,
+   "child_credit": {
+    "one": 20830,
+    "two": 45830,
+    "per_extra": 33330
+   },
+   "samples": [
+    {
+     "pay": 2000000,
+     "lo": 2000000,
+     "hi": 2010000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 19520,
+       "walapp": 19520,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 14750,
+       "walapp": 14750,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 6600,
+       "walapp": 6600,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 3220,
+       "walapp": 3220,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 2500000,
+     "lo": 2500000,
+     "hi": 2510000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 35600,
+       "walapp": 35600,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 28600,
+       "walapp": 28600,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 16530,
+       "walapp": 16530,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 13150,
+       "walapp": 13150,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 3000000,
+     "lo": 3000000,
+     "hi": 3020000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 74350,
+       "walapp": 74350,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 56850,
+       "walapp": 56850,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 31940,
+       "walapp": 31940,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 26690,
+       "walapp": 26690,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 4000000,
+     "lo": 4000000,
+     "hi": 4020000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 195960,
+       "walapp": 195960,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 167950,
+       "walapp": 167950,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 109590,
+       "walapp": 109590,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 91670,
+       "walapp": 91670,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 5000000,
+     "lo": 5000000,
+     "hi": 5020000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 335470,
+       "walapp": 335470,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 306710,
+       "walapp": 306710,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 237850,
+       "walapp": 237850,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 219100,
+       "walapp": 219100,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 7000000,
+     "lo": 7000000,
+     "hi": 7020000,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 732700,
+       "walapp": 732700,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 684290,
+       "walapp": 684290,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 557350,
+       "walapp": 557350,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 527350,
+       "walapp": 527350,
+       "same": true
+      }
+     ],
+     "same": true
+    },
+    {
+     "pay": 10000000,
+     "lo": 10000000,
+     "hi": null,
+     "cells": [
+      {
+       "family": 1,
+       "pdf": 1507400,
+       "walapp": 1507400,
+       "same": true
+      },
+      {
+       "family": 2,
+       "pdf": 1431570,
+       "walapp": 1431570,
+       "same": true
+      },
+      {
+       "family": 3,
+       "pdf": 1200840,
+       "walapp": 1200840,
+       "same": true
+      },
+      {
+       "family": 4,
+       "pdf": 1170840,
+       "walapp": 1170840,
+       "same": true
+      }
+     ],
+     "same": true
+    }
+   ],
+   "sample_families": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "law": {
+  "file": "tests/fixtures/law-cases.json",
+  "total": 11,
+  "matched": 11,
+  "cases": [
+   {
+    "id": "severance-leap-365",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요",
+    "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+    "input_text": "2024.1.1 입사, 2024.12.30까지 근무",
+    "expect_text": "재직 365일, 퇴직금 없음",
+    "walapp_text": "재직 365일, 퇴직금 없음",
+    "same": true
+   },
+   {
+    "id": "severance-leap-366",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요",
+    "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+    "input_text": "2024.1.1 입사, 2024.12.31까지 근무",
+    "expect_text": "재직 366일, 퇴직금 있음",
+    "walapp_text": "재직 366일, 퇴직금 있음",
+    "same": true
+   },
+   {
+    "id": "severance-feb29-short",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "2월 29일 입사자는 평년 2월 28일까지 일해야 1년이에요",
+    "basis": "민법 제160조 제3항",
+    "input_text": "2024.2.29 입사, 2025.2.27까지 근무",
+    "expect_text": "퇴직금 없음",
+    "walapp_text": "퇴직금 없음",
+    "same": true
+   },
+   {
+    "id": "severance-feb29-year",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "그날까지 일하면 1년이 차서 퇴직금이 생겨요",
+    "basis": "민법 제160조 제3항",
+    "input_text": "2024.2.29 입사, 2025.2.28까지 근무",
+    "expect_text": "퇴직금 있음, 1년 0일 근무",
+    "walapp_text": "퇴직금 있음, 1년 0일 근무",
+    "same": true
+   },
+   {
+    "id": "leave-one-year-contract",
+    "calc": "leave",
+    "calc_label": "연차",
+    "url": "/annual-leave/",
+    "what": "1년 계약을 딱 채우고 그만두면 15일은 생기지 않고, 한 달 개근마다 생긴 연차까지만 있어요",
+    "basis": "근로기준법 제60조, 대법원 2021다227100",
+    "input_text": "2025.3.2 입사, 2026.3.1 기준",
+    "expect_text": "연차 11일",
+    "walapp_text": "연차 11일",
+    "same": true
+   },
+   {
+    "id": "leave-feb29-anniversary",
+    "calc": "leave",
+    "calc_label": "연차",
+    "url": "/annual-leave/",
+    "what": "2월 29일 입사자의 연차는 평년에 3월 1일에 생겨요",
+    "basis": "근로기준법 제60조, 민법 제160조 제3항",
+    "input_text": "2024.2.29 입사, 2025.2.28 기준",
+    "expect_text": "2025.3.1에 새 연차",
+    "walapp_text": "2025.3.1에 새 연차",
+    "same": true
+   },
+   {
+    "id": "leave-part-time-hours",
+    "calc": "leave",
+    "calc_label": "연차",
+    "url": "/annual-leave/",
+    "what": "단시간근로자 연차는 시간으로 비례하고 1시간 미만은 1시간으로 쳐요",
+    "basis": "근로기준법 시행령 별표 2",
+    "input_text": "2023.3.2 입사, 2026.11.30 기준, 하루 6시간씩 주 4일",
+    "expect_text": "연차 77시간",
+    "walapp_text": "연차 77시간",
+    "same": true
+   },
+   {
+    "id": "weekly-integer",
+    "calc": "weekly",
+    "calc_label": "주휴수당",
+    "url": "/weekly-holiday-pay/",
+    "what": "주휴시간이 소수로 떨어져도 원 단위가 모자라지 않게 정수로 곱해요",
+    "basis": "근로기준법 제55조, 시행령 제30조",
+    "input_text": "시급 10,320원, 주 23시간",
+    "expect_text": "주휴수당 47,472원",
+    "walapp_text": "주휴수당 47,472원",
+    "same": true
+   },
+   {
+    "id": "minimum-2026",
+    "calc": "minimum",
+    "calc_label": "최저임금 월급",
+    "url": "/minimum-wage/",
+    "what": "주 40시간 최저임금 월급이 고용노동부 발표값과 같아요",
+    "basis": "최저임금 고시, 고용노동부 발표",
+    "input_text": "2026년, 주 40시간",
+    "expect_text": "209시간, 월 2,156,880원",
+    "walapp_text": "209시간, 월 2,156,880원",
+    "same": true
+   },
+   {
+    "id": "minimum-2027",
+    "calc": "minimum",
+    "calc_label": "최저임금 월급",
+    "url": "/minimum-wage/",
+    "what": "최저임금이 바뀐 해에도 월 환산액이 발표값과 같아요",
+    "basis": "최저임금 고시, 고용노동부 발표",
+    "input_text": "2027년, 주 40시간",
+    "expect_text": "209시간, 월 2,236,300원",
+    "walapp_text": "209시간, 월 2,236,300원",
+    "same": true
+   },
+   {
+    "id": "unemployment-floor-over-cap",
+    "calc": "unemployment",
+    "calc_label": "실업급여",
+    "url": "/unemployment/",
+    "what": "구직급여 하한이 상한보다 크면 하한을 줘요",
+    "basis": "고용보험법 제46조 제2항, 시행령 제68조",
+    "input_text": "2027.2.28 이직, 월 9,000,000원",
+    "expect_text": "하한이 상한보다 커서 하한, 하루 68,480원",
+    "walapp_text": "하한이 상한보다 커서 하한, 하루 68,480원",
+    "same": true
+   }
+  ]
+ },
+ "all_ok": true
+}

@@ -1,0 +1,93 @@
+{
+ "_about": "법조문의 계산식을 손으로 푼 답. tests/verification.test.mjs 가 엔진 결과와 맞대 보고, scripts/calc/build_verification.mjs 가 /verification/ 의 표로 옮긴다. expect 는 엔진이 아니라 법조문·고용노동부 발표값에서 왔다. 엔진이 이 값과 다르면 엔진을 고칠 것(이 파일을 엔진에 맞추지 말 것). what 은 화면에 그대로 나가는 문장이니 숫자·날짜를 적지 말 것(넣은 값과 답은 input·expect 에서 만든다). 2027년 실업급여 예시는 상한액이 정해지면 다시 풀 것.",
+ "cases": [
+  {
+   "id": "severance-leap-365",
+   "calc": "severance",
+   "what": "윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요",
+   "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+   "input": { "startDate": "2024-01-01", "lastWorkDate": "2024-12-30", "monthlyWage": 3000000 },
+   "expect": { "serviceDays": 365, "eligible": false }
+  },
+  {
+   "id": "severance-leap-366",
+   "calc": "severance",
+   "what": "하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요",
+   "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+   "input": { "startDate": "2024-01-01", "lastWorkDate": "2024-12-31", "monthlyWage": 3000000 },
+   "expect": { "serviceDays": 366, "eligible": true }
+  },
+  {
+   "id": "severance-feb29-short",
+   "calc": "severance",
+   "what": "2월 29일 입사자는 평년 2월 28일까지 일해야 1년이에요",
+   "basis": "민법 제160조 제3항",
+   "input": { "startDate": "2024-02-29", "lastWorkDate": "2025-02-27", "monthlyWage": 3000000 },
+   "expect": { "eligible": false }
+  },
+  {
+   "id": "severance-feb29-year",
+   "calc": "severance",
+   "what": "그날까지 일하면 1년이 차서 퇴직금이 생겨요",
+   "basis": "민법 제160조 제3항",
+   "input": { "startDate": "2024-02-29", "lastWorkDate": "2025-02-28", "monthlyWage": 3000000 },
+   "expect": { "eligible": true, "years": 1, "restDays": 0 }
+  },
+  {
+   "id": "leave-one-year-contract",
+   "calc": "leave",
+   "what": "1년 계약을 딱 채우고 그만두면 15일은 생기지 않고, 한 달 개근마다 생긴 연차까지만 있어요",
+   "basis": "근로기준법 제60조, 대법원 2021다227100",
+   "input": { "startDate": "2025-03-02", "asOfDate": "2026-03-01" },
+   "expect": { "current": 11 }
+  },
+  {
+   "id": "leave-feb29-anniversary",
+   "calc": "leave",
+   "what": "2월 29일 입사자의 연차는 평년에 3월 1일에 생겨요",
+   "basis": "근로기준법 제60조, 민법 제160조 제3항",
+   "input": { "startDate": "2024-02-29", "asOfDate": "2025-02-28" },
+   "expect": { "nextGrant": "2025-03-01" }
+  },
+  {
+   "id": "leave-part-time-hours",
+   "calc": "leave",
+   "what": "단시간근로자 연차는 시간으로 비례하고 1시간 미만은 1시간으로 쳐요",
+   "basis": "근로기준법 시행령 별표 2",
+   "input": { "startDate": "2023-03-02", "asOfDate": "2026-11-30", "dailyHours": 6, "daysPerWeek": 4 },
+   "expect": { "totalHours": 77 }
+  },
+  {
+   "id": "weekly-integer",
+   "calc": "weekly",
+   "what": "주휴시간이 소수로 떨어져도 원 단위가 모자라지 않게 정수로 곱해요",
+   "basis": "근로기준법 제55조, 시행령 제30조",
+   "input": { "hourly": 10320, "weeklyHours": 23 },
+   "expect": { "weekly": 47472 }
+  },
+  {
+   "id": "minimum-2026",
+   "calc": "minimum",
+   "what": "주 40시간 최저임금 월급이 고용노동부 발표값과 같아요",
+   "basis": "최저임금 고시, 고용노동부 발표",
+   "input": { "year": 2026, "weeklyHours": 40 },
+   "expect": { "hours": 209, "minimumMonthly": 2156880 }
+  },
+  {
+   "id": "minimum-2027",
+   "calc": "minimum",
+   "what": "최저임금이 바뀐 해에도 월 환산액이 발표값과 같아요",
+   "basis": "최저임금 고시, 고용노동부 발표",
+   "input": { "year": 2027, "weeklyHours": 40 },
+   "expect": { "hours": 209, "minimumMonthly": 2236300 }
+  },
+  {
+   "id": "unemployment-floor-over-cap",
+   "calc": "unemployment",
+   "what": "구직급여 하한이 상한보다 크면 하한을 줘요",
+   "basis": "고용보험법 제46조 제2항, 시행령 제68조",
+   "input": { "leaveDate": "2027-02-28", "age": 40, "insuredYears": 6, "monthlyWage": 9000000 },
+   "expect": { "rule": "floor-over-cap", "daily": 68480 }
+  }
+ ]
+}

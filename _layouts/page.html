@@ -8,8 +8,22 @@ layout: default
     {%- if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
     {%- if page.updated %}<p class="basis-line">마지막으로 고친 날 <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%Y-%m-%d" | dotdate }}</time></p>{% endif %}
   </div>
-  <div class="prose">
+  {%- comment -%} wide: 글은 읽기 폭(780px) 그대로, 표만 본문 폭 전체를 쓴다(/verification/ 의 넓은 대조표) {%- endcomment %}
+  <div class="prose{% if page.wide_tables %} wide{% endif %}">
 {{ content }}
   </div>
+  {%- comment -%} 변경 이력 — 계산기(_layouts/calculator.html)와 같은 모양. changelog 가 있는 안내 페이지만(/verification/ 등) {%- endcomment -%}
+  {%- if page.changelog %}
+  <section class="sec quiet" id="log" aria-labelledby="h-log">
+    <h2 class="sec-h" id="h-log">변경 이력</h2>
+    <ol class="log" reversed>
+      {%- assign logs = page.changelog | sort: "date" | reverse %}
+      {%- for l in logs %}
+      {%- assign later = false %}{% if l.planned and l.date > site.data.examples.as_of %}{% assign later = true %}{% endif %}
+      <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date | dotdate }}</time><span>{% if later %}<b class="plan-tag">예정</b> {% endif %}{{ l.text }}</span></li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endif %}
 </main>
 {%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}
