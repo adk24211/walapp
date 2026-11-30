@@ -1,5 +1,5 @@
 {%- assign d = include.v.defaults -%}
-<form class="sheet" id="calc-form" method="dialog" novalidate>
+<form class="calc-form" id="calc-form" method="dialog" novalidate>
   {% include calc/form-head.html %}
   <div class="frow">
     <span class="flabel" id="l-basis">급여 기준</span>
@@ -15,6 +15,8 @@
       <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b>퇴직금이 포함된 연봉이면 연봉 ÷ 13을 ‘월급’으로 넣으세요</p>
     </div>
   </div>
+  <details class="more">
+  <summary>비과세액, 가족 수, 원천징수 비율<small>모르면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-nontax">비과세액<small>식대 등, 월</small></label>
     <div class="fcell">
@@ -38,6 +40,7 @@
       {%- endif %}{% endfor %}
     </div><p class="hint" id="h-ratio">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
   </div>
+  </details>
   {%- assign choices = site.data.views.ym_choices %}
   {%- if choices.size > 1 %}
   <div class="frow">

@@ -18,8 +18,6 @@ function init(root) {
   const key = root.dataset.calc;
   const form = root.querySelector('#calc-form');
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
-  const sealEl = root.querySelector('.seal i');
-  const seal = sealEl ? sealEl.textContent : '';
   const builtOn = root.dataset.asof || '';
   const today = E.todayKST();
 
@@ -65,8 +63,8 @@ function init(root) {
     const live = form.querySelector(`[data-live="${el.name}"]`);
     if (live) {
       let t = d ? manwon(Number(d)) : '';
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') t += ` · 월 ${manwon(Math.floor(Number(d) / 12))}`;
-      live.textContent = t;   // 뒤의 ' · ' 는 CSS 가 붙인다(비어 있으면 안 붙는다)
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') t += `, 월 ${manwon(Math.floor(Number(d) / 12))}`;
+      live.textContent = t;
     }
   }
   form.querySelectorAll('[data-money]').forEach((el) => {
@@ -211,6 +209,7 @@ function init(root) {
     const ans = slot('answer');
     if (ans) { ans.classList.add('warn'); ans.textContent = '입력값을 확인해 주세요. 아래는 지난 계산 결과예요.'; }
     if (input && input.setAttribute) {
+      input.closest('details')?.setAttribute('open', '');   // 접어 둔 부가 조건 칸이면 펼쳐서 보여 준다
       input.setAttribute('aria-invalid', 'true');
       const cell = input.closest('.fcell');
       if (cell) {
@@ -253,7 +252,7 @@ function init(root) {
       throw e;
     }
     lastView = v; lastInputs = snapshot();
-    slot('slip').innerHTML = slipHTML(v, { seal });
+    slot('slip').innerHTML = slipHTML(v);
     slot('answer').innerHTML = answerHTML(v);
     slot('notes').innerHTML = notesHTML(v);
     slot('steps').innerHTML = stepsHTML(v);
@@ -304,9 +303,15 @@ function init(root) {
   });
   root.querySelector('[data-act="print"]')?.addEventListener('click', () => window.print());
 
+  // 부가 조건(비과세·가족 수 등)은 좁은 화면에서만 접어 둔다 — 휴대폰에서 답이 계산하기 버튼 바로 아래 오게.
+  // 넓은 화면은 입력칸 옆에 결과가 있어 접을 까닭이 없다. 공유 주소로 그 칸의 값이 들어오면 펼친다.
+  const more = [...form.querySelectorAll('details.more')];
+  if (matchMedia('(min-width: 921px)').matches) more.forEach((d) => { d.open = true; });
+
   // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
   syncToToday();
   const fromURL = prefill();
+  for (const d of more) if ([...incoming.keys()].some((k) => d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
   ready.then(() => {
     const v = run({ announce: false, scroll: false });
     // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 답 상자로 다시 옮기지 않는다

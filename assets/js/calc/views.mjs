@@ -164,7 +164,7 @@ function salary(inp, R, tables) {
   return {
     key: 'salary',
     caption: `${ymLabel(inp.ym)} 요율과 ${(([y, m]) => `${y}년 ${+m}월`)(E.pick(R.income_tax.tables, inp.ym).from.split('-'))} 시행 간이세액표로 계산했어요.`,
-    title: '실수령액 계산표', subtitle: `${ymLabel(inp.ym)} 요율 기준, 한 달 예상액`, note: DISCLAIM,
+    title: '실수령액 계산 결과', subtitle: `${ymLabel(inp.ym)} 요율 기준, 한 달 예상액`, note: DISCLAIM,
     fields: [
       ['지급 기준', inp.basis === 'year' ? `연봉 ${comma(inp.amount)}원` : `월급 ${comma(inp.amount)}원`],
       ['공제대상 가족', famLabel],
@@ -172,19 +172,19 @@ function salary(inp, R, tables) {
       ['원천징수', `${inp.ratio}%`],
     ],
     groups: [
-      { name: '지급', rows: [
+      { name: '받는 돈', rows: [
         { label: '월 급여', basis: inp.basis === 'year' ? `${comma(inp.amount)} ÷ 12` : '월급', amount: p.gross },
         { label: '비과세', basis: '식대 등', amount: p.nonTaxable, kind: 'minus' },
         { label: '과세 대상', basis: '월 급여 − 비과세', amount: p.taxable, kind: 'sum' },
       ] },
-      { name: '공제', rows: [
+      { name: '빠지는 돈', rows: [
         { label: '국민연금', basis: `${pct(pens.total_ppm / 2)}, 기준소득월액 ${comma(pens.base)}원`, amount: pens.employee },
         { label: '건강보험', basis: pct(h.rate_ppm / 2), amount: h.employee },
         { label: '장기요양보험', basis: `건강보험료 × ${ltcPct}%`, amount: ins.ltc.employee },
         { label: '고용보험', basis: pct(ins.employment.employee_ppm), amount: ins.employment.employee },
         { label: '소득세', basis: `간이세액표 ${bracket}, 가족 ${inp.family}명${tax.childCredit ? `, 자녀 ${inp.children}명` : ''}${tax.ratio !== 100 ? `, ${tax.ratio}%` : ''}`, amount: tax.incomeTax },
         { label: '지방소득세', basis: `소득세의 ${R.income_tax.local_tax_ratio_pct}%`, amount: tax.localTax },
-        { label: '공제 합계', basis: `4대보험 ${comma(insSum)}원, 세금 ${comma(taxSum)}원`, amount: p.deductions, kind: 'sum' },
+        { label: '빠지는 돈 합계', basis: `4대보험 ${comma(insSum)}원, 세금 ${comma(taxSum)}원`, amount: p.deductions, kind: 'sum' },
       ] },
     ],
     net: { label: '월 실수령액', amount: p.net, unit: '원',
@@ -226,7 +226,7 @@ function insurance(inp, R) {
   return {
     key: 'insurance',
     caption: `${ymLabel(inp.ym)} 요율, ${i.employment.sizeLabel} 기준으로 계산했어요.`,
-    title: '4대보험 계산표', subtitle: `${ymLabel(inp.ym)} 요율 기준, 한 달 보험료`, note: DISCLAIM,
+    title: '4대보험 계산 결과', subtitle: `${ymLabel(inp.ym)} 요율 기준, 한 달 보험료`, note: DISCLAIM,
     fields: [['월 보수', `${comma(inp.pay)}원`], ['회사 규모', i.employment.sizeLabel], ['기준소득월액', `${comma(i.pension.base)}원`], ['산재보험', '제외(회사 전액)']],
     groups: [
       { name: '근로자 부담', rows: [
@@ -277,10 +277,10 @@ function weekly(inp, R) {
   return {
     key: 'weekly',
     caption: `시급 ${comma(inp.hourly)}원, 1주 ${inp.weeklyHours}시간으로 계산했어요.`,
-    title: '주휴수당 계산표', subtitle: '그 주 소정근로일을 모두 출근한 경우', note: DISCLAIM, colHead: '시간·금액(원)',
+    title: '주휴수당 계산 결과', subtitle: '그 주 소정근로일을 모두 출근한 경우', note: DISCLAIM, colHead: '시간·금액(원)',
     fields: [['시급', `${comma(inp.hourly)}원`], ['1주 소정근로시간', `${inp.weeklyHours}시간`], ['일한 시간의 주급', `${comma(basePay)}원`], ['주 15시간 이상', w.eligible ? '해당' : '해당 없음']],
     groups: [
-      { name: '산출', rows: [
+      { name: '계산', rows: [
         { label: '주휴시간', basis: w.eligible ? `${capped} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(w.hours) },
         { label: '1주 주휴수당', basis: '주휴시간 × 시급', amount: w.weekly },
         { label: '한 달(4.345주)', basis: '1주 × 365 ÷ 7 ÷ 12', amount: w.monthly },
@@ -348,7 +348,7 @@ function minimum(inp, R) {
   return {
     key: 'minimum',
     caption: `${inp.year}년 최저임금 시급 ${comma(m.hourly)}원${m.assumed ? '(결정 전)' : ''}으로 계산했어요.`,
-    title: '최저임금 계산표', subtitle: `${inp.year}년 · ${hoursLabel}`, note: DISCLAIM, colHead: '시간·금액(원)',
+    title: '최저임금 계산 결과', subtitle: `${inp.year}년 · ${hoursLabel}`, note: DISCLAIM, colHead: '시간·금액(원)',
     fields: [['적용 연도', `${inp.year}년`], ['시급', `${comma(m.hourly)}원`], ['1주 소정근로시간', `${w}시간`], ['월 환산 시간', `${m.hours}시간`]],
     groups, net,
     after: m.assumed ? `${inp.year}년 최저임금은 아직 결정 전이라 직전 해 금액으로 계산했어요.` : `${inp.year}년 1월 1일부터 12월 31일까지 적용되는 금액이에요.`,
@@ -382,7 +382,7 @@ function severance(inp) {
   return {
     key: 'severance',
     caption: `퇴직일 ${dateLabel(s.retire)} 기준, 세금 빼기 전 금액이에요.`,
-    title: '퇴직금 계산표', subtitle: `재직 ${tenure}, 세금 빼기 전`, note: DISCLAIM,
+    title: '퇴직금 계산 결과', subtitle: `재직 ${tenure}, 세금 빼기 전`, note: DISCLAIM,
     fields: [['입사일', dateLabel(s.start)], ['퇴직일', dateLabel(s.retire)], ['재직일수', `${comma(s.serviceDays)}일`], ['평균임금 기간', `${s.periodDays}일`]],
     groups: [
       { name: '평균임금', rows: [
@@ -460,7 +460,7 @@ function leave(inp, R) {
   return {
     key: 'leave',
     caption: `입사일 기준으로 ${dateLabel(a.asOf)}에 계산했어요.`,
-    title: '연차 계산표', subtitle: `${dateLabel(a.asOf)} 기준, 입사일 기준 계산`, note: DISCLAIM, colHead: '일수·금액(원)',
+    title: '연차 계산 결과', subtitle: `${dateLabel(a.asOf)} 기준, 입사일 기준 계산`, note: DISCLAIM, colHead: '일수·금액(원)',
     fields: [['입사일', dateLabel(a.start)], ['기준일', dateLabel(a.asOf)], ['근속', span], ['근무', `주 ${a.daysPerWeek}일, 하루 ${a.dailyHours}시간`]],
     groups: [
       { name: '연차', rows: [
@@ -507,7 +507,7 @@ function unemployment(inp, R) {
   return {
     key: 'unemployment',
     caption: `${dateLabel(u.leave)} 이직, ${u.ym.slice(0, 4)}년 기준으로 계산했어요.`,
-    title: '구직급여 계산표', subtitle: `마지막 근무일 ${dateLabel(u.leave)}, 예상액`, note: DISCLAIM, colHead: '일수·금액(원)',
+    title: '구직급여 계산 결과', subtitle: `마지막 근무일 ${dateLabel(u.leave)}, 예상액`, note: DISCLAIM, colHead: '일수·금액(원)',
     fields: [['이직일', dateLabel(u.leave)], ['나이', `${inp.age}세${inp.disabled ? ', 장애인' : ''}`], ['고용보험', u.insuredLabel], ['하루 소정근로', `${inp.dailyHours}시간`]],
     groups: [
       { name: '하루 금액', rows: [

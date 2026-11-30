@@ -116,6 +116,7 @@ const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 
 let failed = 0;
+const lightBg = new Map();
 for (const theme of ['라이트', '다크']) {
   console.log(`\n══ ${theme} 테마 ══`);
   for (const [name, url] of PAGES) {
@@ -130,7 +131,10 @@ for (const theme of ['라이트', '다크']) {
     // 그래서 다크는 브라우저의 색 구성표를 다크로 흉내 내서 본다(전환 애니메이션도 없다).
     await page.emulateMedia({ colorScheme: theme === '다크' ? 'dark' : 'light' });
     await page.goto(`http://127.0.0.1:${PORT}${BASEURL}${url}`, { waitUntil: 'load' });
-    const applied = await page.evaluate(() => getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)');
+    // 테마가 실제로 걸렸는지: 다크의 바탕색은 같은 페이지 라이트의 바탕색과 달라야 한다(라이트 바탕은 종이색이라 흰색이 아니다).
+    const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (theme === '라이트') lightBg.set(url, bodyBg);
+    const applied = theme === '다크' && lightBg.has(url) && bodyBg !== lightBg.get(url);
     if ((theme === '다크') !== applied) {
       console.error(`  ! ${name}: 테마가 걸리지 않았습니다(원한 것 ${theme}). 검사 중단.`);
       process.exit(2);

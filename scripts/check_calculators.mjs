@@ -99,7 +99,8 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
       if (norm(await textOf(pre)) !== norm(await textOf(now))) fail('미리 그린 명세서와 브라우저가 다시 그린 명세서가 다릅니다');
     }
 
-    // ② 값 바꾸고 계산
+    // ② 값 바꾸고 계산 — 좁은 화면에서 접어 둔 부가 조건(details.more)은 사람이 하듯 펼친 뒤 넣는다
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
     for (const [name, val] of Object.entries(sc.set)) {
       const el = await page.$(`#calc-form [name="${name}"]`);
       if (!el) { fail(`입력칸 ${name} 이 없습니다`); continue; }
@@ -234,6 +235,7 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
       window.__copied = '';
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
     });
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
     await page.fill(`#calc-form [name="${c.clear}"]`, '');
     await page.click('#calc-form button[type="submit"]');
     await page.waitForTimeout(250);
@@ -290,6 +292,7 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
   const page = await open('/salary/', { width: 390, height: 844 });
   const state = () => page.evaluate(() => ({ stale: !!document.querySelector('.slip-area.is-stale'), ans: document.querySelector('[data-slot="answer"]').textContent }));
   const before = failed;
+  await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
   await page.fill('#calc-form [name="amount"]', '60000000');
   await page.click('#calc-form [data-for="f-family"][data-step="1"]');
   const s1 = await state();
