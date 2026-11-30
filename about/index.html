@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="소개" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"AboutPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"description":"Walapp은 월급·4대보험·퇴직금·연차·실업급여처럼 일하면서 받고 내는 돈을 계산하고, 그 숫자가 어떻게 나왔는지 한 줄씩 보여주는 개인 운영 사이트예요. 누가 운영하는지, 숫자를 어떻게 확인하는지, 연락처를 적어 두었어요.","headline":"소개","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","name":"Walapp","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/about/"}</script>
+{"@context":"https://schema.org","@type":"AboutPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"Walapp은 월급·4대보험·퇴직금·연차·실업급여처럼 일하면서 받고 내는 돈을 계산하고, 그 숫자가 어떻게 나왔는지 한 줄씩 보여주는 개인 운영 사이트예요. 누가 운영하는지, 숫자를 어떻게 확인하는지, 연락처를 적어 두었어요.","headline":"소개","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","name":"Walapp","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/about/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -89,18 +89,27 @@
   <main id="main" class="wrap page">
   <div class="page-intro">
     <p class="kicker">Walapp 안내</p>
-    <h1>Walapp 소개</h1><p class="lede">일하면서 받고 내는 돈을 계산하고, 그 숫자가 어디서 나왔는지까지 보여주는 사이트예요.</p>
+    <h1>Walapp 소개</h1><p class="lede">일하면서 받고 내는 돈을 계산하고, 그 숫자가 어디서 나왔는지까지 보여주는 사이트예요.</p><p class="basis-line">마지막으로 고친 날 <time datetime="2026-11-30">2026.11.30</time></p>
   </div>
   <div class="prose">
+<h2 id="difference">Walapp 계산기가 하는 일</h2>
+
+<ol class="conds">
+<li><b>결과의 모든 줄이 어떻게 나왔는지 적어요.</b> 계산하기를 누르면 결과 아래 ‘내 숫자로 본 계산 과정’에 줄마다 식이 붙어요. 국민연금은 기준소득월액 얼마에 몇 %를 곱했는지, 소득세는 간이세액표의 어느 칸을 읽었는지까지 나와요. 연봉 4,000만 원의 계산 과정은 <a href="/walapp/salary/#how">연봉 실수령액 계산기</a>에서 바로 볼 수 있어요.</li>
+<li><b>공식 결과와 대조해요.</b> 무엇을 몇 건 맞춰 본 뒤에 배포하는지는 아래 <a href="#sources">숫자는 어디서 오나요</a>와 <a href="/walapp/verification/">검산 기록</a>에 적었어요.</li>
+<li><b>기준과 출처를 한곳에 모아요.</b> 요율과 기준 금액마다 근거 법령과 확인한 자료를 <a href="/walapp/rates/">계산 기준과 출처</a>에 적었어요. 요율이 바뀌는 달에는 그달부터 새 값으로 계산해요.</li>
+<li><b>계산기마다 결과가 다른 이유도 숫자로 보여 줘요.</b> 같은 연봉이라도 비과세 식대나 퇴직금 포함 여부, 요율의 기준 달에 따라 실수령액이 달라져요. 가정마다 얼마가 달라지는지 <a href="/walapp/salary/#why-differ">실수령액 계산기의 설명</a>에 계산해 두었어요.</li>
+</ol>
+
 <h2 id="왜-만들었나요">왜 만들었나요</h2>
 
-<p>월급 계산기는 많지만 대부분 결과 숫자 하나만 보여줘요. 급여명세서와 몇천 원이 다를 때 어디서 달라졌는지 알 수가 없어요. Walapp은 국민연금이 기준소득월액 얼마에 몇 %를 곱한 값인지, 소득세가 간이세액표의 어느 칸에서 왔는지까지 한 줄씩 보여줘요. 명세서를 옆에 두고 한 줄씩 맞춰 볼 수 있게 하는 것이 목표예요.</p>
+<p>급여명세서와 계산 결과가 몇천 원 다를 때, 어느 줄에서 달라졌는지 알아야 확인하고 고칠 수 있어요. 그래서 결과 숫자 하나가 아니라 공제 한 줄 한 줄을 법령의 계산 순서대로 보여 주는 계산기를 만들었어요. 명세서를 옆에 두고 한 줄씩 맞춰 볼 수 있게 하는 것이 목표예요.</p>
 
-<h2 id="숫자는-어디서-오나요">숫자는 어디서 오나요</h2>
+<h2 id="sources">숫자는 어디서 오나요</h2>
 
 <p>모든 계산기는 <a href="/walapp/rates/">계산 기준과 출처</a> 페이지에 적힌 값으로만 계산해요. 4대보험 요율과 최저임금은 고시·법령을, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겼어요. 값마다 근거와, 운영자가 그 값을 확인한 자료를 함께 적어 두었어요.</p>
 
-<p>사이트를 고칠 때마다 자동 검사가 돌아요. 4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건(공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록)과 1원 단위까지 같아야 하고, 간이세액표는 원문 PDF를 다시 읽었을 때 646개 구간이 모두 같아야 배포돼요.</p>
+<p>사이트를 고칠 때마다 자동 검사가 돌아요. 4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건(공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록)과 1원 단위까지 같아야 하고, 간이세액표는 원문 PDF를 다시 읽었을 때 646개 구간이 모두 같아야 배포돼요. 대조한 경우 하나하나와 결과, 대조하지 않는 것은 <a href="/walapp/verification/">검산 기록</a>에 그대로 실었어요.</p>
 
 <h2 id="하지-않는-것">하지 않는 것</h2>
 
@@ -130,6 +139,7 @@
     <ul class="foot-links">
       <li><a href="/walapp/about/">소개</a></li>
       <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
       <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
       <li><a href="/walapp/terms/">이용약관</a></li>
       <li><a href="/walapp/about/#contact">오류 신고</a></li>

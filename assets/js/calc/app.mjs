@@ -51,6 +51,8 @@ function init(root) {
     return v === '' ? NaN : Number(v);
   };
   const radio = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value;
+  // 퇴직금 포함 연봉 — 월급으로 넣을 때는 칸이 숨고 계산에도 쓰지 않는다
+  function sevOn() { return radio('basis') !== 'month' && Boolean(form.elements.severanceIncluded?.checked); }
 
   function formatMoneyInput(el) {
     const d = digits(el.value);
@@ -64,7 +66,7 @@ function init(root) {
     if (live) {
       // 금액 덩어리('4,000만 원', '월 333만 3,333원')는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
       const parts = d ? [manwon(Number(d))] : [];
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / 12))}`);
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / (sevOn() ? 13 : 12)))}`);
       live.textContent = '';
       parts.forEach((t, i) => {
         if (i) live.append(', ');
@@ -89,13 +91,36 @@ function init(root) {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
-  // 연봉/월급을 바꾸면 라벨과 만원 표시도 바꾼다
+  // 연봉/월급/실수령액을 바꾸면 라벨·안내·만원 표시를 바꾸고, 퇴직금 포함 칸은 연봉일 때만 보인다.
+  // 방금 계산한 값에서 칸을 바꾸면 금액도 그 결과로 옮긴다: 연봉 4,000만 원 → 실수령액 칸에 그 실수령액,
+  // 실수령액 → 연봉(월급) 칸에 찾은 연봉(월 급여). 그래서 바꾼 뒤 계산하기를 누르면 같은 짝이 돌아온다.
+  // 금액을 고친 뒤라면 옮기지 않는다(넣은 숫자를 지우지 않게). 연봉 ↔ 월급은 전처럼 숫자를 그대로 둔다.
+  const BASIS_TEXT = {
+    year: { label: '연봉', small: '세전', hint: '' },
+    month: { label: '월급', small: '세전', hint: '' },
+    net: { label: '원하는 실수령액', small: '세후, 한 달', hint: '이만큼 받으려면 연봉이 얼마여야 하는지 만 원 단위로 찾아요' },
+  };
+  function applyBasis() {
+    const b = radio('basis'), t = BASIS_TEXT[b] || BASIS_TEXT.year;
+    const set = (sel, text) => { const el = form.querySelector(sel); if (el) el.textContent = text; };
+    set('[data-label-for="basis"]', t.label);
+    set('[data-small-for="basis"]', t.small);
+    set('[data-hint-for="basis"]', t.hint);
+    const box = form.querySelector('[data-sev]');
+    if (box) box.hidden = b === 'month';
+    formatMoneyInput(form.elements.amount);
+  }
+  function carryAmount() {
+    const b = radio('basis'), el = form.elements.amount;
+    if (!lastView || !lastInp || lastInp.basis === b || moneyVal('amount') !== lastInp.amount) return;
+    let carry = null;
+    if (b === 'net') carry = lastView.net.amount;                        // 연봉·월급 → 그 실수령액
+    else if (lastInp.basis === 'net') carry = b === 'year' ? lastView.found.annual : lastView.found.gross;
+    if (carry != null) el.value = comma(carry);
+  }
   if (key === 'salary') {
-    form.querySelectorAll('input[name="basis"]').forEach((r) => r.addEventListener('change', () => {
-      const lab = form.querySelector('[data-label-for="basis"]');
-      if (lab) lab.textContent = radio('basis') === 'year' ? '연봉' : '월급';
-      formatMoneyInput(form.elements.amount);
-    }));
+    form.querySelectorAll('input[name="basis"]').forEach((r) => r.addEventListener('change', () => { carryAmount(); applyBasis(); }));
+    form.elements.severanceIncluded?.addEventListener('change', () => formatMoneyInput(form.elements.amount));
   }
 
   // ── 빌드한 날과 오늘이 다르면: 날짜 기본값·기준 달·적용 연도를 오늘에 맞춘다 ──
@@ -129,7 +154,7 @@ function init(root) {
   // ── 입력값 → 엔진 입력 ──
   function readInput() {
     switch (key) {
-      case 'salary': return { basis: radio('basis'), amount: moneyVal('amount'), nonTaxable: moneyVal('nonTaxable') ?? 0,
+      case 'salary': return { basis: radio('basis'), amount: moneyVal('amount'), severanceIncluded: sevOn(), nonTaxable: moneyVal('nonTaxable') ?? 0,
         family: numVal('family'), children: numVal('children'), ratio: Number(radio('ratio')), ym: radio('ym') || form.elements.ym?.value };
       case 'insurance': return { pay: moneyVal('pay'), companySize: form.elements.companySize.value, ym: radio('ym') || form.elements.ym?.value };
       case 'weekly': return { hourly: moneyVal('hourly'), weeklyHours: numVal('weeklyHours') };
@@ -248,8 +273,11 @@ function init(root) {
   // 표의 가정(식대 비과세·가족 1명·자녀 0명·100%·이 달 요율)과 같은 계산일 때만 칠한다 — 연봉만 같고 가족 수가 다르면 실수령액이 달라서 '위에서 계산한 연봉' 이 거짓말이 된다.
   function markMine(inp, v) {
     if (!payTable) return;
+    // 실수령액으로 찾았으면 찾은 연봉과 그 실수령액으로 줄을 찾는다
     const attr = inp.basis === 'month' ? 'monthly' : 'annual';
-    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === inp.amount && Number(tr.dataset.net) === v.net.amount);
+    const amount = inp.basis === 'net' ? v.found.annual : inp.amount;
+    const net = inp.basis === 'net' ? v.found.net : v.net.amount;
+    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === amount && Number(tr.dataset.net) === net);
     payTable.querySelectorAll('tr.is-mine').forEach((tr) => tr.classList.remove('is-mine'));
     const note = payTable.querySelector('.mine-note');
     if (row) { row.classList.add('is-mine'); if (note) row.cells[row.cells.length - 1].append(note); }
@@ -258,7 +286,7 @@ function init(root) {
     if (cue) cue.hidden = !row;
   }
 
-  let lastView = null, lastInputs = '';
+  let lastView = null, lastInputs = '', lastInp = null;
   function run({ announce = true, scroll = false } = {}) {
     clearErrors();
     let v, inp;
@@ -272,7 +300,7 @@ function init(root) {
       if (e instanceof InputError) { showError(e); return; }
       throw e;
     }
-    lastView = v; lastInputs = snapshot();
+    lastView = v; lastInputs = snapshot(); lastInp = inp;
     slot('slip').innerHTML = slipHTML(v);
     slot('answer').innerHTML = answerHTML(v);
     slot('notes').innerHTML = notesHTML(v);
@@ -334,6 +362,7 @@ function init(root) {
   // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
   syncToToday();
   const fromURL = prefill();
+  if (key === 'salary') applyBasis();   // 공유 주소·브라우저가 되살린 선택(실수령액 등)에 라벨을 맞춘다
   for (const d of more) if ([...incoming.keys()].some((k) => d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
   ready.then(() => {
     const v = run({ announce: false, scroll: false });

@@ -48,7 +48,7 @@ const dateLabel = (d) => d.split('-').map((x, i) => (i ? String(+x) : x)).join('
 const won = (n) => `${comma(n)}원`;
 const hoursText = (h) => `${+(+h).toFixed(2)}시간`;
 /** 글 속 금액 범위: 410000, 6590000 → "41만~659만 원" (앞 금액의 '원'은 뺀다) */
-const manRange = (a, b) => `${manwon(a).replace(/\s?원$/, '')}~${manwon(b)}`;
+export const manRange = (a, b) => `${manwon(a).replace(/\s?원$/, '')}~${manwon(b)}`;
 const josa = E.josa;
 
 // ── 기본값 ───────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ export function defaults(today, R) {
   const md = today.slice(5);
   const mw = E.minimumWage(R, year).hourly;
   return {
-    salary: { basis: 'year', amount: 40_000_000, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: E.ymOf(today) },
+    salary: { basis: 'year', amount: 40_000_000, severanceIncluded: false, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: E.ymOf(today) },
     insurance: { pay: 3_000_000, companySize: 'under150', ym: E.ymOf(today) },
     weekly: { hourly: mw, weeklyHours: 20, year },
     minimum: { year, weeklyHours: 40, monthlyPay: null },
@@ -108,15 +108,71 @@ function needPlausible(v, min, field, hourlyEx = null) {
 }
 
 // ── 연봉 실수령액 ────────────────────────────────────────────────────────
+// basis: 'year'(연봉) · 'month'(월급) · 'net'(원하는 월 실수령액 → 필요한 연봉).
+// severanceIncluded 는 연봉(year·net)에만 쓴다 — 퇴직금이 들어 있는 연봉이면 연봉 ÷ 13 이 월급이다.
 function salary(inp, R, tables) {
+  if (inp.basis === 'net') return salaryFromNet(inp, R, tables);
   needPlausible(inp.amount, inp.basis === 'year' ? 1_000_000 : 100_000, 'amount');
+  const sev = inp.basis === 'year' && Boolean(inp.severanceIncluded);
   const p = E.netPay({
     annual: inp.basis === 'year' ? inp.amount : null,
     monthly: inp.basis === 'month' ? inp.amount : undefined,
+    severanceIncluded: sev,
     nonTaxable: inp.nonTaxable, family: inp.family, children: inp.children, ratio: inp.ratio, ym: inp.ym,
   }, R, tables);
   if (p.net < 0) throw new E.InputError('공제액이 월급보다 많아요. 금액을 원 단위로 넣었는지 확인해 주세요.', 'amount');
+  return salaryView(p, { ...inp, severanceIncluded: sev }, R);
+}
+
+/** 실수령액으로 연봉 찾기 — 찾은 연봉의 명세서에 '찾는 방법' 과 '검산' 을 붙인다 */
+function salaryFromNet(inp, R, tables) {
+  needPlausible(inp.amount, 100_000, 'amount');
+  const sev = Boolean(inp.severanceIncluded);
+  const r = E.annualForNet({ targetNet: inp.amount, severanceIncluded: sev,
+    nonTaxable: inp.nonTaxable, family: inp.family, children: inp.children, ratio: inp.ratio, ym: inp.ym }, R, tables);
+  const T = r.targetNet, p = r.pay, stepMan = r.step === 10_000 ? '만 원' : manwon(r.step);
+  const v = salaryView(p, { ...inp, basis: 'year', amount: r.annual, severanceIncluded: sev }, R);
+  const famLabel = inp.family === 1 ? '1명(본인)' : `${inp.family}명`;
+  const divWord = r.divisor === 13 ? '13(퇴직금 포함 연봉)을' : '12를';   // 조사까지: 13(십삼)을, 12(십이)를
+  const checkTxt = `연봉 ${comma(r.annual)}원이면 ${comma(p.net)}원으로 목표 이상이고, ${stepMan} 적은 ${comma(r.below.annual)}원이면 ${comma(r.below.net)}원으로 목표보다 ${comma(T - r.below.net)}원 적어요.`;
+  v.steps.forEach((s) => { s.total = false; });
+  v.steps.unshift({ name: '찾는 방법', amount: won(r.annual), tag: '식',
+    calc: `연봉 ${r.path.map((a) => comma(a)).join(' → ')}원`,
+    why: `처음에는 공제가 없다고 보고 목표 ${comma(T)}원에 ${divWord} 곱해 ${stepMan} 단위로 올린 연봉에서 시작해요. 그 연봉의 공제액을 목표에 더하고 다시 ${divWord} 곱해 다음 연봉으로 넘어가요. 공제액은 연봉이 늘면 줄지 않아서, 지나온 연봉보다 적은 연봉은 모두 목표에 못 미쳐요. 실수령액이 처음 목표에 닿은 연봉이 답이에요.` });
+  v.steps.push({ name: '검산', amount: won(p.net), tag: '식', total: true,
+    calc: `${comma(p.net)}원 ≥ 목표 ${comma(T)}원 > ${comma(r.below.net)}원`, why: checkTxt });
+  v.groups.push({ name: '검산', rows: [
+    { label: '목표 월 실수령액', basis: '넣은 금액', amount: T },
+    { label: '찾은 연봉의 실수령액', basis: `연봉 ${comma(r.annual)}원, 목표 이상`, amount: p.net },
+    { label: `${stepMan} 적은 연봉이면`, basis: `연봉 ${comma(r.below.annual)}원, 목표보다 ${comma(T - r.below.net)}원 적어요`, amount: r.below.net },
+  ] });
+  const share = p.gross ? Math.round(p.deductions / p.gross * 1000) / 10 : 0;
+  return {
+    ...v,
+    title: '실수령액으로 연봉 찾기 결과', subtitle: `${ymLabel(inp.ym)} 요율 기준, 월 실수령액 ${comma(T)}원 이상`,
+    fields: [
+      ['찾는 것', `월 실수령액 ${comma(T)}원 이상`],
+      ['공제대상 가족', famLabel],
+      ['8~20세 자녀', `${inp.children}명`],
+      ['원천징수', `${inp.ratio}%`],
+      ...(sev ? [['연봉', '퇴직금 포함(÷ 13)']] : []),
+    ],
+    net: { label: '필요한 연봉', amount: r.annual, unit: '원',
+      sub: `월 실수령액이 ${manwon(T)} 이상이 되는 가장 적은 연봉이에요(${stepMan} 단위). 월 급여로는 ${manwon(p.gross)}이에요.`,
+      check: `검산: 연봉 ${comma(r.annual)}원이면 ${comma(p.net)} ≥ ${comma(T)}원` },
+    after: r.dip
+      ? `연봉이 이보다 많아도 매달 덜 남는 곳이 있어요. 연봉 ${comma(r.dip.annual)}원이면 ${comma(r.dip.net)}원이에요. 간이세액표 칸이 바뀌는 곳에서는 소득세가 월급이 오른 것보다 더 늘기 때문이에요. 매달 떼는 소득세만 그렇고, 1년 세금은 연말정산에서 실제 총급여로 다시 계산하므로 연봉이 많은 쪽이 손해는 아니에요.`
+      : `찾은 연봉에서는 월급의 ${share}%가 공제돼요.`,
+    summary: `필요한 연봉 ${comma(r.annual)}원, 월 실수령액 ${comma(p.net)}원`,
+    found: { annual: r.annual, gross: p.gross, net: p.net },
+    copy: `[Walapp 실수령액으로 연봉 찾기, ${ymLabel(inp.ym)} 요율, 참고용]\n월 실수령액 ${comma(T)}원 이상 · 비과세 ${comma(p.nonTaxable)}원 · 가족 ${inp.family}명 · 자녀 ${inp.children}명${sev ? ' · 퇴직금 포함 연봉' : ''}\n필요한 연봉 ${comma(r.annual)}원(월 급여 ${comma(p.gross)}원) → 월 실수령액 ${comma(p.net)}원\n연봉 ${comma(r.below.annual)}원이면 ${comma(r.below.net)}원`,
+  };
+}
+
+/** netPay 결과 → 명세서·계산 과정. inp.basis 는 'year' 나 'month', inp.amount 는 그 금액 */
+function salaryView(p, inp, R) {
   const { ins, tax } = p;
+  const sev = Boolean(inp.severanceIncluded), div = sev ? 13 : 12;
   const pens = ins.pension, h = ins.health;
   const hTotal = E.floor10(Math.floor(h.base * h.rate_ppm / 1e6));
   const insSum = ins.totalEmployee;
@@ -127,6 +183,8 @@ function salary(inp, R, tables) {
   const famLabel = inp.family === 1 ? '1명(본인)' : `${inp.family}명`;
   const share = p.gross ? Math.round(p.deductions / p.gross * 1000) / 10 : 0;
   const ltcPct = Math.round(ins.ltc.ltc_ppm / ins.ltc.rate_ppm * 10000) / 100;
+  // 명세서 줄은 손으로 다시 해 봐도 같은 금액이 나오게 두 요율을 그대로 적는다(반올림한 13.14%를 곱하면 끝자리가 다를 수 있다 — /verification/#rounding)
+  const ltcBasis = `건강보험료 × ${pct(ins.ltc.ltc_ppm)} ÷ ${pct(ins.ltc.rate_ppm)}`;
   const pensWhy = !pens.clamped
     ? `기준소득월액은 과세 대상에서 천 원 미만을 버린 ${comma(pens.base)}원이에요. 하한 ${comma(pens.floor)}원보다 적거나 상한 ${comma(pens.ceiling)}원보다 많으면 그 금액으로 맞춰요.`
     : pens.base === pens.floor
@@ -135,8 +193,10 @@ function salary(inp, R, tables) {
 
   const steps = [
     { name: '월 급여', amount: won(p.gross), tag: '식',
-      calc: inp.basis === 'year' ? `${comma(inp.amount)}원 ÷ 12 = ${ratioText(inp.amount, 12)}원 → 원 미만 버림` : `월급 ${comma(inp.amount)}원 그대로`,
-      why: inp.basis === 'year' ? '연봉에 퇴직금이 들어 있는 계약이라면 연봉 ÷ 13이 실제 월급에 가까워요.' : '' },
+      calc: inp.basis === 'year' ? `${comma(inp.amount)}원 ÷ ${div} = ${ratioText(inp.amount, div)}원${inp.amount % div ? ' → 원 미만 버림' : ''}` : `월급 ${comma(inp.amount)}원 그대로`,
+      why: inp.basis !== 'year' ? ''
+        : sev ? '퇴직금이 들어 있는 연봉이라 13으로 나눠요. 13분의 1은 그만둘 때 받는 퇴직금 몫이에요.'
+        : '연봉에 퇴직금이 들어 있는 계약이라면 ‘퇴직금 포함 연봉’에 표시하세요. 연봉 ÷ 13으로 계산해요.' },
     { name: '과세 대상', amount: won(p.taxable), tag: '식',
       calc: `${comma(p.gross)}원 − 비과세 ${comma(p.nonTaxable)}원`,
       why: '4대보험과 간이세액표 모두 이 금액을 기준으로 써요.' },
@@ -147,7 +207,7 @@ function salary(inp, R, tables) {
       why: '전체 보험료를 먼저 구해 끝수를 버린 뒤 회사와 반씩 나눠요.' + (h.clamped ? ' 보수월액이 상·하한 밖이라 그 금액으로 맞췄어요.' : '') },
     { name: '장기요양보험', amount: won(ins.ltc.employee), tag: '식',
       calc: `${comma(h.employee)}원 × (${pct(ins.ltc.ltc_ppm)} ÷ ${pct(ins.ltc.rate_ppm)}) = ${ratioText(h.employee * ins.ltc.ltc_ppm, ins.ltc.rate_ppm)}원 → 10원 미만 버림`,
-      why: `월급이 아니라 방금 구한 건강보험료에 곱해요(건강보험료의 ${ltcPct}%).` },
+      why: `월급이 아니라 방금 구한 건강보험료에 곱해요. 두 요율을 나눈 값은 약 ${ltcPct}%인데, 반올림한 ${ltcPct}%를 곱하면 끝자리가 다를 수 있어요.` },
     { name: '고용보험', amount: won(ins.employment.employee), tag: '식',
       calc: `${comma(p.taxable)}원 × ${pct(ins.employment.employee_ppm)} = ${ppmText(p.taxable, ins.employment.employee_ppm)}원 → 10원 미만 버림` },
     { name: '소득세', amount: won(tax.incomeTax), tag: '표',
@@ -166,21 +226,21 @@ function salary(inp, R, tables) {
     caption: `${ymLabel(inp.ym)} 요율과 ${(([y, m]) => `${y}년 ${+m}월`)(E.pick(R.income_tax.tables, inp.ym).from.split('-'))} 시행 간이세액표로 계산했어요.`,
     title: '실수령액 계산 결과', subtitle: `${ymLabel(inp.ym)} 요율 기준, 한 달 예상액`, note: DISCLAIM,
     fields: [
-      ['지급 기준', inp.basis === 'year' ? `연봉 ${comma(inp.amount)}원` : `월급 ${comma(inp.amount)}원`],
+      ['지급 기준', inp.basis === 'year' ? `연봉 ${comma(inp.amount)}원${sev ? '(퇴직금 포함)' : ''}` : `월급 ${comma(inp.amount)}원`],
       ['공제대상 가족', famLabel],
       ['8~20세 자녀', `${inp.children}명`],
       ['원천징수', `${inp.ratio}%`],
     ],
     groups: [
       { name: '받는 돈', rows: [
-        { label: '월 급여', basis: inp.basis === 'year' ? `${comma(inp.amount)} ÷ 12` : '월급', amount: p.gross },
+        { label: '월 급여', basis: inp.basis === 'year' ? `${comma(inp.amount)} ÷ ${div}` : '월급', amount: p.gross },
         { label: '비과세', basis: '식대 등', amount: p.nonTaxable, kind: 'minus' },
         { label: '과세 대상', basis: '월 급여 − 비과세', amount: p.taxable, kind: 'sum' },
       ] },
       { name: '빠지는 돈', rows: [
         { label: '국민연금', basis: `${pct(pens.total_ppm / 2)}, 기준소득월액 ${comma(pens.base)}원`, amount: pens.employee },
         { label: '건강보험', basis: pct(h.rate_ppm / 2), amount: h.employee },
-        { label: '장기요양보험', basis: `건강보험료 × ${ltcPct}%`, amount: ins.ltc.employee },
+        { label: '장기요양보험', basis: ltcBasis, amount: ins.ltc.employee },
         { label: '고용보험', basis: pct(ins.employment.employee_ppm), amount: ins.employment.employee },
         { label: '소득세', basis: `간이세액표 ${bracket}, 가족 ${inp.family}명${tax.childCredit ? `, 자녀 ${inp.children}명` : ''}${tax.ratio !== 100 ? `, ${tax.ratio}%` : ''}`, amount: tax.incomeTax },
         { label: '지방소득세', basis: `소득세의 ${R.income_tax.local_tax_ratio_pct}%`, amount: tax.localTax },
@@ -190,11 +250,12 @@ function salary(inp, R, tables) {
     net: { label: '월 실수령액', amount: p.net, unit: '원',
       sub: `${manwon(p.net)}이에요. 1년이면 약 ${manwon(Math.round(p.annualNet / 10000) * 10000)}이에요.`,
       check: `검산: ${comma(p.gross)} − ${comma(p.deductions)} = ${comma(p.net)}원` },
-    after: `월급의 ${share}%가 공제돼요. 1년이면 ${manwon(p.deductions * 12)}이에요.`,
+    after: (sev ? `연봉의 13분의 1인 ${comma(Math.floor(inp.amount / 13))}원은 퇴직금 몫이라 매달 받지 않아요. ` : '')
+      + `월급의 ${share}%가 공제돼요. 1년이면 ${manwon(p.deductions * 12)}이에요.`,
     summary: `월 실수령액 ${comma(p.net)}원, 공제 합계 ${comma(p.deductions)}원`,
     notes: rateNotes(R, inp.ym, ['pension_rate', 'pension_band', 'health', 'employment']),
     steps,
-    copy: `[Walapp 연봉 실수령액, ${ymLabel(inp.ym)} 요율, 참고용]\n${inp.basis === 'year' ? '연봉' : '월급'} ${comma(inp.amount)}원 · 비과세 ${comma(p.nonTaxable)}원 · 가족 ${inp.family}명 · 자녀 ${inp.children}명\n국민연금 ${comma(pens.employee)} / 건강 ${comma(h.employee)} / 장기요양 ${comma(ins.ltc.employee)} / 고용 ${comma(ins.employment.employee)} / 소득세 ${comma(tax.incomeTax)} / 지방세 ${comma(tax.localTax)}\n월 실수령액 ${comma(p.net)}원`,
+    copy: `[Walapp 연봉 실수령액, ${ymLabel(inp.ym)} 요율, 참고용]\n${inp.basis === 'year' ? '연봉' : '월급'} ${comma(inp.amount)}원${sev ? '(퇴직금 포함, ÷ 13)' : ''} · 비과세 ${comma(p.nonTaxable)}원 · 가족 ${inp.family}명 · 자녀 ${inp.children}명\n국민연금 ${comma(pens.employee)} / 건강 ${comma(h.employee)} / 장기요양 ${comma(ins.ltc.employee)} / 고용 ${comma(ins.employment.employee)} / 소득세 ${comma(tax.incomeTax)} / 지방세 ${comma(tax.localTax)}\n월 실수령액 ${comma(p.net)}원`,
   };
 }
 
@@ -204,7 +265,7 @@ function insurance(inp, R) {
   const i = E.insurance({ monthlyPay: inp.pay, ym: inp.ym, companySize: inp.companySize }, R);
   const stability = i.employment.employer - i.employment.employee;
   const stabRaw = ppmText(inp.pay, i.employment.stability_ppm);   // 버리기 전 값 — 같으면 '버림' 을 적지 않는다
-  const ltcPct = Math.round(i.ltc.ltc_ppm / i.ltc.rate_ppm * 10000) / 100;
+  const ltcBasis = `건강보험료 × ${pct(i.ltc.ltc_ppm)} ÷ ${pct(i.ltc.rate_ppm)}`;   // 반올림한 % 대신 두 요율 그대로(위 salary 와 같은 까닭)
   const steps = [
     { name: '국민연금', amount: won(i.pension.employee), tag: '식',
       calc: `${comma(i.pension.base)}원 × ${pct(i.pension.total_ppm / 2)} = ${ppmText(i.pension.base, i.pension.total_ppm / 2)}원 → 10원 미만 버림`,
@@ -232,7 +293,7 @@ function insurance(inp, R) {
       { name: '근로자 부담', rows: [
         { label: '국민연금', basis: pct(i.pension.total_ppm / 2), amount: i.pension.employee },
         { label: '건강보험', basis: pct(i.health.rate_ppm / 2), amount: i.health.employee },
-        { label: '장기요양보험', basis: `건강보험료 × ${ltcPct}%`, amount: i.ltc.employee },
+        { label: '장기요양보험', basis: ltcBasis, amount: i.ltc.employee },
         { label: '고용보험', basis: pct(i.employment.employee_ppm), amount: i.employment.employee },
         { label: '근로자 합계', basis: '월급에서 빠지는 금액', amount: i.totalEmployee, kind: 'sum' },
       ] },

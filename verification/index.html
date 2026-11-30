@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>검산 기록, 공식 모의계산과 간이세액표 원문으로 대조한 결과 · Walapp</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="검산 기록, 공식 모의계산과 간이세액표 원문으로 대조한 결과" />
+<meta name="author" content="Walapp" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="Walapp 계산기가 4대사회보험 정보연계센터 모의계산, 소득세법 시행령 별표 2 간이세액표 원문, 법조문 계산식과 같은 답을 내는지 사이트를 새로 만들 때마다 대조한 기록이에요. 대조한 경우와 결과, 끝수 처리 규칙을 그대로 실었어요." />
+<meta name="twitter:description" property="og:description" content="Walapp 계산기가 4대사회보험 정보연계센터 모의계산, 소득세법 시행령 별표 2 간이세액표 원문, 법조문 계산식과 같은 답을 내는지 사이트를 새로 만들 때마다 대조한 기록이에요. 대조한 경우와 결과, 끝수 처리 규칙을 그대로 실었어요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/verification/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/verification/" />
+<meta property="og:site_name" content="Walapp" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="검산 기록, 공식 모의계산과 간이세액표 원문으로 대조한 결과" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"Walapp 계산기가 4대사회보험 정보연계센터 모의계산, 소득세법 시행령 별표 2 간이세액표 원문, 법조문 계산식과 같은 답을 내는지 사이트를 새로 만들 때마다 대조한 기록이에요. 대조한 경우와 결과, 끝수 처리 규칙을 그대로 실었어요.","headline":"검산 기록, 공식 모의계산과 간이세액표 원문으로 대조한 결과","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/verification/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-badge"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+  <main id="main" class="wrap page">
+  <div class="page-intro">
+    <p class="kicker">Walapp 안내</p>
+    <h1>검산 기록</h1><p class="lede">계산기가 공식 결과와 같은 답을 내는지 사이트를 만들 때마다 기계로 맞대 봐요. 무엇과 어떻게 대조했는지, 결과가 어땠는지 그대로 옮겨 두었어요.</p>
+  </div>
+  <div class="prose wide">
+<p class="meta-line">이 화면은 <time datetime="2026-12-01">2026년 12월 1일</time>에 사이트를 새로 만들면서 아래 대조를 모두 통과한 뒤 나왔어요. 하나라도 틀리면 사이트가 바뀌지 않아요.</p>
+
+<dl class="rates">
+<div><dt><span class="rate">96</span>4대보험 모의계산 결과</dt><dd>금액 864개를 맞대 864개가 원 단위까지 같아요.<cite>4대사회보험 정보연계센터, 2026년 10월 요율</cite></dd></div>
+<div><dt><span class="rate">646</span>간이세액표 구간</dt><dd>원문 PDF를 다시 읽어 8,398칸 중 8,398칸이 같아요.<cite>소득세법 시행령 별표 2</cite></dd></div>
+<div><dt><span class="rate">11</span>법 계산식 예시</dt><dd>법조문과 판례대로 손으로 푼 답과 11건이 같아요. 그중 1건은 아직 발표 전인 값으로 푼 답이에요.<cite>퇴직금, 연차, 주휴수당, 최저임금, 실업급여</cite></dd></div>
+</dl>
+
+<h2 id="what">무엇을 무엇과 대조하나요</h2>
+
+<p>Walapp 계산기는 <a href="/walapp/rates/">계산 기준과 출처</a>에 적은 요율과 법령의 계산 방법으로 답을 내요. 그 답이 맞는지는 Walapp 바깥에서 나온 답과 맞대 봐야 알 수 있어서, 세 가지와 대조해요.</p>
+
+<ul>
+  <li><strong>4대보험</strong>은 4대사회보험 정보연계센터 모의계산이 낸 결과 96건과 맞대요.</li>
+  <li><strong>소득세</strong>는 법제처에 올라온 소득세법 시행령 별표 2 근로소득 간이세액표 원문 PDF와 맞대요.</li>
+  <li><strong>퇴직금, 연차, 주휴수당, 최저임금 월급, 실업급여</strong>는 기계로 받아 둔 공식 결과가 없어서, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답 11건과 맞대요.</li>
+</ul>
+
+<p>대조하지 않는 것도 있어요. 산재보험은 업종마다 요율이 달라 계산하지 않고, 두루누리 사회보험료 지원과 연말정산, 퇴직소득세도 계산기에 들어 있지 않아서 대조할 답이 없어요.</p>
+
+<h2 id="insurance">4대보험: 정보연계센터 모의계산 96건</h2>
+
+<p>4대사회보험 정보연계센터의 <a href="https://www.4insure.or.kr">보험료 모의계산</a>에 월 보수와 회사 규모를 넣어 받은 결과예요. 월 보수 24가지(<span class="nw">10만 원~1억 3,000만 원</span>)에 회사 규모 4가지를 곱한 96건이고, 경우마다 국민연금 기준소득월액과 네 가지 보험의 근로자 몫, 회사 몫까지 9개 금액을 하나씩 맞대요.</p>
+
+<p><strong>출처를 밝혀요.</strong> 이 96건은 Walapp 운영자가 모의계산에서 직접 받은 것이 아니에요. 공개 라이브러리 <a href="https://github.com/GreenteaPIE/korea-payroll-api">korea-payroll</a>(MIT 라이선스)이 <time datetime="2026-10-28">2026년 10월 28일</time>에 모의계산에서 받아 검사용으로 공개한 기록을 데이터로만 가져왔어요. 그 라이브러리의 코드는 쓰지 않고, 대조에 필요한 필드만 남긴 <a href="https://github.com/adk24211/walapp/blob/main/tests/fixtures/4insure-2026-10.json">고정 자료 파일</a>을 공개 저장소에 두었어요.</p>
+
+<p>모의계산은 2026년 10월 요율로 받았고, 지금 계산기가 쓰는 2026년 12월 요율과 같아요. 표의 월 보수를 누르면 <a href="/walapp/insurance/">4대보험 계산기</a>에 그 금액을 넣어 열어요. 같은 금액이 나오는지 직접 볼 수 있어요.</p>
+
+<p class="verify-sum">2026년 10월 요율 96건, 금액 864개 가운데 <mark class="hl">864개가 같아요</mark>.</p>
+
+<div class="table-wrap long" role="region" aria-label="4대보험 모의계산 대조표" tabindex="0">
+<table class="num-table verify-table">
+<caption class="vh">4대사회보험 정보연계센터 모의계산 결과(2026년 10월 요율)와 Walapp 계산 대조, 단위 원</caption>
+<thead><tr><th scope="col">월 보수</th><th scope="col">국민연금 기준소득월액</th><th scope="col">국민연금</th><th scope="col">건강보험</th><th scope="col">장기요양</th><th scope="col">고용보험 근로자</th><th scope="col">고용보험 회사 <small>150인 미만</small></th><th scope="col">고용보험 회사 <small>150인 이상 우선지원대상기업</small></th><th scope="col">고용보험 회사 <small>150인 이상 1,000인 미만</small></th><th scope="col">고용보험 회사 <small>1,000인 이상·국가·지방자치단체</small></th><th scope="col">같은 금액</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=100000&amp;companySize=under150">100,000</a></th><td>410,000<small>하한</small></td><td>19,470</td><td>10,080<small>하한</small></td><td>1,320</td><td>900</td><td>1,150</td><td>1,350</td><td>1,550</td><td>1,750</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=280000&amp;companySize=under150">280,000</a></th><td>410,000<small>하한</small></td><td>19,470</td><td>10,080<small>하한</small></td><td>1,320</td><td>2,520</td><td>3,220</td><td>3,780</td><td>4,340</td><td>4,900</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=300000&amp;companySize=under150">300,000</a></th><td>410,000<small>하한</small></td><td>19,470</td><td>10,780</td><td>1,410</td><td>2,700</td><td>3,450</td><td>4,050</td><td>4,650</td><td>5,250</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=409999&amp;companySize=under150">409,999</a></th><td>410,000<small>하한</small></td><td>19,470</td><td>14,730</td><td>1,930</td><td>3,680</td><td>4,700</td><td>5,520</td><td>6,340</td><td>7,160</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=410000&amp;companySize=under150">410,000</a></th><td>410,000</td><td>19,470</td><td>14,730</td><td>1,930</td><td>3,690</td><td>4,710</td><td>5,530</td><td>6,350</td><td>7,170</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=999999&amp;companySize=under150">999,999</a></th><td>999,000</td><td>47,450</td><td>35,940</td><td>4,720</td><td>8,990</td><td>11,480</td><td>13,480</td><td>15,480</td><td>17,480</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=1234567&amp;companySize=under150">1,234,567</a></th><td>1,234,000</td><td>58,610</td><td>44,380</td><td>5,830</td><td>11,110</td><td>14,190</td><td>16,660</td><td>19,130</td><td>21,600</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=2000000&amp;companySize=under150">2,000,000</a></th><td>2,000,000</td><td>95,000</td><td>71,900</td><td>9,440</td><td>18,000</td><td>23,000</td><td>27,000</td><td>31,000</td><td>35,000</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=2061123&amp;companySize=under150">2,061,123</a></th><td>2,061,000</td><td>97,890</td><td>74,090</td><td>9,730</td><td>18,550</td><td>23,700</td><td>27,820</td><td>31,940</td><td>36,060</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=2156880&amp;companySize=under150">2,156,880</a></th><td>2,156,000</td><td>102,410</td><td>77,530</td><td>10,180</td><td>19,410</td><td>24,800</td><td>29,110</td><td>33,420</td><td>37,740</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=2500000&amp;companySize=under150">2,500,000</a></th><td>2,500,000</td><td>118,750</td><td>89,870</td><td>11,800</td><td>22,500</td><td>28,750</td><td>33,750</td><td>38,750</td><td>43,750</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=3000000&amp;companySize=under150">3,000,000</a></th><td>3,000,000</td><td>142,500</td><td>107,850</td><td>14,170</td><td>27,000</td><td>34,500</td><td>40,500</td><td>46,500</td><td>52,500</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=3333333&amp;companySize=under150">3,333,333</a></th><td>3,333,000</td><td>158,310</td><td>119,830</td><td>15,740</td><td>29,990</td><td>38,320</td><td>44,980</td><td>51,650</td><td>58,320</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=4567891&amp;companySize=under150">4,567,891</a></th><td>4,567,000</td><td>216,930</td><td>164,210</td><td>21,570</td><td>41,110</td><td>52,520</td><td>61,660</td><td>70,800</td><td>79,930</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=5000000&amp;companySize=under150">5,000,000</a></th><td>5,000,000</td><td>237,500</td><td>179,750</td><td>23,620</td><td>45,000</td><td>57,500</td><td>67,500</td><td>77,500</td><td>87,500</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=6370000&amp;companySize=under150">6,370,000</a></th><td>6,370,000</td><td>302,570</td><td>229,000</td><td>30,090</td><td>57,330</td><td>73,250</td><td>85,990</td><td>98,730</td><td>111,470</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=6589999&amp;companySize=under150">6,589,999</a></th><td>6,589,000</td><td>312,970</td><td>236,910</td><td>31,130</td><td>59,300</td><td>75,770</td><td>88,950</td><td>102,130</td><td>115,310</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=6590000&amp;companySize=under150">6,590,000</a></th><td>6,590,000</td><td>313,020</td><td>236,910</td><td>31,130</td><td>59,310</td><td>75,780</td><td>88,960</td><td>102,140</td><td>115,320</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=6599999&amp;companySize=under150">6,599,999</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>237,260</td><td>31,170</td><td>59,390</td><td>75,880</td><td>89,080</td><td>102,280</td><td>115,480</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=7000000&amp;companySize=under150">7,000,000</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>251,650</td><td>33,060</td><td>63,000</td><td>80,500</td><td>94,500</td><td>108,500</td><td>122,500</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=9876543&amp;companySize=under150">9,876,543</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>355,060</td><td>46,650</td><td>88,880</td><td>113,570</td><td>133,320</td><td>153,070</td><td>172,830</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=10000000&amp;companySize=under150">10,000,000</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>359,500</td><td>47,240</td><td>90,000</td><td>115,000</td><td>135,000</td><td>155,000</td><td>175,000</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=12345678&amp;companySize=under150">12,345,678</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>443,820</td><td>58,320</td><td>111,110</td><td>141,970</td><td>166,660</td><td>191,350</td><td>216,040</td><td>36/36</td></tr>
+<tr><th scope="row"><a href="/walapp/insurance/#pay=130000000&amp;companySize=under150">130,000,000</a></th><td>6,590,000<small>상한</small></td><td>313,020</td><td>4,591,730<small>상한</small></td><td>603,370</td><td>1,170,000</td><td>1,495,000</td><td>1,755,000</td><td>2,015,000</td><td>2,275,000</td><td>36/36</td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">칸의 숫자는 모의계산이 돌려준 금액이에요(원). Walapp 계산기도 모든 칸에서 같은 금액을 내서 한 번만 적었어요. 다른 금액이 하나라도 있으면 사이트를 배포하지 않아요. 국민연금, 건강보험, 장기요양보험은 회사도 근로자와 같은 금액을 내요. ‘하한’, ‘상한’은 월 보수가 범위를 벗어나 그 금액으로 맞춘 칸이에요.</p>
+
+<h2 id="rounding">이 96건이 붙잡는 끝수 규칙</h2>
+
+<p>4대보험은 요율보다 끝수를 어디서 어떻게 버리는지에서 계산기마다 끝자리가 갈려요. 아래는 Walapp이 따르는 규칙을 하나씩 흔히 보는 다른 방식으로 바꿔 96건을 다시 계산해 본 결과예요. 바꿨을 때 틀리는 경우가 많을수록 이 대조가 그 규칙을 단단히 붙잡고 있다는 뜻이에요. 표의 요율과 상·하한은 모의계산을 받은 2026년 10월 값이에요.</p>
+
+<div class="table-wrap" role="region" aria-label="끝수 규칙을 바꿔 본 결과" tabindex="0">
+<table class="num-table case-table stack verify-rules">
+<thead><tr><th scope="col">Walapp이 따르는 규칙</th><th scope="col" class="txt">이렇게 바꾸면</th><th scope="col">틀리는 경우</th><th scope="col" class="txt">첫 예</th></tr></thead>
+<tbody>
+<tr><th scope="row">국민연금 기준소득월액은 월 보수에서 천 원 미만을 버린 금액이에요</th><td class="txt" data-k="이렇게 바꾸면">월 보수를 그대로 기준소득월액으로 쓰면</td><td data-k="틀리는 경우"><b>28건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 999,999원의 국민연금 기준소득월액: 모의계산 999,000원, 바꾸면 999,999원</td></tr>
+<tr><th scope="row">기준소득월액은 <span class="nw">41만 원~659만 원</span> 사이로 맞춰요</th><td class="txt" data-k="이렇게 바꾸면">하한·상한 없이 월 보수로 계산하면</td><td data-k="틀리는 경우"><b>40건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 100,000원의 국민연금 기준소득월액: 모의계산 410,000원, 바꾸면 100,000원</td></tr>
+<tr><th scope="row">건강보험 보수월액도 하한·상한 사이로 맞춰요</th><td class="txt" data-k="이렇게 바꾸면">하한·상한 없이 월 보수로 계산하면</td><td data-k="틀리는 경우"><b>12건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 100,000원의 건강보험 근로자: 모의계산 10,080원, 바꾸면 3,590원</td></tr>
+<tr><th scope="row">건강보험은 전체 요율 7.19%로 보험료를 구해 10원 미만을 버리고 반으로 나눠요</th><td class="txt" data-k="이렇게 바꾸면">절반 요율 3.595%를 바로 곱하면</td><td data-k="틀리는 경우">없음 <small>/ 96</small></td><td class="txt" data-k="첫 예">어느 쪽으로 해도 같은 금액이 나와요</td></tr>
+<tr><th scope="row">장기요양보험료는 건강보험료에 장기요양보험료율 ÷ 건강보험료율을 곱해요</th><td class="txt" data-k="이렇게 바꾸면">건강보험료에 반올림한 13.14%를 곱하면</td><td data-k="틀리는 경우"><b>24건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 5,000,000원의 장기요양 근로자: 모의계산 23,620원, 바꾸면 23,610원</td></tr>
+<tr><th scope="row">장기요양보험료는 월 보수가 아니라 건강보험료에 곱해요</th><td class="txt" data-k="이렇게 바꾸면">월 보수에 장기요양보험료율 0.9448%를 곱해 반으로 나누면</td><td data-k="틀리는 경우"><b>4건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 2,500,000원의 장기요양 근로자: 모의계산 11,800원, 바꾸면 11,810원</td></tr>
+<tr><th scope="row">고용보험은 월 보수를 끝수까지 그대로 써요</th><td class="txt" data-k="이렇게 바꾸면">천 원 미만을 버리고 곱하면</td><td data-k="틀리는 경우"><b>20건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 1,234,567원의 고용보험 근로자: 모의계산 11,110원, 바꾸면 11,100원</td></tr>
+<tr><th scope="row">회사 고용보험은 실업급여 몫과 고용안정 몫을 따로 버려 더해요</th><td class="txt" data-k="이렇게 바꾸면">두 요율을 합쳐 한 번에 곱하면</td><td data-k="틀리는 경우"><b>25건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 409,999원의 고용보험 회사: 모의계산 4,700원, 바꾸면 4,710원</td></tr>
+<tr><th scope="row">모든 보험료는 10원 미만을 버려요</th><td class="txt" data-k="이렇게 바꾸면">10원 단위로 반올림하면</td><td data-k="틀리는 경우"><b>88건</b> <small>/ 96</small></td><td class="txt" data-k="첫 예">월 100,000원의 국민연금 근로자: 모의계산 19,470원, 바꾸면 19,480원</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>건강보험을 절반 요율로 바로 곱해도 같은 금액이 나오는 것은 우연이 아니에요. 원 미만과 10원 미만을 버리는 한 두 방법은 어떤 월 보수에서도 같은 값을 내요. 그래서 근로자 몫만 알고 싶으면 절반 요율을 곱해도 돼요.</p>
+
+<p>한 가지는 고시와 달라요. 월 보수가 건강보험 보수월액 상한(1억 2,772만 5,730원)을 넘으면, 보건복지부 고시가 정한 보험료 상한과 모의계산이 낸 근로자 몫이 끝자리에서 달라요. Walapp은 모의계산을 따르고, 두 금액은 <a href="/walapp/rates/">계산 기준과 출처</a>에 적어 두었어요.</p>
+
+<h2 id="withholding">간이세액표: 원문 PDF와 646개 구간</h2>
+
+<p>2026년 3월부터 쓰는 표는 소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터)예요. <a href="https://www.law.go.kr/법령/소득세법시행령">법제처 법령 페이지</a>에서 받은 <a href="https://github.com/adk24211/walapp/blob/main/docs/sources/income-tax-annex2-2026-02-27.pdf">원문 PDF</a>를 공개 저장소에 두고, 사이트를 새로 만들 때마다 이렇게 대조해요.</p>
+
+<ol class="conds">
+<li><b>원문을 처음부터 다시 읽어요.</b> PDF에서 글자를 뽑아 표를 새로 읽고, 사이트가 쓰는 표 파일과 646개 구간마다 13칸(월급여 이상, 미만, 공제대상 가족 1~11명 세액)을 하나씩 맞대요. 8,398칸 중 8,398칸이 같아요.</li>
+<li><b>Walapp 계산기로 표를 찾아봐요.</b> 원문의 구간마다 첫 금액과 다음 구간 바로 앞 금액을 계산기에 넣어 가족 1~11명 세액을 뽑고, 월급여 1,000만 원인 줄까지 14,223번 찾아 원문과 비교해요. 14,223번 같아요. 표 파일은 맞는데 계산기가 엉뚱한 줄을 읽는 실수를 여기서 잡아요.</li>
+<li><b>표 아래 계산식과 비고도 읽어요.</b> 월급여 1,000만 원 초과분 계산식 6개 중 6개가 원문과 같아요. 8~20세 자녀 세액공제(1명 20,830원, 2명 45,830원, 3명부터 1명당 33,330원 더)도 원문 비고와 같아요.</li>
+<li><b>처음 옮길 때는 두 갈래로 읽었어요.</b> 표 파일을 만든 변환 스크립트와 따로, 같은 PDF로 표를 만든 korea-payroll의 표와도 646개 구간을 맞춰 봤어요. 이것은 옮길 때 한 번 한 대조라 사이트를 새로 만들 때마다 하지는 않아요.</li>
+</ol>
+
+<p>아래는 원문 칸 몇 개를 옮긴 거예요. 원문 PDF의 금액 옆에 Walapp이 같은 월급여와 가족 수로 낸 소득세(8~20세 자녀 없음, 원천징수 100%)를 적었어요.</p>
+
+<div class="table-wrap" role="region" aria-label="간이세액표 원문과 Walapp 소득세 비교" tabindex="0">
+<table class="num-table sticky-first verify-pairs">
+<caption class="vh">간이세액표 원문 칸과 Walapp 소득세, 단위 원</caption>
+<thead>
+<tr><th scope="col" rowspan="2">월급여</th><th scope="colgroup" colspan="2" class="g">가족 1명</th><th scope="colgroup" colspan="2" class="g">가족 2명</th><th scope="colgroup" colspan="2" class="g">가족 3명</th><th scope="colgroup" colspan="2" class="g">가족 4명</th></tr>
+<tr><th scope="col" class="g">원문</th><th scope="col">Walapp</th><th scope="col" class="g">원문</th><th scope="col">Walapp</th><th scope="col" class="g">원문</th><th scope="col">Walapp</th><th scope="col" class="g">원문</th><th scope="col">Walapp</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">2,000,000<small>2,000,000~2,010,000 구간</small></th><td class="g">19,520</td><td>19,520</td><td class="g">14,750</td><td>14,750</td><td class="g">6,600</td><td>6,600</td><td class="g">3,220</td><td>3,220</td></tr>
+<tr><th scope="row">2,500,000<small>2,500,000~2,510,000 구간</small></th><td class="g">35,600</td><td>35,600</td><td class="g">28,600</td><td>28,600</td><td class="g">16,530</td><td>16,530</td><td class="g">13,150</td><td>13,150</td></tr>
+<tr><th scope="row">3,000,000<small>3,000,000~3,020,000 구간</small></th><td class="g">74,350</td><td>74,350</td><td class="g">56,850</td><td>56,850</td><td class="g">31,940</td><td>31,940</td><td class="g">26,690</td><td>26,690</td></tr>
+<tr><th scope="row">4,000,000<small>4,000,000~4,020,000 구간</small></th><td class="g">195,960</td><td>195,960</td><td class="g">167,950</td><td>167,950</td><td class="g">109,590</td><td>109,590</td><td class="g">91,670</td><td>91,670</td></tr>
+<tr><th scope="row">5,000,000<small>5,000,000~5,020,000 구간</small></th><td class="g">335,470</td><td>335,470</td><td class="g">306,710</td><td>306,710</td><td class="g">237,850</td><td>237,850</td><td class="g">219,100</td><td>219,100</td></tr>
+<tr><th scope="row">7,000,000<small>7,000,000~7,020,000 구간</small></th><td class="g">732,700</td><td>732,700</td><td class="g">684,290</td><td>684,290</td><td class="g">557,350</td><td>557,350</td><td class="g">527,350</td><td>527,350</td></tr>
+<tr><th scope="row">10,000,000<small>표 끝 줄</small></th><td class="g">1,507,400</td><td>1,507,400</td><td class="g">1,431,570</td><td>1,431,570</td><td class="g">1,200,840</td><td>1,200,840</td><td class="g">1,170,840</td><td>1,170,840</td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">월급여는 비과세를 뺀 금액이에요.</p>
+
+<p>표에서 세액을 찾는 방법도 검사에 들어 있어요. 월급여는 천 원 단위로 보고 ‘이상~미만’ 구간을 찾아요. 원천징수 비율로 80%나 120%를 고르면 표 금액에 그 비율을 곱해 10원 미만을 버리고, 지방소득세는 소득세의 10%를 구해 다시 10원 미만을 버려요. 자녀 세액공제를 빼서 음수가 되면 0원이에요.</p>
+
+<h2 id="law">법 계산식 예시 11건</h2>
+
+<p>공식 모의계산 결과를 기계로 받아 둔 자료가 없는 계산은, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답을 <a href="https://github.com/adk24211/walapp/blob/main/tests/fixtures/law-cases.json">고정 자료 파일</a>에 적어 두고 Walapp 계산기가 같은 답을 내는지 봐요. 최저임금 월급은 고용노동부가 발표한 금액을 답으로 썼어요. 아직 발표되지 않은 값으로 푼 답에는 ‘발표 전’을 달았어요. 그 값이 정해지면 답이 바뀔 수 있어서 다시 풀어요.</p>
+
+<div class="table-wrap" role="region" aria-label="법 계산식 예시 대조표" tabindex="0">
+<table class="num-table case-table stack verify-law">
+<thead><tr><th scope="col">계산기</th><th scope="col" class="txt">무엇을 보나</th><th scope="col" class="txt">넣은 값</th><th scope="col" class="txt">손으로 푼 답</th><th scope="col" class="txt">Walapp</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.30까지 근무</td><td class="txt" data-k="손으로 푼 답">재직 365일, 퇴직금 없음</td><td class="txt" data-k="Walapp">재직 365일, 퇴직금 없음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.31까지 근무</td><td class="txt" data-k="손으로 푼 답">재직 366일, 퇴직금 있음</td><td class="txt" data-k="Walapp">재직 366일, 퇴직금 있음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일)에 입사하면 다음 해에는 2월 말일까지 일해야 1년이에요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.27까지 근무</td><td class="txt" data-k="손으로 푼 답">퇴직금 없음</td><td class="txt" data-k="Walapp">퇴직금 없음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일) 입사자가 다음 해 2월 말일까지 일하면 1년이 차서 퇴직금이 생겨요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.28까지 근무</td><td class="txt" data-k="손으로 푼 답">퇴직금 있음, 1년 0일 근무</td><td class="txt" data-k="Walapp">퇴직금 있음, 1년 0일 근무</td></tr>
+<tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">1년 계약을 딱 채우고 그만두면 15일은 생기지 않고, 한 달 개근마다 생긴 연차까지만 있어요<small>근로기준법 제60조, 대법원 2021다227100</small></td><td class="txt" data-k="넣은 값">2025.3.2 입사, 2026.3.1 기준</td><td class="txt" data-k="손으로 푼 답">연차 11일</td><td class="txt" data-k="Walapp">연차 11일</td></tr>
+<tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일) 입사자의 연차는 평년에는 2월 말일 다음 날에 생겨요<small>근로기준법 제60조, 민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.28 기준</td><td class="txt" data-k="손으로 푼 답">2025.3.1에 새 연차</td><td class="txt" data-k="Walapp">2025.3.1에 새 연차</td></tr>
+<tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">단시간근로자 연차는 시간으로 비례하고 1시간 미만은 1시간으로 쳐요<small>근로기준법 시행령 별표 2</small></td><td class="txt" data-k="넣은 값">2023.3.2 입사, 2026.11.30 기준, 하루 6시간씩 주 4일</td><td class="txt" data-k="손으로 푼 답">연차 77시간</td><td class="txt" data-k="Walapp">연차 77시간</td></tr>
+<tr><th scope="row"><a href="/walapp/weekly-holiday-pay/">주휴수당</a></th><td class="txt" data-k="무엇을 보나">주휴시간이 소수로 떨어져도 원 단위가 모자라지 않게 정수로 곱해요<small>근로기준법 제55조, 시행령 제30조</small></td><td class="txt" data-k="넣은 값">시급 10,320원, 주 23시간</td><td class="txt" data-k="손으로 푼 답">주휴수당 47,472원</td><td class="txt" data-k="Walapp">주휴수당 47,472원</td></tr>
+<tr><th scope="row"><a href="/walapp/minimum-wage/">최저임금 월급</a></th><td class="txt" data-k="무엇을 보나">최저임금 월 환산액이 고용노동부 발표값과 같아요<small>최저임금 고시, 고용노동부 발표</small></td><td class="txt" data-k="넣은 값">2026년, 주 40시간</td><td class="txt" data-k="손으로 푼 답">209시간, 월 2,156,880원</td><td class="txt" data-k="Walapp">209시간, 월 2,156,880원</td></tr>
+<tr><th scope="row"><a href="/walapp/minimum-wage/">최저임금 월급</a></th><td class="txt" data-k="무엇을 보나">최저임금이 바뀐 해에도 월 환산액이 발표값과 같아요<small>최저임금 고시, 고용노동부 발표</small></td><td class="txt" data-k="넣은 값">2027년, 주 40시간</td><td class="txt" data-k="손으로 푼 답">209시간, 월 2,236,300원</td><td class="txt" data-k="Walapp">209시간, 월 2,236,300원</td></tr>
+<tr><th scope="row"><a href="/walapp/unemployment/">실업급여</a></th><td class="txt" data-k="무엇을 보나">구직급여 하한이 상한보다 크면 하한을 줘요<small>고용보험법 제46조 제2항, 시행령 제68조</small></td><td class="txt" data-k="넣은 값">2027.2.28 이직, 월 9,000,000원</td><td class="txt" data-k="손으로 푼 답"><b class="plan-tag">발표 전</b> 하한이 상한보다 커서 하한, 하루 68,480원<small>2027년 구직급여 상한액이 아직 발표 전이라 지금 규정대로 푼 답이에요. 정해지면 다시 풀어요.</small></td><td class="txt" data-k="Walapp">하한이 상한보다 커서 하한, 하루 68,480원</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="when">언제 대조하나요</h2>
+
+<p>대조는 사람이 가끔 하는 것이 아니라 사이트를 만들 때마다 기계가 해요. 순서는 공개 저장소의 <a href="https://github.com/adk24211/walapp/blob/main/.github/workflows/site.yml">설정 파일</a>에 그대로 있어요.</p>
+
+<ol class="conds">
+<li><b>고칠 때마다, 그리고 매일 한 번.</b> 코드나 요율을 고쳐 올리면 바로, 아무것도 바뀌지 않아도 매일 자정 무렵(한국 시간) 사이트를 다시 만들어요. 요율이 바뀌는 날 아침부터 새 값을 쓰기 위해서예요.</li>
+<li><b>계산 검사가 먼저예요.</b> 이 페이지의 세 가지 대조와 계산식 검사를 다른 무엇보다 먼저 돌려요.</li>
+<li><b>이 페이지의 숫자를 다시 뽑아요.</b> 같은 자료와 같은 계산 코드로 이 페이지의 표를 새로 만들어요. 저장된 표가 새로 뽑은 것과 다르면 검사가 실패해서, 이 페이지가 실제 검사와 다른 말을 할 수 없어요.</li>
+<li><b>하나라도 틀리면 배포하지 않아요.</b> 그때는 그 전까지의 사이트가 그대로 남아요. 검사 기록은 공개 저장소의 <a href="https://github.com/adk24211/walapp/actions">Actions</a>에서 누구나 볼 수 있어요.</li>
+</ol>
+
+<h2 id="differ">결과가 다르게 나왔다면</h2>
+
+<p>급여명세서나 다른 계산기와 금액이 다르면 먼저 아래를 확인해 보세요.</p>
+
+<ul>
+  <li><strong>보험료 기준이 지금 월급이 아닐 수 있어요.</strong> 국민연금은 매년 7월에, 건강보험은 매년 4월 정산 때 예전 소득으로 맞춰서 그 사이에는 다른 금액이 빠질 수 있어요. <a href="/walapp/insurance/#base">보험료 기준이 실제 월급과 다를 때</a></li>
+  <li><strong>비과세와 가족 수를 회사 신고와 맞춰 보세요.</strong> 소득세는 비과세를 뺀 월급, 공제대상 가족 수, 8~20세 자녀 수로 표에서 찾아요. <a href="/walapp/salary/#differ">실제 월급이 계산기와 다를 때</a></li>
+  <li><strong>어느 달 요율인지 보세요.</strong> 계산기 결과 위에 몇 월 요율로 계산했는지 적혀 있어요. 보험료율은 주로 1월에, 국민연금 기준소득월액 상·하한은 7월에 바뀌고, 간이세액표는 고쳐질 때 바뀌어요.</li>
+  <li><strong>반올림하는 계산과는 끝자리가 달라요.</strong> 위의 <a href="#rounding">끝수 규칙</a>을 보세요.</li>
+</ul>
+
+<p>틀린 곳을 찾으셨다면 <a href="/walapp/about/#contact">알려 주세요</a>. 어느 계산기에 무엇을 넣었는지, 공식 모의계산이나 명세서에서는 얼마가 나왔는지 적어 주시면 확인해서 고치고, 필요하면 그 경우를 이 페이지의 대조 자료에 더할게요.</p>
+
+  </div>
+
+    <section class="sec quiet" id="log" aria-labelledby="h-log">
+      <h2 class="sec-h" id="h-log">변경 이력</h2>
+      <ol class="log" reversed>
+        <li><time datetime="2026-11-30">2026.11.30</time><span>검산 기록 공개: 4대보험 모의계산, 간이세액표 원문, 법 계산식 예시와 대조한 결과</span></li>
+      </ol>
+    </section>
+
+</main><script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+</body>
+</html>
