@@ -35,7 +35,7 @@ description: 월앱 계산기를 쓸 때의 약속 — 계산 결과는 참고�
 
 ## 제5조 광고
 
-사이트는 Google AdSense 광고로 운영비를 충당해요. 광고는 ‘광고’라고 표시한 칸과, Google이 페이지를 읽고 자리를 정하는 자동 광고로 실려요. 어느 쪽이든 계산 결과나 해설의 내용은 광고와 관계없이 정해요.
+사이트는 Google AdSense 광고로 운영비를 충당해요. 광고는 {% if site.adsense_slots.in_article != "" or site.adsense_slots.sidebar != "" %}‘광고’라고 표시한 칸과, {% endif %}Google이 페이지를 읽고 자리를 정하는 자동 광고로 실려요. {% if site.adsense_slots.in_article != "" or site.adsense_slots.sidebar != "" %}어느 쪽이든 {% endif %}계산 결과나 해설의 내용은 광고와 관계없이 정해요.
 
 ## 제6조 오류 신고
 

@@ -29,7 +29,12 @@ layout: default
     </ul>
   </div>
 
-  <div class="work" data-calc="{{ page.calc }}" data-asof="{{ site.data.views.as_of }}">
+  {%- comment -%}
+    id="calc-work" 는 AdSense 콘솔의 '제외된 영역'(자동 광고를 넣지 않을 곳)이 가리키는 선택자다. 이름을 바꾸지 말 것 —
+    바꾸면 콘솔 설정이 조용히 풀려 입력칸·버튼 사이에 자동 광고가 들어올 수 있다(docs/CALCULATORS.md 의 광고).
+    입력칸(#calc-form)뿐 아니라 좁은 화면의 답 상자와 복사·인쇄 버튼까지 감싼다.
+  {%- endcomment %}
+  <div id="calc-work" class="work" data-calc="{{ page.calc }}" data-asof="{{ site.data.views.as_of }}">
     <section class="form-area" aria-labelledby="f-title">
       {% include calc/form-{{ page.calc }}.html v=v %}
     </section>
