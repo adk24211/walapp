@@ -7,6 +7,8 @@
  *  · canonical 이 자기 주소를 가리키는가, h1 이 하나인가
  *  · JSON-LD 가 BlogPosting 같은 엉뚱한 타입을 주장하지 않는가
  *  · 옮긴 주소(redirect)는 noindex + canonical 로 새 주소를 가리키는가
+ *  · 계산기 페이지 본문 끝에 다른 계산기 링크가 2개 이상 있는가 — 곁단은 1100px 이하에서 숨으니,
+ *    좁은 화면용 목록(.rel-inline)을 센다. 실제로 보이는지는 CSS 가 정한다(site.css 의 .rel-inline).
  *
  *   node scripts/check_seo.mjs [빌드경로]
  */
@@ -42,6 +44,11 @@ for (const f of files) {
     if (h1 !== 1) problems.push(`h1 이 ${h1}개`);
     if (/"@type":"BlogPosting"/.test(html)) problems.push('JSON-LD 가 BlogPosting 이라고 주장함');
     if (/class="work"[^>]*data-calc=/.test(html) && !/\(\d{4}(?:·\d{4})?년 기준\)/.test(title || '')) problems.push('계산기 title 에 연도가 없음');
+    if (/class="work"[^>]*data-calc=/.test(html)) {
+      const block = (html.match(/<section class="sec rel-inline"[\s\S]*?<\/section>/) || [''])[0];
+      const n = (block.match(/<a href="[^"]*\/(?:salary|insurance|weekly-holiday-pay|minimum-wage|severance|annual-leave|unemployment)\/"/g) || []).length;
+      if (n < 2) problems.push(`본문 끝 '같이 보는 계산기' 링크가 ${n}개(2개 이상)`);
+    }
   }
   if (problems.length) { bad++; console.log(`✗ ${rel}\n   ${problems.join('\n   ')}`); }
 }

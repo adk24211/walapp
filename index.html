@@ -48,7 +48,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
             {%- endfor %}
           </tbody>
         </table>
-        <p class="table-cap">값을 마지막으로 확인한 날 {{ R.checked_on }} · 자료: <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></p>
+        <p class="table-cap">값을 마지막으로 확인한 날 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time> · 자료: <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></p>
       </section>
 
       <section class="sec" aria-labelledby="h-rule">
