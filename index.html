@@ -1,181 +1,96 @@
 ---
 layout: default
-title: 정부·지자체 지원금과 복지 제도 총정리
-# 비공식 사이트 고지를 첫 화면에 둔다. 켜면 푸터의 같은 문장은 자동으로 빠진다.
-top_notice: true
+title: 월앱
+description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요.
 ---
-
-{% assign programs = site.programs %}
-{% comment %}
-  홈의 건수·카드는 '지금 시행중인 것' 기준이다. 예정은 따로 묶어 보여 주고,
-  종료는 홈에 올리지 않는다 (허브와 개별 페이지에는 남아 있다).
-{% endcomment %}
-{% assign open_programs = programs | where: "status", "active" %}
-{% assign upcoming_programs = programs | where: "status", "upcoming" %}
-
-{% comment %}
-  ── 메인 토픽 ──
-  종료되지 않은 제도 중 원천 조회수가 가장 높은 한 건. 시행중과 예정이 같은
-  축에서 겨루므로, 기대가 큰 예정 제도는 자연히 여기로 올라온다.
-  고정 목록을 두지 않는 이유: 사람이 고른 값은 곧 낡고, 그 제도가 종료되면
-  홈 최상단이 마감된 제도로 남는다. 매 빌드마다 데이터에서 다시 뽑는다.
-{% endcomment %}
-{% assign live_programs = programs | where_exp: "p", "p.status != 'closed'" %}
-{% assign hero = live_programs | sort: "view_count" | reverse | first %}
-
-{% comment %} 아래 묶음에서는 메인 토픽을 뺀다 — 같은 화면에 두 번 나오면 지저분하다 {% endcomment %}
-{% assign open_rest = open_programs | where_exp: "p", "p.url != hero.url" %}
-{% assign upcoming_rest = upcoming_programs | where_exp: "p", "p.url != hero.url" %}
-{% assign live_rest = live_programs | where_exp: "p", "p.url != hero.url" %}
-
-<div class="page-header is-wide">
-  <div class="ph-top">
-    <span class="ph-issue">Walapp</span>
-    <span class="ph-date">시행중 {{ open_programs | size }}건 · 전체 {{ programs | size }}건</span>
+{%- assign ex = site.data.examples -%}
+{%- assign n = ex.now -%}
+{%- assign R = site.data.rates -%}
+{%- assign V = site.data.views -%}
+<main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>근로·급여 계산 서식 {{ site.data.calculators | size }}종</span><span>개인이 운영해요 · <a href="{{ '/about/' | relative_url }}">소개</a></span></p>
+    <h1>연봉 4,000만 원이면 매달 {{ ex.salary.basic.net | manwon }}을 받아요</h1>
+    <p class="lead">{{ ex.label }} 요율로 계산한 값이에요(비과세 식대 20만 원, 가족 1명). 월앱은 이렇게 월급·4대보험·퇴직금·실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+    <form class="quick" action="{{ '/salary/' | relative_url }}" method="get">
+      <label class="flabel" for="q-annual">내 연봉<small>세전</small></label>
+      <div class="fcell"><div class="money"><input id="q-annual" name="annual" inputmode="numeric" autocomplete="off" placeholder="40,000,000" aria-describedby="q-hint"><span>원</span></div></div>
+      <button class="go" type="submit">실수령액 보기</button>
+    </form>
+    <p class="hint" id="q-hint" style="max-width:720px">비과세 20만 원·가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
   </div>
-  <h1 class="ph-title">받을 수 있는 지원금, 하나씩 정리했습니다</h1>
-  {% comment %}
-    두 번째 문장(원문 인용 원칙)은 푸터 고지와 겹쳐 뺐다. 첫 화면은 한 문장이면 된다.
-  {% endcomment %}
-  <p class="ph-sub">정부와 지방자치단체가 운영하는 지원 제도를 제도 하나당 한 페이지로 정리합니다.</p>
-  {% if page.top_notice %}{% include site-notice.html %}{% endif %}
-</div>
 
-{% comment %}
-  메인 토픽. 이모지·색 배경·액센트 바 없이, 카드 하나를 크게 두는 것으로만 강조한다.
-{% endcomment %}
-{% if hero %}
-{% assign hero_cat = site.data.taxonomy.categories[hero.category] %}
-<a class="home-hero" href="{{ hero.url | relative_url }}">
-  <p class="hero-eyebrow">{% if hero.status == 'upcoming' %}가장 기다려지는 제도{% else %}가장 많이 찾는 제도{% endif %}</p>
-  {% comment %}
-    제목과 금액을 한 줄에 눕힌다. 세로로 쌓으면 이 블록 하나가 289px 를 먹어
-    첫 화면에 카드가 네 장밖에 안 들어갔다.
-  {% endcomment %}
-  <div class="hero-head">
-    <h2 class="hero-title">{{ hero.title }}</h2>
-    {% if hero.highlight %}<p class="hero-amount">{{ hero.highlight }}</p>{% endif %}
-  </div>
-  {% if hero.summary %}<p class="hero-desc">{{ hero.summary | strip_html | truncate: 150 }}</p>{% endif %}
-  <p class="hero-foot">
-    {% if hero.org %}<span>{{ hero.org }}</span>{% endif %}
-    <span>{{ hero_cat.label | default: hero.category }}</span>
-    {% if hero.status == 'upcoming' %}
-      <span>{{ hero.apply_start }} 시작 예정</span>
-    {% elsif hero.apply_always %}
-      <span>상시 접수</span>
-    {% elsif hero.apply_end %}
-      <span>~ {{ hero.apply_end }}</span>
-    {% endif %}
-  </p>
-</a>
-{% endif %}
+  <div class="home-grid">
+    <div>
+      <section class="sec" aria-labelledby="h-idx">
+        <h2 class="sec-h" id="h-idx">계산기 목록 <small>예시는 모두 {{ ex.label }} 요율로 계산한 값이에요</small></h2>
+        <table class="idx">
+          <thead><tr><th scope="col">번호</th><th scope="col">계산기</th><th scope="col">예시</th><th scope="col" class="basis">근거</th></tr></thead>
+          <tbody>
+            {%- for c in site.data.calculators %}
+            {%- assign v = V[c.key] %}
+            <tr>
+              <td class="no">0{{ forloop.index }}</td>
+              <td class="name"><a href="{{ c.url | relative_url }}">{{ c.long }}</a><p>{{ c.desc }}</p></td>
+              <td class="ex">
+                {%- case c.key -%}
+                {%- when "salary" -%}<b>월 {{ ex.salary.basic.net | manwon }}</b><span>연봉 4,000만 원, 가족 1명</span>
+                {%- when "insurance" -%}<b>근로자 월 {{ ex.insurance.basic.employee | manwon }}</b><span>월 보수 300만 원</span>
+                {%- when "weekly" -%}<b>주 {{ ex.weekly.by_hours[5].weekly | manwon }}</b><span>주 40시간, 시급 {{ ex.weekly.hourly | comma }}원</span>
+                {%- when "minimum" -%}<b>월 {{ n.min_monthly_40h | manwon }}</b><span>시급 {{ n.min_wage | comma }}원 × 209시간</span>
+                {%- when "severance" -%}<b>{{ ex.severance.three_years.amount | manwon }}</b><span>월 300만 원, 3년 근무(세전)</span>
+                {%- when "leave" -%}<b>연 {{ ex.leave.example.current }}일</b><span>3년 근무, 출근율 80% 이상</span>
+                {%- when "unemployment" -%}<b>하루 {{ ex.unemployment.low.daily | manwon }}</b><span>월 300만 원 · {{ ex.unemployment.low.days }}일</span>
+                {%- endcase -%}
+              </td>
+              <td class="basis">{{ c.basis }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+        <p class="table-cap">값을 마지막으로 확인한 날 {{ R.checked_on }} · 자료: <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></p>
+      </section>
 
-{% comment %} 색인에 이미 나간 제도를 담아 둔다 — 같은 제도가 두 줄에 뜨면 색인이 아니다 {% endcomment %}
-{% capture tx_shown %}|{{ hero.url }}|{% endcapture %}
-
-{% comment %}
-  ══════════════════════════════════════════════════════════════
-   분야 색인 — 줄마다 세 건씩
-  ──────────────────────────────────────────────────────────────
-  카드 그리드였을 때는 30장이었다. 줄로 바꾸면서 주제당 한 건까지 줄였더니
-  이번에는 홈에서 닿는 제도가 여덟 건뿐이었다. 세 건씩으로 올린다.
-
-  카드가 아니라 '줄' 인 이유는 그대로다: 카드는 테두리·여백으로 한 장씩 자리를
-  주장해 몇 개만 놓아도 화면이 빽빽해진다. 줄은 가로선 하나로 나뉘고 왼쪽에
-  분야 이름이 큰 글씨로 서 있어 눈이 세로로 미끄러진다.
-
-  왼쪽 칸: 분야 이름(분야색) · 건수 · 전체보기
-  오른쪽 칸: 최신 세 건. 각 건은 제도명+기관 / 금액+기간.
-
-  분야 색은 이름 글자와 전체보기 버튼 테두리가 갖는다. 색 띠는 쓰지 않는다.
-  ══════════════════════════════════════════════════════════════
-{% endcomment %}
-
-<div class="topic-index">
-
-  {% comment %} ── 마감 예정 ── {% endcomment %}
-  {% assign dated = open_rest | where_exp: "p", "p.apply_always != true" %}
-  {% assign closing = dated | where_exp: "p", "p.apply_end" | sort: "apply_end" %}
-  {% capture tx_deadline %}
-    {% assign n = 0 %}
-    {% for it in closing %}{% unless tx_shown contains it.url %}{% if n < 3 %}
-      {% include tx-item.html program=it %}
-      {% capture tx_shown %}{{ tx_shown }}{{ it.url }}|{% endcapture %}
-      {% assign n = n | plus: 1 %}
-    {% endif %}{% endunless %}{% endfor %}
-  {% endcapture %}
-  {% assign tx_deadline = tx_deadline | strip %}
-  {% if tx_deadline != "" %}
-  <div class="tx-row is-deadline">
-    <div class="tx-topic">
-      <a class="tx-name" href="{{ '/deadline/' | relative_url }}">마감 예정</a>
-      <span class="tx-count">{{ closing | size }}건</span>
-      <a class="tx-more" href="{{ '/deadline/' | relative_url }}">전체보기 <span aria-hidden="true">→</span></a>
+      <section class="sec" aria-labelledby="h-rule">
+        <h2 class="sec-h" id="h-rule">계산 원칙</h2>
+        <table class="principles">
+          <tbody>
+            <tr><th scope="row">요율은 법령·고시에서</th><td>4대보험 요율과 최저임금은 고시를, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겨요. 값마다 근거와 확인한 자료를 <a href="{{ '/rates/' | relative_url }}">출처 페이지</a>에 적어 두었어요.</td></tr>
+            <tr><th scope="row">끝수는 실제 방식대로</th><td>보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 천 원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나오게 적어요.</td></tr>
+            <tr><th scope="row">공식 결과와 대조</th><td>4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건과 1원 단위까지 같아야, 간이세액표는 원문 PDF와 646개 구간이 모두 같아야 사이트가 배포돼요.</td></tr>
+            <tr><th scope="row">입력값은 보내지 않기</th><td>계산은 브라우저 안에서 끝나요. 금액과 날짜는 어디로도 보내지 않고, 회원가입도 없어요.</td></tr>
+          </tbody>
+        </table>
+      </section>
     </div>
-    <div class="tx-list">{{ tx_deadline }}</div>
-  </div>
-  {% endif %}
 
-  {% comment %} ── 곧 시작 ── {% endcomment %}
-  {% assign upcoming_sorted = upcoming_rest | sort: "apply_start" %}
-  {% capture tx_soon %}
-    {% assign n = 0 %}
-    {% for it in upcoming_sorted %}{% unless tx_shown contains it.url %}{% if n < 3 %}
-      {% include tx-item.html program=it %}
-      {% capture tx_shown %}{{ tx_shown }}{{ it.url }}|{% endcapture %}
-      {% assign n = n | plus: 1 %}
-    {% endif %}{% endunless %}{% endfor %}
-  {% endcapture %}
-  {% assign tx_soon = tx_soon | strip %}
-  {% if tx_soon != "" %}
-  <div class="tx-row is-upcoming">
-    <div class="tx-topic">
-      <a class="tx-name" href="{{ '/support/' | relative_url }}">곧 시작</a>
-      <span class="tx-count">{{ upcoming_programs | size }}건</span>
-      <a class="tx-more" href="{{ '/support/' | relative_url }}">전체보기 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="tx-list">{{ tx_soon }}</div>
-  </div>
-  {% endif %}
-
-  {% comment %}
-    ── 분야별 최신 세 건 ──
-    '최신' 은 first_published 기준이다. 조회수로 뽑으면 한 번 오른 제도가 계속
-    같은 자리를 지켜 색인이 굳는다. 메인 토픽(히어로)이 이미 조회수 축을 맡는다.
-
-    후보를 시행중이 아니라 `live`(시행중 + 예정)로 잡는 이유: 색인은 주제 목록이라
-    한 줄이 빠지면 그 분야가 아예 없는 것처럼 읽힌다. 실제로 '교육·역량' 은 제도가
-    전부 예정 상태여서 시행중만 보면 통째로 사라졌다. 예정이면 줄에 그렇다고 적는다.
-  {% endcomment %}
-  {% for c in site.data.taxonomy.category_order %}
-    {% assign cm = site.data.taxonomy.categories[c] %}
-    {% assign citems = live_rest | where: "category", c %}
-    {% assign sorted = citems | sort: "first_published" | reverse %}
-    {% capture tx_cat %}
-      {% assign n = 0 %}
-      {% for it in sorted %}{% unless tx_shown contains it.url %}{% if n < 3 %}
-        {% include tx-item.html program=it show_category=false %}
-        {% capture tx_shown %}{{ tx_shown }}{{ it.url }}|{% endcapture %}
-        {% assign n = n | plus: 1 %}
-      {% endif %}{% endunless %}{% endfor %}
-    {% endcapture %}
-    {% assign tx_cat = tx_cat | strip %}
-    {% if tx_cat != "" %}
-    <div class="tx-row" data-cat="{{ c }}">
-      <div class="tx-topic">
-        <a class="tx-name" href="{{ '/support/' | append: c | append: '/' | relative_url }}">{{ cm.label }}</a>
-        <span class="tx-count">{{ citems | size }}건</span>
-        <a class="tx-more" href="{{ '/support/' | append: c | append: '/' | relative_url }}">전체보기 <span aria-hidden="true">→</span></a>
+    <aside class="home-side" aria-label="바뀌는 요율">
+      {%- assign nc = ex.next_changes %}
+      {%- if nc.size > 0 %}
+      <div class="change-box">
+        <div class="head"><span class="tag-up">예고</span><h2>{{ ex.year | plus: 1 }}년 1월에 바뀌는 것</h2></div>
+        <dl>
+          {%- for c in nc %}
+          {%- case c.key %}
+          {%- when "min_wage" %}
+          <div><dt>{{ c.label }}</dt><dd>{{ c.from | comma }}원 → <b>{{ c.to | comma }}원</b><br><span class="up">+{{ c.diff | comma }}원 인상</span><small>{{ c.sub }}</small></dd></div>
+          {%- when "pension" %}
+          <div><dt>{{ c.label }}</dt><dd>{{ c.from_ppm | ppm_pct }} → <b>{{ c.to_ppm | ppm_pct }}</b><br><span class="up">+{{ c.diff_ppm | ppm_pct | replace: "%", "%p" }} · 근로자 {{ c.from_ppm | divided_by: 2 | ppm_pct }} → {{ c.to_ppm | divided_by: 2 | ppm_pct }}</span><small>과세 월급 300만 원이면 매달 {{ c.employee_diff_300 | comma }}원 더 빠져요</small></dd></div>
+          {%- when "health" %}
+          <div><dt>{{ c.label }}</dt><dd>{% if c.same %}<b>{{ c.to_ppm | ppm_pct }}</b> 동결{% else %}{{ c.from_ppm | ppm_pct }} → <b>{{ c.to_ppm | ppm_pct }}</b>{% endif %}</dd></div>
+          {%- when "ltc" %}
+          <div><dt>{{ c.label }}</dt><dd>{{ c.from_ppm | ppm_pct }} → <b>{{ c.to_ppm | ppm_pct }}</b><br><span class="up">+{{ c.diff_ppm | ppm_pct | replace: "%", "%p" }}</span><small>건강보험료에 곱하는 비율로는 13.90%예요</small></dd></div>
+          {%- when "employment_pending" %}
+          <div><dt>{{ c.label }}</dt><dd><small>근로자 0.9% → 1.0% 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</small></dd></div>
+          {%- endcase %}
+          {%- endfor %}
+        </dl>
+        <p class="foot">1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. 자료: <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></p>
       </div>
-      <div class="tx-list">{{ tx_cat }}</div>
-    </div>
-    {% endif %}
-  {% endfor %}
-
-</div>
-
-{% comment %}
-  전역 푸터(_includes/footer.html)의 고지와 같은 말이라 뺐다.
-  한 화면에 같은 주의 문구가 두 번 나오면 둘 다 안 읽힌다.
-{% endcomment %}
+      {%- endif %}
+      {% include ad.html slot="sidebar" %}
+    </aside>
+  </div>
+</main>
+<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/home.js' | relative_url }}" defer></script>

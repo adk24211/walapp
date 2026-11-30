@@ -1,0 +1,17 @@
+---
+layout: default
+---
+{%- assign R = site.data.rates -%}
+<main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>{{ page.kicker | default: "월앱 안내" }}</span>{% if page.updated %}<span>최종 수정 <time datetime="{{ page.updated }}">{{ page.updated }}</time></span>{% endif %}</p>
+    <h1>{{ page.h1 | default: page.title }}</h1>
+    {%- if page.lede %}<p class="lead">{{ page.lede }}</p>{% endif %}
+  </div>
+  <div class="lower single">
+    <div class="prose">
+{{ content }}
+    </div>
+  </div>
+</main>
+{%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}

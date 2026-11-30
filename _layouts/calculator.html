@@ -1,0 +1,143 @@
+---
+layout: default
+---
+{%- comment -%}
+  계산기 한 페이지 = 기입란 + 명세서(결과) + 계산 과정 + 해설(본문) + 기준표 + 변경 이력.
+
+  명세서와 계산 과정은 빌드 때 기본값으로 미리 그려 둔다(_data/views.json, scripts/calc/build_examples.mjs).
+  자바스크립트가 같은 함수로 다시 그리므로 처음 열 때 화면이 밀리지 않고, 스크립트가 없어도 예시가 보인다.
+
+  광고 위치(AdSense 정책과 '실수로 누르지 않게'):
+    · 기입란과 계산하기 버튼 사이에는 두지 않는다.
+    · 첫 광고는 결과·입력값 안내 다음, 계산 과정 앞 — 복사·인쇄 버튼과 입력값 안내만큼 떨어져 있다.
+    · 둘째는 본문 중간(각 페이지 본문에 직접 넣는다), 넓은 화면에서는 곁단에 하나.
+{%- endcomment -%}
+{%- assign ex = site.data.examples -%}
+{%- assign R = site.data.rates -%}
+{%- assign v = site.data.views[page.calc] -%}
+{%- assign no = 0 -%}
+{%- for c in site.data.calculators -%}{%- if c.key == page.calc -%}{%- assign no = forloop.index -%}{%- assign me = c -%}{%- endif -%}{%- endfor -%}
+<main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>서식 0{{ no }} · 근로·급여</span><span>작성·검산 월앱 운영자 · <a href="{{ '/about/' | relative_url }}">소개</a></span></p>
+    <h1>{{ page.h1 }}</h1>
+    <p class="lead">{{ page.lede }}</p>
+    <ul class="meta">
+      <li>{{ ex.label }} 기준</li>
+      <li><span class="k">근거</span> {{ page.basis_text | default: me.basis }}</li>
+      <li><span class="k">마지막 확인</span> <time class="tnum" datetime="{{ R.checked_on }}">{{ R.checked_on }}</time></li>
+    </ul>
+  </div>
+
+  <div class="work" data-calc="{{ page.calc }}" data-asof="{{ site.data.views.as_of }}">
+    <section class="form-area" aria-labelledby="f-title">
+      {% include calc/form-{{ page.calc }}.html v=v %}
+    </section>
+
+    <div class="answer" data-slot="answer" aria-hidden="true">{{ v.answer_html }}</div>
+
+    <section class="slip-area" aria-labelledby="r-title" data-url="{{ page.url | absolute_url }}">
+      <p class="slip-cap"><b>계산 결과</b><span data-slot="caption">{{ v.caption }}</span></p>
+      <div data-slot="notes">{{ v.notes_html }}</div>
+      <div class="slip" data-slot="slip">{{ v.slip_html }}</div>
+      <div class="after-slip">
+        <p data-slot="after">{{ v.after }}</p>
+        <div class="actions">
+          <button class="btn" type="button" data-act="copy">결과 복사</button>
+          <button class="btn" type="button" data-act="print">인쇄</button>
+        </div>
+      </div>
+      <p class="vh" aria-live="polite" data-slot="summary"></p>
+    </section>
+
+    <section class="notes" aria-labelledby="n-title">
+      <h3 id="n-title">입력값 안내</h3>
+      <dl>
+        {%- for n in page.notes %}
+        <div><dt>{{ n.k }}</dt><dd>{{ n.v | markdownify | remove: '<p>' | remove: '</p>' | strip }}</dd></div>
+        {%- endfor %}
+      </dl>
+    </section>
+  </div>
+
+  <div class="lower">
+    <div class="main-col">
+      {% include ad.html slot="in_article" %}
+
+      <section class="sec" id="how" aria-labelledby="h-how">
+        <h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2>
+        <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
+        <ol class="calc-steps" data-slot="steps">
+{{ v.steps_html }}
+        </ol>
+        {%- if page.limits %}
+        <div class="limits">
+          <h3>이 계산에 들어 있지 않은 것</h3>
+          <ul>{% for l in page.limits %}<li>{{ l }}</li>{% endfor %}</ul>
+        </div>
+        {%- endif %}
+      </section>
+
+      <div class="prose sec" id="guide">
+{{ content }}
+      </div>
+
+      {%- if page.basis.size > 0 %}
+      <section class="sec" id="basis" aria-labelledby="h-basis">
+        <h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>{{ ex.label }}</small></h2>
+        {% include basis-table.html %}
+      </section>
+      {%- endif %}
+
+      <section class="sec" id="log" aria-labelledby="h-log">
+        <h2 class="sec-h" id="h-log">변경 이력</h2>
+        <ol class="log" reversed>
+          {%- assign logs = page.changelog | sort: "date" | reverse %}
+          {%- for l in logs %}
+          {%- assign later = false %}{% if l.planned and l.date > ex.as_of %}{% assign later = true %}{% endif %}
+          <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date }}</time><span class="kind"><span>{% if later %}예정{% else %}반영{% endif %}</span></span><span>{{ l.text }}</span></li>
+          {%- endfor %}
+        </ol>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="이 페이지 안내">
+      <div class="side-box">
+        <h2>이 페이지</h2>
+        <ol class="toc">
+          <li><a href="#how"><b>1</b>내 숫자로 본 계산 과정</a></li>
+          {%- assign parts = content | split: '<h2 id="' -%}
+          {%- for part in parts offset: 1 -%}
+          {%- assign hid = part | split: '"' | first -%}
+          {%- assign htxt = part | split: '</h2>' | first | remove_first: hid | remove_first: '">' | split: '<small' | first | strip_html | strip -%}
+          <li><a href="#{{ hid }}"><b>{{ forloop.index | plus: 1 }}</b>{{ htxt }}</a></li>
+          {%- endfor %}
+          {%- if page.basis.size > 0 %}<li><a href="#basis"><b>{{ parts.size | plus: 1 }}</b>이 계산기가 쓰는 기준</a></li>{% endif %}
+          <li><a href="#log"><b>·</b>변경 이력</a></li>
+        </ol>
+      </div>
+      <div class="side-box byline">
+        <h2>작성·검산</h2>
+        <dl>
+          <div><dt>작성</dt><dd>월앱 운영자(개인)</dd></div>
+          <div><dt>검산</dt><dd>{{ me.check }}</dd></div>
+          <div><dt>확인일</dt><dd class="tnum">{{ R.checked_on }}</dd></div>
+          <div><dt>오류 신고</dt><dd><a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a> · 영업일 7일 안에 답해요</dd></div>
+        </dl>
+      </div>
+      {% include ad.html slot="sidebar" %}
+      {%- if page.related %}
+      <div class="side-box" style="margin-top:40px">
+        <h2>같이 보는 계산기</h2>
+        <ul class="related">
+          {%- for r in page.related %}{% for c in site.data.calculators %}{% if c.url == r or c.key == r or c.url contains r %}
+          <li><a href="{{ c.url | relative_url }}"><strong>{{ c.long }}</strong><span>{{ c.desc }}</span></a></li>
+          {%- break %}{% endif %}{% endfor %}{% endfor %}
+        </ul>
+      </div>
+      {%- endif %}
+    </aside>
+  </div>
+</main>
+<script type="module" src="{{ '/assets/js/calc/app.mjs' | relative_url }}"></script>
+<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>

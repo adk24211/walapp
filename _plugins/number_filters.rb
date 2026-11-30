@@ -28,3 +28,64 @@ module Jekyll
 end
 
 Liquid::Template.register_filter(Jekyll::NumberFilters)
+
+# 글 속 금액: 2935813 → "293만 5,813원", 200000 → "20만 원", 100000000 → "1억 원".
+# 표·계산표에서는 comma(1,234,000)를 쓰고, 문장에서는 이 필터를 쓴다.
+# assets/js/calc/views.mjs 의 manwon 과 똑같아야 한다(계산기 결과 문장과 해설 문장이 같은 모양).
+# 만·억 사이는 줄이 바뀌지 않는 공백(U+00A0)이다 — 한 금액이 두 줄로 갈라지지 않게.
+module Jekyll
+  module WonFilters
+    NBSP = "\u00A0"
+
+    def manwon(input)
+      return input if input.nil?
+      s = input.to_s.strip
+      return input unless s.match?(/\A-?\d+\z/)
+      n = s.to_i
+      sign = n.negative? ? "-" : ""
+      n = n.abs
+      eok, rest = n.divmod(100_000_000)
+      man, won = rest.divmod(10_000)
+      return "#{sign}#{comma(won)}원" if eok.zero? && man.zero?
+      parts = []
+      parts << "#{comma(eok)}억" if eok.positive?
+      parts << "#{comma(man)}만" if man.positive?
+      return sign + parts.join(NBSP) + NBSP + "#{comma(won)}원" if won.positive?
+      sign + parts.join(NBSP) + NBSP + "원"
+    end
+
+    # 백만분율 → 퍼센트 문자열. 47500 → "4.75%"
+    def ppm_pct(input)
+      return input if input.nil?
+      v = input.to_f / 10_000
+      s = format("%.4f", v).sub(/0+\z/, "").sub(/\.\z/, "")
+      "#{s}%"
+    end
+
+    # 글 속 날짜: "2026-01-01" → "2026년 1월 1일". 계산표·표·머리줄은 점 표기(2026.01.01)를 쓴다.
+    def kdate(input)
+      return input if input.nil?
+      m = input.to_s.match(/\A(\d{4})-(\d{2})-(\d{2})/)
+      return input unless m
+      "#{m[1].to_i}년 #{m[2].to_i}월 #{m[3].to_i}일"
+    end
+
+    # 소수 둘째 자리까지 쉼표: 97826.08 → "97,826.08"
+    def comma2(input)
+      return input if input.nil?
+      v = input.to_f
+      whole = v.floor
+      cents = ((v - whole) * 100).round
+      if cents == 100 then whole += 1; cents = 0 end
+      "#{comma(whole.to_s)}.#{cents.to_s.rjust(2, "0")}"
+    end
+
+    # 점 표기 날짜: "2026-11-29" → "2026.11.29"
+    def dotdate(input)
+      return input if input.nil?
+      input.to_s.tr("-", ".")
+    end
+  end
+end
+
+Liquid::Template.register_filter(Jekyll::WonFilters)

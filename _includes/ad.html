@@ -1,0 +1,15 @@
+{%- comment -%}
+  광고 자리. include.slot = in_article | sidebar.
+  · 광고 단위 ID(_config.yml 의 adsense_slots)가 있을 때만 실제 광고를 넣는다.
+    ID 가 없으면 아무것도 내지 않는다 — 빈 회색 상자를 사이트에 남기지 않는다.
+  · 로컬 미리보기(JEKYLL_ENV 가 production 이 아닐 때)에서만 자리를 회색 상자로 보여 준다.
+  · 계산기 입력칸·버튼과 150px 이상 떨어진 곳에만 둔다. 끈끈이(sticky) 금지.
+  · 곁단 광고는 넓은 화면에서만 채운다(assets/js/ads.js 가 matchMedia 로 판단) — 숨긴 칸에 광고를 요청하지 않는다.
+{%- endcomment -%}
+{%- assign slot_id = site.adsense_slots[include.slot] -%}
+{%- assign side = false -%}{%- if include.slot == "sidebar" -%}{%- assign side = true -%}{%- endif -%}
+{%- if site.ads_enabled and slot_id and slot_id != "" and site.google_adsense != "" -%}
+<aside class="ad{% if side %} ad-side{% endif %}" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="{{ site.google_adsense }}" data-ad-slot="{{ slot_id }}"{% if side %} data-ad-format="vertical" data-wide-only="1100"{% else %} data-ad-format="auto"{% endif %} data-full-width-responsive="false"></ins></div></aside>
+{%- elsif jekyll.environment != "production" -%}
+<aside class="ad{% if side %} ad-side{% endif %}" aria-label="광고 자리 미리보기"><span class="ad-label">광고</span><div class="ad-box"><span class="ad-preview">광고 자리 — 로컬 미리보기에서만 보여요</span></div></aside>
+{%- endif -%}

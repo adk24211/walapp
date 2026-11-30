@@ -1,0 +1,234 @@
+// 계산 엔진 검사 — node --test tests/
+//
+// 기대값은 엔진이 아니라 바깥에서 왔다:
+//  · 4대보험: 4대사회보험 정보연계센터 모의계산 결과 96건(tests/fixtures)
+//  · 간이세액: 소득세법 시행령 [별표 2] 원문의 행 값과 표 아래 계산식
+//  · 최저임금 월급: 고용노동부 발표값(2026년 2,156,880원 · 2027년 2,236,300원)
+//  · 나머지는 법조문의 계산식을 손으로 푼 값
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import * as E from '../assets/js/calc/engine.mjs';
+
+const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
+const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
+const tables = { withholding_2026_03: T };
+
+test('4대보험 — 정보연계센터 모의계산 96건과 원 단위까지 같다', () => {
+  const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/4insure-2026-10.json', import.meta.url)));
+  const size = { A: 'under150', B: 'priority', C: 'under1000', D: 'over1000' };
+  for (const r of fx.results) {
+    const a = E.insurance({ monthlyPay: r.salAmt, ym: fx.month, companySize: size[r.size] }, R);
+    const ctx = `${r.salAmt}원 ${r.size}`;
+    assert.equal(a.pension.base, r.npsSalAmt, `국민연금 기준소득월액 ${ctx}`);
+    assert.equal(a.pension.employee, r.npsWrkrAmt, `국민연금 근로자 ${ctx}`);
+    assert.equal(a.pension.employer, r.npsBizprAmt, `국민연금 사업주 ${ctx}`);
+    assert.equal(a.health.employee, r.nhiWrkrAmt, `건강보험 근로자 ${ctx}`);
+    assert.equal(a.health.employer, r.nhiBizprAmt, `건강보험 사업주 ${ctx}`);
+    assert.equal(a.ltc.employee, r.nhiLngtCnvlWrkrAmt, `장기요양 근로자 ${ctx}`);
+    assert.equal(a.ltc.employer, r.nhiLngtCnvlBizprAmt, `장기요양 사업주 ${ctx}`);
+    assert.equal(a.employment.employee, r.epiWrkrAmt, `고용보험 근로자 ${ctx}`);
+    assert.equal(a.employment.employer, r.epiBizprAmt, `고용보험 사업주 ${ctx}`);
+  }
+});
+
+test('간이세액표 — 원문 PDF 를 다시 읽으면 데이터 파일과 같다', (t) => {
+  const pdf = new URL('../docs/sources/income-tax-annex2-2026-02-27.pdf', import.meta.url).pathname;
+  let text;
+  try { text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' }); }
+  catch { t.skip('pdftotext 가 없어 건너뜀'); return; }
+  const rows = [];
+  for (const line of text.split('\n')) {
+    const toks = line.trim().split(/\s+/);
+    if (toks.length >= 13 && toks.slice(0, 13).every((x) => /^[\d,]+$|^-$/.test(x))) {
+      rows.push(toks.slice(0, 13).map((x) => (x === '-' ? 0 : Number(x.replaceAll(',', '')))));
+    }
+  }
+  assert.deepEqual(rows, T.rows);
+});
+
+test('간이세액표 — 표의 모양(구간 연속·급여가 많을수록 세액↑·가족이 많을수록 세액↓)', () => {
+  for (let i = 1; i < T.rows.length; i++) {
+    assert.equal(T.rows[i][0], T.rows[i - 1][1], `구간 연속 ${T.rows[i][0]}`);
+    for (let f = 2; f < 13; f++) assert.ok(T.rows[i][f] >= T.rows[i - 1][f], `급여 단조 ${T.rows[i][0]} 가족${f - 1}`);
+  }
+  for (const r of T.rows) for (let f = 3; f < 13; f++) assert.ok(r[f] <= r[f - 1], `가족 단조 ${r[0]}`);
+  assert.equal(T.rows.length, 646);
+});
+
+test('간이세액 — 원문 값과 비고(자녀·비율·11명 초과·1천만원 초과)', () => {
+  const ym = '2026-11';
+  const tax = (pay, family = 1, children = 0, ratio = 100) => E.incomeTax({ taxablePay: pay, family, children, ratio, ym }, R, tables);
+  assert.equal(tax(3_000_000).incomeTax, 74_350);            // 3,000~3,020천원 · 1명
+  assert.equal(tax(3_019_999, 3).incomeTax, 31_940);         // 같은 구간 · 3명
+  assert.equal(tax(769_999).incomeTax, 0);                   // 표 시작 전
+  assert.equal(tax(3_000_000, 3, 1).incomeTax, 31_940 - 20_830);           // 자녀 1명
+  assert.equal(tax(3_000_000, 4, 2).incomeTax, 26_690 - 45_830 < 0 ? 0 : 26_690 - 45_830); // 음수면 0
+  assert.equal(tax(3_000_000, 1, 0, 80).incomeTax, E.floor10(Math.floor(74_350 * 0.8)));
+  assert.equal(tax(3_000_000, 1, 0, 120).incomeTax, 89_220);
+  assert.equal(tax(3_000_000).localTax, 7_430);
+  // 11명 초과: 11명 세액 − (10명 − 11명) × 초과 인원
+  const r = T.rows.find((x) => x[0] === 7000);
+  assert.equal(tax(7_000_000, 13).tableAmount, r[12] - (r[11] - r[12]) * 2);
+  // 1천만원 정확히, 1,200만원(1명): 1,507,400 + 25,000 + 2,000,000 × 98% × 35%
+  assert.equal(tax(10_000_000).incomeTax, 1_507_400);
+  assert.equal(tax(12_000_000).tableAmount, 1_507_400 + 25_000 + 686_000);
+  // 3,000만원(1명): 1,507,400 + 6,610,600 + 2,000,000 × 98% × 40%
+  assert.equal(tax(30_000_000).tableAmount, 1_507_400 + 6_610_600 + 784_000);
+});
+
+test('실수령액 — 연봉 4,000만원 · 비과세 20만원 · 1명 (2026-10)', () => {
+  const p = E.netPay({ annual: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ym: '2026-10' }, R, tables);
+  assert.equal(p.gross, 3_333_333);
+  assert.equal(p.taxable, 3_133_333);
+  assert.equal(p.ins.pension.employee, 148_810);
+  assert.equal(p.ins.health.employee, 112_640);
+  assert.equal(p.ins.ltc.employee, 14_800);
+  assert.equal(p.ins.employment.employee, 28_190);
+  assert.equal(p.tax.incomeTax, 84_620);
+  assert.equal(p.tax.localTax, 8_460);
+  assert.equal(p.deductions, 397_520);
+  assert.equal(p.net, 2_935_813);
+});
+
+test('요율 기간 — 2026년 7월에 국민연금 상·하한, 2027년 1월에 요율이 바뀐다', () => {
+  const pay = 7_000_000;
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-06' }, R).pension.employee, E.floor10(6_370_000 * 0.0475));
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-07' }, R).pension.employee, E.floor10(6_590_000 * 0.0475));
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2027-01' }, R).pension.employee, E.floor10(6_590_000 * 0.05));
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2027-01' }, R).provisional, true);   // 장기요양 2027 미발표
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-11' }, R).provisional, false);
+});
+
+test('주휴수당 — 주 40시간·20시간·14시간', () => {
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 40 }).weekly, 82_560);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 20 }).weekly, 41_280);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 15 }).weekly, 30_960);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 14 }).weekly, 0);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 50 }).hours, 8);
+});
+
+test('최저임금 월급 — 고용노동부 발표값', () => {
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).minimumMonthly, 2_156_880);
+  assert.equal(E.minimumWageMonthly({ year: 2027, weeklyHours: 40 }, R).minimumMonthly, 2_236_300);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).hours, 209);
+  assert.equal(E.minimumWageMonthly({ year: 2028, weeklyHours: 40 }, R).assumed, true);
+  const chk = E.minimumWageMonthly({ year: 2026, weeklyHours: 40, monthlyPay: 2_100_000 }, R);
+  assert.equal(chk.ok, false);
+  assert.equal(chk.shortfall, 56_880);
+});
+
+test('퇴직금 — 3년 근무 · 월 300만원', () => {
+  const s = E.severance({ startDate: '2023-01-02', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000 });
+  assert.equal(s.retire, '2026-01-01');
+  assert.equal(s.serviceDays, 1095);
+  assert.equal(s.periodStart, '2025-10-01');
+  assert.equal(s.periodDays, 92);
+  // 9,000,000 ÷ 92 × 30 × 1095 ÷ 365 = 9,000,000 × 90 ÷ 92
+  assert.equal(s.amount, Math.floor(9_000_000 * 30 * 1095 / 92 / 365));
+  assert.equal(E.severance({ startDate: '2025-06-01', lastWorkDate: '2026-05-30', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2025-06-01', lastWorkDate: '2026-05-31', monthlyWage: 3_000_000 }).eligible, true);
+  // 윤년(2024)이 낀 해: 365일 근무해도 1년이 안 된다
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-30', monthlyWage: 3_000_000 }).serviceDays, 365);
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-30', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2024-01-01', lastWorkDate: '2024-12-31', monthlyWage: 3_000_000 }).eligible, true);
+  // 상여금·연차수당은 3/12
+  const b = E.severance({ startDate: '2023-01-02', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 4_000_000, leavePayAnnual: 1_200_000 });
+  assert.equal(b.total3, 9_000_000 + 1_000_000 + 300_000);
+});
+
+test('연차 — 근로기준법 제60조', () => {
+  assert.equal(E.leaveDaysForYear(1), 15);
+  assert.equal(E.leaveDaysForYear(2), 15);
+  assert.equal(E.leaveDaysForYear(3), 16);
+  assert.equal(E.leaveDaysForYear(5), 17);
+  assert.equal(E.leaveDaysForYear(21), 25);
+  assert.equal(E.leaveDaysForYear(30), 25);
+  const a = E.annualLeave({ startDate: '2026-03-01', asOfDate: '2026-11-29' });
+  assert.equal(a.kind, 'monthly');
+  assert.equal(a.current, 8);
+  const b = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-29', used: 4, hourly: 12_000 });
+  assert.equal(b.years, 3);
+  assert.equal(b.current, 16);
+  assert.equal(b.leavePay, 12 * 96_000);
+});
+
+test('실업급여 — 하한·상한·소정급여일수', () => {
+  const low = E.unemployment({ leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000 }, R);
+  assert.equal(low.periodDays, 91);
+  assert.equal(low.floor, 66_048);
+  assert.equal(low.rule, 'floor');
+  assert.equal(low.daily, 66_048);
+  assert.equal(low.days, 180);
+  assert.equal(low.total, 66_048 * 180);
+  const high = E.unemployment({ leaveDate: '2026-11-30', age: 52, insuredYears: 12, monthlyWage: 6_000_000 }, R);
+  assert.equal(high.rule, 'cap');
+  assert.equal(high.daily, 68_100);
+  assert.equal(high.days, 270);
+  const part = E.unemployment({ leaveDate: '2026-11-30', age: 30, insuredYears: 0.8, monthlyWage: 1_000_000, dailyHours: 4 }, R);
+  assert.equal(part.floor, Math.floor(10_320 * 0.8 * 4));
+  assert.equal(part.days, 120);
+  // 2027년 이직: 하한(68,480원)이 상한(68,100원)보다 커서 하한을 준다
+  const y27 = E.unemployment({ leaveDate: '2027-02-28', age: 40, insuredYears: 6, monthlyWage: 9_000_000 }, R);
+  assert.equal(y27.rule, 'floor-over-cap');
+  assert.equal(y27.daily, 68_480);
+  assert.equal(y27.provisional, true);
+});
+
+test('입력 오류는 사람이 읽을 수 있는 말로 막는다', () => {
+  assert.equal(E.josa('나이', '은', '는'), '나이는');
+  assert.equal(E.josa('연봉', '을', '를'), '연봉을');
+  assert.equal(E.josa('시급', '이', '가'), '시급이');
+  assert.throws(() => E.netPay({ annual: -1, ym: '2026-11' }, R, tables), E.InputError);
+  assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 2, children: 2, ym: '2026-11' }, R, tables), /자녀/);
+  assert.throws(() => E.severance({ startDate: '2026-02-30', lastWorkDate: '2026-12-01', monthlyWage: 1 }), /없는 날짜예요/);
+});
+
+// ── 독립 리뷰(2026-11-30)가 찾은 것 — 다시 생기지 않게 ──────────────────────
+test('2027년 장기요양보험료율 0.9994% (2026.10.30 장기요양위원회)', () => {
+  const i = E.insurance({ monthlyPay: 3_000_000, ym: '2027-01' }, R);
+  assert.equal(i.ltc.ltc_ppm, 9994);
+  assert.equal(i.ltc.employee, E.floor10(Math.floor(i.health.employee * 9994 / 71900)));
+  assert.equal(i.ltc.employee, 14_990);
+});
+
+test('주휴수당은 정수로 계산한다 — 4.6 × 10,320 이 47,471 이 되지 않게', () => {
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 23 }).weekly, 47_472);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 28 }).weekly, 57_792);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_700, weeklyHours: 28 }).weekly, 59_920);
+  assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 22.75 }).weekly, Math.floor(10_320 * 455 / 100));
+  assert.equal(E.monthlyHours(40).hours, 209);
+});
+
+test('퇴직금 — 보이는 1일 평균임금(소수 둘째 자리)으로 계산하고, 1년은 달력으로', () => {
+  const s = E.severance({ startDate: '2023-11-30', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000 });
+  assert.equal(s.amount, Math.floor(s.avgDailyCents * 30 * s.serviceDays / 36500));
+  assert.equal(s.avgDaily, 98_901.09);
+  assert.equal(s.years, 3);
+  assert.equal(s.restDays, 1);          // 365일로 나누면 '3년 2일' 이 됐다
+  // 2월 29일 입사: 다음 해 2월 28일까지 일해야 1년(민법 제160조)
+  assert.equal(E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-27', monthlyWage: 3_000_000 }).eligible, false);
+  assert.equal(E.severance({ startDate: '2024-02-29', lastWorkDate: '2025-02-28', monthlyWage: 3_000_000 }).eligible, true);
+  // 1년 하고 0일 — '재직 1년 0일'
+  const one = E.severance({ startDate: '2025-03-02', lastWorkDate: '2026-03-01', monthlyWage: 2_000_000 });
+  assert.equal(one.years, 1); assert.equal(one.restDays, 0); assert.equal(one.eligible, true);
+});
+
+test('연차 — 주 15시간 미만은 없고, 단시간근로자는 시간으로 비례(시행령 별표 2)', () => {
+  const none = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2, daysPerWeek: 5 });
+  assert.equal(none.kind, 'none'); assert.equal(none.current, 0);
+  const pt = E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 3, hourly: 12_000 });
+  assert.equal(pt.totalHours, 72);      // 15일 × 24/40 × 8
+  assert.equal(pt.current, 9);
+  assert.equal(pt.leavePay, 12_000 * 72);
+  const six = E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 6, daysPerWeek: 5 });
+  assert.equal(six.totalHours, 90); assert.equal(six.current, 15);
+  assert.throws(() => E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 0 }), /하루 소정근로시간/);
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
+test('자녀 수 오류는 할 일을 알려 준다', () => {
+  assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
+  assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
+});

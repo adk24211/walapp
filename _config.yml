@@ -1,52 +1,34 @@
-title: Walapp
-description: 정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다.
+title: 월앱
+tagline: 월급·4대보험·퇴직금·실업급여 계산기
+description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기예요.
 baseurl: "/walapp"
 url: "https://adk24211.github.io"
-lang: ko
+lang: ko_KR
 
-# ---- 제도 컬렉션 ----
-# 발행 단위가 '날짜'가 아니라 '제도'다. _posts 와 달리 파일명에 날짜가 강제되지 않으므로
-# 같은 제도는 항상 같은 경로에 쓰인다 → 재수집이 새 글이 아니라 갱신이 된다.
-collections:
-  programs:
-    output: true
-    permalink: /support/:path/
+# 2026-11 주제 전환: 정부 지원 제도 도감(903쪽) → 근로·급여 계산기.
+# 옛 제도 페이지(_programs/·_records/)는 빌드하지 않는다 — 컬렉션 설정을 지워서
+# 밑줄 폴더가 그냥 무시된다. 데이터는 git 기록에 남아 있다.
+# 왜 바꿨는지는 README 대신 PR 설명과 docs/CALCULATORS.md 에 있다.
 
-# ---- 발행 시점 ----
-# 당일 07시(KST) 포스트가 빌드 시점에 '미래'로 간주돼 누락되는 것을 방지한다.
-# (날짜 표시는 워크플로우 빌드 스텝의 TZ=Asia/Seoul 로 KST로 렌더된다)
+# 날짜가 '미래' 인 페이지도 빌드한다(빌드 시점 시간대 차이로 오늘 페이지가 빠지는 것을 막는다).
 future: true
 
-# ---- SEO / 소셜 ----
-author: Walapp
-twitter:
-  card: summary_large_image
-social:
-  name: Walapp
-  links: []
-logo: /assets/images/logo.png
-image: /assets/images/logo-full.png
-
-# 모든 페이지 기본 공유 이미지(og:image/twitter:image) — jekyll-seo-tag가 page.image로 사용
+author: 월앱
+logo: /assets/images/og-wordmark.png
+image: /assets/images/og-wordmark.png
 defaults:
   - scope:
       path: ""
     values:
-      image: /assets/images/logo-full.png
-  - scope:
-      path: ""
-      type: programs
-    values:
-      layout: program
+      image: /assets/images/og-wordmark.png
 
 # Google Search Console 사이트 소유 인증 (HTML 태그 방식의 content 값).
 google_site_verification: "5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4"
 
-# Google Analytics(GA4) 측정 ID. 값을 넣으면 추적 스크립트 자동 삽입.
+# Google Analytics(GA4) 측정 ID. 페이지 경로만 보낸다(_layouts/default.html).
 google_analytics: "G-NS58PGSBFP"
 
-# Google AdSense 게시자 ID (예: "ca-pub-1234567890123456").
-# 값을 넣으면 자동 광고(Auto ads) 스크립트와 ads.txt 가 자동 적용된다.
+# Google AdSense 게시자 ID.
 google_adsense: "ca-pub-4499851283666675"
 
 # 자동 광고 on/off. **false 면 게시자 ID 가 있어도 광고 스크립트를 넣지 않는다.**
@@ -86,53 +68,22 @@ ads_enabled: true
 #    콘솔: 개인정보 보호 및 메시지 > 유럽 규정 > 메시지 게시 상태
 adsense_eea_cmp: false
 
-# ── 얇은 제도 페이지에는 광고를 넣지 않는다 ──
+# ── 수동 광고 단위 ID ──
 #
-# 애드센스가 "가치가 별로 없는 콘텐츠" 로 반려한 뒤 만든 스위치다.
-# 제도 페이지의 front matter 에 있는 own_chars(원문 위에 우리가 얹은 글자 수,
-# scripts/render.py 가 계산)가 이 값 미만이면 그 페이지에만 광고 코드를
-# 넣지 않는다. 제도 페이지에만 걸리며 홈·허브·검색에는 영향이 없다.
-#
-# 왜 noindex 가 아니라 이것인가: noindex 는 검색 색인 지시이지 광고 심사 범위를
-# 좁히는 수단이 아니다. 심사는 사이트 단위로 이뤄지고, 광고 코드가 붙은
-# 페이지는 색인 여부와 무관하게 대상이 된다. 심사에서 확실히 빼는 방법은
-# 페이지를 빌드에서 지우거나 그 페이지에만 광고를 안 넣는 것 둘뿐이다.
-#
-# ⚠️ 글자 수만으로 자르지 말 것. 두 조건을 **함께** 봐야 한다.
-#
-#    처음엔 글자 수 하나만 두려 했는데, 조회수와 나란히 놓고 재 보니 반대였다.
-#    **사이트에서 가장 얇은 페이지가 노후준비서비스제공(141자)인데 조회수가
-#    547,637 이다.** 전세보증금반환보증 보증료 지원(278자·703,733),
-#    장기전세 주택공급(236자·669,273)도 같다. 글자 수만으로 자르면
-#    **사람들이 가장 많이 찾는 페이지부터** 사라진다.
-#    그건 덜어낼 것이 아니라 채울 것이다.
-#
-#    그래서 '얇고 **동시에** 거의 안 보는' 것만 뺀다. 둘 중 하나만 해당하면
-#    광고를 그대로 둔다.
-#
-# 지금 값(400자 / 10,000회)을 고른 근거 — 365건 기준:
-#
-#     기준              제외        광고 남는 쪽 중앙값   제외분의 조회 지분
-#     300자/10,000     47건(12%)        425자              0.6%
-#     400자/ 5,000     65건(16%)        430자              0.5%
-#     400자/10,000    101건(26%)        449자              1.4%   ← 이것
-#     400자/20,000    128건(33%)        465자              2.7%
-#     500자/10,000    143건(37%)        455자              2.1%
-#
-#    101건을 빼면 광고가 실리는 페이지의 자체 문장 중앙값이 404 → 449자로
-#    오르는데, 그 101건이 차지하는 조회 지분은 1.4% 다. 20,000회로 올리면
-#    33%를 빼고도 중앙값은 465자에 그친다 — 얻는 것에 비해 많이 잘린다.
-#
-#    ⚠️ own_chars 셈법을 고치면 이 표가 통째로 낡는다. 값을 건드릴 때마다
-#       `python3 scripts/report_thin.py` 를 다시 돌려 채울 것.
-#
-# 둘 다 0 이면 아무것도 걸리지 않는다.
-# 값을 바꾸기 전에 `python3 scripts/report_thin.py` 로 다시 잴 것.
-ads_min_own_chars: 400
-ads_min_view_count: 10000
+# AdSense 콘솔 › 광고 › 광고 단위 기준 › 디스플레이 광고 에서 두 개를 만들어 숫자 ID 를 넣는다.
+#   in_article — 반응형. 계산기 결과 아래와 본문 중간(_includes/ad.html)
+#   sidebar    — 세로형 300×600. 넓은 화면(1001px 이상)의 곁단에서만 채운다
+# 비워 두면 그 자리에는 아무것도 내지 않는다(빈 상자를 남기지 않는다).
+# ID 를 넣은 뒤에는 콘솔에서 '자동 광고' 를 끄는 것을 권한다 — 자동 광고는 입력칸과
+# 계산하기 버튼 사이에도 광고를 끼울 수 있어서, 실수로 누르게 되는 배치를 막을 수 없다.
+adsense_slots:
+  in_article: ""
+  sidebar: ""
 
 markdown: kramdown
 highlighter: rouge
+kramdown:
+  auto_ids: true
 
 plugins:
   - jekyll-sitemap
@@ -140,6 +91,7 @@ plugins:
 
 exclude:
   - scripts/
+  - tests/
   - requirements.txt
   - "*.py"
   - Gemfile
@@ -148,14 +100,5 @@ exclude:
   - .github/
   - REDESIGN.md
   - docs/
-
-# RSS 는 feed.xml 을 직접 쓴다 (이유는 그 파일 주석 참고). jekyll-feed 는 끈다.
-
-# 카카오톡 공유용 JavaScript 키.
-# 비워 두면 제도 페이지의 '카카오톡' 버튼은 OS 공유 시트를 띄우고,
-# 그것도 없으면 링크를 복사한다 (assets/js/program.js).
-# 값을 넣으면 카카오 SDK 가 로드되어 진짜 공유창이 뜬다.
-#   1) 카카오 개발자센터에서 앱 생성 → JavaScript 키 복사
-#   2) 플랫폼 > Web 에 https://adk24211.github.io 등록
-#   3) 아래에 키를 넣고 _layouts/program.html 의 integrity 값도 함께 채울 것
-kakao_js_key: ""
+  - node_modules/
+  - _site_check/

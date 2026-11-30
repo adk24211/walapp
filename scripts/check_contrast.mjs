@@ -50,30 +50,15 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(f).pipe(res);
 });
 
-function firstDetail() {
-  const base = path.join(ROOT, 'support');
-  if (!fs.existsSync(base)) return null;
-  for (const cat of fs.readdirSync(base)) {
-    const dir = path.join(base, cat);
-    if (!fs.statSync(dir).isDirectory()) continue;
-    for (const slug of fs.readdirSync(dir)) {
-      if (fs.existsSync(path.join(dir, slug, 'index.html'))) return `/support/${cat}/${slug}/`;
-    }
-  }
-  return null;
-}
 
-/* 화면마다 색을 쓰는 방식이 다르다. 대상별 색인은 분야 색 점을,
-   제도 상세는 카드 머리줄 표시를, 마감 예정은 긴급 색을 쓴다. */
+/* 홈·계산기·표가 많은 화면. 계산기마다 결과 명세서의 칸 색이 같으니 대표로 셋만 본다. */
 const PAGES = [
   ['홈', '/'],
-  ['대상별 색인', '/who/'],
-  ['대상 허브', '/who/youth/'],
-  ['전체 제도', '/support/'],
-  ['마감 예정', '/deadline/'],
+  ['연봉 실수령액', '/salary/'],
+  ['최저임금(경고 상태 없음)', '/minimum-wage/'],
+  ['실업급여', '/unemployment/'],
+  ['계산 기준과 출처', '/rates/'],
 ];
-const detail = firstDetail();
-if (detail) PAGES.push(['제도 상세', detail]);
 
 /** 페이지 안의 모든 글자 노드에서 전경/배경을 실제로 합성해 비율을 낸다. */
 function scan() {
@@ -141,21 +126,11 @@ for (const theme of ['라이트', '다크']) {
       const u = route.request().url();
       return u.startsWith(`http://127.0.0.1:${PORT}`) ? route.continue() : route.abort();
     });
-    if (theme === '다크') {
-      // ⚠️ 키 이름이 정확해야 한다. 사이트의 인라인 스크립트가 파싱 시점에
-      //    'walapp-theme' 을 읽어 html 에 data-theme 을 단다. 그 경로로 태워야
-      //    전환 애니메이션 없이 처음부터 다크로 그려진다.
-      //
-      //    처음엔 키를 틀린 채 로드 뒤에 setAttribute 로 바꿨는데, body 에
-      //    `transition: background .2s` 가 걸려 있어 배경만 아직 밝은 채로
-      //    측정됐다. 글자색은 즉시 다크 값이 되고 배경은 아직 라이트여서
-      //    1.05:1 같은 값이 33종씩 쏟아졌다 — 전부 측정 오류였다.
-      await page.addInitScript(() => {
-        try { localStorage.setItem('walapp-theme', 'dark'); } catch (e) {}
-      });
-    }
-    await page.goto(`http://127.0.0.1:${PORT}${BASEURL}${url}`, { waitUntil: 'domcontentloaded' });
-    const applied = await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark');
+    // 사이트에는 테마 버튼이 없고 시스템 설정(prefers-color-scheme)을 따른다.
+    // 그래서 다크는 브라우저의 색 구성표를 다크로 흉내 내서 본다(전환 애니메이션도 없다).
+    await page.emulateMedia({ colorScheme: theme === '다크' ? 'dark' : 'light' });
+    await page.goto(`http://127.0.0.1:${PORT}${BASEURL}${url}`, { waitUntil: 'load' });
+    const applied = await page.evaluate(() => getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)');
     if ((theme === '다크') !== applied) {
       console.error(`  ! ${name}: 테마가 걸리지 않았습니다(원한 것 ${theme}). 검사 중단.`);
       process.exit(2);

@@ -1,0 +1,123 @@
+# 월앱 — 근로·급여 계산기 운영 문서
+
+> 2026-11-29 전환. 그 전(정부 지원 제도 도감, 903쪽)의 설계는 `docs/archive/` 에 있다.
+
+## 한 줄로
+
+**요율 파일 하나(`_data/rates.json`) → 계산 엔진 하나(`assets/js/calc/engine.mjs`) → 화면.**
+해설 문장의 숫자, 미리 그린 명세서, 브라우저의 계산기가 모두 같은 파일과 같은 함수를 쓴다.
+그래서 요율을 고칠 곳은 한 곳뿐이고, 글과 계산이 어긋날 수 없다.
+
+## 왜 이 주제인가 (요약)
+
+여섯 갈래 조사(광고 단가, 검색 수요·경쟁, AdSense 승인 정책, 데이터 확보, 기존 코드 재사용, 다른 후보)와
+세 관점의 심사(수익·위험·운영)가 모두 '근로·급여 계산기' 를 1순위로 꼽았다.
+
+- 옛 사이트가 '가치가 별로 없는 콘텐츠' 로 반려된 원인은 구조였다 — 공공데이터 원문 한 건을 LLM 으로
+  고쳐 쓰고, 원문에 없는 숫자는 지웠으니 더해지는 것이 없었다(쪽당 우리 글 중앙값 369자).
+- 계산기는 방문자마다 새 답을 만든다. 숫자는 법령 계산식에서 나오므로 지어낼 여지가 없고,
+  LLM 토큰도, 새 API 신청도 필요 없다. 이 컨테이너(정부 사이트에 접속 못 함)에서도 끝까지 만들고 검사할 수 있다.
+- 돈·세금 키워드는 광고 단가가 높은 편이다(구체적 수치는 공개 자료가 없어 약속하지 않는다).
+
+## 파일 지도
+
+| 무엇 | 어디 |
+|---|---|
+| 요율·기준 금액(근거·확인 자료 포함) | `_data/rates.json` |
+| 근로소득 간이세액표(646구간) | `_data/withholding_2026_03.json` ← `scripts/calc/parse_withholding.py` ← `docs/sources/*.pdf` |
+| 계산 엔진(법령의 계산 방법만, 숫자 없음) | `assets/js/calc/engine.mjs` |
+| 결과를 화면 모양으로(명세서 줄·계산 과정) | `assets/js/calc/views.mjs`, `render.mjs` |
+| 브라우저 연결(입력 읽기·다시 그리기) | `assets/js/calc/app.mjs` |
+| 예시 숫자·미리 그린 결과(빌드 때 생성) | `scripts/calc/build_examples.mjs` → `_data/examples.json`, `_data/views.json` |
+| 계산기 목록(메뉴·홈 색인) | `_data/calculators.yml` |
+| 계산기 페이지(해설 본문·입력값 안내·변경 이력) | `salary.md` 등 7개 |
+| 입력칸 | `_includes/calc/form-*.html` |
+| 화면 | `_layouts/calculator.html`, `assets/css/site.css` |
+
+## 검사 (하나라도 실패하면 배포하지 않는다)
+
+| 검사 | 무엇을 막나 |
+|---|---|
+| `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 |
+| `scripts/check_calculators.mjs` | 화면 금액 ≠ 엔진 금액, 미리 그린 명세서 ≠ 다시 그린 명세서, 오류 문구 누락, 광고가 입력칸·버튼에서 150px 안, 모바일에서 답이 버튼에서 먼 경우 |
+| `scripts/check_layout.mjs` | 3폭(1440·768·390)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
+| `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
+| `scripts/check_seo.mjs` | title 중복·연도 누락, description 누락·길이, canonical, h1 개수 |
+| `scripts/check_inline_js.mjs` | 인라인 스크립트 문법 오류 |
+
+로컬에서:
+
+```bash
+node scripts/calc/build_examples.mjs
+bundle exec jekyll build -d _site_check --future
+node --test tests/*.test.mjs
+node scripts/check_calculators.mjs _site_check
+node scripts/check_layout.mjs _site_check
+node scripts/check_contrast.mjs _site_check
+node scripts/check_seo.mjs _site_check
+node scripts/check_hosts.mjs _site_check
+```
+
+## 해마다 할 일 — 요율 바꾸기
+
+요율이 바뀌는 날: **1월 1일**(국민연금 보험료율, 건강·장기요양보험료율, 최저임금, 구직급여 상한),
+**7월 1일**(국민연금 기준소득월액 상·하한), **간이세액표 개정 시**(보통 2~3월, 해마다는 아님).
+
+1. 발표된 값을 `_data/rates.json` 의 해당 목록에 **새 항목으로 추가**한다(기존 항목은 고치지 말 것 — 지난 달 계산이 바뀐다).
+   `from`, 값, `basis`(근거 법령·고시), `checked`(확인한 자료 주소)를 함께 적는다.
+   아직 발표 전이라 직전 값을 쓰는 항목은 `"provisional": true` 와 `"provisional_what"`(무엇이 미정인지 한 줄) —
+   화면에 '아직 정해지지 않은 값 — …' 으로 나온다. 문구는 자료에서 만들므로 페이지를 따로 고치지 않아도 된다.
+2. `checked_on` 을 확인한 날로, 7월 상·하한까지 넣었으면 `supported_until` 을 그다음 달로 바꾼다.
+3. 간이세액표가 개정되면: 법제처에서 새 별표 2 PDF 를 받아 `docs/sources/` 에 두고
+   `python3 scripts/calc/parse_withholding.py <pdf> _data/withholding_YYYY_MM.json` →
+   `income_tax.tables` 에 `{from, data, basis, url}` 추가. 자녀 세액공제 금액이 바뀌었으면 `child_credit` 에도 추가.
+4. 공식 모의계산으로 몇 가지를 대조하고, 4대보험이면 `tests/fixtures/` 에 새 결과를 넣어 검사가 새 요율을 보게 한다.
+5. 각 계산기 페이지의 `changelog` 에 한 줄 남긴다. `planned` 줄은 날짜가 지나면 화면에서 저절로 '반영' 으로 바뀌지만,
+   실제로 반영한 내용과 다르면 문구를 고친다.
+
+`scripts/calc/check_rates_fresh.mjs` 가 매일 빌드에서 '자료가 30일 안에 끝남'·'발표 전 값 사용 중' 을 경고로 남긴다.
+
+### 2027년 1월에 넣어야 할 것 (2026-11-30 현재)
+
+- [x] 국민연금 10% — 법으로 정해져 있어 이미 넣었다(2028년 10.5% 도 넣어 두었다)
+- [x] 최저임금 10,700원 — 최저임금위원회 의결(2026.7.14), 이미 넣었다
+- [x] 건강보험료율 7.19% 동결 — 넣었다
+- [x] 2027년 장기요양보험료율 0.9994%(건강보험료의 13.90%) — 2026.10.30 장기요양위원회 의결, 넣었다
+- [ ] **2027년 건강보험 보수월액 상·하한** — 발표되면(지금은 2026년 값, provisional)
+- [ ] **2027년 고용보험료율** — 근로자 0.9%→1.0% 인상 추진 중. 시행령이 바뀌면 `employment` 2027-01 항목을 고친다(provisional)
+- [ ] **2027년 구직급여 상한액** — 하한(68,480원)이 지금 상한(68,100원)보다 높아 법대로 하한을 쓰는 중.
+      상한을 하한의 103% 로 바꾸는 개편안이 추진 중(provisional)
+- [ ] 2027년 7월 국민연금 기준소득월액 상·하한 — 2027년 상반기 발표
+
+연습: `node scripts/calc/build_examples.mjs 2027-01` 로 2027년 1월 빌드를 미리 만들어 보고,
+`bundle exec jekyll build -d _site_check --future` 뒤 계산기 페이지의 문장이 자연스러운지 본다. 끝나면 인자 없이 다시 돌려 되돌린다.
+
+## 매달 할 일
+
+- GitHub 은 저장소에 60일 동안 활동이 없으면 예약 실행(매일 빌드)을 멈춘다. 한 달에 한 번은 요율 확인일(`checked_on`)을
+  고치는 커밋이든 무엇이든 main 에 커밋이 있어야 한다.
+- `check_rates_fresh.mjs` 경고(Actions 요약)를 훑어보고, 발표된 값이 있으면 넣는다.
+
+## 광고
+
+- 지금은 자동 광고 스크립트만 실려 있다(`_config.yml` 의 `ads_enabled`). **AdSense 콘솔에서 앵커·전면(vignette) 형식은 꺼 둘 것** — 2026-08 크롬 '위험한 사이트' 경고의 원인이었다.
+- 수동 광고 단위 두 개(반응형 `in_article`, 세로형 `sidebar`)를 만들어 `_config.yml` 의 `adsense_slots` 에 ID 를 넣으면,
+  계산기 결과 아래·본문 중간·넓은 화면의 곁단에 실린다. 그 뒤에는 자동 광고를 끄는 것을 권한다 —
+  자동 광고는 입력칸과 버튼 사이에도 광고를 끼울 수 있다.
+- 약관·처리방침·404 에는 광고 스크립트를 넣지 않는다(`no_ads: true`).
+
+## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
+
+- 계산은 브라우저 안에서만 한다. 서버가 없다.
+- Google Analytics 에는 경로만 보낸다(`_layouts/default.html` 의 `page_location`·`page_referrer`). '계산하기' 이벤트에는 계산기 이름만 넣는다.
+- 공유 주소는 입력값을 `#` 뒤에 담는다(`#` 뒤는 Referer·서버로 가지 않는다). `<head>` 맨 앞의 짧은 스크립트가
+  광고·분석 스크립트보다 먼저 값을 꺼내 `window.__walIn` 에 두고 주소창에서 지운다(`?` 뒤의 값도 utm_ 말고는 지운다).
+- 이걸 바꾸면 `privacy.md` 를 함께 고쳐야 한다. 페이지가 불러오는 외부 호스트는 `scripts/check_hosts.mjs` 가
+  처리방침에 적혀 있는지 검사한다.
+
+## 옛 사이트의 흔적
+
+- `_records/`, `_programs/`, `_data/registry.json` 등 옛 데이터는 전환 PR 에서 일부러 남겨 두었다(그 사이 매일 동기화가
+  main 에서 계속 고치고 있어 지우면 충돌한다). 전환이 머지되면 정리 PR 로 지운다. 빌드에는 쓰이지 않는다.
+- 옛 제도 주소는 404 가 되고, 404 화면이 보조금24·복지로와 계산기 목록을 안내한다.
+  구직급여 관련 두 쪽만 실업급여 계산기로 옮겼다(`redirects/`).

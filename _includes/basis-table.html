@@ -1,0 +1,36 @@
+{%- comment -%}
+  이 계산기가 쓰는 요율만 골라 보여 주는 표. page.basis 의 키를 _data/rates.json 에서 찾는다.
+  기간은 오늘(빌드한 달) 기준으로 고른다 — 전체 기간은 /rates/ 에 있다.
+{%- endcomment -%}
+{%- assign R = site.data.rates -%}
+{%- assign ex = site.data.examples -%}
+{%- assign ym = ex.ym -%}
+<div class="table-wrap">
+<table class="num-table stack">
+<thead><tr><th scope="col">항목</th><th scope="col">{{ ex.label }} 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
+<tbody>
+{%- for k in page.basis %}
+{%- case k %}
+{%- when "pension_rate" %}{% assign p = R.pension_rate | where_exp: "x", "x.from <= ym" | last %}
+<tr><th scope="row">국민연금 보험료율</th><td data-k="적용 값">{{ p.total_ppm | ppm_pct }} <small>근로자 {{ p.total_ppm | divided_by: 2 | ppm_pct }}</small></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- when "pension_band" %}{% assign p = R.pension_band | where_exp: "x", "x.from <= ym" | last %}
+<tr><th scope="row">국민연금 기준소득월액</th><td data-k="적용 값">{{ p.floor | comma }} ~ {{ p.ceiling | comma }}</td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- when "health" %}{% assign p = R.health | where_exp: "x", "x.from <= ym" | last %}
+<tr><th scope="row">건강·장기요양보험료율</th><td data-k="적용 값">{{ p.rate_ppm | ppm_pct }} <small>근로자 {{ p.rate_ppm | divided_by: 2 | ppm_pct }} · 장기요양 {{ p.ltc_ppm | ppm_pct }}</small></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- when "employment" %}{% assign p = R.employment | last %}
+<tr><th scope="row">고용보험(실업급여)</th><td data-k="적용 값">{{ p.employee_ppm | times: 2 | ppm_pct }} <small>근로자 {{ p.employee_ppm | ppm_pct }}</small></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- when "income_tax" %}{% assign p = R.income_tax.tables | where_exp: "x", "x.from <= ym" | last %}
+<tr><th scope="row">근로소득 간이세액표</th><td data-k="적용 값">{{ site.data[p.data].rows | size }}개 구간</td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+{%- when "minimum_wage" %}
+{%- for m in R.minimum_wage %}{% if m.year >= ex.year %}
+<tr><th scope="row">{{ m.year }}년 최저임금</th><td data-k="적용 값">시급 {{ m.hourly | comma }}</td><td class="txt" data-k="근거">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
+{%- endif %}{% endfor %}
+{%- when "unemployment" %}{% assign p = R.unemployment | where_exp: "x", "x.from <= ym" | last %}
+<tr><th scope="row">구직급여 상한(하루)</th><td data-k="적용 값">{{ p.daily_cap | comma }}</td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr><th scope="row">소정급여일수</th><td data-k="적용 값">120 ~ 270일</td><td class="txt" data-k="근거">{{ R.unemployment_days.basis }}{% include source-links.html p=R.unemployment_days %}</td></tr>
+{%- endcase %}
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="table-cap">값을 마지막으로 확인한 날 {{ R.checked_on }}. 기간별 전체 값과 확인한 자료는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>

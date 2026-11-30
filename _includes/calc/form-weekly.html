@@ -1,0 +1,19 @@
+{%- assign d = include.v.defaults -%}
+<form class="sheet" id="calc-form" method="dialog" novalidate>
+  {% include calc/form-head.html %}
+  <div class="frow">
+    <label class="flabel" for="f-hourly">시급</label>
+    <div class="fcell">
+      <div class="money"><input id="f-hourly" name="hourly" inputmode="numeric" autocomplete="off" value="{{ d.hourly | comma }}" aria-describedby="h-hourly" data-money required><span>원</span></div>
+      <p class="hint" id="h-hourly">{{ site.data.examples.year }}년 최저임금은 시급 {{ site.data.examples.now.min_wage | comma }}원이에요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-hours">1주 소정근로시간<small>계약서 기준</small></label>
+    <div class="fcell">
+      <div class="field short"><input id="f-hours" name="weeklyHours" inputmode="decimal" autocomplete="off" value="{{ d.weeklyHours }}" aria-describedby="h-hours" required><span>시간</span></div>
+      <p class="hint" id="h-hours">연장근로는 빼고 넣으세요. 주마다 다르면 4주 평균이에요</p>
+    </div>
+  </div>
+  {% include calc/form-foot.html %}
+</form>
