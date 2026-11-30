@@ -9,10 +9,10 @@
     </a>
     <p class="top-note">
       {%- if month >= 10 and ex.now.next_min_wage_assumed == false %}
-      <b>{{ ex.year }}년 요율</b><span class="long"> · 최종 확인 <span class="tnum">{{ R.checked_on }}</span></span><br>
-      <span class="up">다음 변경 {{ ex.year | plus: 1 }}-01-01</span><span class="long"> · 최저임금 {{ ex.now.next_min_wage | comma }}원</span>
+      <b>{{ ex.year }}년 요율</b><span class="long"> · 최종 확인 <span class="tnum">{{ R.checked_on | dotdate }}</span></span><br>
+      <span class="up">다음 변경 <span class="nw tnum">{{ ex.year | plus: 1 }}.01.01</span></span><span class="long"> · 최저임금 {{ ex.now.next_min_wage | comma }}원</span>
       {%- else %}
-      <b>{{ ex.year }}년 요율</b><br><span class="long">최종 확인 </span><span class="tnum">{{ R.checked_on }}</span>
+      <b>{{ ex.year }}년 요율</b><br><span class="long">최종 확인 </span><span class="tnum">{{ R.checked_on | dotdate }}</span>
       {%- endif %}
     </p>
   </div>

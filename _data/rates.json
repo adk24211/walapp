@@ -58,7 +58,7 @@
       "ltc_ppm": 9182,
       "base_floor": 279266,
       "base_ceiling": 127056982,
-      "basis": "건강보험료율 7.09%, 장기요양보험료율 0.9182% (보건복지부고시 제2024-289호)",
+      "basis": "건강보험료율 7.09%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9182%(노인장기요양보험법 시행령 제4조)",
       "url": "https://www.nhis.or.kr"
     },
     {
@@ -67,7 +67,7 @@
       "ltc_ppm": 9448,
       "base_floor": 280528,
       "base_ceiling": 127725730,
-      "basis": "건강보험료율 7.19%, 장기요양보험료율 0.9448% (보건복지부고시 제2025-222호). 보수월액 하한 280,528원·상한 127,725,730원",
+      "basis": "건강보험료율 7.19%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9448%(노인장기요양보험법 시행령 제4조). 보수월액 하한 280,528원·상한 127,725,730원(보건복지부고시 제2025-222호: 보험료 하한 20,160원·상한 9,183,480원)",
       "url": "https://www.nhis.or.kr",
       "checked": [
         "https://www.korea.kr/news/policyNewsView.do?newsId=148971715"
@@ -187,6 +187,7 @@
       "basis": "고용보험법 시행령 제68조 — 구직급여일액 상한 68,100원 (2026.1.1 이후 이직자)",
       "url": "https://www.law.go.kr/법령/고용보험법시행령",
       "checked": [
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18736",
         "https://v.daum.net/v/y9hcyWxpgW",
         "https://www.bizforms.co.kr/magazine/articles/62784"
       ]

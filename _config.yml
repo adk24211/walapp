@@ -12,7 +12,12 @@ lang: ko_KR
 # 날짜가 '미래' 인 페이지도 빌드한다(빌드 시점 시간대 차이로 오늘 페이지가 빠지는 것을 막는다).
 future: true
 
-author: 월앱
+# JSON-LD 의 author. 브랜드 이름(월앱)이라 Person 이 아니라 Organization 으로 적는다.
+# name 은 publisher(Organization) 이름으로도 쓰이니 사이트 이름과 같게 둘 것(jekyll-seo-tag).
+author:
+  name: 월앱
+  type: Organization
+  url: https://adk24211.github.io/walapp/about/
 logo: /assets/images/og-wordmark.png
 image: /assets/images/og-wordmark.png
 defaults:
@@ -24,10 +29,17 @@ defaults:
 # Google Search Console 사이트 소유 인증 (HTML 태그 방식의 content 값).
 google_site_verification: "5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4"
 
+# 네이버 서치어드바이저 사이트 소유 확인(HTML 태그 방식의 content 값).
+# 비어 있으면 meta 를 내지 않는다(_layouts/default.html). 값을 받으면 루트 저장소의 index.html <head> 에도
+# 같은 meta 를 넣는다 — 절차는 docs/CALCULATORS.md 의 '검색엔진 등록'.
+naver_site_verification: ""
+
 # Google Analytics(GA4) 측정 ID. 페이지 경로만 보낸다(_layouts/default.html).
 google_analytics: "G-NS58PGSBFP"
 
 # Google AdSense 게시자 ID.
+# ⚠️ 실제로 읽히는 ads.txt 는 adk24211/adk24211.github.io 저장소의 루트 ads.txt 다(크롤러는 호스트 루트만 읽는다).
+#    이 저장소의 ads.txt 는 /walapp/ads.txt 로 서빙되어 읽히지 않으니, 게시자 ID 를 바꾸면 두 곳을 함께 바꿀 것.
 google_adsense: "ca-pub-4499851283666675"
 
 # 자동 광고 on/off. **false 면 게시자 ID 가 있어도 광고 스크립트를 넣지 않는다.**
@@ -71,10 +83,17 @@ adsense_eea_cmp: false
 #
 # AdSense 콘솔 › 광고 › 광고 단위 기준 › 디스플레이 광고 에서 두 개를 만들어 숫자 ID 를 넣는다.
 #   in_article — 반응형. 계산기 결과 아래와 본문 중간(_includes/ad.html)
-#   sidebar    — 세로형 300×600. 넓은 화면(1001px 이상)의 곁단에서만 채운다
+#   sidebar    — 세로형 300×600. 넓은 화면(1101px 이상)의 곁단에서만 채운다
 # 비워 두면 그 자리에는 아무것도 내지 않는다(빈 상자를 남기지 않는다).
-# ID 를 넣은 뒤에는 콘솔에서 '자동 광고' 를 끄는 것을 권한다 — 자동 광고는 입력칸과
-# 계산하기 버튼 사이에도 광고를 끼울 수 있어서, 실수로 누르게 되는 배치를 막을 수 없다.
+# ID 를 채우면 약관 제5조 문장이 바뀌니 terms.md 의 updated 를 그날로 바꿀 것.
+#
+# 자동 광고(페이지 안 광고)는 ID 를 넣은 뒤에도 **끄지 말 것.** 홈의 좁은 화면(곁단 광고가 숨는다),
+# /rates/, /about/ 에는 수동 광고 자리가 없어서, 자동 광고를 끄면 그 화면들에는 광고가 하나도 없다.
+# 대신 입력칸·버튼 근처에 자동 광고가 들어오지 않게 콘솔의 '제외된 영역' 을 쓴다:
+#   광고 › 사이트별 › adk24211.github.io › 수정 › 광고 설정 — 미리보기에서 #calc-work(계산기 입력칸·답·복사/인쇄 버튼)와
+#   #quick-form(홈 빠른 계산) 안의 광고 자리를 '제외됨' 으로 표시하고 '사이트에 적용'. 앵커·전면(vignette)은 계속 끈다.
+#   두 id 는 _layouts/calculator.html · index.html 에 고정해 두었다(바꾸면 제외 설정이 풀린다).
+# 이 설정으로도 .work 바로 뒤(복사·인쇄 버튼 아래)에 붙는 자동 광고까지 막지는 못하고, CI 는 자동 광고를 잴 수 없다.
 adsense_slots:
   in_article: ""
   sidebar: ""

@@ -9,6 +9,8 @@
  *   · 중복 주의 문구 (같은 취지의 고지가 한 화면에 두 번 이상)
  *   · 어절 중간 줄바꿈 ("제도만 모 / 아 보여 줍니다")
  *   · 페이지 높이 (스크롤 길이 추이)
+ *   · 계산기 페이지의 좁은 화면(1100px 이하)에서 본문 끝 '같이 보는 계산기' 링크가 2개 이상 보이는지
+ *     (곁단이 숨는 폭이다. 한때 .rel-inline 까지 display:none 이라 링크가 마크업에만 있고 화면엔 없었다)
  *
  * 사용:
  *   bundle exec jekyll build      # 또는 jekyll build
@@ -176,15 +178,25 @@ for (const [label, url] of pages()) {
         if (broken.length >= 3) break;
       }
 
-      return { overflow, escaped: [...new Set(escaped)].slice(0, 5), dup, broken, h: doc.scrollHeight };
+      // 계산기 페이지면 본문 끝 '같이 보는 계산기' 링크 중 실제로 그려진 것을 센다.
+      // check_seo.mjs 는 마크업만 보므로 CSS 로 숨겨진 경우는 여기서 잡는다.
+      const isCalc = !!document.querySelector('.work[data-calc]');
+      const relShown = isCalc
+        ? [...document.querySelectorAll('main .rel-inline .related a[href*="/walapp/"]')]
+          .filter((a) => a.getClientRects().length > 0).length
+        : null;
+
+      return { overflow, escaped: [...new Set(escaped)].slice(0, 5), dup, broken, h: doc.scrollHeight, relShown };
     }, w);
 
-    const bad = r.overflow > 0 || r.escaped.length > 0 || r.broken.length > 0;
+    const relMissing = r.relShown !== null && w <= 1100 && r.relShown < 2;
+    const bad = r.overflow > 0 || r.escaped.length > 0 || r.broken.length > 0 || relMissing;
     if (bad) problems++;
     const flag = bad ? '✗' : '✓';
     let line = `  ${flag} ${name.padEnd(5)} ${String(w).padStart(4)}px · 높이 ${String(r.h).padStart(5)}px`;
     if (r.overflow > 0) line += ` · 가로넘침 ${r.overflow}px`;
     if (r.escaped.length) line += ` · 밖으로 나간 요소 ${r.escaped.join(', ')}`;
+    if (relMissing) line += ` · 본문 끝 '같이 보는 계산기' 링크가 ${r.relShown}개만 보임(2개 이상)`;
     console.log(line);
     for (const b of r.broken) console.log(`    ⚠ 어절 중간 줄바꿈  ${b}`);
 
@@ -207,6 +219,6 @@ await browser.close();
 server.close();
 
 console.log(problems === 0
-  ? '\n전부 통과 — 세 폭 모두 가로 넘침·이탈 요소·중복 문구·어절 중간 줄바꿈 없음'
+  ? '\n전부 통과 — 세 폭 모두 가로 넘침·이탈 요소·중복 문구·어절 중간 줄바꿈 없음, 좁은 화면 계산기 링크 보임'
   : `\n문제 ${problems}건 — 위 ✗ / ⚠ 항목을 확인하세요`);
 process.exit(problems === 0 ? 0 : 1);

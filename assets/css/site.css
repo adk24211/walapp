@@ -524,3 +524,18 @@ h1{font-family:var(--f-serif);font-weight:800;font-size:var(--fs-h1);line-height
 .answer{scroll-margin-top:8px}
 /* 값을 바꾸고 아직 계산하지 않았을 때(또는 오류 때) 버튼 아래 답 상자는 지난 결과라는 안내만 보인다 */
 .answer.warn{border-color:var(--warn);color:var(--warn);font-weight:600}
+/* 감사 반영 — 내용 */
+/* 머리줄 날짜가 두 줄로 갈라지지 않게. '다음 변경' 글자는 줄바꿈을 허용한다 —
+   .up 전체를 묶으면 320px 에서 로고 부제가 여러 줄로 눌린다. */
+.top-note .nw,.top-note .tnum{white-space:nowrap}
+/* 좁은 화면(곁단이 숨는 폭)에서만 본문 끝에 보이는 '같이 보는 계산기'·작성·검산 */
+.rel-inline{display:none}
+.rel-inline .related{border:1px solid var(--form)}
+.byline-inline{margin-top:14px;max-width:46em;font-size:var(--fs-sm);color:var(--ink-2);line-height:1.6}
+.byline-inline a{white-space:nowrap}
+@media (max-width: 1100px){
+  .rel-inline{display:block}
+}
+@media print{
+  .rel-inline{display:none !important}
+}
