@@ -237,12 +237,27 @@ function init(root) {
     return q.toString();
   }
 
+  // 연봉 실수령액표의 '내 줄' 형광펜 — 방금 계산한 연봉(월급으로 넣었으면 월급)과 같은 줄로 옮긴다.
+  // 표에 없는 금액이면 칠한 줄도, '형광펜 칠한 줄이…' 안내도 지운다(안내가 다른 줄을 가리키지 않게).
+  const payTable = key === 'salary' ? document.getElementById('pay-table') : null;
+  function markMine(inp) {
+    if (!payTable) return;
+    const attr = inp.basis === 'month' ? 'monthly' : 'annual';
+    const row = [...payTable.tBodies[0].rows].find((tr) => Number(tr.dataset[attr]) === inp.amount);
+    payTable.querySelectorAll('tr.is-mine').forEach((tr) => tr.classList.remove('is-mine'));
+    const note = payTable.querySelector('.mine-note');
+    if (row) { row.classList.add('is-mine'); if (note) row.cells[row.cells.length - 1].append(note); }
+    if (note) note.hidden = !row;
+    const cue = document.querySelector('.mine-cue');
+    if (cue) cue.hidden = !row;
+  }
+
   let lastView = null, lastInputs = '';
   function run({ announce = true, scroll = false } = {}) {
     clearErrors();
-    let v;
+    let v, inp;
     try {
-      const inp = readInput();
+      inp = readInput();
       for (const [k, val] of Object.entries(inp)) {
         if (typeof val === 'number' && Number.isNaN(val)) { const err = new InputError('비어 있거나 숫자가 아닌 칸이 있어요.', k); err.empty = true; throw err; }
       }
@@ -258,6 +273,7 @@ function init(root) {
     slot('steps').innerHTML = stepsHTML(v);
     slot('caption').textContent = v.caption;
     slot('after').textContent = v.after;
+    markMine(inp);
     if (announce) slot('summary').textContent = v.summary;
     if (scroll) revealResult(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     return v;
