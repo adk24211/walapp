@@ -129,6 +129,7 @@ b,strong{font-weight:700}
 .fcell{min-width:0}
 .hint{margin-top:8px;font-size:15px;line-height:1.6;color:var(--muted)}
 .hint b{font-family:var(--f-head);font-weight:400;color:var(--ink);margin-right:8px;white-space:nowrap}
+.hint b:empty{display:none}
 .field-err{margin-top:8px;color:var(--warn);font-size:15px;line-height:1.5}
 .form-err{margin:0 0 16px;padding:10px 14px;border:2px solid var(--warn);border-radius:var(--r-box);color:var(--warn);font-size:15px;background:var(--field)}
 .form-err:empty{display:none}
@@ -137,6 +138,7 @@ b,strong{font-weight:700}
 .money:focus-within,.field:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .money input,.field input,.field select{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);padding:0;outline:none}
 .money input{font-family:var(--f-num);font-weight:800;font-size:24px;text-align:right;font-variant-numeric:tabular-nums}
+.money input::placeholder{font-family:var(--f-text);font-weight:400;font-size:16px;color:var(--muted);opacity:1}
 .field input{font-family:var(--f-num);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
 .field input[type="date"]{font-size:18px}
 .field select{font-family:var(--f-text);font-size:17px;appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 6px) 50%;background-size:6px 6px;background-repeat:no-repeat}
@@ -198,18 +200,17 @@ b,strong{font-weight:700}
 
 .slip{container-type:inline-size}
 .net-label{font-size:22px;min-height:44px;display:flex;align-items:center;padding-right:190px}
-.net-amt{margin:10px 0 0}
-.circled{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:8px 20px 10px 16px;max-width:100%;white-space:nowrap;
+.net-amt,.ans-amt{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:8px 20px 10px 16px;max-width:100%;margin:10px 0 0;white-space:nowrap;
+  font-family:var(--f-num);font-weight:900;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.015em;
   font-size:44px;font-size:clamp(22px,calc((100cqi - 48px) * 1.6 / var(--len,10)),64px)}
-.circled .n{font-family:var(--f-num);font-weight:900;font-size:1em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.015em}
-.circled small{font-family:var(--f-head);font-size:.52em;color:var(--ink)}
+.net-amt small,.ans-amt small{font-family:var(--f-head);font-weight:400;font-size:.52em;letter-spacing:0;color:var(--ink)}
 /* 연필로 두 번 두른 동그라미 — CSS 테두리라 숫자 길이에 따라 늘어나도 찌그러지지 않는다 */
-.circled::before,.circled::after{content:"";position:absolute;pointer-events:none;border:2.4px solid var(--clay)}
-.circled::before{inset:-2px -6px -4px -4px;border-radius:48% 52% 46% 54% / 56% 47% 53% 44%;transform:rotate(-2deg);border-right-color:transparent}
-.circled::after{inset:2px -2px 0 -8px;border-radius:52% 46% 55% 47% / 47% 55% 45% 53%;transform:rotate(1.4deg);border-left-color:transparent;border-top-color:transparent;opacity:.85}
+.net-amt::before,.net-amt::after,.ans-amt::before,.ans-amt::after{content:"";position:absolute;pointer-events:none;border:2.4px solid var(--clay)}
+.net-amt::before,.ans-amt::before{inset:-2px -6px -4px -4px;border-radius:48% 52% 46% 54% / 56% 47% 53% 44%;transform:rotate(-2deg);border-right-color:transparent}
+.net-amt::after,.ans-amt::after{inset:2px -2px 0 -8px;border-radius:52% 46% 55% 47% / 47% 55% 45% 53%;transform:rotate(1.4deg);border-left-color:transparent;border-top-color:transparent;opacity:.85}
 .net-sub{margin-top:14px;font-size:17px;color:var(--text)}
 .net-cond{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.6}
-.net.warn .circled .n,.net.warn .circled small,.net.warn .net-label{color:var(--warn)}
+.net.warn .net-amt,.net.warn .net-amt small,.net.warn .net-label{color:var(--warn)}
 .is-stale .slip,.is-stale [data-slot="notes"],.is-stale .after-slip{opacity:.45}
 .stale-msg{display:none;margin:0 0 12px;padding-right:190px;font-family:var(--f-head);font-size:17px;color:var(--warn)}
 .is-stale .stale-msg{display:block}
@@ -416,7 +417,7 @@ b,strong{font-weight:700}
   .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "answer" "slip" "limits" "notes";row-gap:0}
   .answer{display:block;container-type:inline-size;margin-top:16px;padding:16px 18px 18px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-sheet);scroll-margin-top:12px}
   .ans-label{display:block;font-family:var(--f-head);font-size:19px;color:var(--ink)}
-  .ans-amt{display:block;margin-top:8px;font-weight:400}
+  .ans-amt{margin-top:8px}
   .ans-sub{display:block;margin-top:10px;font-size:15.5px;color:var(--text)}
   .answer.warn{border-color:var(--warn);color:var(--warn);font-family:var(--f-head);font-size:17px}
   /* 답은 버튼 아래 상자에 이미 있다 — 결과지에서는 큰 숫자를 되풀이하지 않고 내역부터 보여 준다 */
@@ -543,9 +544,10 @@ b,strong{font-weight:700}
   .work{display:block}
   .slip-area{margin-top:6px;padding:16px 18px;border-width:1.5px}
   .slip-area::before{display:none}
-  .slip .net-amt,.slip .net-sub{display:block !important}
+  .slip .net-amt{display:inline-flex !important}
+  .slip .net-sub{display:block !important}
   .net-label{padding-right:0 !important}
-  .circled{font-size:30pt}
+  .net-amt{font-size:30pt}
   .ledger tr{break-inside:avoid}
   .is-stale .slip,.is-stale .after-slip,.is-stale [data-slot="notes"]{opacity:1}
   .seg input:checked + span{background:none;color:#000;text-decoration:underline}

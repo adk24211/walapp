@@ -10,12 +10,10 @@ function amountCell(r) {
   return comma(r.amount);
 }
 
-/** 연필 동그라미를 두른 큰 숫자. 글자 수(--len)를 넘겨 CSS 가 상자 폭에 맞춰 글자 크기를 줄인다 —
+/** 연필 동그라미를 두를 큰 숫자. 글자 수(--len)를 바깥 상자에 넘겨 CSS 가 상자 폭에 맞춰 글자 크기를 줄인다 —
  *  9자리 퇴직금도 320px 화면에서 넘치지 않게. 동그라미는 CSS 테두리라 숫자가 길어져도 찌그러지지 않는다. */
-function bigNumber(v) {
-  const n = num(v.net.amount), unit = v.net.unit || '원';
-  return `<span class="circled" style="--len:${n.length + unit.length * 1.6}"><span class="n">${n}</span><small>${esc(unit)}</small></span>`;
-}
+const bigLen = (v) => num(v.net.amount).length + (v.net.unit || '원').length * 1.6;
+const bigNumber = (v) => `${num(v.net.amount)}<small>${esc(v.net.unit || '원')}</small>`;
 
 /** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 한 줄씩 장부 → 검산 메모.
  *  두 번째 인자(옛 도장 날짜)는 받기만 하고 쓰지 않는다 — 결과지에 도장을 찍지 않는다.
@@ -31,7 +29,7 @@ export function slipHTML(v) {
   }).join('');
   const colHead = v.colHead || '금액(원)';
   return `
-<div class="net${v.net.warn ? ' warn' : ''}">
+<div class="net${v.net.warn ? ' warn' : ''}" style="--len:${bigLen(v)}">
 <h2 id="r-title" class="net-label">${esc(v.net.label)}</h2>
 <p class="net-amt">${bigNumber(v)}</p>
 <p class="net-sub">${esc(v.net.sub)}</p>
@@ -47,7 +45,7 @@ ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}`.trim();
 
 /** 좁은 화면에서 계산하기 버튼 바로 아래 보이는 답 */
 export function answerHTML(v) {
-  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt">${bigNumber(v)}</b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
+  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt" style="--len:${bigLen(v)}">${bigNumber(v)}</b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
 }
 
 export function notesHTML(v) {
