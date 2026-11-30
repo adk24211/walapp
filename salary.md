@@ -5,17 +5,22 @@ permalink: /salary/
 title: 연봉 실수령액 계산기·실수령액표
 title_year: true
 h1: 연봉 실수령액 계산기
-description: 연봉이나 월급을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 한 줄씩 빼서 월 실수령액을 보여줘요. 소득세는 소득세법 시행령 별표 2 간이세액표(2026.2.27 개정)를 그대로 써요.
-lede: 4대보험 네 가지와 세금 두 가지가 각각 얼마씩, 어떤 식으로 빠지는지 한 줄씩 보여줘요.
+description: 연봉이나 월급을 넣으면 4대보험과 소득세를 한 줄씩 빼서 월 실수령액을 보여줘요. 받고 싶은 실수령액으로 필요한 연봉을 찾고, 퇴직금 포함 연봉도 계산해요. 소득세는 간이세액표(2026.2.27 개정)를 그대로 써요.
+lede: 4대보험 네 가지와 세금 두 가지가 각각 얼마씩, 어떤 식으로 빠지는지 한 줄씩 보여줘요. 받고 싶은 실수령액에서 연봉을 거꾸로 찾을 수도 있어요.
 basis: [pension_rate, pension_band, health, employment, income_tax]
 related: [insurance, minimum-wage, severance]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 4대보험 요율, 간이세액표(2026.2.27 개정) 반영" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때), 6세 이하 보육수당 비과세를 자녀 1명당으로 고침" }
   - { date: "2026-11-30", text: "자녀세액공제 설명에 2017년생 제외(소득세법 부칙 제2조)를 더함" }
+  - { date: "2026-11-30", text: "퇴직금 포함 연봉(연봉 ÷ 13)과 ‘실수령액으로 연봉 찾기’를 계산기에 더하고, 계산기마다 실수령액이 다른 이유를 가정별 금액으로 정리함" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요", planned: true }
 basis_text: 소득세법 시행령 별표 2(2026.2.27 개정), 4대보험 요율 고시
 notes:
+- k: 넣을 금액
+  v: 연봉이나 월급을 넣으면 월 실수령액을, 실수령액을 넣으면 그만큼 받는 데 필요한 가장 적은 연봉을 만 원 단위로 찾아요. 비과세액, 가족 수, 원천징수 비율은 어느 쪽이든 그대로 반영해요.
+- k: 퇴직금 포함 연봉
+  v: 근로계약서에 ‘퇴직금 포함’이라고 적힌 연봉이면 표시하세요. 연봉의 13분의 1은 그만둘 때 받는 퇴직금 몫이라 월급은 연봉 ÷ 13이에요.
 - k: 비과세액
   v: 식대(월 20만 원까지), 6세 이하 자녀 보육수당(자녀 1명당 월 20만 원, 2026년 지급분부터), 자가운전보조금(월 20만 원)처럼 세금이 붙지 않는 돈이에요. 회사가 그 항목으로 따로 줄 때만 해당해요. 4대보험과 소득세 모두 이 금액을 뺀 뒤 계산해요.
 - k: 공제대상 가족
@@ -34,6 +39,8 @@ limits:
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
 {%- assign r = ex.raise_30_40 -%}
+{%- assign s = ex.salary -%}
+{%- assign w = s.why_differ -%}
 
 ## 무엇이 어떤 기준으로 빠지나요 {#rules}
 
@@ -62,22 +69,100 @@ limits:
   계산할 때마다 app.mjs 가 data-annual·data-monthly 와 실수령액(data-net)이 모두 같은 줄을 찾아 옮긴다(가족 수·비과세 등이 표의 가정과 다르면 칠하지 않는다). 표에 없는 금액이면 지우고 안내도 숨긴다.
   넓은 화면은 표 오른쪽 여백의 손글씨 메모, 좁은 화면은 표 위 한 줄로 알린다(둘 다 눈으로 보는 표시라 aria-hidden,
   낭독기에는 그 칸에 숨은 글로 알린다).
+  10~12월에는 내년 1월 요율로 미리 계산한 열을 붙인다(s.next_ym). 손글씨 메모는 늘 마지막 칸에 둔다(app.mjs 도 마지막 칸으로 옮긴다).
 {% endcomment %}
+{%- capture mine_note %}<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></span>{% endcapture %}
 <p class="mine-cue" aria-hidden="true">형광펜 칠한 줄이 위에서 계산한 연봉이에요.</p>
 
 <div class="table-wrap has-mine" role="region" aria-label="연봉별 실수령액 표" tabindex="0">
 <table class="num-table sticky-first" id="pay-table">
-<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액</th></tr></thead>
+<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액</th>{% if s.next_ym %}<th scope="col">{{ s.next_ym | kym }}부터</th>{% endif %}</tr></thead>
 <tbody>
-{%- for row in ex.salary.by_annual %}
-{%- assign mine = false %}{% if row.annual == ex.salary.basic.annual %}{% assign mine = true %}{% endif %}
-<tr data-annual="{{ row.annual }}" data-monthly="{{ row.monthly }}" data-net="{{ row.net }}"{% if mine %} class="is-mine"{% endif %}><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b>{% if mine %}<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></span>{% endif %}</td></tr>
+{%- for row in s.by_annual %}
+{%- assign mine = false %}{% if row.annual == s.basic.annual %}{% assign mine = true %}{% endif %}
+<tr data-annual="{{ row.annual }}" data-monthly="{{ row.monthly }}" data-net="{{ row.net }}"{% if mine %} class="is-mine"{% endif %}><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b>{% if mine and s.next_ym == nil %}{{ mine_note }}{% endif %}</td>{% if s.next_ym %}<td>{{ row.next_net | comma }}{% if mine %}{{ mine_note }}{% endif %}</td>{% endif %}</tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
+{%- if s.next_ym %}
+
+마지막 열은 {{ s.next_ym | kym }}부터 바뀌는 요율로 미리 계산한 월 실수령액이에요. {{ s.next_ym | kym }} 1일부터는 이 금액이 표의 기본값이 돼요.{% if s.next_provisional.size > 0 %} 아직 정해지지 않은 값은 지금 값을 그대로 썼어요: {{ s.next_provisional | join: ', ' }}.{% endif %}
+{%- endif %}
 
 연봉이 3,000만 원에서 4,000만 원으로 오르면 월 급여는 {{ r.gross | manwon }} 늘지만 실수령액은 {{ r.net | manwon }} 늘어요. 차이 {{ r.gap | manwon }} 가운데 4대보험이 {{ r.ins | manwon }}, 소득세·지방소득세가 {{ r.tax | manwon }}이에요. 4대보험은 월급에 거의 비례해서 늘고, 소득세는 월급이 많을수록 더 가파르게 늘어요. 그래서 연봉이 높을수록 오른 금액 가운데 손에 남는 몫이 줄어요.
+
+## 계산기마다 실수령액이 다른 이유 <small>{{ ex.label }} 기준</small> {#why-differ}
+
+{% comment %}
+  숫자는 모두 build_examples.mjs 의 salary.why_differ — 가정 하나만 바꿔 엔진으로 다시 계산한 값과 기본값의 차이.
+  w.mid 는 가운데 연봉(표의 둘째 열)의 자리. 문장의 '많아요·적어요' 는 부호로 정한다(_includes/won-diff.html).
+{% endcomment %}
+{%- assign m = w.mid -%}
+{%- assign a_mid = w.annuals[m] | manwon -%}
+{%- assign dm_nontax0 = w.d.nontax0[m] -%}
+{%- assign dm_severance = w.d.severance[m] -%}
+{%- assign dm_other_ym = w.d.other_ym[m] -%}
+{%- assign dm_ratio80 = w.d.ratio80[m] -%}
+{%- assign dm_ratio120 = w.d.ratio120[m] -%}
+{%- assign dm_family4 = w.d.family4[m] -%}
+{%- assign dhi_old_band = w.d.old_band[2] -%}
+같은 연봉을 넣어도 계산기나 표마다 실수령액이 몇만 원씩 달라요. 대개 계산이 틀려서가 아니라 깔고 있는 가정이 달라서예요. 아래 표는 이 계산기의 기본값(비과세 식대 {{ ex.meal_nontaxable | manwon }}, 가족 1명, 원천징수 100%, {{ ex.label }} 요율)에서 가정을 하나씩만 바꿔 다시 계산한 결과예요.
+
+<div class="table-wrap" role="region" aria-label="가정에 따라 달라지는 월 실수령액" tabindex="0">
+<table class="num-table case-table stack" id="why-table">
+<thead><tr><th scope="col">바꾼 가정</th>{% for a in w.annuals %}<th scope="col">연봉 {{ a | manwon }}</th>{% endfor %}</tr></thead>
+<tbody>
+<tr><th scope="row">기본값의 월 실수령액</th>{% for x in w.base %}<td data-k="연봉 {{ w.annuals[forloop.index0] | manwon }}"><b>{{ x | comma }}</b></td>{% endfor %}</tr>
+{%- assign keys = "nontax0,severance,other_ym,old_band,ratio80,ratio120,family4" | split: "," %}
+{%- for k in keys %}{% assign row = w.d[k] %}{% if row %}
+<tr><th scope="row">{% case k %}{% when "nontax0" %}비과세 식대를 0원으로{% when "severance" %}퇴직금 포함 연봉으로(÷ 13){% when "other_ym" %}{{ w.other_ym | kym }} 요율로{% when "old_band" %}국민연금 상·하한을 {{ w.band.from | kym }} 전 값으로{% when "ratio80" %}원천징수 80%로{% when "ratio120" %}원천징수 120%로{% when "family4" %}가족 4명(8~20세 자녀 2명)으로{% endcase %}</th>{% for x in row %}<td data-k="연봉 {{ w.annuals[forloop.index0] | manwon }}">{% include won-diff.html n=x %}</td>{% endfor %}</tr>
+{%- endif %}{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="table-cap">첫 줄은 월 실수령액(원), 나머지 줄은 기본값보다 늘거나 준 금액(원)이에요.</p>
+
+**비과세 식대.** 식대를 따로 받지 않거나 계산기가 비과세를 0원으로 두면 과세 대상이 {{ ex.meal_nontaxable | manwon }} 늘어 4대보험과 소득세가 함께 늘어요. 연봉 {{ a_mid }}이면 매달 {% include won-diff.html n=dm_nontax0 say=true %}. 회사가 식대를 따로 주는지는 급여명세서에 식대 줄이 있는지 보면 알 수 있어요.
+
+**퇴직금 포함 연봉.** {% if w.biggest == "severance" %}표에서 차이가 가장 커요. {% endif %}연봉에 퇴직금이 들어 있으면 13분의 1은 그만둘 때 받는 몫이라 월급은 연봉 ÷ 13이에요. 연봉 {{ a_mid }}이면 매달 {% include won-diff.html n=dm_severance say=true %}. 위 계산기에서 ‘퇴직금 포함 연봉’에 표시하면 이렇게 계산하고, 그만둘 때 받을 금액은 [퇴직금 계산기]({{ '/severance/' | relative_url }})로 볼 수 있어요.
+
+{% if w.d.other_ym %}**요율 기준 달.** 4대보험 요율은 바뀔 때 대개 1월 1일부터 바뀌어요. {{ w.other_ym | kym }} 요율로 계산하면 연봉 {{ a_mid }}에서 매달 {% include won-diff.html n=dm_other_ym say=true %}. 표나 글을 볼 때는 몇 년 몇 월 요율인지 먼저 보세요. 이 페이지의 숫자는 모두 {{ ex.label }} 요율이에요.{% if w.other_provisional.size > 0 %} {{ w.other_ym | kym }} 값 가운데 아직 정해지지 않은 것은 지금 값으로 계산했어요: {{ w.other_provisional | join: ', ' }}.{% endif %}{% endif %}
+
+{% if w.d.old_band %}**국민연금 상한.** 국민연금은 기준소득월액 상한까지만 보험료를 매기고, 상·하한은 해마다 7월에 바뀌어요. {{ w.band.from | kym }}부터 상한이 {{ w.band.prev_ceiling | manwon }}에서 {{ w.band.ceiling | manwon }}으로 {% if w.band.ceiling > w.band.prev_ceiling %}올랐어요{% else %}바뀌었어요{% endif %}. 그 전 값으로 계산하면 연봉 {{ w.annuals[2] | manwon }}에서 매달 {% include won-diff.html n=dhi_old_band say=true %}.{% if w.d.old_band[0] == 0 and w.d.old_band[1] == 0 %} 과세 대상이 상한보다 적은 연봉 {{ w.annuals[0] | manwon }}과 {{ a_mid }}에서는 차이가 없어요.{% endif %}{% endif %}
+
+**원천징수 비율.** 회사에 신청해 매달 떼는 소득세를 80%로 줄였다면 연봉 {{ a_mid }}에서 매달 {% include won-diff.html n=dm_ratio80 say=true %}. 120%로 늘렸다면 {% include won-diff.html n=dm_ratio120 say=true %}. 1년 세금은 연말정산에서 맞춰져요([원천징수 비율](#ratio)).
+
+**가족 수.** 공제대상 가족이 4명(8~20세 자녀 2명)이면 소득세가 줄어 연봉 {{ a_mid }}에서 매달 {% include won-diff.html n=dm_family4 say=true %}. 4대보험은 가족 수와 상관없어요([가족 수별 소득세](#family)).
+
+내 급여명세서와 비교할 때는 위 계산기의 조건을 명세서와 같게 맞추고, [내 숫자로 본 계산 과정](#how)의 줄을 명세서의 줄과 하나씩 맞춰 보세요. 그래도 다르면 아래 [실제 월급이 계산기와 다를 때](#differ)를 보세요.
+
+## 실수령액으로 연봉 찾기 <small>{{ ex.label }} 기준</small> {#reverse}
+
+{%- assign rv = s.reverse %}
+{%- assign dp = s.dip %}
+
+한 달에 얼마를 받으려면 연봉이 얼마여야 하는지 궁금할 때가 있어요. 위 계산기에서 ‘넣을 금액’을 **실수령액**으로 바꾸고 받고 싶은 금액을 넣으면, 그 이상을 받는 가장 적은 연봉을 만 원 단위로 찾아요. 비과세 식대 {{ ex.meal_nontaxable | manwon }}, 가족 1명, 원천징수 100%로 찾으면 이래요.
+
+<div class="table-wrap" role="region" aria-label="받고 싶은 실수령액별 필요한 연봉" tabindex="0">
+<table class="num-table sticky-first" id="reverse-table">
+<thead><tr><th scope="col">받고 싶은 실수령액</th><th scope="col">필요한 연봉</th><th scope="col">월 급여</th><th scope="col">그 연봉의 실수령액</th><th scope="col">만 원 적으면</th></tr></thead>
+<tbody>
+{%- for x in rv %}
+<tr><th scope="row">월 {{ x.target | manwon }}</th><td><b>{{ x.annual | comma }}</b></td><td>{{ x.monthly | comma }}</td><td>{{ x.net | comma }}</td><td>{{ x.below_net | comma }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="table-cap">‘만 원 적으면’은 필요한 연봉에서 만 원 적은 연봉의 실수령액이에요. 모두 목표보다 적어요.</p>
+
+실수령액은 목표에 딱 맞게 떨어지지 않아요. 연봉이 만 원 오르면 월 급여는 그 12분의 1만큼 늘고, 보험료와 세금은 10원 단위로 끊기니까요. 그래서 목표 이상이 나오는 연봉 가운데 가장 적은 것을 찾고, 만 원 적은 연봉은 목표에 못 미친다는 것을 함께 보여 줘요.
+{%- if dp %}
+
+연봉이 늘었는데 실수령액이 줄어드는 곳도 있어요. 연봉 {{ dp.annual | manwon }}은 월 {{ dp.net | manwon }}인데, 만 원 많은 {{ dp.next_annual | manwon }}은 {{ dp.next_net | manwon }}이에요. 과세 대상이 {{ dp.next_taxable | manwon }}이 되면서 간이세액표 칸이 {{ dp.bracket }}에서 {{ dp.next_bracket }}으로 넘어갔기 때문이에요. 월 급여는 {{ dp.gross_up | comma }}원 늘었는데 소득세와 지방소득세는 {{ dp.tax_up | comma }}원 늘었어요. 그래서 ‘실수령액이 목표 이상인가’만 보며 범위를 반씩 좁혀 찾으면 가장 적은 연봉을 놓칠 수 있어요.
+{%- endif %}
+
+이 계산기는 실수령액이 아니라 공제액으로 찾아요. 공제액은 연봉이 늘면 줄지 않아요. 목표에 지금 연봉의 공제액을 더한 만큼을 월 급여로 받는 연봉으로 넘어가기를 되풀이하면, 지나온 연봉보다 적은 연봉은 모두 목표에 못 미쳐요. 실수령액이 처음 목표에 닿은 연봉이 답이에요. 거쳐 간 연봉은 계산 과정의 ‘찾는 방법’ 줄에 모두 적히고, 찾은 연봉보다 조금 많은 연봉에서 실수령액이 다시 목표 아래로 내려가면 결과 아래에 그 연봉을 알려 드려요.
 
 ## 가족 수에 따라 달라지는 건 소득세뿐이에요 {#family}
 
@@ -110,7 +195,7 @@ limits:
 <table class="num-table case-table">
 <thead><tr><th scope="col">이런 경우</th><th scope="col" class="txt">이렇게 달라요</th></tr></thead>
 <tbody>
-<tr><th scope="row">연봉에 퇴직금이 들어 있는 계약</th><td class="txt">연봉 ÷ 13을 월급으로 넣어 보세요. 다만 퇴직금을 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010.5.20 선고 2007다90760 전원합의체).</td></tr>
+<tr><th scope="row">연봉에 퇴직금이 들어 있는 계약</th><td class="txt">위 계산기에서 ‘퇴직금 포함 연봉’에 표시하면 연봉 ÷ 13을 월급으로 계산해요. 다만 퇴직금을 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010.5.20 선고 2007다90760 전원합의체).</td></tr>
 <tr><th scope="row">연봉이 막 올랐을 때</th><td class="txt">국민연금은 매년 7월에 전년도 소득으로 기준소득월액이 바뀌고, 건강보험은 매년 4월에 전년도 보수로 정산해요. 그 사이에는 보험료가 예전 기준으로 빠질 수 있어요.</td></tr>
 <tr><th scope="row">상여금이 나오는 달</th><td class="txt">상여금 달의 소득세는 지급 대상 기간으로 나눠 계산하는 별도 방식이 있어요. 이 계산기는 매달 같은 금액을 받는 경우를 계산해요.</td></tr>
 <tr><th scope="row">중소기업 취업자 소득세 감면</th><td class="txt">청년(만 15~34세)은 5년간 90%, 60세 이상·장애인·경력단절 근로자는 3년간 70%(모두 연 200만 원 한도)를 감면받아요. 2026년 12월 31일까지 중소기업에 취업한 경우이고, 기한을 늘리는 개정안은 국회에서 심의 중이에요. 감면을 신청했다면 소득세가 이 계산보다 훨씬 적게 빠져요.</td></tr>
