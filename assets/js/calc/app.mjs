@@ -308,7 +308,8 @@ function init(root) {
   syncToToday();
   const fromURL = prefill();
   ready.then(() => {
-    run({ announce: false, scroll: false });
-    if (fromURL) revealResult('auto');
+    const v = run({ announce: false, scroll: false });
+    // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 답 상자로 다시 옮기지 않는다
+    if (fromURL && v) revealResult('auto');
   }).catch(() => {});
 }

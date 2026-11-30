@@ -210,6 +210,19 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     else console.log(`  ✓ ${vp.name}: 들어오자마자 ${r.which}가 화면 안(${r.top}~${r.bottom})`);
     await pg.close();
   }
+  // 연봉을 만 원 단위로 넣은 빠른 계산('4000') — 음수 실수령액 대신 그 칸의 오류, 칸이 화면 안
+  {
+    const pg = await open('/salary/?annual=4000', { width: 390, height: 844 });
+    const r = await pg.evaluate(() => {
+      const b = document.querySelector('#f-amount').getBoundingClientRect();
+      return { err: document.querySelector('[data-slot="error"]').textContent, invalid: document.querySelector('#f-amount').getAttribute('aria-invalid'),
+        top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight };
+    });
+    if (!/4,000만\s원이면 40,000,000이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
+    else if (r.top < 0 || r.bottom > r.h) fail(`연봉 4000: 오류가 난 칸이 화면 밖(${r.top}~${r.bottom})`);
+    else console.log(`  ✓ 연봉 4000 → "${r.err}"`);
+    await pg.close();
+  }
 }
 
 // ⑧ 비운 선택 칸도 공유 주소에 — 빠지면 받은 사람에게 빌드 기본값(비과세 20만 원 등)이 돌아온다
