@@ -1,19 +1,23 @@
 # 계산기 목록 — 상단 메뉴·홈 색인·관련 계산기가 모두 이 순서를 쓴다.
 # key 는 _data/views.json 과 assets/js/calc/views.mjs 의 키, url 은 페이지 permalink 와 같아야 한다.
+# check 는 계산기 아래 '검산 방법' 문장이다. 대조 건수·구간 수·개정일은 손으로 적지 않고 자리표시로 둔다 —
+# _layouts/calculator.html 이 _data/verification.json 에서 채운다.
+#   {모의계산 건수}  4대보험 모의계산 결과 건수    {간이세액표 구간}  지금 쓰는 간이세액표의 구간 수
+#   {간이세액표 개정일}  그 표의 개정일(2026.2.27 모양)
 - key: salary
   url: /salary/
   short: 실수령액
   long: 연봉 실수령액
   desc: 4대보험·소득세를 뺀 월 실수령액과 공제 내역
   basis: 소득세법 시행령 별표 2
-  check: 소득세는 간이세액표(2026.2.27 개정) 원문 646행, 4대보험은 정보연계센터 모의계산 결과 96건(korea-payroll 공개 기록)과 대조
+  check: 소득세는 간이세액표({간이세액표 개정일} 개정) 원문 {간이세액표 구간}행, 4대보험은 정보연계센터 모의계산 결과 {모의계산 건수}건(korea-payroll 공개 기록)과 대조
 - key: insurance
   url: /insurance/
   short: 4대보험
   long: 4대보험
   desc: 국민연금·건강·장기요양·고용보험의 근로자·회사 부담
   basis: 4대보험 요율 고시
-  check: 4대사회보험 정보연계센터 모의계산 결과 96건(korea-payroll 공개 기록)과 1원 단위까지 대조
+  check: 4대사회보험 정보연계센터 모의계산 결과 {모의계산 건수}건(korea-payroll 공개 기록)과 1원 단위까지 대조
 - key: weekly
   url: /weekly-holiday-pay/
   short: 주휴수당

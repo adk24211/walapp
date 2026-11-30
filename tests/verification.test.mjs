@@ -12,9 +12,11 @@ import fs from 'node:fs';
 import * as E from '../assets/js/calc/engine.mjs';
 import * as VF from '../scripts/calc/verification.mjs';
 
-const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
-const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/4insure-2026-10.json', import.meta.url)));
-const law = JSON.parse(fs.readFileSync(new URL('./fixtures/law-cases.json', import.meta.url)));
+// 고정 자료 파일 이름은 생성기(scripts/calc/verification.mjs)의 상수 한 곳에서만 정한다 — 새 fixture 로 바꾸면 이 검사도 따라간다
+const readRoot = (rel) => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url)));
+const R = readRoot('_data/rates.json');
+const fx = readRoot(VF.FIXTURE_4INSURE);
+const law = readRoot(VF.FIXTURE_LAW);
 const stored = JSON.parse(fs.readFileSync(new URL('../_data/verification.json', import.meta.url)));
 const pdfOk = VF.hasPdftotext();
 
@@ -49,7 +51,7 @@ test('검산 기록 — 대조한 것이 모두 같다(4대보험·간이세액�
   assert.equal(stored.all_ok, true);
 });
 
-test('끝수 규칙 — 아무것도 바꾸지 않은 기준 계산은 96건 모두 엔진과 같다', () => {
+test('끝수 규칙 — 아무것도 바꾸지 않은 기준 계산은 모의계산 모든 경우에서 엔진과 같다', () => {
   const size = VF.SIZE_BY_CODE;
   for (const r of fx.results) {
     const a = E.insurance({ monthlyPay: r.salAmt, ym: fx.month, companySize: size[r.size] }, R);
@@ -76,21 +78,75 @@ test('끝수 규칙 — 규칙마다 바꿔 본 계산이 실제로 다른 결�
   }
 });
 
-test('간이세액표 원문 — 표 아래 계산식 6개와 자녀 세액공제 금액도 원문과 같다', (t) => {
+test('간이세액표 원문 — 모든 표의 구간·표 아래 계산식·자녀 세액공제 금액이 원문과 같다', (t) => {
   if (!pdfOk) { t.skip('pdftotext 가 없어 건너뜀'); return; }
-  const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
-  const doc = VF.readAnnex2(new URL(`../${T.source_pdf}`, import.meta.url).pathname);
-  assert.equal(doc.revised, T.revised);
-  assert.deepEqual(doc.rows, T.rows);
-  assert.deepEqual(doc.at_10000, T.at_10000);
-  assert.deepEqual(doc.above_10m, T.above_10m);
-  const cc = E.pick(R.income_tax.child_credit, '2026-03');
-  assert.deepEqual(doc.child_credit, { one: cc.one, two: cc.two, per_extra: cc.per_extra });
+  assert.ok(R.income_tax.tables.length > 0);
+  // 생성기(buildWithholding)와 같이 rates.json 에 올린 표를 모두 본다 — 새 간이세액표를 더하면 그 표도 검사한다
+  for (const meta of R.income_tax.tables) {
+    const T = readRoot(`_data/${meta.data}.json`);
+    const doc = VF.readAnnex2(new URL(`../${T.source_pdf}`, import.meta.url).pathname);
+    assert.equal(doc.revised, T.revised, meta.data);
+    assert.deepEqual(doc.rows, T.rows, meta.data);
+    assert.deepEqual(doc.at_10000, T.at_10000, meta.data);
+    assert.deepEqual(doc.above_10m, T.above_10m, meta.data);
+    const cc = E.pick(R.income_tax.child_credit, meta.from);
+    assert.deepEqual(doc.child_credit, { one: cc.one, two: cc.two, per_extra: cc.per_extra }, meta.data);
+  }
 });
 
 test('법 계산식 예시 — tests/fixtures/law-cases.json 의 손계산 답을 엔진이 그대로 낸다', () => {
   for (const c of law.cases) {
     const out = VF.runLawCase(c, R);
     for (const [k, want] of Object.entries(c.expect)) assert.equal(out[k], want, `${c.id} ${k}`);
+  }
+});
+
+test('법 계산식 예시 — 아직 발표 전인 값으로 푼 답은 모두 발표 전이라고 표시한다', () => {
+  // 엔진이 '발표 전 값을 썼다'(provisional)거나 '그해 최저임금이 없어 직전 값을 썼다'(assumed)고 하는 경우가 기준이다.
+  // 그런 답은 값이 정해지면 바뀔 수 있어서 화면에 '발표 전' 과, 무엇이 정해지지 않았는지 한 줄을 붙여야 한다.
+  let pending = 0;
+  for (const c of law.cases) {
+    const out = VF.runLawCase(c, R);
+    const want = Boolean(out.provisional || out.assumed);
+    const s = stored.law.cases.find((x) => x.id === c.id);
+    assert.ok(s, c.id);
+    assert.equal(s.provisional, want, `${c.id}: 발표 전 표시`);
+    if (!want) { assert.equal(s.provisional_note, null, c.id); continue; }
+    pending++;
+    assert.ok(s.provisional_note && s.provisional_note.length > 0, `${c.id}: 발표 전 안내 문장`);
+    // 무엇이 정해지지 않았는지는 rates.json 의 provisional_what 에서 온다(문구를 박아 두지 않는다)
+    if (c.calc === 'unemployment') {
+      const cap = E.pick(R.unemployment, c.input.leaveDate.slice(0, 7));
+      if (cap.provisional) assert.ok(s.provisional_note.includes(cap.provisional_what), `${c.id}: ${cap.provisional_what}`);
+    }
+  }
+  assert.equal(stored.law.provisional, pending);
+});
+
+test('간이세액표 — 원천징수 비율은 엔진이 받는 목록 하나에서 온다(/verification/ 이 그 목록을 그대로 적는다)', () => {
+  assert.deepEqual(E.WITHHOLDING_RATIOS, [80, 100, 120]);
+  const T = readRoot(`_data/${R.income_tax.tables[0].data}.json`);
+  const ym = R.income_tax.tables[0].from;
+  for (let ratio = 50; ratio <= 150; ratio += 5) {
+    const run = () => E.incomeTax({ taxablePay: 3_000_000, family: 1, ratio, ym }, R, { [R.income_tax.tables[0].data]: T });
+    if (E.WITHHOLDING_RATIOS.includes(ratio)) assert.doesNotThrow(run, `${ratio}%`);
+    else assert.throws(run, /원천징수 비율/, `${ratio}%`);
+  }
+  assert.deepEqual(stored.withholding_ratios, E.WITHHOLDING_RATIOS);
+});
+
+test('계산기 아래 검산 방법 — calculators.yml 의 자리표시는 모두 계산기 레이아웃이 검산 기록 숫자로 채운다', () => {
+  // 손으로 적은 건수 대신 자리표시를 쓰므로, 레이아웃이 채우지 않는 자리표시가 있으면 화면에 중괄호가 그대로 나간다
+  const yml = fs.readFileSync(new URL('../_data/calculators.yml', import.meta.url), 'utf8');
+  const layout = fs.readFileSync(new URL('../_layouts/calculator.html', import.meta.url), 'utf8');
+  const checks = yml.split('\n').filter((l) => /^\s+check:/.test(l));
+  assert.ok(checks.length > 0);
+  const used = new Set(checks.flatMap((l) => l.match(/\{[^}]+\}/g) || []));
+  assert.ok(used.size > 0, '자리표시가 하나도 없음. 건수를 손으로 적었나요?');
+  for (const ph of used) assert.ok(layout.includes(`replace: '${ph}'`), `${ph} 를 채우는 replace 가 레이아웃에 없음`);
+  // 검산 기록에 있는 숫자를 손으로 다시 적지 않는다
+  for (const l of checks) {
+    assert.ok(!l.includes(`${stored.insurance.cases}건`), `모의계산 건수를 손으로 적음: ${l.trim()}`);
+    for (const w of stored.withholding) assert.ok(!l.includes(`${w.rows}행`), `간이세액표 구간 수를 손으로 적음: ${l.trim()}`);
   }
 });

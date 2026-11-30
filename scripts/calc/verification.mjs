@@ -402,10 +402,30 @@ function valuesText(keys, v) {
   return out.join(', ');
 }
 
+/**
+ * 답이 아직 발표 전인 값에 기대면 그렇다고 적는 한 줄(아니면 null).
+ * '발표 전인가' 는 엔진이 정한다(실업급여 provisional — 상한액이 provisional 이거나 그해 최저임금이 없음,
+ * 최저임금 assumed). 무엇이 정해지지 않았는지는 rates.json 의 provisional_what 을 그대로 쓴다.
+ * 그 값이 정해져 rates.json 이 바뀌면 손으로 푼 답과 엔진이 달라져 검사가 실패하니, 그때 다시 푼다.
+ */
+function pendingNote(c, R, out) {
+  if (!(out.provisional || out.assumed)) return null;
+  const what = [];
+  if (c.calc === 'unemployment') {
+    const cap = E.pick(R.unemployment, out.ym);
+    if (cap && cap.provisional) what.push(cap.provisional_what || '구직급여 상한액');
+    if (out.minimumAssumed) what.push(`${out.ym.slice(0, 4)}년 최저임금`);
+  }
+  if (c.calc === 'minimum' && out.assumed) what.push(`${c.input.year}년 최저임금`);
+  if (!what.length) throw new Error(`law-cases.json ${c.id}: 발표 전인 값이 무엇인지 몰라요. verification.mjs 의 pendingNote 에 더하세요`);
+  return `${E.josa(what.join(', '), '이', '가')} 아직 발표 전이라 지금 규정대로 푼 답이에요. 정해지면 다시 풀어요.`;
+}
+
 function buildLaw(R, law) {
   const cases = law.cases.map((c) => {
     const out = runLawCase(c, R);
     const keys = Object.keys(c.expect);
+    const note = pendingNote(c, R, out);
     return {
       id: c.id,
       calc: c.calc,
@@ -413,13 +433,23 @@ function buildLaw(R, law) {
       url: CALCS[c.calc].url,
       what: c.what,
       basis: c.basis,
+      input: c.input,     // 다른 페이지가 값을 그대로 읽을 수 있게(/rates/ 의 최저임금 월 환산액 등)
+      expect: c.expect,
       input_text: inputText(c),
       expect_text: valuesText(keys, c.expect),
       walapp_text: valuesText(keys, out),
       same: keys.every((k) => out[k] === c.expect[k]),
+      provisional: note !== null,
+      provisional_note: note,
     };
   });
-  return { file: FIXTURE_LAW, total: cases.length, matched: cases.filter((c) => c.same).length, cases };
+  return {
+    file: FIXTURE_LAW,
+    total: cases.length,
+    matched: cases.filter((c) => c.same).length,
+    provisional: cases.filter((c) => c.provisional).length,
+    cases,
+  };
 }
 
 // ── 모두 모아서 ──────────────────────────────────────────────────────────
@@ -435,6 +465,7 @@ export function buildVerification({ withPdf = true } = {}) {
     _about: 'scripts/calc/build_verification.mjs 가 만든 파일. 손으로 고치지 말 것. tests/verification.test.mjs 가 지금 자료로 다시 만든 것과 같은지 본다.',
     insurance,
     withholding,
+    withholding_ratios: E.WITHHOLDING_RATIOS,
     law,
     all_ok: insurance.matched === insurance.compared && whOk && law.matched === law.total,
   };

@@ -1,5 +1,5 @@
 {
- "_about": "법조문의 계산식을 손으로 푼 답. tests/verification.test.mjs 가 엔진 결과와 맞대 보고, scripts/calc/build_verification.mjs 가 /verification/ 의 표로 옮긴다. expect 는 엔진이 아니라 법조문·고용노동부 발표값에서 왔다. 엔진이 이 값과 다르면 엔진을 고칠 것(이 파일을 엔진에 맞추지 말 것). what 은 화면에 그대로 나가는 문장이니 숫자·날짜를 적지 말 것(넣은 값과 답은 input·expect 에서 만든다). 2027년 실업급여 예시는 상한액이 정해지면 다시 풀 것.",
+ "_about": "법조문의 계산식을 손으로 푼 답. tests/verification.test.mjs 가 엔진 결과와 맞대 보고, scripts/calc/build_verification.mjs 가 /verification/ 의 표로 옮긴다. expect 는 엔진이 아니라 법조문·고용노동부 발표값에서 왔다. 엔진이 이 값과 다르면 엔진을 고칠 것(이 파일을 엔진에 맞추지 말 것). what 은 화면에 그대로 나가는 문장이니 이 경우의 금액·날짜·시간은 적지 말 것(넣은 값과 답은 input·expect 에서 만든다). 윤일(2월 29일)·2월 말일 같은 달력의 사실과 법이 정한 기간·일수(1년, 15일, 1시간 미만은 1시간)는 적어도 된다. 한 줄씩 따로 읽히게 쓸 것(앞 줄을 가리키지 말 것). 답이 아직 발표 전인 값(rates.json 의 provisional)에 기대면 화면에 '발표 전' 이 저절로 붙는다. 2027년 실업급여 예시는 상한액이 정해지면 다시 풀 것.",
  "cases": [
   {
    "id": "severance-leap-365",
@@ -20,7 +20,7 @@
   {
    "id": "severance-feb29-short",
    "calc": "severance",
-   "what": "2월 29일 입사자는 평년 2월 28일까지 일해야 1년이에요",
+   "what": "윤일(2월 29일)에 입사하면 다음 해에는 2월 말일까지 일해야 1년이에요",
    "basis": "민법 제160조 제3항",
    "input": { "startDate": "2024-02-29", "lastWorkDate": "2025-02-27", "monthlyWage": 3000000 },
    "expect": { "eligible": false }
@@ -28,7 +28,7 @@
   {
    "id": "severance-feb29-year",
    "calc": "severance",
-   "what": "그날까지 일하면 1년이 차서 퇴직금이 생겨요",
+   "what": "윤일(2월 29일) 입사자가 다음 해 2월 말일까지 일하면 1년이 차서 퇴직금이 생겨요",
    "basis": "민법 제160조 제3항",
    "input": { "startDate": "2024-02-29", "lastWorkDate": "2025-02-28", "monthlyWage": 3000000 },
    "expect": { "eligible": true, "years": 1, "restDays": 0 }
@@ -44,7 +44,7 @@
   {
    "id": "leave-feb29-anniversary",
    "calc": "leave",
-   "what": "2월 29일 입사자의 연차는 평년에 3월 1일에 생겨요",
+   "what": "윤일(2월 29일) 입사자의 연차는 평년에는 2월 말일 다음 날에 생겨요",
    "basis": "근로기준법 제60조, 민법 제160조 제3항",
    "input": { "startDate": "2024-02-29", "asOfDate": "2025-02-28" },
    "expect": { "nextGrant": "2025-03-01" }
@@ -68,7 +68,7 @@
   {
    "id": "minimum-2026",
    "calc": "minimum",
-   "what": "주 40시간 최저임금 월급이 고용노동부 발표값과 같아요",
+   "what": "최저임금 월 환산액이 고용노동부 발표값과 같아요",
    "basis": "최저임금 고시, 고용노동부 발표",
    "input": { "year": 2026, "weeklyHours": 40 },
    "expect": { "hours": 209, "minimumMonthly": 2156880 }

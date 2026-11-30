@@ -354,6 +354,8 @@ b,strong{font-weight:700}
 .verify-table th,.verify-table td{padding:9px 10px}
 .verify-table thead th{white-space:normal;min-width:5.6em;line-height:1.35}
 .verify-table thead th small,.verify-pairs tbody th small{display:block;font-family:var(--f-text);font-size:13.5px}
+/* 회사 규모 이름(rates.json 의 label)은 낱말 중간에서 끊지 않는다 — 칸이 그만큼 넓어진다 */
+.verify-table thead th small{overflow-wrap:normal}
 .verify-table td small{margin-left:5px;font-size:13.5px}
 .num-table small.miss{display:block;white-space:normal;min-width:12em}
 .num-table .miss{color:var(--warn)}
@@ -369,6 +371,8 @@ b,strong{font-weight:700}
 /* 좁은 화면에서 접힌 표(.stack)는 글 칸을 근거 글처럼 흐리게 쓰는데, 이 두 표의 글 칸은 본문이라 흐리지 않는다 */
 .num-table.stack.verify-law td.txt,.num-table.stack.verify-rules td.txt{color:var(--text)}
 .verify-law td small{display:block;margin-top:2px}
+/* 아직 발표 전인 값으로 푼 답 — 변경 이력의 '예정' 과 같은 연필 메모 글씨(.num-table td b 의 굵은 잉크색을 되돌린다) */
+.verify-law td b.plan-tag{font-weight:400;color:var(--clay)}
 
 /* 광고 — '광고' 이름표 하나와 옅은 상자. 끈끈이(sticky) 없음. */
 .ad{margin:64px 0;clear:both}

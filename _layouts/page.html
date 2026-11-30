@@ -12,18 +12,9 @@ layout: default
   <div class="prose{% if page.wide_tables %} wide{% endif %}">
 {{ content }}
   </div>
-  {%- comment -%} 변경 이력 — 계산기(_layouts/calculator.html)와 같은 모양. changelog 가 있는 안내 페이지만(/verification/ 등) {%- endcomment -%}
+  {%- comment -%} 변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include {%- endcomment -%}
   {%- if page.changelog %}
-  <section class="sec quiet" id="log" aria-labelledby="h-log">
-    <h2 class="sec-h" id="h-log">변경 이력</h2>
-    <ol class="log" reversed>
-      {%- assign logs = page.changelog | sort: "date" | reverse %}
-      {%- for l in logs %}
-      {%- assign later = false %}{% if l.planned and l.date > site.data.examples.as_of %}{% assign later = true %}{% endif %}
-      <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date | dotdate }}</time><span>{% if later %}<b class="plan-tag">예정</b> {% endif %}{{ l.text }}</span></li>
-      {%- endfor %}
-    </ol>
-  </section>
+{% include changelog.html %}
   {%- endif %}
 </main>
 {%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}

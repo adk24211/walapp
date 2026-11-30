@@ -12,14 +12,16 @@ import { execFileSync } from 'node:child_process';
 import * as E from '../assets/js/calc/engine.mjs';
 import * as V from '../assets/js/calc/views.mjs';
 import * as H from '../assets/js/calc/render.mjs';
+// 모의계산 고정 자료 파일 이름은 검산 기록 생성기의 상수 한 곳에서만 정한다(/verification/ 과 같은 파일을 보게)
+import { FIXTURE_4INSURE, SIZE_BY_CODE } from '../scripts/calc/verification.mjs';
 
 const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
 const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
 const tables = { withholding_2026_03: T };
 
 test('4대보험 — 정보연계센터 모의계산 96건과 원 단위까지 같다', () => {
-  const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/4insure-2026-10.json', import.meta.url)));
-  const size = { A: 'under150', B: 'priority', C: 'under1000', D: 'over1000' };
+  const fx = JSON.parse(fs.readFileSync(new URL(`../${FIXTURE_4INSURE}`, import.meta.url)));
+  const size = SIZE_BY_CODE;
   for (const r of fx.results) {
     const a = E.insurance({ monthlyPay: r.salAmt, ym: fx.month, companySize: size[r.size] }, R);
     const ctx = `${r.salAmt}원 ${r.size}`;

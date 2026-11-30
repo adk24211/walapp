@@ -127,6 +127,8 @@ function salary(inp, R, tables) {
   const famLabel = inp.family === 1 ? '1명(본인)' : `${inp.family}명`;
   const share = p.gross ? Math.round(p.deductions / p.gross * 1000) / 10 : 0;
   const ltcPct = Math.round(ins.ltc.ltc_ppm / ins.ltc.rate_ppm * 10000) / 100;
+  // 명세서 줄은 손으로 다시 해 봐도 같은 금액이 나오게 두 요율을 그대로 적는다(반올림한 13.14%를 곱하면 끝자리가 다를 수 있다 — /verification/#rounding)
+  const ltcBasis = `건강보험료 × ${pct(ins.ltc.ltc_ppm)} ÷ ${pct(ins.ltc.rate_ppm)}`;
   const pensWhy = !pens.clamped
     ? `기준소득월액은 과세 대상에서 천 원 미만을 버린 ${comma(pens.base)}원이에요. 하한 ${comma(pens.floor)}원보다 적거나 상한 ${comma(pens.ceiling)}원보다 많으면 그 금액으로 맞춰요.`
     : pens.base === pens.floor
@@ -147,7 +149,7 @@ function salary(inp, R, tables) {
       why: '전체 보험료를 먼저 구해 끝수를 버린 뒤 회사와 반씩 나눠요.' + (h.clamped ? ' 보수월액이 상·하한 밖이라 그 금액으로 맞췄어요.' : '') },
     { name: '장기요양보험', amount: won(ins.ltc.employee), tag: '식',
       calc: `${comma(h.employee)}원 × (${pct(ins.ltc.ltc_ppm)} ÷ ${pct(ins.ltc.rate_ppm)}) = ${ratioText(h.employee * ins.ltc.ltc_ppm, ins.ltc.rate_ppm)}원 → 10원 미만 버림`,
-      why: `월급이 아니라 방금 구한 건강보험료에 곱해요(건강보험료의 ${ltcPct}%).` },
+      why: `월급이 아니라 방금 구한 건강보험료에 곱해요. 두 요율을 나눈 값은 약 ${ltcPct}%인데, 반올림한 ${ltcPct}%를 곱하면 끝자리가 다를 수 있어요.` },
     { name: '고용보험', amount: won(ins.employment.employee), tag: '식',
       calc: `${comma(p.taxable)}원 × ${pct(ins.employment.employee_ppm)} = ${ppmText(p.taxable, ins.employment.employee_ppm)}원 → 10원 미만 버림` },
     { name: '소득세', amount: won(tax.incomeTax), tag: '표',
@@ -180,7 +182,7 @@ function salary(inp, R, tables) {
       { name: '빠지는 돈', rows: [
         { label: '국민연금', basis: `${pct(pens.total_ppm / 2)}, 기준소득월액 ${comma(pens.base)}원`, amount: pens.employee },
         { label: '건강보험', basis: pct(h.rate_ppm / 2), amount: h.employee },
-        { label: '장기요양보험', basis: `건강보험료 × ${ltcPct}%`, amount: ins.ltc.employee },
+        { label: '장기요양보험', basis: ltcBasis, amount: ins.ltc.employee },
         { label: '고용보험', basis: pct(ins.employment.employee_ppm), amount: ins.employment.employee },
         { label: '소득세', basis: `간이세액표 ${bracket}, 가족 ${inp.family}명${tax.childCredit ? `, 자녀 ${inp.children}명` : ''}${tax.ratio !== 100 ? `, ${tax.ratio}%` : ''}`, amount: tax.incomeTax },
         { label: '지방소득세', basis: `소득세의 ${R.income_tax.local_tax_ratio_pct}%`, amount: tax.localTax },
@@ -204,7 +206,7 @@ function insurance(inp, R) {
   const i = E.insurance({ monthlyPay: inp.pay, ym: inp.ym, companySize: inp.companySize }, R);
   const stability = i.employment.employer - i.employment.employee;
   const stabRaw = ppmText(inp.pay, i.employment.stability_ppm);   // 버리기 전 값 — 같으면 '버림' 을 적지 않는다
-  const ltcPct = Math.round(i.ltc.ltc_ppm / i.ltc.rate_ppm * 10000) / 100;
+  const ltcBasis = `건강보험료 × ${pct(i.ltc.ltc_ppm)} ÷ ${pct(i.ltc.rate_ppm)}`;   // 반올림한 % 대신 두 요율 그대로(위 salary 와 같은 까닭)
   const steps = [
     { name: '국민연금', amount: won(i.pension.employee), tag: '식',
       calc: `${comma(i.pension.base)}원 × ${pct(i.pension.total_ppm / 2)} = ${ppmText(i.pension.base, i.pension.total_ppm / 2)}원 → 10원 미만 버림`,
@@ -232,7 +234,7 @@ function insurance(inp, R) {
       { name: '근로자 부담', rows: [
         { label: '국민연금', basis: pct(i.pension.total_ppm / 2), amount: i.pension.employee },
         { label: '건강보험', basis: pct(i.health.rate_ppm / 2), amount: i.health.employee },
-        { label: '장기요양보험', basis: `건강보험료 × ${ltcPct}%`, amount: i.ltc.employee },
+        { label: '장기요양보험', basis: ltcBasis, amount: i.ltc.employee },
         { label: '고용보험', basis: pct(i.employment.employee_ppm), amount: i.employment.employee },
         { label: '근로자 합계', basis: '월급에서 빠지는 금액', amount: i.totalEmployee, kind: 'sum' },
       ] },

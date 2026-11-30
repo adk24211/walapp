@@ -965,10 +965,16 @@
    ]
   }
  ],
+ "withholding_ratios": [
+  80,
+  100,
+  120
+ ],
  "law": {
   "file": "tests/fixtures/law-cases.json",
   "total": 11,
   "matched": 11,
+  "provisional": 1,
   "cases": [
    {
     "id": "severance-leap-365",
@@ -977,10 +983,21 @@
     "url": "/severance/",
     "what": "윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요",
     "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+    "input": {
+     "startDate": "2024-01-01",
+     "lastWorkDate": "2024-12-30",
+     "monthlyWage": 3000000
+    },
+    "expect": {
+     "serviceDays": 365,
+     "eligible": false
+    },
     "input_text": "2024.1.1 입사, 2024.12.30까지 근무",
     "expect_text": "재직 365일, 퇴직금 없음",
     "walapp_text": "재직 365일, 퇴직금 없음",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "severance-leap-366",
@@ -989,34 +1006,67 @@
     "url": "/severance/",
     "what": "하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요",
     "basis": "근로자퇴직급여 보장법 제4조, 민법 제160조",
+    "input": {
+     "startDate": "2024-01-01",
+     "lastWorkDate": "2024-12-31",
+     "monthlyWage": 3000000
+    },
+    "expect": {
+     "serviceDays": 366,
+     "eligible": true
+    },
     "input_text": "2024.1.1 입사, 2024.12.31까지 근무",
     "expect_text": "재직 366일, 퇴직금 있음",
     "walapp_text": "재직 366일, 퇴직금 있음",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "severance-feb29-short",
     "calc": "severance",
     "calc_label": "퇴직금",
     "url": "/severance/",
-    "what": "2월 29일 입사자는 평년 2월 28일까지 일해야 1년이에요",
+    "what": "윤일(2월 29일)에 입사하면 다음 해에는 2월 말일까지 일해야 1년이에요",
     "basis": "민법 제160조 제3항",
+    "input": {
+     "startDate": "2024-02-29",
+     "lastWorkDate": "2025-02-27",
+     "monthlyWage": 3000000
+    },
+    "expect": {
+     "eligible": false
+    },
     "input_text": "2024.2.29 입사, 2025.2.27까지 근무",
     "expect_text": "퇴직금 없음",
     "walapp_text": "퇴직금 없음",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "severance-feb29-year",
     "calc": "severance",
     "calc_label": "퇴직금",
     "url": "/severance/",
-    "what": "그날까지 일하면 1년이 차서 퇴직금이 생겨요",
+    "what": "윤일(2월 29일) 입사자가 다음 해 2월 말일까지 일하면 1년이 차서 퇴직금이 생겨요",
     "basis": "민법 제160조 제3항",
+    "input": {
+     "startDate": "2024-02-29",
+     "lastWorkDate": "2025-02-28",
+     "monthlyWage": 3000000
+    },
+    "expect": {
+     "eligible": true,
+     "years": 1,
+     "restDays": 0
+    },
     "input_text": "2024.2.29 입사, 2025.2.28까지 근무",
     "expect_text": "퇴직금 있음, 1년 0일 근무",
     "walapp_text": "퇴직금 있음, 1년 0일 근무",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "leave-one-year-contract",
@@ -1025,22 +1075,40 @@
     "url": "/annual-leave/",
     "what": "1년 계약을 딱 채우고 그만두면 15일은 생기지 않고, 한 달 개근마다 생긴 연차까지만 있어요",
     "basis": "근로기준법 제60조, 대법원 2021다227100",
+    "input": {
+     "startDate": "2025-03-02",
+     "asOfDate": "2026-03-01"
+    },
+    "expect": {
+     "current": 11
+    },
     "input_text": "2025.3.2 입사, 2026.3.1 기준",
     "expect_text": "연차 11일",
     "walapp_text": "연차 11일",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "leave-feb29-anniversary",
     "calc": "leave",
     "calc_label": "연차",
     "url": "/annual-leave/",
-    "what": "2월 29일 입사자의 연차는 평년에 3월 1일에 생겨요",
+    "what": "윤일(2월 29일) 입사자의 연차는 평년에는 2월 말일 다음 날에 생겨요",
     "basis": "근로기준법 제60조, 민법 제160조 제3항",
+    "input": {
+     "startDate": "2024-02-29",
+     "asOfDate": "2025-02-28"
+    },
+    "expect": {
+     "nextGrant": "2025-03-01"
+    },
     "input_text": "2024.2.29 입사, 2025.2.28 기준",
     "expect_text": "2025.3.1에 새 연차",
     "walapp_text": "2025.3.1에 새 연차",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "leave-part-time-hours",
@@ -1049,10 +1117,21 @@
     "url": "/annual-leave/",
     "what": "단시간근로자 연차는 시간으로 비례하고 1시간 미만은 1시간으로 쳐요",
     "basis": "근로기준법 시행령 별표 2",
+    "input": {
+     "startDate": "2023-03-02",
+     "asOfDate": "2026-11-30",
+     "dailyHours": 6,
+     "daysPerWeek": 4
+    },
+    "expect": {
+     "totalHours": 77
+    },
     "input_text": "2023.3.2 입사, 2026.11.30 기준, 하루 6시간씩 주 4일",
     "expect_text": "연차 77시간",
     "walapp_text": "연차 77시간",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "weekly-integer",
@@ -1061,22 +1140,41 @@
     "url": "/weekly-holiday-pay/",
     "what": "주휴시간이 소수로 떨어져도 원 단위가 모자라지 않게 정수로 곱해요",
     "basis": "근로기준법 제55조, 시행령 제30조",
+    "input": {
+     "hourly": 10320,
+     "weeklyHours": 23
+    },
+    "expect": {
+     "weekly": 47472
+    },
     "input_text": "시급 10,320원, 주 23시간",
     "expect_text": "주휴수당 47,472원",
     "walapp_text": "주휴수당 47,472원",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "minimum-2026",
     "calc": "minimum",
     "calc_label": "최저임금 월급",
     "url": "/minimum-wage/",
-    "what": "주 40시간 최저임금 월급이 고용노동부 발표값과 같아요",
+    "what": "최저임금 월 환산액이 고용노동부 발표값과 같아요",
     "basis": "최저임금 고시, 고용노동부 발표",
+    "input": {
+     "year": 2026,
+     "weeklyHours": 40
+    },
+    "expect": {
+     "hours": 209,
+     "minimumMonthly": 2156880
+    },
     "input_text": "2026년, 주 40시간",
     "expect_text": "209시간, 월 2,156,880원",
     "walapp_text": "209시간, 월 2,156,880원",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "minimum-2027",
@@ -1085,10 +1183,20 @@
     "url": "/minimum-wage/",
     "what": "최저임금이 바뀐 해에도 월 환산액이 발표값과 같아요",
     "basis": "최저임금 고시, 고용노동부 발표",
+    "input": {
+     "year": 2027,
+     "weeklyHours": 40
+    },
+    "expect": {
+     "hours": 209,
+     "minimumMonthly": 2236300
+    },
     "input_text": "2027년, 주 40시간",
     "expect_text": "209시간, 월 2,236,300원",
     "walapp_text": "209시간, 월 2,236,300원",
-    "same": true
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
    },
    {
     "id": "unemployment-floor-over-cap",
@@ -1097,10 +1205,22 @@
     "url": "/unemployment/",
     "what": "구직급여 하한이 상한보다 크면 하한을 줘요",
     "basis": "고용보험법 제46조 제2항, 시행령 제68조",
+    "input": {
+     "leaveDate": "2027-02-28",
+     "age": 40,
+     "insuredYears": 6,
+     "monthlyWage": 9000000
+    },
+    "expect": {
+     "rule": "floor-over-cap",
+     "daily": 68480
+    },
     "input_text": "2027.2.28 이직, 월 9,000,000원",
     "expect_text": "하한이 상한보다 커서 하한, 하루 68,480원",
     "walapp_text": "하한이 상한보다 커서 하한, 하루 68,480원",
-    "same": true
+    "same": true,
+    "provisional": true,
+    "provisional_note": "2027년 구직급여 상한액이 아직 발표 전이라 지금 규정대로 푼 답이에요. 정해지면 다시 풀어요."
    }
   ]
  },

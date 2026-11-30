@@ -163,6 +163,8 @@ export function childCredit(children, ym, R) {
   const c = need(R.income_tax.child_credit, ym, '자녀 세액공제');
   return children === 1 ? c.one : c.two + c.per_extra * (children - 2);
 }
+/** 근로자가 고를 수 있는 원천징수 비율(소득세법 시행령 제194조 제1항) — 검산 기록 페이지도 이 목록을 읽는다 */
+export const WITHHOLDING_RATIOS = [80, 100, 120];
 export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, ym }, R, tables) {
   const pay = needWon(taxablePay, '과세 대상 급여', 'pay');
   needInt(family, '공제대상 가족 수', 'family', 1, 30, '명');
@@ -172,7 +174,7 @@ export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, y
       ? '자녀를 넣으려면 가족 수부터 늘려 주세요. 가족 수는 본인과 자녀를 모두 센 숫자예요.'
       : `8~20세 자녀는 본인을 뺀 가족 수(${family - 1}명)보다 많을 수 없어요.`, 'children');
   }
-  if (![80, 100, 120].includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
+  if (!WITHHOLDING_RATIOS.includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
   const meta = need(R.income_tax.tables, ym, '근로소득 간이세액표');
   const T = tables[meta.data];
   if (!T) throw new InputError(`간이세액표(${meta.data})를 불러오지 못했어요.`);
