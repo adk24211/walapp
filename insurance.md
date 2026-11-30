@@ -55,7 +55,7 @@ limits:
 
 이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 10만 원부터 1억 3,000만 원까지, 회사 규모 네 가지를 섞은 96가지 경우의 모의계산 결과와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요.
 
-## 월급별 4대보험 <small>{{ ex.label }} · 150인 미만 회사</small> {#by-pay}
+## 월급별 4대보험 <small>{{ ex.label }}, 150인 미만 회사</small> {#by-pay}
 
 <div class="table-wrap" role="region" aria-label="월급별 4대보험 표" tabindex="0">
 <table class="num-table sticky-first">

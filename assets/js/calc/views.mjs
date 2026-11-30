@@ -369,9 +369,9 @@ function severance(inp) {
   const avg = centsText(s.avgDailyCents);
   const steps = [
     { name: '퇴직일', amount: dateLabel(s.retire), tag: '법', calc: `마지막 근무일 ${dateLabel(s.lastWork)}의 다음 날` },
-    { name: '재직일수', amount: `${comma(s.serviceDays)}일`, tag: '식', calc: `${dateLabel(s.start)} ~ ${dateLabel(s.lastWork)} (달력으로 ${tenure})`,
+    { name: '재직일수', amount: `${comma(s.serviceDays)}일`, tag: '식', calc: `${dateLabel(s.start)}~${dateLabel(s.lastWork)} (달력으로 ${tenure})`,
       why: s.eligible ? '' : '계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).' },
-    { name: '평균임금 기간', amount: `${s.periodDays}일`, tag: '법', calc: `${dateLabel(s.periodStart)} ~ ${dateLabel(s.periodEnd)} (퇴직일 전 3개월)` },
+    { name: '평균임금 기간', amount: `${s.periodDays}일`, tag: '법', calc: `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)} (퇴직일 전 3개월)` },
     { name: '3개월 임금 총액', amount: won(s.total3), tag: '식',
       calc: `임금 ${comma(s.wages3m)}원` + (s.bonus3 ? ` + 상여금 3/12 ${comma(s.bonus3)}원` : '') + (s.leave3 ? ` + 연차수당 3/12 ${comma(s.leave3)}원` : '') },
     { name: '1일 평균임금', amount: `${avg}원`, tag: '식', calc: `${comma(s.total3)}원 ÷ ${s.periodDays}일 → 소수 둘째 자리까지` },
@@ -386,7 +386,7 @@ function severance(inp) {
     fields: [['입사일', dateLabel(s.start)], ['퇴직일', dateLabel(s.retire)], ['재직일수', `${comma(s.serviceDays)}일`], ['평균임금 기간', `${s.periodDays}일`]],
     groups: [
       { name: '평균임금', rows: [
-        { label: '3개월 임금', basis: `${dateLabel(s.periodStart)} ~ ${dateLabel(s.periodEnd)}`, amount: s.wages3m },
+        { label: '3개월 임금', basis: `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)}`, amount: s.wages3m },
         { label: '상여금 3/12', basis: '연간 상여금 × 3 ÷ 12', amount: s.bonus3 },
         { label: '연차수당 3/12', basis: '연간 연차수당 × 3 ÷ 12', amount: s.leave3 },
         { label: '1일 평균임금', basis: `${comma(s.total3)} ÷ ${s.periodDays}일`, amount: null, text: avg, kind: 'sum' },
@@ -420,10 +420,10 @@ function leave(inp, R) {
   const span = `${a.years ? `${a.years}년 ` : ''}${a.months % 12}개월`;
   const days = (d) => `${+(+d).toFixed(2)}일`;
   const ruleTxt = a.kind === 'none'
-    ? `1주 소정근로시간 ${a.weeklyHours}시간 — 15시간 미만이라 연차 규정이 적용되지 않아요`
+    ? `1주 소정근로시간 ${a.weeklyHours}시간: 15시간 미만이라 연차 규정이 적용되지 않아요`
     : a.kind === 'monthly'
-      ? `입사 첫해 — 한 달 개근마다 1일(지금까지 ${a.months}개월, 최대 11일)`
-      : `근속 ${a.years}년 — 기본 15일${a.base > 15 ? ` + 가산 ${a.base - 15}일(첫 1년 뒤 2년마다 1일)` : ''}${a.base === 25 ? ', 최대 25일' : ''}`;
+      ? `입사 첫해: 한 달 개근마다 1일(지금까지 ${a.months}개월, 최대 11일)`
+      : `근속 ${a.years}년: 기본 15일${a.base > 15 ? ` + 가산 ${a.base - 15}일(첫 1년 뒤 2년마다 1일)` : ''}${a.base === 25 ? ', 최대 25일' : ''}`;
   const pt = a.partTime && a.kind !== 'none';   // 단시간근로자 — 연차를 시간으로 센다(시행령 별표 2)
   // ÷ 40 × 8 = ÷ 5 = 일수 × (백분의 일 시간) ÷ 500. 소수 셋째 자리까지 생길 수 있어 정수로 정확히 보인다
   // (toFixed(2) 로 자르면 1일 × 20.01 ÷ 5 = 4.002 가 4 가 되어 '4시간 → 올려서 5시간' 처럼 보였다).
@@ -435,7 +435,7 @@ function leave(inp, R) {
   const curTxt = pt ? `${hoursText(a.totalHours)}(${days(a.current)})` : days(a.current);
   const unusedTxt = pt ? `${leftH(a.unusedHours)}(${days(a.unused)})` : days(a.unused);
   const steps = [
-    { name: '근속 기간', amount: span, tag: '식', calc: `${dateLabel(a.start)} ~ ${dateLabel(a.asOf)}` },
+    { name: '근속 기간', amount: span, tag: '식', calc: `${dateLabel(a.start)}~${dateLabel(a.asOf)}` },
     { name: '지금 연차', amount: pt ? hoursText(a.totalHours) : days(a.current), tag: '법', calc: ruleTxt,
       why: ptTxt || (a.kind === 'annual' ? '1년 동안 80% 이상 출근했다고 보고 계산했어요.' : a.kind === 'monthly' ? '한 달을 개근할 때마다 생겨요.' : '') },
     { name: '남은 연차', amount: pt ? leftH(a.unusedHours) : days(a.unused), tag: '식',
@@ -494,7 +494,7 @@ function unemployment(inp, R) {
   const u = E.unemployment(inp, R);
   const ruleTxt = { raw: '평균임금의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
   const steps = [
-    { name: '평균임금 기간', amount: `${u.periodDays}일`, tag: '법', calc: `${dateLabel(u.periodStart)} ~ ${dateLabel(u.periodEnd)} (이직일 이전 3개월)` },
+    { name: '평균임금 기간', amount: `${u.periodDays}일`, tag: '법', calc: `${dateLabel(u.periodStart)}~${dateLabel(u.periodEnd)} (이직일 이전 3개월)` },
     { name: '1일 평균임금', amount: won(u.avgDaily), tag: '식', calc: `${comma(u.wages3m)}원 ÷ ${u.periodDays}일 → 원 미만 버림` },
     { name: '평균임금의 60%', amount: won(u.raw), tag: '식', calc: `${comma(u.avgDaily)}원 × 60% → 원 미만 버림` },
     { name: '하한액', amount: won(u.floor), tag: '법', calc: `최저임금 ${comma(u.minimumHourly)}원 × 80% × ${u.hoursForFloor}시간` },

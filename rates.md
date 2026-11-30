@@ -39,7 +39,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }}) · [4대보험]({{ '/insurance/' | relative_url }})
 
-## 건강보험 · 장기요양보험
+## 건강보험과 장기요양보험
 
 <div class="table-wrap">
 <table class="num-table stack">
