@@ -13,6 +13,8 @@
  *  ⑨ 지난 기준 달(ym)이 든 공유 주소는 오늘 기준 달을 덮어쓰지 않는다
  *  ⑩ 값을 바꾸고 계산하기를 누르지 않으면 지난 결과라고 표시하고, 되돌리면 표시를 지운다
  *  ⑪ 연차: 반차(0.5일)를 받고, 스테퍼가 소수를 지키고, 스테퍼 이름이 겹치지 않는다
+ *  ⑫ 실수령액: '실수령액으로 연봉 찾기' 의 큰 숫자·검산 줄 = 엔진, 퇴직금 포함 연봉(÷ 13) = 엔진,
+ *     칸을 바꾸면 방금 결과로 금액을 옮기고(4,000만 원 → 그 실수령액 → 다시 4,000만 원), 공유 주소로 같은 결과
  *
  *   bundle exec jekyll build -d _site_check && node scripts/check_calculators.mjs _site_check
  */
@@ -21,6 +23,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as V from '../assets/js/calc/views.mjs';
+import * as E from '../assets/js/calc/engine.mjs';
 
 const ARG = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '_site_check';
 const ROOT = path.resolve(process.cwd(), ARG);
@@ -47,6 +50,13 @@ const SCENARIOS = {
   salary: { url: '/salary/', set: { basis: 'month', amount: '3,000,000', nonTaxable: '200000', family: '3', children: '1', ratio: '120' },
     input: { basis: 'month', amount: 3_000_000, nonTaxable: 200_000, family: 3, children: 1, ratio: 120 }, ym: true,
     bad: { amount: '' } },
+  // 같은 계산기의 다른 방식 — calc 가 엔진 쪽 이름
+  salarySeverance: { calc: 'salary', url: '/salary/', set: { basis: 'year', amount: '52,000,000', severanceIncluded: true, nonTaxable: '200000', family: '2', children: '0', ratio: '100' },
+    input: { basis: 'year', amount: 52_000_000, severanceIncluded: true, nonTaxable: 200_000, family: 2, children: 0, ratio: 100 }, ym: true,
+    bad: { amount: '1000' } },
+  salaryNet: { calc: 'salary', url: '/salary/', set: { basis: 'net', amount: '3,000,000', nonTaxable: '200000', family: '3', children: '1', ratio: '100' },
+    input: { basis: 'net', amount: 3_000_000, nonTaxable: 200_000, family: 3, children: 1, ratio: 100 }, ym: true,
+    bad: { amount: '300' } },
   insurance: { url: '/insurance/', set: { pay: '7000000', companySize: 'over1000' }, input: { pay: 7_000_000, companySize: 'over1000' }, ym: true,
     bad: { pay: 'abc' } },
   weekly: { url: '/weekly-holiday-pay/', set: { hourly: '12000', weeklyHours: '25' }, input: { hourly: 12_000, weeklyHours: 25 }, bad: { weeklyHours: '80' } },
@@ -80,8 +90,9 @@ async function open(url, viewport = { width: 1280, height: 900 }, before) {
 }
 const asOf = fs.readFileSync(path.join(ROOT, 'salary', 'index.html'), 'utf8').match(/data-asof="(\d{4}-\d{2}-\d{2})"/)?.[1];
 
-for (const [key, sc] of Object.entries(SCENARIOS)) {
-  console.log(`▸ ${key}  ${sc.url}`);
+for (const [name, sc] of Object.entries(SCENARIOS)) {
+  const key = sc.calc || name;
+  console.log(`▸ ${name}  ${sc.url}`);
   for (const vp of [{ width: 1280, height: 900, name: '데스크톱' }, { width: 390, height: 844, name: '모바일' }]) {
     const page = await browser.newPage({ viewport: vp });
     const errors = [];
@@ -90,8 +101,8 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
     await page.goto(base + sc.url, { waitUntil: 'load' });
     await page.waitForTimeout(300);
 
-    // ① 미리 그린 것과 다시 그린 것
-    if (vp.name === '데스크톱') {
+    // ① 미리 그린 것과 다시 그린 것(같은 페이지의 다른 방식에서는 되풀이하지 않는다)
+    if (vp.name === '데스크톱' && !sc.calc) {
       const raw = fs.readFileSync(path.join(ROOT, sc.url, 'index.html'), 'utf8');
       const pre = raw.match(/<div class="slip" data-slot="slip">([\s\S]*?)<\/div>\s*<div class="after-slip">/)?.[1] ?? '';
       const now = await page.$eval('[data-slot="slip"]', (el) => el.innerHTML);
@@ -105,7 +116,9 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
       const el = await page.$(`#calc-form [name="${name}"]`);
       if (!el) { fail(`입력칸 ${name} 이 없습니다`); continue; }
       const type = await el.evaluate((e) => (e.tagName === 'SELECT' ? 'select' : e.type));
-      if (type === 'radio') {
+      if (type === 'checkbox') {
+        await page.setChecked(`#calc-form [name="${name}"]`, Boolean(val));
+      } else if (type === 'radio') {
         const v = val === 'next' ? await page.$$eval(`#calc-form [name="${name}"]`, (els) => els[els.length - 1].value) : val;
         await page.check(`#calc-form [name="${name}"][value="${v}"]`, { force: true });
         if (name === 'year') sc.input.year = Number(v);
@@ -343,6 +356,93 @@ for (const [key, sc] of Object.entries(SCENARIOS)) {
   if (failed === before) console.log(`  ✓ 1.5 + 1 = ${v1} · ${sub} · 20일 → "${err3}"`);
   if (page.jsErrors.length) fail(`자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
   await page.close();
+}
+
+// ⑫ 실수령액으로 연봉 찾기 · 퇴직금 포함 연봉
+{
+  console.log('▸ 실수령액으로 연봉 찾기 · 퇴직금 포함 연봉');
+  const before = failed;
+  const page = await open('/salary/');
+  await page.evaluate(() => {
+    window.__copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+  });
+  const ym = await page.$eval('#calc-form [name="ym"]:checked, #calc-form input[type="hidden"][name="ym"]', (e) => e.value);
+  const sb = { nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym };
+  const st = () => page.evaluate(() => ({
+    amount: document.querySelector('#f-amount').value,
+    label: document.querySelector('[data-label-for="basis"]').textContent,
+    sevHidden: document.querySelector('[data-sev]').hidden,
+    big: document.querySelector('[data-slot="slip"] .net-amt').textContent,
+    title: document.querySelector('[data-slot="slip"] .net-label').textContent,
+    rows: [...document.querySelectorAll('[data-slot="slip"] tbody')].map((tb) => ({
+      name: tb.querySelector('.grp span')?.textContent,
+      amounts: [...tb.querySelectorAll('td.n')].map((td) => td.textContent),
+    })),
+    first: document.querySelector('[data-slot="steps"] .s-name')?.textContent,
+    after: document.querySelector('[data-slot="after"]').textContent,
+    err: document.querySelector('[data-slot="error"]').textContent,
+  }));
+  const calc = async () => { await page.click('#calc-form button[type="submit"]'); await page.waitForTimeout(250); };
+  // 기본(연봉 4,000만 원) → 실수령액 칸으로 바꾸면 그 실수령액이 옮겨 오고, 계산하면 4,000만 원이 돌아온다
+  const fwd = V.buildView('salary', { ...sb, basis: 'year', amount: 40_000_000 }, R, tables);
+  await page.check('#calc-form [name="basis"][value="net"]', { force: true });
+  const s1 = await st();
+  if (amountOf(s1.amount) !== fwd.net.amount) fail(`실수령액으로 바꿨는데 금액이 ${s1.amount}(방금 결과 ${fwd.net.amount.toLocaleString()}이어야)`);
+  if (s1.label !== '원하는 실수령액' || s1.sevHidden) fail(`실수령액 칸의 라벨 '${s1.label}', 퇴직금 칸 숨김 ${s1.sevHidden}`);
+  await calc();
+  const s2 = await st();
+  const r = E.annualForNet({ ...sb, targetNet: fwd.net.amount }, R, tables);
+  if (amountOf(s2.big) !== r.annual || r.annual !== 40_000_000) fail(`실수령액 ${fwd.net.amount.toLocaleString()} → 화면 ${s2.big}, 엔진 ${r.annual.toLocaleString()}(4,000만 원이어야)`);
+  const chk = s2.rows.find((g) => g.name === '검산');
+  const want = [fwd.net.amount, r.pay.net, r.below.net].map((n) => n.toLocaleString('en-US'));
+  if (!chk || chk.amounts.join('|') !== want.join('|')) fail(`검산 줄 ${JSON.stringify(chk)} ≠ 엔진 ${want.join(', ')}`);
+  if (s2.title !== '필요한 연봉' || s2.first !== '찾는 방법' || s2.err) fail(`실수령액 결과: 제목 '${s2.title}', 첫 계산 과정 '${s2.first}', 오류 '${s2.err}'`);
+  // 다시 연봉으로 바꾸면 찾은 연봉이 옮겨 온다
+  await page.check('#calc-form [name="basis"][value="year"]', { force: true });
+  const s3 = await st();
+  if (amountOf(s3.amount) !== r.annual || s3.label !== '연봉') fail(`연봉으로 되돌렸는데 금액 ${s3.amount}, 라벨 '${s3.label}'`);
+  // 퇴직금 포함: ÷ 13, 만원 표시도 13으로. 월급 칸에서는 숨는다
+  await page.setChecked('#calc-form [name="severanceIncluded"]', true);
+  const live = await page.$eval('[data-live="amount"]', (e) => e.textContent);
+  if (!live.includes(`월 ${V.manwon(Math.floor(r.annual / 13))}`)) fail(`퇴직금 포함인데 만원 표시가 '${live}'`);
+  await calc();
+  const s4 = await st();
+  const sev = V.buildView('salary', { ...sb, basis: 'year', amount: r.annual, severanceIncluded: true }, R, tables);
+  if (amountOf(s4.big) !== sev.net.amount) fail(`퇴직금 포함 화면 ${s4.big} ≠ 엔진 ${sev.net.amount.toLocaleString()}`);
+  if (s4.rows[0].amounts[0] !== Math.floor(r.annual / 13).toLocaleString('en-US')) fail(`퇴직금 포함인데 월 급여 줄이 ${s4.rows[0].amounts[0]}`);
+  await page.check('#calc-form [name="basis"][value="month"]', { force: true });
+  if (!(await st()).sevHidden) fail('월급 칸인데 퇴직금 포함 칸이 보입니다');
+  await page.check('#calc-form [name="basis"][value="year"]', { force: true });
+  // 실수령액 + 퇴직금 포함으로 찾고 공유 주소를 열면 같은 결과
+  await page.check('#calc-form [name="basis"][value="net"]', { force: true });
+  await page.fill('#f-amount', '3500000');
+  await calc();
+  const s5 = await st();
+  const r5 = E.annualForNet({ ...sb, targetNet: 3_500_000, severanceIncluded: true }, R, tables);
+  if (amountOf(s5.big) !== r5.annual) fail(`실수령액 350만 원(퇴직금 포함) 화면 ${s5.big} ≠ 엔진 ${r5.annual.toLocaleString()}`);
+  await page.click('[data-act="copy"]');
+  await page.waitForTimeout(100);
+  const link = String(await page.evaluate(() => window.__copied)).trim().split('\n').pop();
+  if (!/basis=net/.test(link) || !/severanceIncluded=1/.test(link)) fail(`공유 주소에 방식·퇴직금 포함이 없습니다: ${link}`);
+  if (page.jsErrors.length) fail(`자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
+  await page.close();
+  for (const vp of [{ width: 1280, height: 900, name: '데스크톱' }, { width: 390, height: 844, name: '모바일' }]) {
+    const recv = await open(link.replace(base, ''), vp);
+    const s6 = await recv.evaluate(() => ({
+      big: document.querySelector('[data-slot="slip"] .net-amt').textContent,
+      label: document.querySelector('[data-label-for="basis"]').textContent,
+      sev: document.querySelector('[name="severanceIncluded"]').checked,
+      ans: document.querySelector('[data-slot="answer"]').textContent,
+      ov: document.documentElement.scrollWidth - innerWidth,
+    }));
+    if (amountOf(s6.big) !== r5.annual || s6.label !== '원하는 실수령액' || !s6.sev) fail(`${vp.name}: 공유 주소로 연 결과 ${JSON.stringify(s6)}`);
+    if (vp.name === '모바일' && !s6.ans.startsWith('필요한 연봉')) fail(`모바일 답 상자가 '${s6.ans.slice(0, 30)}'`);
+    if (s6.ov > 0) fail(`${vp.name}: 가로 넘침 ${s6.ov}px`);
+    if (recv.jsErrors.length) fail(`${vp.name}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
+    await recv.close();
+  }
+  if (failed === before) console.log(`  ✓ 4,000만 원 → ${fwd.net.amount.toLocaleString()}원 → ${r.annual.toLocaleString()}원 · 퇴직금 포함 ${sev.net.amount.toLocaleString()}원 · 350만 원(퇴직금 포함) → ${r5.annual.toLocaleString()}원, 공유 주소 같음`);
 }
 await browser.close();
 server.close();

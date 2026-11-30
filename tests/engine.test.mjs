@@ -420,3 +420,141 @@ test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
 });
+
+// ── 퇴직금 포함 연봉 · 실수령액으로 연봉 찾기 (2026-11-30) ─────────────────────
+test('퇴직금 포함 연봉은 13으로 나눈 금액이 월급이다 — 기본(12로 나눔)은 그대로', () => {
+  const base = { nonTaxable: 200_000, family: 1, children: 0, ym: '2026-11' };
+  const sev = E.netPay({ ...base, annual: 52_000_000, severanceIncluded: true }, R, tables);
+  assert.equal(sev.gross, 4_000_000);
+  assert.equal(sev.net, E.netPay({ ...base, monthly: 4_000_000 }, R, tables).net);
+  assert.equal(E.netPay({ ...base, annual: 52_000_000 }, R, tables).gross, 4_333_333);
+  assert.equal(E.netPay({ ...base, annual: 52_000_000, severanceIncluded: false }, R, tables).gross, 4_333_333);
+  // 원 미만은 버린다: 40,000,000 ÷ 13 = 3,076,923.07…
+  assert.equal(E.netPay({ ...base, annual: 40_000_000, severanceIncluded: true }, R, tables).gross, 3_076_923);
+  // 월급으로 넣으면 퇴직금 포함 여부와 상관없다
+  assert.equal(E.netPay({ ...base, monthly: 3_000_000, severanceIncluded: true }, R, tables).gross, 3_000_000);
+});
+
+test('실수령액으로 연봉 찾기 — 목표 이상인 가장 적은 연봉(만 원 단위), 바로 아래 연봉은 목표 미만', () => {
+  const ym = '2026-11';
+  const netAt = (annual, o = {}) => E.netPay({ annual, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym, ...o }, R, tables).net;
+  const cases = [
+    { targetNet: 1_500_000 }, { targetNet: 2_000_000 }, { targetNet: 2_935_813 }, { targetNet: 3_000_000 },
+    { targetNet: 4_500_000, family: 4, children: 2 }, { targetNet: 3_000_000, ratio: 120 }, { targetNet: 3_000_000, nonTaxable: 0 },
+    { targetNet: 3_000_000, severanceIncluded: true }, { targetNet: 9_000_000 },
+  ];
+  for (const c of cases) {
+    const o = { nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym, ...c };
+    const r = E.annualForNet(o, R, tables);
+    const opt = { nonTaxable: o.nonTaxable, family: o.family, children: o.children, ratio: o.ratio, severanceIncluded: !!o.severanceIncluded };
+    const ctx = JSON.stringify(c);
+    assert.equal(r.annual % 10_000, 0, `만 원 단위 ${ctx}`);
+    assert.equal(r.pay.net, netAt(r.annual, opt), `찾은 연봉의 실수령액은 엔진 값 ${ctx}`);
+    assert.ok(r.pay.net >= c.targetNet, `목표 이상 ${ctx}`);
+    assert.equal(r.below.annual, r.annual - 10_000);
+    assert.ok(r.below.net < c.targetNet, `만 원 적으면 목표 미만 ${ctx}`);
+    // 더 적은 연봉 가운데 목표에 닿는 것이 정말 없는지 하나씩 본다(공제가 0이어도 연봉 ÷ 12 ≥ 목표여야 하므로 거기서부터)
+    const div = c.severanceIncluded ? 13 : 12;
+    for (let a = Math.ceil(div * c.targetNet / 10_000) * 10_000; a < r.annual; a += 10_000) {
+      assert.ok(netAt(a, opt) < c.targetNet, `${a}원이 더 적은데 목표에 닿음 ${ctx}`);
+    }
+    assert.equal(r.path[r.path.length - 1], r.annual);
+    assert.ok(r.path.length < 60, `반복 ${r.path.length}번 ${ctx}`);
+    // 찾은 연봉보다 많은데 목표에 못 미치는 첫 연봉(100만 원 위까지 본다)
+    const stop = r.dip ? r.dip.annual : r.annual + 100 * 10_000;
+    for (let a = r.annual + 10_000; a < stop; a += 10_000) assert.ok(netAt(a, opt) >= c.targetNet, `${a}원은 목표 이상이어야 ${ctx}`);
+    if (r.dip) assert.equal(r.dip.net, netAt(r.dip.annual, opt));
+    if (r.dip) assert.ok(r.dip.net < c.targetNet);
+    else assert.ok(netAt(stop, opt) >= c.targetNet);
+  }
+  // 연봉 4,000만 원의 실수령액을 넣으면 4,000만 원이 돌아온다
+  assert.equal(E.annualForNet({ targetNet: netAt(40_000_000), nonTaxable: 200_000, ym }, R, tables).annual, 40_000_000);
+  // 퇴직금 포함이면 13으로 나눈다
+  const sev = E.annualForNet({ targetNet: 3_000_000, nonTaxable: 200_000, ym, severanceIncluded: true }, R, tables);
+  assert.equal(sev.pay.gross, Math.floor(sev.annual / 13));
+});
+
+test('실수령액으로 연봉 찾기 — 1원 단위로 찾으면 실수령액이 목표와 꼭 같다(월급이 1원 늘 때 실수령액은 1원까지만 는다)', () => {
+  for (const t of [2_000_000, 2_500_001, 3_000_000, 6_789_012]) {
+    const r = E.annualForNet({ targetNet: t, step: 1, nonTaxable: 200_000, ym: '2026-11' }, R, tables);
+    assert.equal(r.pay.net, t);
+    assert.equal(r.annual % 12, 0);
+    assert.ok(r.below.net < t);
+  }
+});
+
+test('실수령액은 연봉에 대해 단조가 아니다 — 그래서 이분 탐색이 아니라 공제액으로 찾는다', () => {
+  // 간이세액표 칸이 바뀌는 곳에서는 연봉이 만 원 늘어도 실수령액이 준다. 이런 곳이 한 번이라도 있으면
+  // '실수령액 ≥ 목표' 로 이분 탐색한 답은 가장 적은 연봉이 아닐 수 있다.
+  const ym = '2026-11';
+  const netAt = (annual) => E.netPay({ annual, nonTaxable: 200_000, ym }, R, tables).net;
+  let drops = 0;
+  for (let a = 30_000_000; a < 50_000_000; a += 10_000) if (netAt(a + 10_000) < netAt(a)) drops++;
+  assert.ok(drops > 10, `실수령액이 줄어드는 곳 ${drops}곳`);
+  // 그런 곳 바로 앞의 실수령액을 목표로 하면, 찾은 연봉 바로 위에서 실수령액이 목표 아래로 내려간다
+  let a = 30_000_000;
+  while (!(netAt(a + 10_000) < netAt(a))) a += 10_000;
+  const r = E.annualForNet({ targetNet: netAt(a), nonTaxable: 200_000, ym }, R, tables);
+  assert.equal(r.annual, a);
+  assert.ok(netAt(a + 10_000) < netAt(a));
+  // 그 연봉을 화면이 알려 줄 수 있게 돌려준다
+  assert.deepEqual(r.dip, { annual: a + 10_000, net: netAt(a + 10_000) });
+});
+
+test('실수령액으로 연봉 찾기 — 너무 큰 목표와 잘못된 값은 그 칸의 오류', () => {
+  assert.throws(() => E.annualForNet({ targetNet: 5_000_000_000, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount' && /너무 커요/.test(e.message));
+  assert.throws(() => E.annualForNet({ targetNet: -1, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount');
+  assert.throws(() => E.annualForNet({ targetNet: 3_000_000, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
+});
+
+test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연봉 찾기', () => {
+  const ym = '2026-11';
+  const base = { nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym };
+  // 기본값은 퇴직금 미포함
+  assert.equal(V.defaults('2026-11-30', R).salary.severanceIncluded, false);
+  // 퇴직금 포함: 월 급여 줄이 ÷ 13, 넣은 값에 '퇴직금 포함', 명세서 금액은 월급 4,000,000원과 같다
+  const sev = V.buildView('salary', { ...base, basis: 'year', amount: 52_000_000, severanceIncluded: true }, R, tables);
+  assert.equal(sev.net.amount, E.netPay({ ...base, monthly: 4_000_000 }, R, tables).net);
+  assert.match(sev.steps[0].calc, /^52,000,000원 ÷ 13 = 4,000,000원/);
+  assert.deepEqual(sev.fields[0], ['지급 기준', '연봉 52,000,000원(퇴직금 포함)']);
+  assert.equal(sev.groups[0].rows[0].basis, '52,000,000 ÷ 13');
+  assert.match(sev.copy, /연봉 52,000,000원\(퇴직금 포함, ÷ 13\)/);
+  assert.match(sev.after, /4,000,000원은 퇴직금 몫/);
+  // 월급으로 넣으면 퇴직금 칸은 무시한다
+  const month = V.buildView('salary', { ...base, basis: 'month', amount: 3_000_000, severanceIncluded: true }, R, tables);
+  assert.equal(month.net.amount, E.netPay({ ...base, monthly: 3_000_000 }, R, tables).net);
+  assert.doesNotMatch(month.fields[0][1], /퇴직금/);
+
+  // 실수령액으로 연봉 찾기: 큰 숫자는 찾은 연봉, 명세서는 그 연봉의 공제 내역, 마지막 묶음은 검산 두 줄
+  const r = E.annualForNet({ ...base, targetNet: 3_000_000 }, R, tables);
+  const v = V.buildView('salary', { ...base, basis: 'net', amount: 3_000_000 }, R, tables);
+  assert.equal(v.net.label, '필요한 연봉');
+  assert.equal(v.net.amount, r.annual);
+  assert.equal(v.found.net, r.pay.net);
+  const check = v.groups[v.groups.length - 1];
+  assert.equal(check.name, '검산');
+  assert.deepEqual(check.rows.map((x) => x.amount), [3_000_000, r.pay.net, r.below.net]);
+  assert.match(check.rows[1].basis, new RegExp(`연봉 ${V.comma(r.annual)}원`));
+  assert.match(check.rows[2].basis, new RegExp(`연봉 ${V.comma(r.annual - 10_000)}원`));
+  assert.match(v.net.check, new RegExp(`${V.comma(r.pay.net)} ≥ 3,000,000`));
+  assert.equal(v.steps[0].name, '찾는 방법');
+  assert.ok(v.steps[0].calc.includes(r.path.map((a) => V.comma(a)).join(' → ')));
+  assert.equal(v.steps[v.steps.length - 1].name, '검산');
+  assert.deepEqual(v.fields[0], ['찾는 것', '월 실수령액 3,000,000원 이상']);
+  assert.match(v.summary, new RegExp(`^필요한 연봉 ${V.comma(r.annual)}원`));
+  // 만 원 단위로 넣은 듯한 목표는 막는다
+  assert.throws(() => V.buildView('salary', { ...base, basis: 'net', amount: 300 }, R, tables),
+    (e) => e instanceof E.InputError && e.field === 'amount' && /300만\s원이면 3,000,000이에요/.test(e.message));
+  // 퇴직금 포함으로 찾으면 13으로 나눈 월급을 쓴다
+  const vs = V.buildView('salary', { ...base, basis: 'net', amount: 3_000_000, severanceIncluded: true }, R, tables);
+  assert.equal(vs.net.amount, E.annualForNet({ ...base, targetNet: 3_000_000, severanceIncluded: true }, R, tables).annual);
+  assert.match(vs.steps[1].calc, /÷ 13/);
+  // 찾은 연봉보다 많은데 덜 남는 연봉이 있으면 그 연봉과 실수령액을 알린다
+  const nAt = (x) => E.netPay({ ...base, annual: x }, R, tables).net;
+  let a = 30_000_000;
+  while (!(nAt(a + 10_000) < nAt(a))) a += 10_000;
+  const vd = V.buildView('salary', { ...base, basis: 'net', amount: nAt(a) }, R, tables);
+  assert.equal(vd.net.amount, a);
+  assert.match(vd.after, new RegExp(`연봉 ${V.comma(a + 10_000)}원이면 ${V.comma(nAt(a + 10_000))}원`));
+  assert.match(vd.after, /간이세액표/);
+});
