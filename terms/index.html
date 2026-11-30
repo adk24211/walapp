@@ -3,164 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
-  <link rel="apple-touch-icon" href="/walapp/assets/images/logo.png">
-  
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>이용약관 · 월앱</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>이용약관 | Walapp</title>
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="이용약관" />
-<meta name="author" content="Walapp" />
-<meta property="og:locale" content="ko" />
-<meta name="description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
-<meta name="twitter:description" property="og:description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
+<meta name="author" content="월앱" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="월앱 계산기를 쓸 때의 약속 — 계산 결과는 참고용이며 세무·노무 자문이 아니라는 것, 요율이 바뀌는 때와 오류를 알리는 방법을 적어 둔 문서예요." />
+<meta name="twitter:description" property="og:description" content="월앱 계산기를 쓸 때의 약속 — 계산 결과는 참고용이며 세무·노무 자문이 아니라는 것, 요율이 바뀌는 때와 오류를 알리는 방법을 적어 둔 문서예요." />
 <link rel="canonical" href="https://adk24211.github.io/walapp/terms/" />
 <meta property="og:url" content="https://adk24211.github.io/walapp/terms/" />
-<meta property="og:site_name" content="Walapp" />
-<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
+<meta property="og:site_name" content="월앱" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
 <meta name="twitter:title" content="이용약관" />
-<meta name="twitter:site" content="@" />
-<meta name="twitter:creator" content="@Walapp" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Walapp"},"description":"정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다.","headline":"이용약관","image":"https://adk24211.github.io/walapp/assets/images/logo-full.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/logo.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/terms/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"월앱"},"description":"월앱 계산기를 쓸 때의 약속 — 계산 결과는 참고용이며 세무·노무 자문이 아니라는 것, 요율이 바뀌는 때와 오류를 알리는 방법을 적어 둔 문서예요.","headline":"이용약관","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/terms/"}</script>
 <!-- End Jekyll SEO tag -->
 
-  <link rel="alternate" type="application/atom+xml" title="Walapp" href="https://adk24211.github.io/walapp/feed.xml">
   
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-NS58PGSBFP');
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
   </script>
-  
-  
-  <!-- Google AdSense (자동 광고) -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
   
   <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="shortcut icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/walapp/assets/css/main.css">
-  <link rel="stylesheet" href="/walapp/assets/css/components.css">
-  <link rel="stylesheet" href="/walapp/assets/css/support.css">
-  <script>
-    (function(){
-      var t = localStorage.getItem('walapp-theme');
-      if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
-  
-<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol>
-  <symbol id="i-search-off" viewBox="0 0 24 24"><path d="M5.039 5.062a7 7 0 0 0 9.91 9.89m1.584 -2.434a7 7 0 0 0 -9.038 -9.057" /> <path d="M3 3l18 18" /></symbol>
-  <symbol id="i-message-circle-2" viewBox="0 0 24 24"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6l11 0" /> <path d="M9 12l11 0" /> <path d="M9 18l11 0" /> <path d="M5 6l0 .01" /> <path d="M5 12l0 .01" /> <path d="M5 18l0 .01" /></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol>
-  <symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol>
-  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3l6 0" /> <path d="M10 9l4 0" /> <path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6" /></symbol>
-  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
-  <symbol id="i-brand-instagram" viewBox="0 0 24 24"><path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4l0 -8" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M16.5 7.5v.01" /></symbol>
-  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /> <path d="M13 18l6 -6" /> <path d="M13 6l6 6" /></symbol>  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></symbol>
-</svg>
-
-  <a href="#main" class="skip-link">본문 바로가기</a>
-  <header class="site-header">
-  <div class="header-inner">
-    <a href="/walapp/" class="site-logo" aria-label="Walapp 홈">
-      <img class="logo-icon" src="/walapp/assets/images/logo.png" alt="" width="32" height="32">
-      <span class="logo-text">Walapp</span>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header>
+  <div class="wrap top">
+    <a class="mark" href="/walapp/" aria-label="월앱 처음으로">
+      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
+      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
     </a>
-    <div class="header-right"><a href="/walapp/who/" class="header-link">대상별</a>
-      <button class="theme-btn" id="theme-btn" aria-label="다크모드로 전환" hidden style="display:none">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
-
-      </button>
-      <a href="/walapp/search/" class="theme-btn" aria-label="검색">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-
-      </a>
-    </div>
+    <p class="top-note">
+      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026-11-30</span></span><br>
+      <span class="up">다음 변경 2027-01-01</span><span class="long"> · 최저임금 10,700원</span>
+    </p>
   </div>
+  <nav class="calc-nav" aria-label="계산기 목록">
+    <ul class="wrap">
+      <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+      <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+      <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+      <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+      <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+      <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+      <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      <li><a href="/walapp/" class="all"><span class="long">전체 보기</span><span class="short">전체</span></a></li>
+    </ul>
+  </nav>
 </header>
 
-  <main id="main"><div class="legal-page">
-  <h1>서비스 이용약관</h1><p class="legal-updated">최종 수정일: 2026년 09월 03일</p>
+  <main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>월앱 안내</span><span>최종 수정 <time datetime="2026-11-30">2026-11-30</time></span></p>
+    <h1>이용약관</h1>
+  </div>
+  <div class="lower single">
+    <div class="prose">
+<h2 id="제1조-목적">제1조 목적</h2>
 
-  <h2>제1조 (목적)</h2>
-  <p>본 약관은 Walapp(이하 “사이트”)이 제공하는 지원 제도 정보 서비스의 이용 조건과, 이용자와 사이트의 권리·의무를 정합니다.</p>
+<p>이 약관은 월앱(이하 “사이트”)이 제공하는 근로·급여 계산기를 쓸 때의 조건을 정해요.</p>
 
-  <h2>제2조 (콘텐츠의 성격)</h2>
-  <p>사이트의 콘텐츠는 세 갈래로 이루어집니다.</p>
-  <ul>
-    <li><strong>공공데이터 원문</strong> — 공공데이터포털이 개방한 보조금24 공공서비스 정보 API에서 받은 값입니다. 지원 대상, 선정 기준, 신청 기간, 접수 기관, 문의처, 준비 서류, 그리고 각 페이지의 지원 내용 원문이 여기에 해당하며, 사이트가 가공하거나 추정하지 않습니다.</li>
-    <li><strong>기계가 골라낸 값</strong> — 목록·카드에 붙는 금액 배지는 위 지원 내용 원문에서 금액 표현 하나를 뽑은 것입니다. 원문에 금액이 여럿이면 대표값이 아닐 수 있으므로, 정확한 금액은 페이지 안의 원문을 보셔야 합니다.</li>
-    <li><strong>사이트가 작성한 해설</strong> — 위 원문을 일상어로 풀어 쓴 문장입니다. 한 줄 요약, ‘나도 받을 수 있나요’, ‘어떻게 신청하나요’, ‘자주 묻는 질문’, 본문 중간의 주의 안내가 여기에 해당합니다. 작성에 AI를 사용하며, 원문에 없는 숫자가 들어간 문장은 자동 검증에서 폐기됩니다. 다만 <strong>단위까지 대조하지는 않습니다</strong> — 원문의 ‘30만 원’과 생성문의 ‘30억 원’은 같은 숫자로 봅니다.</li>
-  </ul>
-  <p>사이트는 매일 원천 데이터의 변경 여부를 <strong>전량 확인</strong>합니다. 마감·시행 시작처럼 상태가 바뀐 제도는 그날 전부 반영하고, 내용이 바뀐 제도는 <strong>하루 최대 10건씩</strong> 순서대로 다시 씁니다 — 그날 다 못 한 것은 다음 날로 넘어갑니다. 각 페이지에 <strong>최종 확인일</strong>을 표시하며, <strong>그 날짜 이후의 변경까지 반영되어 있음을 보장하지는 않습니다.</strong></p>
+<h2 id="disclaimer">제2조 계산 결과의 성격</h2>
 
-  <h2>제3조 (책임의 범위)</h2>
-  <p>사이트가 지는 책임과 지지 않는 책임은 <a href="/walapp/disclaimer/">면책 조항</a>에 항목별로 적어 두었습니다. 요약하면, 사이트는 <strong>원문을 옮기는 과정의 오류를 정정할 책임</strong>을 지고, <strong>원천 데이터 자체의 오류와 확인일 이후의 변경</strong>에 대해서는 책임을 지지 않습니다.</p>
-  <p>지원금 신청은 금전적 결과가 따르는 결정입니다. 신청 전에는 각 페이지에 안내된 공식 창구에서 반드시 다시 확인하시기 바랍니다.</p>
+<ol>
+  <li>계산 결과는 공개된 법령·고시의 요율로 계산한 <strong>참고용 추정치</strong>예요. 세무·노무 자문이 아니에요.</li>
+  <li>실제 금액은 회사의 급여 규정, 비과세 항목, 보험료 정산, 연말정산, 감면 신청 여부에 따라 달라질 수 있어요.</li>
+  <li>급여·퇴직금·실업급여에 관한 중요한 결정은 회사 담당자, 고용노동부(국번 없이 1350), 국세청(국번 없이 126), 국민건강보험공단, 국민연금공단, 근로복지공단 같은 공식 창구에서 확인한 뒤 하세요.</li>
+  <li>사이트는 계산 결과를 이용해 생긴 손해에 대해, 운영자의 고의나 중대한 과실이 없는 한 책임지지 않아요.</li>
+</ol>
 
-  <h2>제4조 (저작권)</h2>
-  <p>공공데이터 원문에 대한 권리는 각 제공 기관에 있습니다. 사이트가 직접 작성한 해설 문장에 대한 권리는 사이트에 있습니다. 권리 침해가 발견되면 <a href="mailto:adk24211@gmail.com">adk24211@gmail.com</a>으로 알려 주시기 바랍니다.</p>
+<h2 id="제3조-요율과-확인">제3조 요율과 확인</h2>
 
-  <h2>제5조 (광고의 게재)</h2>
-  <p>사이트는 운영 비용을 위해 Google AdSense 광고를 게재합니다. <strong>어떤 제도를 싣고 어떻게 쓸지는 광고와 무관하게 정합니다</strong> — 대가를 받고 제도를 올리거나 순서를 바꾸지 않습니다. 반대 방향으로는 영향이 있습니다: 사이트가 쓴 문장이 짧고 조회수도 낮은 페이지에는 광고를 넣지 않습니다. 광고와 관련된 쿠키 처리는 <a href="/walapp/privacy/">개인정보 처리방침</a>을 따릅니다.</p>
+<ol>
+  <li>요율과 기준 금액은 <a href="/walapp/rates/">계산 기준과 출처</a> 페이지에 근거와 함께 적어 두었고, 그 페이지에 적힌 확인일 기준이에요.</li>
+  <li>법령이 바뀌면 확인하는 대로 반영하고 각 계산기의 변경 이력에 남겨요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요.</li>
+</ol>
 
-  <h2>제6조 (이용자의 이용 범위)</h2>
-  <p>사이트에 실린 <strong>공공데이터 원문</strong>은 공공데이터의 이용 조건에 따라 자유롭게 이용하실 수 있습니다. 사이트가 제한할 수 있는 대상이 아닙니다.</p>
-  <p>사이트가 <strong>직접 작성한 해설 문장</strong>에 한해, 출처를 밝히지 않은 대량 복제·재배포를 삼가 주시기 바랍니다. 인용과 링크는 자유롭습니다.</p>
-  <p>서비스의 정상적인 운영을 방해하는 행위(과도한 자동 요청 등)는 제한될 수 있습니다.</p>
+<h2 id="제4조-이용">제4조 이용</h2>
 
-  <h2>제7조 (서비스의 변경과 중단)</h2>
-  <p>사이트는 개인이 운영하는 서비스로, 원천 API의 정책 변경이나 운영 사정에 따라 서비스가 변경되거나 중단될 수 있습니다. 중단이 예정된 경우 가능한 범위에서 본 페이지에 미리 알립니다.</p>
+<ol>
+  <li>계산기는 무료이고 회원가입 없이 쓸 수 있어요.</li>
+  <li>사이트의 글과 표는 출처(월앱과 페이지 주소)를 밝히면 비상업적으로 인용할 수 있어요. 법령·고시 원문은 누구나 자유롭게 쓸 수 있어요.</li>
+  <li>사이트를 자동으로 대량 조회해 서비스에 지장을 주는 행위는 하지 말아 주세요.</li>
+</ol>
 
-  <h2>제8조 (약관의 변경)</h2>
-  <p>본 약관은 법령이나 서비스 내용의 변경에 따라 수정될 수 있으며, 변경 시 본 페이지의 최종 수정일을 갱신합니다.</p>
+<h2 id="제5조-광고">제5조 광고</h2>
 
-  <h2>제9조 (준거법)</h2>
-  <p>본 약관은 대한민국 법령에 따라 해석합니다.</p>
-</div>
-</main>
-  <footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-logo">
-      <img src="/walapp/assets/images/logo.png" alt="" width="24" height="24" loading="lazy" decoding="async">
-      <span class="footer-logo-text">Walapp</span>
-    </div><div class="footer-links">
-      <a href="/walapp/feed.xml">RSS</a>
-      <a href="/walapp/about/">소개</a>
-      <a href="/walapp/disclaimer/">면책 조항</a>
-      <a href="/walapp/privacy/">개인정보 처리방침</a>
-      <a href="/walapp/terms/">이용약관</a>
+<p>사이트는 Google AdSense 광고로 운영비를 충당해요. 광고는 ‘광고’라고 표시한 칸과, Google이 페이지를 읽고 자리를 정하는 자동 광고로 실려요. 어느 쪽이든 계산 결과나 해설의 내용은 광고와 관계없이 정해요.</p>
+
+<h2 id="제6조-오류-신고">제6조 오류 신고</h2>
+
+<p>틀린 숫자를 찾으면 <a href="/walapp/about/#contact">소개 페이지의 연락처</a>로 알려 주세요. 확인하고 고친 내용은 변경 이력에 남겨요.</p>
+
+<h2 id="제7조-약관의-변경">제7조 약관의 변경</h2>
+
+<p>약관을 바꾸면 이 페이지에 바로 반영하고 위의 최종 수정일을 바꿔요.</p>
+
     </div>
   </div>
-  
-  
-  
-  <p class="footer-note">
-    본 사이트는 정부 공식 사이트가 아닙니다. 제도의 금액·자격·기간은 공공데이터 원문을 토대로 정리한 참고 자료이며,
-    지침 개정으로 달라질 수 있습니다. 신청과 최종 확인은 각 제도의 공식 창구를 이용하셔야 합니다.
-  </p>
+</main>
+
+  <footer class="site-foot">
+  <div class="wrap">
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+    <p class="copy">월앱 · 근로·급여 계산 서식 7종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
+  </div>
 </footer>
 
-  <script src="/walapp/assets/js/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>퇴직금 계산기 (2026년 기준) · 월앱</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="퇴직금 계산기" />
+<meta name="author" content="월앱" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="입사일과 마지막 근무일, 월 임금을 넣으면 평균임금과 퇴직금을 계산해요. 평균임금을 구하는 3개월이 며칠인지, 상여금과 연차수당이 어떻게 더해지는지 한 줄씩 보여줘요." />
+<meta name="twitter:description" property="og:description" content="입사일과 마지막 근무일, 월 임금을 넣으면 평균임금과 퇴직금을 계산해요. 평균임금을 구하는 3개월이 며칠인지, 상여금과 연차수당이 어떻게 더해지는지 한 줄씩 보여줘요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/severance/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/severance/" />
+<meta property="og:site_name" content="월앱" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="퇴직금 계산기" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"월앱"},"description":"입사일과 마지막 근무일, 월 임금을 넣으면 평균임금과 퇴직금을 계산해요. 평균임금을 구하는 3개월이 며칠인지, 상여금과 연차수당이 어떻게 더해지는지 한 줄씩 보여줘요.","headline":"퇴직금 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/severance/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header>
+  <div class="wrap top">
+    <a class="mark" href="/walapp/" aria-label="월앱 처음으로">
+      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
+      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
+    </a>
+    <p class="top-note">
+      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026-11-30</span></span><br>
+      <span class="up">다음 변경 2027-01-01</span><span class="long"> · 최저임금 10,700원</span>
+    </p>
+  </div>
+  <nav class="calc-nav" aria-label="계산기 목록">
+    <ul class="wrap">
+      <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+      <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+      <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+      <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+      <li><a href="/walapp/severance/" aria-current="page"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+      <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+      <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      <li><a href="/walapp/" class="all"><span class="long">전체 보기</span><span class="short">전체</span></a></li>
+    </ul>
+  </nav>
+</header>
+
+  <main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>서식 05 · 근로·급여</span><span>작성·검산 월앱 운영자 · <a href="/walapp/about/">소개</a></span></p>
+    <h1>퇴직금 계산기</h1>
+    <p class="lead">퇴직금은 '마지막 3개월'로 정해져요. 그 3개월이 언제부터 언제까지인지부터 보여줘요.</p>
+    <ul class="meta">
+      <li>2026년 11월 기준</li>
+      <li><span class="k">근거</span> 근로자퇴직급여 보장법 제8조, 근로기준법 제2조</li>
+      <li><span class="k">마지막 확인</span> <time class="tnum" datetime="2026-11-30">2026-11-30</time></li>
+    </ul>
+  </div>
+
+  <div class="work" data-calc="severance" data-asof="2026-11-30">
+    <section class="form-area" aria-labelledby="f-title">
+      <form class="sheet" id="calc-form" method="dialog" novalidate>
+  <div class="sheet-head"><h2 id="f-title">기입란</h2><p>값을 바꾸고 계산하기를 누르세요</p></div>
+
+  <div class="frow">
+    <label class="flabel" for="f-start">입사일</label>
+    <div class="fcell"><div class="field"><input id="f-start" name="startDate" type="date" value="2023-11-30" required></div></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-last">마지막 근무일</label>
+    <div class="fcell"><div class="field"><input id="f-last" name="lastWorkDate" type="date" value="2026-11-30" aria-describedby="h-last" required></div>
+    <p class="hint" id="h-last">퇴직일은 이 날의 다음 날로 계산해요</p></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-wage">월 임금<small>세전, 최근 3개월 평균</small></label>
+    <div class="fcell">
+      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-wage" data-money required><span>원</span></div>
+      <p class="hint" id="h-wage"><b data-live="monthlyWage">300만 원</b>기본급과 매달 받는 수당을 더한 금액이에요</p>
+    </div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0</small></label>
+    <div class="fcell"><div class="money"><input id="f-bonus" name="bonusAnnual" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-bonus" data-money data-optional><span>원</span></div>
+    <p class="hint" id="h-bonus">퇴직 전 1년 동안 받은 상여금 합계예요</p></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0</small></label>
+    <div class="fcell"><div class="money"><input id="f-leavepay" name="leavePayAnnual" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-leavepay" data-money data-optional><span>원</span></div>
+    <p class="hint" id="h-leavepay">퇴직 전 1년 동안 받은 연차수당(전년도 미사용분)이에요</p></div>
+  </div>
+  <noscript><p class="form-err">이 계산기는 브라우저에서 자바스크립트가 켜져 있어야 계산해요. 아래 예시 표는 그대로 볼 수 있어요.</p></noscript>
+<p class="form-err" role="alert" data-slot="error"></p>
+<div class="go-row"><button class="go" type="submit">계산하기</button><p>입력한 숫자는 이 기기 밖으로 보내지 않아요</p></div>
+
+</form>
+
+    </section>
+
+    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">퇴직금</span> <b class="ans-amt">8,917,355<small>원</small></b> <span class="ans-sub">891만 7,355원 · 세금 빼기 전</span></div>
+
+    <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/severance/">
+      <p class="slip-cap"><b>계산 결과</b><span data-slot="caption">퇴직일 2026.12.01 · 세전</span></p>
+      <div data-slot="notes"></div>
+      <div class="slip" data-slot="slip"><div class="slip-title"><h2 id="r-title">퇴직금 계산표</h2><p>재직 3년 1일 · 세금 빼기 전</p><p class="slip-note">참고용 계산이에요 · 실제 급여명세서나 증빙이 아니에요</p></div>
+<dl class="slip-fields"><div><dt>입사일</dt><dd>2023.11.30</dd></div><div><dt>퇴직일</dt><dd>2026.12.01</dd></div><div><dt>재직일수</dt><dd>1,097일</dd></div><div><dt>평균임금 기간</dt><dd>91일</dd></div></dl>
+<table class="ledger" role="table"><caption class="vh">퇴직금 계산표 — 항목, 산출 근거, 금액(원)</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" class="b" role="columnheader">산출 근거</th><th scope="col" class="n" role="columnheader">금액(원)</th></tr></thead>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader">평균임금</th></tr><tr role="row"><th scope="row" role="rowheader">3개월 임금</th><td class="basis" role="cell">2026.09.01 ~ 2026.11.30</td><td class="n" role="cell">9,000,000</td></tr><tr role="row"><th scope="row" role="rowheader">상여금 3/12</th><td class="basis" role="cell">연간 상여금 × 3 ÷ 12</td><td class="n" role="cell">0</td></tr><tr role="row"><th scope="row" role="rowheader">연차수당 3/12</th><td class="basis" role="cell">연간 연차수당 × 3 ÷ 12</td><td class="n" role="cell">0</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000 ÷ 91일</td><td class="n" role="cell">98,901.09</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader">퇴직금</th></tr><tr role="row" class="sum"><th scope="row" role="rowheader">퇴직금(세전)</th><td class="basis" role="cell">평균임금 × 30 × 1,097 ÷ 365</td><td class="n" role="cell">8,917,355</td></tr></tbody>
+</table>
+<div class="net">
+<p class="net-label"><strong>퇴직금</strong><span class="seal" aria-hidden="true" title="요율을 확인한 날"><b>요율</b><i>26.11.30</i></span></p>
+<p class="net-amt">8,917,355<small>원</small></p>
+<p class="net-sub">891만 7,355원 · 세금 빼기 전</p>
+<p class="net-check">1년치(30일분) 2,967,032원</p>
+</div></div>
+      <div class="after-slip">
+        <p data-slot="after">회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.</p>
+        <div class="actions">
+          <button class="btn" type="button" data-act="copy">결과 복사</button>
+          <button class="btn" type="button" data-act="print">인쇄</button>
+        </div>
+      </div>
+      <p class="vh" aria-live="polite" data-slot="summary"></p>
+    </section>
+
+    <section class="notes" aria-labelledby="n-title">
+      <h3 id="n-title">입력값 안내</h3>
+      <dl>
+        <div><dt>입사일·마지막 근무일</dt><dd>퇴직일은 마지막 근무일의 다음 날이에요. 같은 회사에서 계약을 갱신하며 계속 일했다면 처음 입사한 날을 넣어요.</dd></div>
+        <div><dt>월 임금</dt><dd>퇴직 전 3개월 동안 받은 세전 임금의 평균이에요. 정확히 하려면 3개월 실제 지급액 합계 ÷ 3을 넣으세요.</dd></div>
+        <div><dt>연간 상여금·연차수당</dt><dd>퇴직 전 1년 동안 받은 금액이에요. 그 3/12만큼 평균임금에 더해요.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <div class="lower">
+    <div class="main-col">
+      
+
+      <section class="sec" id="how" aria-labelledby="h-how">
+        <h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2>
+        <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
+        <ol class="calc-steps" data-slot="steps">
+<li>
+<p class="s-head"><span class="s-name">퇴직일</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">2026.12.01</span></p>
+<p class="s-calc"><span class="tag" title="법령이 정한 값">법</span><span>마지막 근무일 2026.11.30의 다음 날</span></p>
+
+</li>
+<li>
+<p class="s-head"><span class="s-name">재직일수</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">1,097일</span></p>
+<p class="s-calc"><span class="tag" title="계산식">식</span><span>2023.11.30 ~ 2026.11.30 (달력으로 3년 1일)</span></p>
+
+</li>
+<li>
+<p class="s-head"><span class="s-name">평균임금 기간</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">91일</span></p>
+<p class="s-calc"><span class="tag" title="법령이 정한 값">법</span><span>2026.09.01 ~ 2026.11.30 (퇴직일 전 3개월)</span></p>
+
+</li>
+<li>
+<p class="s-head"><span class="s-name">3개월 임금 총액</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">9,000,000원</span></p>
+<p class="s-calc"><span class="tag" title="계산식">식</span><span>임금 9,000,000원</span></p>
+
+</li>
+<li>
+<p class="s-head"><span class="s-name">1일 평균임금</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">98,901.09원</span></p>
+<p class="s-calc"><span class="tag" title="계산식">식</span><span>9,000,000원 ÷ 91일 → 소수 둘째 자리까지</span></p>
+
+</li>
+<li class="total">
+<p class="s-head"><span class="s-name">퇴직금</span><span class="s-dots" aria-hidden="true"></span><span class="s-amt">8,917,355원</span></p>
+<p class="s-calc"><span class="tag" title="계산식">식</span><span>98,901.09원 × 30일 × 1,097일 ÷ 365 → 원 미만 버림</span></p>
+<p class="s-why">세금을 빼기 전 금액이에요. 1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해야 하는데, 이 계산기는 그 비교는 하지 않아요.</p>
+</li>
+        </ol>
+        <div class="limits">
+          <h3>이 계산에 들어 있지 않은 것</h3>
+          <ul><li>퇴직소득세(세금 빼기 전 금액이에요)</li><li>상시 근로자 5명 미만 사업장의 2012년 이전 근무분</li><li>평균임금에서 빼는 기간(육아휴직·휴업 등)</li><li>1일 통상임금이 평균임금보다 많은 경우의 비교</li><li>확정기여형(DC) 퇴직연금</li></ul>
+        </div>
+      </section>
+
+      <div class="prose sec" id="guide">
+<h2 id="받을-수-있는-조건">받을 수 있는 조건</h2>
+
+<ol class="conds">
+<li><b>같은 회사에서 1년 이상 계속 근로.</b> 날수가 아니라 달력으로 봐요. 2025년 3월 2일에 입사했다면 2026년 3월 1일까지 일해야 1년이에요.</li>
+<li><b>4주 평균 1주 소정근로시간 15시간 이상.</b> 아르바이트·계약직도 이 조건을 채우면 받아요. 정규직인지는 상관없어요.</li>
+</ol>
+
+<p>상시 근로자 5명 미만 사업장은 2013년 1월 이후 근무분부터 퇴직금을 전부 줘야 해요. 2010년 12월부터 2012년 12월까지 근무분은 50%이고, 그 전 근무분은 대상이 아니에요. 이 계산기는 전 기간을 100%로 계산해요.</p>
+
+<p>회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 당사자가 합의하면 지급 기한을 늦출 수는 있지만, 퇴직 후 14일이 지난 다음 날부터의 지연이자(연 20%)는 그대로 붙어요(근로기준법 제37조, 시행령 제18조의 예외 제외).</p>
+
+<h2 id="formula">계산식과 평균임금 기간</h2>
+
+<p class="formula">퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</p>
+
+<p>퇴직일은 마지막 근무일의 다음 날이에요. 평균임금은 퇴직일 전날부터 거꾸로 3개월 동안 받은 세전 임금(기본급과 매달 받는 수당)에, 1년 동안 받은 상여금과 연차수당의 3/12을 더해서 그 기간의 날수로 나눠요. 달마다 날수가 달라서 이 기간은 89일에서 92일 사이예요. 1일 평균임금은 소수 둘째 자리까지 구하고, 퇴직금은 원 미만을 버려요.</p>
+
+<p>1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해야 해요(근로기준법 제2조 제2항). 이 계산기는 그 비교는 하지 않으니, 최근 3개월 임금이 평소보다 적었다면 따로 확인하세요.</p>
+
+<h2 id="examples">예시</h2>
+
+<p><strong>3년 근무, 월 300만 원.</strong> 2023년 1월 2일에 입사해 2025년 12월 31일까지 일한 경우예요. 퇴직일은 2026년 1월 1일, 재직일수는 1,095일이에요. 평균임금 기간은 2025년 10월 1일부터 2025년 12월 31일까지 92일이고, 그동안 받은 900만 원을 92일로 나누면 1일 평균임금은 97,826.08원이에요. 퇴직금은 880만 4,347원이에요.</p>
+
+<p><strong>5년 근무, 월 350만 원과 연간 상여금 400만 원.</strong> 2021년 3월 2일부터 2026년 2월 28일까지 일했어요. 3개월 임금 1,050만 원에 상여금 3개월분 100만 원을 더한 1,150만 원을 90일로 나누면 1일 평균임금은 127,777.77원, 퇴직금은 1,916만 6,665원이에요.</p>
+
+<p>두 번째 예는 2월이 낀 3개월이라 90일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 1,875만 원이었을 거예요. 날수 차이만으로 41만 6,665원이 달라진 거예요. 근속이 길수록 이 차이도 커져요.</p>
+
+<h2 id="tax">퇴직금에서 빠지는 세금</h2>
+
+<p>이 계산기는 세금을 빼기 전 금액을 보여줘요. 퇴직금에는 퇴직소득세와 지방소득세가 붙는데, 근속연수가 길수록 공제가 커서 같은 금액의 월급보다 세금이 훨씬 적어요. 퇴직금은 원칙적으로 개인형 퇴직연금(IRP) 계좌로 받아요. IRP에 두면 세금을 바로 내지 않고, 나중에 연금으로 받을 때 30~40% 줄여서 내요.</p>
+
+<h2 id="pension">퇴직연금에 가입한 회사라면</h2>
+
+<p>확정급여형(DB)이라면 퇴직할 때 받는 돈이 이 계산과 같은 방식으로 정해져요. 확정기여형(DC)이라면 회사가 해마다 연간 임금 총액의 1/12 이상을 계좌에 넣고, 퇴직할 때는 그 돈과 운용 수익을 받아요. 그래서 이 계산기의 결과와 다를 수 있어요.</p>
+
+<h2 id="faq">자주 묻는 것</h2>
+
+<h3 id="1년에서-며칠-모자라면-한-푼도-못-받나요">1년에서 며칠 모자라면 한 푼도 못 받나요?</h3>
+<p>네, 계속근로 1년이 안 되면 퇴직금이 없어요. 다만 중간에 근로계약을 다시 맺었어도 실제로 계속 일했다면 앞의 기간까지 합쳐서 봐요.</p>
+
+<h3 id="육아휴직이나-병가-기간이-3개월-안에-있으면요">육아휴직이나 병가 기간이 3개월 안에 있으면요?</h3>
+<p>평균임금이 낮아지는 기간(육아휴직, 업무상 부상 휴업, 회사 사정 휴업 등)은 기간과 임금에서 모두 빼고 계산해요(근로기준법 시행령 제2조). 이 계산기는 그런 기간이 없는 경우를 계산해요.</p>
+
+<h3 id="퇴직금을-미리-받을-수-있나요">퇴직금을 미리 받을 수 있나요?</h3>
+<p>무주택자의 주택 구입, 본인·배우자·부양가족이 6개월 이상 요양해서 의료비를 본인 연간 임금총액의 12.5%를 넘게 부담한 경우처럼 법에서 정한 사유가 있을 때만 중간정산을 받을 수 있어요.</p>
+
+      </div>
+
+      <section class="sec" id="log" aria-labelledby="h-log">
+        <h2 class="sec-h" id="h-log">변경 이력</h2>
+        <ol class="log" reversed>
+          <li><time datetime="2026-11-30">2026-11-30</time><span class="kind"><span>반영</span></span><span>화면에 보이는 1일 평균임금(소수 둘째 자리)으로 퇴직금을 계산하도록 고침, 재직 기간을 달력으로 셈, 2월 29일 입사자의 1년 판정 고침</span></li>
+          <li><time datetime="2026-11-29">2026-11-29</time><span class="kind"><span>반영</span></span><span>계산기 공개 — 근로자퇴직급여 보장법 제8조, 고용노동부 퇴직금 계산 방식(상여금·연차수당 3/12 가산)</span></li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="이 페이지 안내">
+      <div class="side-box">
+        <h2>이 페이지</h2>
+        <ol class="toc">
+          <li><a href="#how"><b>1</b>내 숫자로 본 계산 과정</a></li><li><a href="#받을-수-있는-조건"><b>2</b>받을 수 있는 조건</a></li><li><a href="#formula"><b>3</b>계산식과 평균임금 기간</a></li><li><a href="#examples"><b>4</b>예시</a></li><li><a href="#tax"><b>5</b>퇴직금에서 빠지는 세금</a></li><li><a href="#pension"><b>6</b>퇴직연금에 가입한 회사라면</a></li><li><a href="#faq"><b>7</b>자주 묻는 것</a></li>
+          <li><a href="#log"><b>·</b>변경 이력</a></li>
+        </ol>
+      </div>
+      <div class="side-box byline">
+        <h2>작성·검산</h2>
+        <dl>
+          <div><dt>작성</dt><dd>월앱 운영자(개인)</dd></div>
+          <div><dt>검산</dt><dd>평균임금 × 30일 × 재직일수 ÷ 365 식으로 손계산과 대조, 윤년·2월 말 입사 경우 포함</dd></div>
+          <div><dt>확인일</dt><dd class="tnum">2026-11-30</dd></div>
+          <div><dt>오류 신고</dt><dd><a href="/walapp/about/#contact">알려 주세요</a> · 영업일 7일 안에 답해요</dd></div>
+        </dl>
+      </div>
+      
+      <div class="side-box" style="margin-top:40px">
+        <h2>같이 보는 계산기</h2>
+        <ul class="related">
+          <li><a href="/walapp/unemployment/"><strong>실업급여</strong><span>하루 구직급여와 받을 수 있는 날수·총액</span></a></li>
+          <li><a href="/walapp/annual-leave/"><strong>연차·연차수당</strong><span>근속연수별 연차 일수와 못 쓴 연차의 수당</span></a></li>
+          <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong><span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+<script type="module" src="/walapp/assets/js/calc/app.mjs"></script>
+<script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="wrap">
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+    <p class="copy">월앱 · 근로·급여 계산 서식 7종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
+  </div>
+</footer>
+
+</body>
+</html>

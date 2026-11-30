@@ -3,668 +3,204 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
-  <link rel="apple-touch-icon" href="/walapp/assets/images/logo.png">
-  
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>월앱 — 월급·4대보험·퇴직금·실업급여 계산기</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>정부·지자체 지원금과 복지 제도 총정리 | Walapp</title>
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="정부·지자체 지원금과 복지 제도 총정리" />
-<meta name="author" content="Walapp" />
-<meta property="og:locale" content="ko" />
-<meta name="description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
-<meta name="twitter:description" property="og:description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
+<meta property="og:title" content="월앱" />
+<meta name="author" content="월앱" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요." />
+<meta name="twitter:description" property="og:description" content="연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요." />
 <link rel="canonical" href="https://adk24211.github.io/walapp/" />
 <meta property="og:url" content="https://adk24211.github.io/walapp/" />
-<meta property="og:site_name" content="Walapp" />
-<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
+<meta property="og:site_name" content="월앱" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
-<meta name="twitter:title" content="정부·지자체 지원금과 복지 제도 총정리" />
-<meta name="twitter:site" content="@" />
-<meta name="twitter:creator" content="@Walapp" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="월앱" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","author":{"@type":"Person","name":"Walapp"},"description":"정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다.","headline":"정부·지자체 지원금과 복지 제도 총정리","image":"https://adk24211.github.io/walapp/assets/images/logo-full.png","name":"Walapp","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/logo.png"},"name":"Walapp"},"sameAs":[],"url":"https://adk24211.github.io/walapp/"}</script>
+{"@context":"https://schema.org","@type":"WebSite","author":{"@type":"Person","name":"월앱"},"description":"연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급, 퇴직금, 연차, 실업급여를 공식 요율로 계산하고, 어느 법령의 몇 %로 계산했는지 급여명세서처럼 한 줄씩 보여주는 계산기 7종이에요.","headline":"월앱","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","name":"월앱","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/"}</script>
 <!-- End Jekyll SEO tag -->
 
-  <link rel="alternate" type="application/atom+xml" title="Walapp" href="https://adk24211.github.io/walapp/feed.xml">
   
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-NS58PGSBFP');
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
   </script>
   
-  
-  <!-- Google AdSense (자동 광고) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
   
   <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="shortcut icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/walapp/assets/css/main.css">
-  <link rel="stylesheet" href="/walapp/assets/css/components.css">
-  <link rel="stylesheet" href="/walapp/assets/css/support.css">
-  <script>
-    (function(){
-      var t = localStorage.getItem('walapp-theme');
-      if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
-  
-<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol>
-  <symbol id="i-search-off" viewBox="0 0 24 24"><path d="M5.039 5.062a7 7 0 0 0 9.91 9.89m1.584 -2.434a7 7 0 0 0 -9.038 -9.057" /> <path d="M3 3l18 18" /></symbol>
-  <symbol id="i-message-circle-2" viewBox="0 0 24 24"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6l11 0" /> <path d="M9 12l11 0" /> <path d="M9 18l11 0" /> <path d="M5 6l0 .01" /> <path d="M5 12l0 .01" /> <path d="M5 18l0 .01" /></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol>
-  <symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol>
-  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3l6 0" /> <path d="M10 9l4 0" /> <path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6" /></symbol>
-  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
-  <symbol id="i-brand-instagram" viewBox="0 0 24 24"><path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4l0 -8" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M16.5 7.5v.01" /></symbol>
-  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /> <path d="M13 18l6 -6" /> <path d="M13 6l6 6" /></symbol>  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></symbol>
-</svg>
-
-  <a href="#main" class="skip-link">본문 바로가기</a>
-  <header class="site-header">
-  <div class="header-inner">
-    <a href="/walapp/" class="site-logo" aria-label="Walapp 홈">
-      <img class="logo-icon" src="/walapp/assets/images/logo.png" alt="" width="32" height="32">
-      <span class="logo-text">Walapp</span>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header>
+  <div class="wrap top">
+    <a class="mark" href="/walapp/" aria-label="월앱 처음으로">
+      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
+      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
     </a>
-    <div class="header-right"><a href="/walapp/who/" class="header-link">대상별</a>
-      <button class="theme-btn" id="theme-btn" aria-label="다크모드로 전환" hidden style="display:none">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
-
-      </button>
-      <a href="/walapp/search/" class="theme-btn" aria-label="검색">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-
-      </a>
-    </div>
+    <p class="top-note">
+      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026-11-30</span></span><br>
+      <span class="up">다음 변경 2027-01-01</span><span class="long"> · 최저임금 10,700원</span>
+    </p>
   </div>
+  <nav class="calc-nav" aria-label="계산기 목록">
+    <ul class="wrap">
+      <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+      <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+      <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+      <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+      <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+      <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+      <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      <li><a href="/walapp/" class="all" aria-current="page"><span class="long">전체 보기</span><span class="short">전체</span></a></li>
+    </ul>
+  </nav>
 </header>
 
-  <main id="main">
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="page-header is-wide">
-  <div class="ph-top">
-    <span class="ph-issue">Walapp</span>
-    <span class="ph-date">시행중 890건 · 전체 903건</span>
+  <main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>근로·급여 계산 서식 7종</span><span>개인이 운영해요 · <a href="/walapp/about/">소개</a></span></p>
+    <h1>연봉 4,000만 원이면 매달 293만 5,813원을 받아요</h1>
+    <p class="lead">2026년 11월 요율로 계산한 값이에요(비과세 식대 20만 원, 가족 1명). 월앱은 이렇게 월급·4대보험·퇴직금·실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+    <form class="quick" action="/walapp/salary/" method="get">
+      <label class="flabel" for="q-annual">내 연봉<small>세전</small></label>
+      <div class="fcell"><div class="money"><input id="q-annual" name="annual" inputmode="numeric" autocomplete="off" placeholder="40,000,000" aria-describedby="q-hint"><span>원</span></div></div>
+      <button class="go" type="submit">실수령액 보기</button>
+    </form>
+    <p class="hint" id="q-hint" style="max-width:720px">비과세 20만 원·가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
   </div>
-  <h1 class="ph-title">받을 수 있는 지원금, 하나씩 정리했습니다</h1>
-  
-  <p class="ph-sub">정부와 지방자치단체가 운영하는 지원 제도를 제도 하나당 한 페이지로 정리합니다.</p>
-  
-<p class="site-notice">
-  <strong>정부 공식 사이트가 아닙니다.</strong>
-  공공데이터를 정리한 민간 사이트이며, 신청은 공식 창구에서 진행하셔야 합니다.
-  <a href="/walapp/about/">사이트 소개</a>
-</p>
 
-</div>
+  <div class="home-grid">
+    <div>
+      <section class="sec" aria-labelledby="h-idx">
+        <h2 class="sec-h" id="h-idx">계산기 목록 <small>예시는 모두 2026년 11월 요율로 계산한 값이에요</small></h2>
+        <table class="idx">
+          <thead><tr><th scope="col">번호</th><th scope="col">계산기</th><th scope="col">예시</th><th scope="col" class="basis">근거</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="no">01</td>
+              <td class="name"><a href="/walapp/salary/">연봉 실수령액</a><p>4대보험·소득세를 뺀 월 실수령액과 공제 내역</p></td>
+              <td class="ex"><b>월 293만 5,813원</b><span>연봉 4,000만 원, 가족 1명</span></td>
+              <td class="basis">소득세법 시행령 별표 2</td>
+            </tr>
+            <tr>
+              <td class="no">02</td>
+              <td class="name"><a href="/walapp/insurance/">4대보험</a><p>국민연금·건강·장기요양·고용보험의 근로자·회사 부담</p></td>
+              <td class="ex"><b>근로자 월 29만 1,520원</b><span>월 보수 300만 원</span></td>
+              <td class="basis">4대보험 요율 고시</td>
+            </tr>
+            <tr>
+              <td class="no">03</td>
+              <td class="name"><a href="/walapp/weekly-holiday-pay/">주휴수당</a><p>주 15시간 이상 일하면 받는 유급휴일 하루치</p></td>
+              <td class="ex"><b>주 8만 2,560원</b><span>주 40시간, 시급 10,320원</span></td>
+              <td class="basis">근로기준법 제55조</td>
+            </tr>
+            <tr>
+              <td class="no">04</td>
+              <td class="name"><a href="/walapp/minimum-wage/">최저임금 월급</a><p>주 근로시간별 최소 월급과 내 월급 비교</p></td>
+              <td class="ex"><b>월 215만 6,880원</b><span>시급 10,320원 × 209시간</span></td>
+              <td class="basis">최저임금 고시</td>
+            </tr>
+            <tr>
+              <td class="no">05</td>
+              <td class="name"><a href="/walapp/severance/">퇴직금</a><p>마지막 3개월 평균임금 × 30일 × 재직일수 ÷ 365</p></td>
+              <td class="ex"><b>880만 4,347원</b><span>월 300만 원, 3년 근무(세전)</span></td>
+              <td class="basis">근로자퇴직급여 보장법 제8조</td>
+            </tr>
+            <tr>
+              <td class="no">06</td>
+              <td class="name"><a href="/walapp/annual-leave/">연차·연차수당</a><p>근속연수별 연차 일수와 못 쓴 연차의 수당</p></td>
+              <td class="ex"><b>연 16일</b><span>3년 근무, 출근율 80% 이상</span></td>
+              <td class="basis">근로기준법 제60조</td>
+            </tr>
+            <tr>
+              <td class="no">07</td>
+              <td class="name"><a href="/walapp/unemployment/">실업급여</a><p>하루 구직급여와 받을 수 있는 날수·총액</p></td>
+              <td class="ex"><b>하루 6만 6,048원</b><span>월 300만 원 · 180일</span></td>
+              <td class="basis">고용보험법 제45~50조</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-cap">값을 마지막으로 확인한 날 2026-11-30 · 자료: <a href="/walapp/rates/">계산 기준과 출처</a></p>
+      </section>
 
+      <section class="sec" aria-labelledby="h-rule">
+        <h2 class="sec-h" id="h-rule">계산 원칙</h2>
+        <table class="principles">
+          <tbody>
+            <tr><th scope="row">요율은 법령·고시에서</th><td>4대보험 요율과 최저임금은 고시를, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겨요. 값마다 근거와 확인한 자료를 <a href="/walapp/rates/">출처 페이지</a>에 적어 두었어요.</td></tr>
+            <tr><th scope="row">끝수는 실제 방식대로</th><td>보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 천 원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나오게 적어요.</td></tr>
+            <tr><th scope="row">공식 결과와 대조</th><td>4대보험은 4대사회보험 정보연계센터 모의계산 결과 96건과 1원 단위까지 같아야, 간이세액표는 원문 PDF와 646개 구간이 모두 같아야 사이트가 배포돼요.</td></tr>
+            <tr><th scope="row">입력값은 보내지 않기</th><td>계산은 브라우저 안에서 끝나요. 금액과 날짜는 어디로도 보내지 않고, 회원가입도 없어요.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
-
-
-<a class="home-hero" href="/walapp/support/jobs/%EA%B5%AD%EB%AF%BC%EB%82%B4%EC%9D%BC%EB%B0%B0%EC%9B%80%EC%B9%B4%EB%93%9C/">
-  <p class="hero-eyebrow">가장 많이 찾는 제도</p>
-  
-  <div class="hero-head">
-    <h2 class="hero-title">국민내일배움카드</h2>
-    <p class="hero-amount">500만원</p>
+    <aside class="home-side" aria-label="바뀌는 요율">
+      <div class="change-box">
+        <div class="head"><span class="tag-up">예고</span><h2>2027년 1월에 바뀌는 것</h2></div>
+        <dl>
+          <div><dt>최저임금 시급</dt><dd>10,320원 → <b>10,700원</b><br><span class="up">+380원 인상</span><small>월 209시간 환산 2,236,300원</small></dd></div>
+          <div><dt>국민연금 보험료율</dt><dd>9.5% → <b>10%</b><br><span class="up">+0.5%p · 근로자 4.75% → 5%</span><small>과세 월급 300만 원이면 매달 7,500원 더 빠져요</small></dd></div>
+          <div><dt>건강보험료율</dt><dd><b>7.19%</b> 동결</dd></div>
+          <div><dt>장기요양보험료율</dt><dd>0.9448% → <b>0.9994%</b><br><span class="up">+0.0546%p</span><small>건강보험료에 곱하는 비율로는 13.90%예요</small></dd></div>
+          <div><dt>고용보험료율</dt><dd><small>근로자 0.9% → 1.0% 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</small></dd></div>
+        </dl>
+        <p class="foot">1월 1일 아침에 계산기가 새 요율로 바뀌고, 각 계산기의 변경 이력에 남아요. 자료: <a href="/walapp/rates/">계산 기준과 출처</a></p>
+      </div>
+      
+    </aside>
   </div>
-  <p class="hero-desc">국민내일배움카드는 국민을 대상으로 5년간 300만~500만원 한도 내에서 고용노동부가 인정한 훈련 과정을 수강하면 훈련비를 일부 또는 전액 지원하는 제도입니다.</p>
-  <p class="hero-foot">
-    <span>고용노동부</span>
-    <span>일자리·창업</span>
-    
-      <span>상시 접수</span>
-    
-  </p>
-</a>
-
-
-
-
-
-
-
-<div class="topic-index">
-
-  
-  
-  
-  
-  
-  
-  <div class="tx-row is-deadline">
-    <div class="tx-topic">
-      <a class="tx-name" href="/walapp/deadline/">마감 예정</a>
-      <span class="tx-count">17건</span>
-      <a class="tx-more" href="/walapp/deadline/">전체보기 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="tx-list"><a class="tx-item" href="/walapp/support/education/%EC%98%88%EC%B2%B4%EB%8A%A5-%EC%9A%B0%EC%88%98-%ED%95%99%EC%83%9D-%EC%9E%A5%ED%95%99%EA%B8%88/">
-  <span class="tx-main">
-    <span class="tx-title">예체능 우수 학생 장학금</span>
-    <span class="tx-meta">재단법인목포인재육성재단</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">2026-11-30까지</span><span class="tx-cat" data-cat="education">교육·역량</span></span>
-</a>
-
-      
-      
-    
-      
-
-
-<a class="tx-item" href="/walapp/support/finance/%ED%86%B5%ED%95%A9%EB%AC%B8%ED%99%94%EC%9D%B4%EC%9A%A9%EA%B6%8C-%EB%AC%B8%ED%99%94%EB%88%84%EB%A6%AC%EC%B9%B4%EB%93%9C/">
-  <span class="tx-main">
-    <span class="tx-title">통합문화이용권(문화누리카드)</span>
-    <span class="tx-meta">문화체육관광부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">15만 원</span><span class="tx-when">2026-11-30까지</span><span class="tx-cat" data-cat="finance">금융·자산</span></span>
-</a>
-
-      
-      
-    
-      
-
-
-<a class="tx-item" href="/walapp/support/education/%EB%B0%9C%EC%A0%84%EC%86%8C-%EC%A3%BC%EB%B3%80%EC%A7%80%EC%97%AD-%EC%9E%A5%ED%95%99%EA%B8%88-%EC%A7%80%EC%9B%90-%EC%8B%A0%EC%84%9C%EC%B2%9C/">
-  <span class="tx-main">
-    <span class="tx-title">발전소 주변지역 장학금 지원(신서천)</span>
-    <span class="tx-meta">한국중부발전(주)</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">2026-12-11까지</span><span class="tx-cat" data-cat="education">교육·역량</span></span>
-</a></div>
-  </div>
-  
-
-  
-  
-  
-  
-  
-
-  
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="housing">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/housing/">주거</a>
-        <span class="tx-count">62건</span>
-        <a class="tx-more" href="/walapp/support/housing/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/housing/%EC%A0%80%EC%86%8C%EB%93%9D%EC%A3%BC%EB%AF%BC-%EC%83%9D%ED%99%9C%EC%95%88%EC%A0%95%EC%9E%90%EA%B8%88-%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85-%EC%A0%84%EC%84%B8%EC%9E%90%EA%B8%88/">
-  <span class="tx-main">
-    <span class="tx-title">저소득주민 생활안정자금 지원사업(전세자금)</span>
-    <span class="tx-meta">재단법인진주시복지재단</span>
-  </span>
-  
-  
-  
-  
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/housing/%EC%8A%AC%EB%A0%88%EC%9D%B4%ED%8A%B8-%EC%B2%98%EB%A6%AC%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">슬레이트 처리지원</span>
-    <span class="tx-meta">기후에너지환경부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">최대 700만원</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/housing/%EC%83%9D%ED%99%9C%ED%84%B0-%EA%B8%88%EC%97%B0%ED%99%98%EA%B2%BD%EC%A1%B0%EC%84%B1/">
-  <span class="tx-main">
-    <span class="tx-title">생활터 금연환경조성</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="jobs">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/jobs/">일자리·창업</a>
-        <span class="tx-count">210건</span>
-        <a class="tx-more" href="/walapp/support/jobs/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/jobs/%EC%A7%80%EC%97%AD%EC%9E%90%ED%99%9C%EC%84%BC%ED%84%B0-%EC%9A%B4%EC%98%81-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">지역자활센터 운영 지원</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/jobs/%EC%A4%91%EC%86%8C%EA%B8%B0%EC%97%85-%EB%B2%95%EB%A5%A0-%EC%A7%80%EC%9B%90-%EC%8B%A0%EC%B2%AD/">
-  <span class="tx-main">
-    <span class="tx-title">중소기업 법률 지원 신청</span>
-    <span class="tx-meta">법무부</span>
-  </span>
-  
-  
-  
-  
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/jobs/%EC%9E%A5%EC%95%A0%EC%9D%B8-%EC%B0%BD%EC%97%85%EC%95%84%EC%9D%B4%ED%85%9C-%EA%B2%BD%EC%A7%84%EB%8C%80%ED%9A%8C/">
-  <span class="tx-main">
-    <span class="tx-title">장애인 창업아이템 경진대회</span>
-    <span class="tx-meta">중소벤처기업부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">10백만원</span></span>
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="care">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/care/">양육·돌봄</a>
-        <span class="tx-count">179건</span>
-        <a class="tx-more" href="/walapp/support/care/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/care/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84-%EC%A0%84%EC%A3%BC%EC%9E%A5%ED%95%99%EC%88%99-%EC%9E%85%EC%82%AC%EC%83%9D-%EC%88%98%EC%8B%9C-%EB%AA%A8%EC%A7%91/">
-  <span class="tx-main">
-    <span class="tx-title">전북특별자치도 전주장학숙 입사생 수시 모집</span>
-    <span class="tx-meta">재단법인전북특별자치도평생교육장학진흥원</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/care/%EC%9E%90%EB%A6%BD%EC%A7%80%EC%9B%90-%EC%A0%84%EB%8B%B4%EA%B8%B0%EA%B4%80-%EC%9A%B4%EC%98%81/">
-  <span class="tx-main">
-    <span class="tx-title">자립지원 전담기관 운영</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/care/%EC%9E%A5%EC%95%A0%ED%95%99%EC%83%9D-%EA%B0%80%EC%A1%B1-%EC%B0%B8%EC%97%AC-%EA%B5%AD%EC%99%B8%EC%B2%B4%ED%97%98-%EC%97%B0%EC%88%98-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">장애학생 가족 참여 국외체험 연수 지원</span>
-    <span class="tx-meta">교육부</span>
-  </span>
-  
-  
-  
-  
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="health">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/health/">건강·의료</a>
-        <span class="tx-count">93건</span>
-        <a class="tx-more" href="/walapp/support/health/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/health/%EB%85%B8%EC%9D%B8-%EC%95%88%EA%B2%80%EC%A7%84-%EB%B0%8F-%EA%B0%9C%EC%95%88%EC%88%98%EC%88%A0/">
-  <span class="tx-main">
-    <span class="tx-title">노인 안검진 및 개안수술</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/health/%ED%8A%B9%EC%88%98%EA%B1%B4%EA%B0%95%EC%A7%84%EB%8B%A8-%EB%B9%84%EC%9A%A9-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">특수건강진단 비용 지원</span>
-    <span class="tx-meta">한국산업안전보건공단</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/health/%EC%A4%91%EB%8F%84%EC%8B%9C%EA%B0%81%EC%9E%A5%EC%95%A0%EC%9D%B8-%EC%9E%AC%ED%99%9C%ED%9B%88%EB%A0%A8-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">중도시각장애인 재활훈련 지원</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="education">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/education/">교육·역량</a>
-        <span class="tx-count">122건</span>
-        <a class="tx-more" href="/walapp/support/education/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/education/%ED%91%B8%EB%A5%B8%EB%93%B1%EB%8C%80-%EC%82%BC%EC%84%B1%EA%B8%B0%EB%B6%80%EC%9E%A5%ED%95%99%EA%B8%88-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">푸른등대 삼성기부장학금 지원</span>
-    <span class="tx-meta">한국장학재단</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">300만 원</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/education/%EC%9E%A5%EC%95%A0%EC%9D%B8-%EC%9E%90%EB%A6%BD%EC%83%9D%ED%99%9C-%EC%A7%80%EC%9B%90%EC%84%BC%ED%84%B0-%EC%9A%B4%EC%98%81-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">장애인 자립생활 지원센터 운영 지원</span>
-    <span class="tx-meta">보건복지부</span>
-  </span>
-  
-  
-  
-  
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/education/%EA%B3%B5%EC%9D%B5%EB%B0%9C%EC%A0%84%EA%B8%B0%EC%97%AC-%EC%9E%A5%ED%95%99%EA%B8%88/">
-  <span class="tx-main">
-    <span class="tx-title">공익발전기여 장학금</span>
-    <span class="tx-meta">재단법인세종특별자치시인재육성평생교육진흥원</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">100만원</span></span>
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="finance">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/finance/">금융·자산</a>
-        <span class="tx-count">49건</span>
-        <a class="tx-more" href="/walapp/support/finance/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/finance/%EB%AF%B8%EC%86%8C%EA%B8%88%EC%9C%B5-%EC%9A%B4%EC%98%81%EC%9E%90%EA%B8%88-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">미소금융 운영자금 지원</span>
-    <span class="tx-meta">서민금융진흥원</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">최대 2천만원</span><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/finance/%EC%A7%80%EB%B0%A9%EA%B3%B5%EB%AC%B4%EC%9B%90-%EC%8B%A0%EA%B7%9C-%EC%9E%84%EC%9A%A9%EC%8B%9C%ED%97%98-%EC%9D%91%EC%8B%9C-%EC%88%98%EC%88%98%EB%A3%8C-%EB%A9%B4%EC%A0%9C/">
-  <span class="tx-main">
-    <span class="tx-title">지방공무원 신규 임용시험 응시 수수료 면제</span>
-    <span class="tx-meta">행정안전부</span>
-  </span>
-  
-  
-  
-  
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/finance/%EC%9D%B8%EC%A6%9D%EB%B6%80%ED%91%9C-%EA%B5%90%EC%B2%B4%EB%B9%84%EC%9A%A9-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">인증부표 교체비용 지원</span>
-    <span class="tx-meta">해양수산부</span>
-  </span>
-  
-  
-  
-  
-</a></div>
-    </div>
-    
-  
-    
-    
-    
-    
-    
-    
-    <div class="tx-row" data-cat="living">
-      <div class="tx-topic">
-        <a class="tx-name" href="/walapp/support/living/">생활·문화</a>
-        <span class="tx-count">174건</span>
-        <a class="tx-more" href="/walapp/support/living/">전체보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="tx-list"><a class="tx-item" href="/walapp/support/living/%EC%8B%9C%EC%84%A4%EC%9B%90%EC%98%88-ehp-%EC%A7%80%EC%9B%90/">
-  <span class="tx-main">
-    <span class="tx-title">시설원예 EHP 지원</span>
-    <span class="tx-meta">한국전력공사</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">2026-12-18까지</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/living/%EA%B3%B5%EC%98%81-%EB%B0%8F-%EB%B6%80%EC%84%A4-%EC%A3%BC%EC%B0%A8%EC%9E%A5-%EC%A3%BC%EC%B0%A8%EC%9A%94%EA%B8%88-%EA%B0%90%EB%A9%B4/">
-  <span class="tx-main">
-    <span class="tx-title">공영 및 부설 주차장 주차요금 감면</span>
-    <span class="tx-meta">전주시시설관리공단</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-when">상시 접수</span></span>
-</a>
-
-        
-        
-      
-        
-
-
-<a class="tx-item" href="/walapp/support/living/%EC%8B%9C%EC%B2%AD%EA%B0%81-%EC%9E%A5%EC%95%A0%EC%9D%B8-tv%EC%88%98%EC%8B%A0%EB%A3%8C-%EB%A9%B4%EC%A0%9C/">
-  <span class="tx-main">
-    <span class="tx-title">시청각 장애인 TV수신료 면제</span>
-    <span class="tx-meta">한국방송공사</span>
-  </span>
-  
-  
-  
-  <span class="tx-right"><span class="tx-amount">2,500원</span><span class="tx-when">상시 접수</span></span>
-</a></div>
-    </div>
-    
-  
-
-</div>
-
-
 </main>
-  <footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-logo">
-      <img src="/walapp/assets/images/logo.png" alt="" width="24" height="24" loading="lazy" decoding="async">
-      <span class="footer-logo-text">Walapp</span>
-    </div><div class="footer-links">
-      <a href="/walapp/feed.xml">RSS</a>
-      <a href="/walapp/about/">소개</a>
-      <a href="/walapp/disclaimer/">면책 조항</a>
-      <a href="/walapp/privacy/">개인정보 처리방침</a>
-      <a href="/walapp/terms/">이용약관</a>
-    </div>
+<script src="/walapp/assets/js/ads.js" defer></script>
+<script src="/walapp/assets/js/home.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="wrap">
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+    <p class="copy">월앱 · 근로·급여 계산 서식 7종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
   </div>
-  
-  
-  
-  <p class="footer-note">
-    제도의 금액·자격·기간은 공공데이터 원문을 토대로 정리한 참고 자료이며,
-    지침 개정으로 달라질 수 있습니다. 신청과 최종 확인은 각 제도의 공식 창구를 이용하셔야 합니다.
-  </p>
 </footer>
 
-  <script src="/walapp/assets/js/main.js"></script>
 </body>
 </html>

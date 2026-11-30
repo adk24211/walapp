@@ -3,164 +3,187 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
-  <link rel="apple-touch-icon" href="/walapp/assets/images/logo.png">
-  
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2A5B4B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>개인정보처리방침 · 월앱</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>개인정보 처리방침 | Walapp</title>
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="개인정보 처리방침" />
-<meta name="author" content="Walapp" />
-<meta property="og:locale" content="ko" />
-<meta name="description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
-<meta name="twitter:description" property="og:description" content="정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다." />
+<meta property="og:title" content="개인정보처리방침" />
+<meta name="author" content="월앱" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="월앱이 어떤 정보를 직접 받지 않고, 어떤 외부 서비스(GitHub Pages·Google Analytics·AdSense·Google Fonts)를 통해 무엇이 전달되는지, 이메일 문의는 어떻게 다루는지, 쿠키를 어떻게 거부할 수 있는지 적어 둔 문서예요." />
+<meta name="twitter:description" property="og:description" content="월앱이 어떤 정보를 직접 받지 않고, 어떤 외부 서비스(GitHub Pages·Google Analytics·AdSense·Google Fonts)를 통해 무엇이 전달되는지, 이메일 문의는 어떻게 다루는지, 쿠키를 어떻게 거부할 수 있는지 적어 둔 문서예요." />
 <link rel="canonical" href="https://adk24211.github.io/walapp/privacy/" />
 <meta property="og:url" content="https://adk24211.github.io/walapp/privacy/" />
-<meta property="og:site_name" content="Walapp" />
-<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
+<meta property="og:site_name" content="월앱" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/logo-full.png" />
-<meta name="twitter:title" content="개인정보 처리방침" />
-<meta name="twitter:site" content="@" />
-<meta name="twitter:creator" content="@Walapp" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="개인정보처리방침" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Walapp"},"description":"정부·지자체 지원금과 복지 제도를 받을 수 있는지부터 신청 방법까지 하나씩 정리합니다. 공공데이터 원문을 토대로 쉬운 말로 풀어 씁니다.","headline":"개인정보 처리방침","image":"https://adk24211.github.io/walapp/assets/images/logo-full.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/logo.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/privacy/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"월앱"},"description":"월앱이 어떤 정보를 직접 받지 않고, 어떤 외부 서비스(GitHub Pages·Google Analytics·AdSense·Google Fonts)를 통해 무엇이 전달되는지, 이메일 문의는 어떻게 다루는지, 쿠키를 어떻게 거부할 수 있는지 적어 둔 문서예요.","headline":"개인정보처리방침","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"월앱"},"url":"https://adk24211.github.io/walapp/privacy/"}</script>
 <!-- End Jekyll SEO tag -->
 
-  <link rel="alternate" type="application/atom+xml" title="Walapp" href="https://adk24211.github.io/walapp/feed.xml">
   
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-NS58PGSBFP');
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
   </script>
-  
-  
-  <!-- Google AdSense (자동 광고) -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous"></script>
   
   <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="shortcut icon" href="/walapp/assets/images/favicon.ico">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/walapp/assets/css/main.css">
-  <link rel="stylesheet" href="/walapp/assets/css/components.css">
-  <link rel="stylesheet" href="/walapp/assets/css/support.css">
-  <script>
-    (function(){
-      var t = localStorage.getItem('walapp-theme');
-      if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
-  
-<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol>
-  <symbol id="i-search-off" viewBox="0 0 24 24"><path d="M5.039 5.062a7 7 0 0 0 9.91 9.89m1.584 -2.434a7 7 0 0 0 -9.038 -9.057" /> <path d="M3 3l18 18" /></symbol>
-  <symbol id="i-message-circle-2" viewBox="0 0 24 24"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6l11 0" /> <path d="M9 12l11 0" /> <path d="M9 18l11 0" /> <path d="M5 6l0 .01" /> <path d="M5 12l0 .01" /> <path d="M5 18l0 .01" /></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol>
-  <symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol>
-  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3l6 0" /> <path d="M10 9l4 0" /> <path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6" /></symbol>
-  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
-  <symbol id="i-brand-instagram" viewBox="0 0 24 24"><path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4l0 -8" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M16.5 7.5v.01" /></symbol>
-  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /> <path d="M13 18l6 -6" /> <path d="M13 6l6 6" /></symbol>  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></symbol>
-</svg>
-
-  <a href="#main" class="skip-link">본문 바로가기</a>
-  <header class="site-header">
-  <div class="header-inner">
-    <a href="/walapp/" class="site-logo" aria-label="Walapp 홈">
-      <img class="logo-icon" src="/walapp/assets/images/logo.png" alt="" width="32" height="32">
-      <span class="logo-text">Walapp</span>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header>
+  <div class="wrap top">
+    <a class="mark" href="/walapp/" aria-label="월앱 처음으로">
+      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
+      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
     </a>
-    <div class="header-right"><a href="/walapp/who/" class="header-link">대상별</a>
-      <button class="theme-btn" id="theme-btn" aria-label="다크모드로 전환" hidden style="display:none">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
-
-      </button>
-      <a href="/walapp/search/" class="theme-btn" aria-label="검색">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-
-      </a>
-    </div>
+    <p class="top-note">
+      <b>2026년 요율</b><span class="long"> · 최종 확인 <span class="tnum">2026-11-30</span></span><br>
+      <span class="up">다음 변경 2027-01-01</span><span class="long"> · 최저임금 10,700원</span>
+    </p>
   </div>
+  <nav class="calc-nav" aria-label="계산기 목록">
+    <ul class="wrap">
+      <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+      <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+      <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+      <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+      <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+      <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+      <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      <li><a href="/walapp/" class="all"><span class="long">전체 보기</span><span class="short">전체</span></a></li>
+    </ul>
+  </nav>
 </header>
 
-  <main id="main"><div class="legal-page">
-  <h1>개인정보 처리방침</h1><p class="legal-updated">최종 수정일: 2026년 09월 03일</p>
+  <main id="main" class="wrap">
+  <div class="doc-head">
+    <p class="form-no"><span>월앱 안내</span><span>최종 수정 <time datetime="2026-11-30">2026-11-30</time></span></p>
+    <h1>개인정보처리방침</h1>
+  </div>
+  <div class="lower single">
+    <div class="prose">
+<p>월앱(이하 “사이트”)은 「개인정보 보호법」을 지켜요. 이 문서는 사이트를 쓸 때 어떤 정보가 어디로 가는지 설명해요.</p>
 
-  <p>Walapp(이하 “사이트”)은 「개인정보 보호법」 등 관련 법령을 준수합니다. 본 방침은 사이트를 이용하실 때 어떤 정보가 수집되고 누가 처리하는지를 설명합니다.</p>
+<h2 id="1-사이트가-직접-받지-않는-것">1. 사이트가 직접 받지 않는 것</h2>
 
-  <h2>1. 사이트가 직접 수집하지 않는 것</h2>
-  <p>사이트에는 <strong>회원가입, 로그인, 문의 양식이 없습니다.</strong> 이름·연락처·주소 등 개인을 식별할 수 있는 정보를 입력받는 화면 자체가 존재하지 않습니다.</p>
-  <p>지원 제도 신청은 각 기관의 공식 창구에서 이루어집니다. 사이트는 <strong>신청을 대행하지 않으며, 신청에 필요한 어떤 정보도 수집하거나 기관에 전달하지 않습니다.</strong></p>
-  <p>사이트는 정적 웹페이지로 GitHub Pages에서 제공됩니다. 운영자는 별도의 웹 서버를 운영하지 않으며, <strong>접속 기록(서버 로그)을 직접 보관하지 않습니다.</strong></p>
+<ul>
+  <li><strong>계산기에 넣은 금액·날짜·나이</strong> — 계산은 페이지를 연 브라우저 안에서 끝나요. 입력값은 어떤 서버로도 보내지 않아요. ‘결과 복사’를 누르면 같은 값으로 다시 열 수 있는 주소(# 뒤에 입력값)를 함께 복사하는데, 그 주소를 누구에게 보낼지는 이용자가 정해요. 그 주소로 들어오면 브라우저가 값을 읽은 뒤 주소창에서 바로 지워요.</li>
+  <li><strong>회원가입·로그인·문의 양식</strong> — 없어요. 이름·연락처를 입력받는 화면이 없어요. 이메일로 문의하는 경우는 5절에 적었어요.</li>
+  <li><strong>접속 기록</strong> — 사이트는 GitHub Pages에서 제공되는 정적 페이지예요. 운영자는 웹 서버를 따로 운영하지 않고 서버 로그를 보관하지 않아요.</li>
+</ul>
 
-  <h2>2. 제3자 서비스를 통해 수집되는 것</h2><p>사이트는 다음 외부 서비스를 사용합니다. 페이지를 여는 것만으로 각 사업자에게 <strong>접속 IP·브라우저 정보·접속 일시</strong>가 전달되며, 아래 정보는 각 사업자가 수집·처리합니다.</p>
-  <ul>
-    <li><strong>Google Analytics</strong> (Google) — 어떤 페이지가 얼마나 조회되는지 파악하기 위해 사용합니다. 쿠키, 접속 IP, 브라우저·기기 정보, 방문 일시, 페이지 이동 기록이 수집됩니다. 운영자는 개별 이용자가 아니라 집계된 통계만 확인합니다.</li>
-    <li><strong>Google AdSense</strong> (Google) — 광고 게재를 위해 사용합니다. Google과 제휴 광고 사업자는 쿠키를 사용해 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 제공할 수 있습니다.</li>
-    <li><strong>Google Fonts</strong> (Google) — 화면 글꼴을 받아 오기 위해 사용합니다. <strong>쿠키를 사용하지 않지만</strong>, 글꼴 파일을 요청하는 과정에서 접속 IP가 Google에 전달됩니다.</li>
-    <li><strong>jsDelivr</strong> (Prospect One) — 본문 글꼴(Pretendard)을 받아 오기 위해 사용하는 오픈소스 배포망입니다. 마찬가지로 쿠키를 사용하지 않으며, 파일 요청 과정에서 접속 IP가 전달됩니다.</li>
-  </ul>
-  <p>위 서비스가 수집한 정보는 각 사업자의 개인정보 처리방침에 따라 처리되며, <strong>운영자는 그 원본 데이터에 접근하거나 이를 별도로 저장·판매하지 않습니다.</strong></p>
+<h2 id="2-외부-서비스를-통해-전달되는-것">2. 외부 서비스를 통해 전달되는 것</h2>
 
-  <h2>3. 쿠키와 이용자의 선택</h2>
-  <p>위 서비스는 쿠키를 사용합니다. 이용자는 다음 방법으로 수집을 통제하실 수 있습니다.</p>
-  <ul>
-    <li>웹 브라우저 설정에서 쿠키 저장을 거부하거나 삭제 — 이 경우에도 <strong>사이트의 모든 내용을 그대로 보실 수 있습니다.</strong> 이 사이트에는 쿠키가 있어야 동작하는 기능이 없습니다.</li>
-    <li><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고 비활성화</li>
-    <li><a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>에서 제3자 벤더 쿠키 일괄 거부</li>
-    <li><a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics 차단 브라우저 부가기능</a></li>
-  </ul>
-  <p>본 사이트는 국내 이용자를 대상으로 합니다. 유럽 경제 지역(EEA)·영국·스위스 등 별도의 사전 동의 절차가 요구되는 지역에서 접속하시는 경우, 위에 안내한 브라우저 설정과 Google 광고 설정으로 광고 쿠키 사용을 거부하실 수 있습니다. 어느 쪽을 택하셔도 사이트의 모든 내용을 그대로 보실 수 있습니다.</p>
-  
+<p>페이지를 열면 아래 사업자에게 <strong>접속 IP, 브라우저 정보, 접속 일시</strong>가 전달되고, 각 사업자가 수집·처리해요.</p>
 
-  <h2>4. 아동의 개인정보</h2>
-  <p>사이트는 초·중·고 학생을 위한 지원 제도를 정리한 페이지를 두고 있어 <strong>만 14세 미만 아동도 열람할 수 있습니다.</strong> 다만 회원가입·로그인·문의 양식이 없어 나이와 관계없이 이름·연락처 등 어떤 개인정보도 입력받지 않으며, 따라서 아동의 개인정보를 고의로 수집하는 일도 없습니다. 위 §2의 외부 서비스는 아동 여부를 구분하지 않으므로, 보호자께서 광고 쿠키를 원치 않으시면 §3의 방법으로 거부하실 수 있습니다.</p>
+<ul>
+  <li><strong>GitHub Pages</strong> (GitHub, Inc. · github.io) — 사이트 파일을 보내 주는 곳이에요. 페이지를 열면 접속 IP와 브라우저 정보가 GitHub에 전달되고, GitHub는 보안·서비스 운영을 위해 접속 기록을 남길 수 있어요. 운영자는 이 기록을 볼 수 없어요.</li>
+  <li><strong>Google Analytics</strong> (Google · www.googletagmanager.com) — 어느 페이지가 얼마나 조회되는지 보려고 써요. 쿠키, 접속 IP, 기기 정보, 방문한 페이지의 경로가 수집돼요. 방문한 주소와 들어온 페이지 주소는 경로까지만 보내고 ? 와 # 뒤는 보내지 않도록 설정했어요. ‘계산하기’를 누르면 그 사실과 계산기 이름만 보내요. 기본으로 켜져 있는 향상된 측정 기능이 스크롤, 바깥 링크 클릭, 입력 양식을 쓰기 시작하거나 제출한 일 같은 행동을 기록할 수 있지만, 입력칸에 넣은 값은 보내지 않아요.</li>
+  <li><strong>Google AdSense</strong> (Google · pagead2.googlesyndication.com) — 광고를 싣기 위해 써요. Google과 제휴 광고 사업자는 쿠키를 써서 이전 방문 기록을 바탕으로 맞춤 광고를 보여 줄 수 있어요. 광고 자리는 Google이 자동으로 정하기도 해요(자동 광고).</li>
+  <li><strong>Google Fonts</strong> (Google · fonts.googleapis.com, fonts.gstatic.com) — 화면 글꼴을 받아 오려고 써요. 쿠키를 쓰지 않지만, 글꼴 파일을 받는 과정에서 접속 IP가 Google에 전달돼요.</li>
+</ul>
 
-  <h2>5. 문의</h2>
-  <p>개인정보 처리에 관한 문의는 <a href="mailto:adk24211@gmail.com">adk24211@gmail.com</a>으로 보내 주시기 바랍니다. <strong>영업일 기준 7일 이내</strong>에 회신합니다.</p>
+<p>운영자는 이 서비스들이 모은 원본 데이터에 접근하지 않고, 따로 저장하거나 팔지 않아요. 운영자가 보는 것은 집계된 통계뿐이에요.</p>
 
-  <h2>6. 방침의 변경</h2>
-  <p>사용하는 외부 서비스가 바뀌면 본 방침을 고치고 위 최종 수정일을 갱신합니다. 다만 최종 수정일은 사람이 직접 적는 값이라 설정만 바뀌고 날짜가 그대로일 수 있습니다. 실제 변경 이력은 <a href="https://github.com/adk24211/walapp" target="_blank" rel="noopener">공개 저장소의 커밋</a>에서 확인하실 수 있습니다.</p>
-</div>
-</main>
-  <footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-logo">
-      <img src="/walapp/assets/images/logo.png" alt="" width="24" height="24" loading="lazy" decoding="async">
-      <span class="footer-logo-text">Walapp</span>
-    </div><div class="footer-links">
-      <a href="/walapp/feed.xml">RSS</a>
-      <a href="/walapp/about/">소개</a>
-      <a href="/walapp/disclaimer/">면책 조항</a>
-      <a href="/walapp/privacy/">개인정보 처리방침</a>
-      <a href="/walapp/terms/">이용약관</a>
+<h2 id="3-쿠키를-거부하는-방법">3. 쿠키를 거부하는 방법</h2>
+
+<ul>
+  <li>브라우저 설정에서 쿠키 저장을 거부하거나 지울 수 있어요. 쿠키를 거부해도 <strong>모든 계산기를 그대로 쓸 수 있어요.</strong></li>
+  <li><a href="https://adssettings.google.com">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있어요. Google이 광고에 쿠키를 쓰는 방식은 <a href="https://policies.google.com/technologies/ads">Google 광고 정책 안내</a>에 있어요.</li>
+  <li><a href="https://www.aboutads.info/choices/">www.aboutads.info</a>에서 제3자 광고 쿠키를 한꺼번에 거부할 수 있어요.</li>
+  <li><a href="https://tools.google.com/dlpage/gaoptout">Google Analytics 차단 부가기능</a>을 설치할 수 있어요.</li>
+</ul>
+
+<p>이 사이트는 국내 이용자를 대상으로 해요. 유럽 경제 지역(EEA)·영국·스위스처럼 사전 동의 절차가 필요한 곳에서 접속한다면, 위의 브라우저 설정과 Google 광고 설정으로 광고 쿠키를 거부할 수 있어요.</p>
+
+<h2 id="4-아동의-개인정보">4. 아동의 개인정보</h2>
+
+<p>만 14세 미만도 페이지를 볼 수 있지만, 사이트는 나이와 관계없이 어떤 개인정보도 입력받지 않아요. 2절의 외부 서비스는 아동 여부를 구분하지 않으므로, 보호자는 3절의 방법으로 광고 쿠키를 거부할 수 있어요.</p>
+
+<h2 id="5-이메일로-문의할-때">5. 이메일로 문의할 때</h2>
+
+<p>운영자에게 이메일을 보내면 아래처럼 다뤄요.</p>
+
+<ul>
+  <li><strong>받는 것</strong> — 보낸 사람의 이메일 주소, 이름(적은 경우), 보낸 내용과 첨부 파일.</li>
+  <li><strong>쓰는 곳</strong> — 답장과 오류 확인에만 써요. 다른 곳에 넘기거나 광고에 쓰지 않아요.</li>
+  <li><strong>보관</strong> — 답장과 수정이 끝난 뒤 1년 동안 보관하고 지워요. 지워 달라고 하시면 그 전에라도 바로 지워요.</li>
+  <li><strong>맡기는 곳</strong> — 이메일은 Google의 Gmail로 주고받아서, 메일 내용이 Google 서버에 저장돼요.</li>
+</ul>
+
+<p>급여명세서 사진을 보내실 때는 주민등록번호·계좌번호를 가려 주세요.</p>
+
+<h2 id="6-이용자의-권리">6. 이용자의 권리</h2>
+
+<p>이메일로 보낸 정보에 대해 열람, 정정, 삭제, 처리 정지를 요구할 수 있어요. 아래 연락처로 알려 주시면 10일 안에 처리하고 결과를 알려 드려요.</p>
+
+<h2 id="7-개인정보-보호책임자와-문의">7. 개인정보 보호책임자와 문의</h2>
+
+<ul>
+  <li><strong>개인정보 보호책임자</strong> — 월앱 운영자(개인) · <a href="mailto:adk24211@gmail.com">adk24211@gmail.com</a></li>
+  <li>개인정보에 관한 문의는 위 주소로 보내 주세요. 영업일 기준 7일 안에 답장해요.</li>
+</ul>
+
+<p>개인정보 침해로 도움이 필요하면 아래 기관에 상담하거나 신고할 수 있어요.</p>
+
+<ul>
+  <li>개인정보침해신고센터(한국인터넷진흥원) — 국번 없이 118 · <a href="https://privacy.kisa.or.kr">privacy.kisa.or.kr</a></li>
+  <li>개인정보분쟁조정위원회 — 1833-6972 · <a href="https://www.kopico.go.kr">www.kopico.go.kr</a></li>
+</ul>
+
+<h2 id="8-바뀔-때">8. 바뀔 때</h2>
+
+<p>쓰는 외부 서비스가 바뀌면 이 문서를 고치고 위의 최종 수정일을 바꿔요. 실제 변경 기록은 <a href="https://github.com/adk24211/walapp">공개 저장소</a>에서 볼 수 있어요.</p>
+
     </div>
   </div>
-  
-  
-  
-  <p class="footer-note">
-    본 사이트는 정부 공식 사이트가 아닙니다. 제도의 금액·자격·기간은 공공데이터 원문을 토대로 정리한 참고 자료이며,
-    지침 개정으로 달라질 수 있습니다. 신청과 최종 확인은 각 제도의 공식 창구를 이용하셔야 합니다.
-  </p>
+</main>
+
+  <footer class="site-foot">
+  <div class="wrap">
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+    <p class="copy">월앱 · 근로·급여 계산 서식 7종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
+  </div>
 </footer>
 
-  <script src="/walapp/assets/js/main.js"></script>
 </body>
 </html>
