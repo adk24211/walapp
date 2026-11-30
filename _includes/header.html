@@ -1,27 +1,16 @@
-{%- assign ex = site.data.examples -%}
-{%- assign R = site.data.rates -%}
-{%- assign month = ex.ym | slice: 5, 2 | plus: 0 -%}
-<header>
-  <div class="wrap top">
-    <a class="mark" href="{{ '/' | relative_url }}" aria-label="월앱 처음으로">
-      <span class="mark-box" aria-hidden="true"><b>월</b><b>앱</b></span>
-      <span class="mark-sub">월급·퇴직금·실업급여<br>계산 서식</span>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="Walapp 처음으로">
+      <span class="brand-badge"><picture><source type="image/webp" srcset="{{ '/assets/images/logo.webp' | relative_url }}"><img src="{{ '/assets/images/logo.png' | relative_url }}" width="256" height="256" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
     </a>
-    <p class="top-note">
-      {%- if month >= 10 and ex.now.next_min_wage_assumed == false %}
-      <b>{{ ex.year }}년 요율</b><span class="long"> · 최종 확인 <span class="tnum">{{ R.checked_on | dotdate }}</span></span><br>
-      <span class="up">다음 변경 <span class="nw tnum">{{ ex.year | plus: 1 }}.01.01</span></span><span class="long"> · 최저임금 {{ ex.now.next_min_wage | comma }}원</span>
-      {%- else %}
-      <b>{{ ex.year }}년 요율</b><br><span class="long">최종 확인 </span><span class="tnum">{{ R.checked_on | dotdate }}</span>
-      {%- endif %}
-    </p>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        {%- for c in site.data.calculators %}
+        <li><a href="{{ c.url | relative_url }}"{% if page.calc == c.key %} aria-current="page"{% endif %}><span class="long">{{ c.long }}</span><span class="short">{{ c.short }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
   </div>
-  <nav class="calc-nav" aria-label="계산기 목록">
-    <ul class="wrap">
-      {%- for c in site.data.calculators %}
-      <li><a href="{{ c.url | relative_url }}"{% if page.calc == c.key %} aria-current="page"{% endif %}><span class="long">{{ c.long }}</span><span class="short">{{ c.short }}</span></a></li>
-      {%- endfor %}
-      <li><a href="{{ '/' | relative_url }}" class="all"{% if page.url == '/' %} aria-current="page"{% endif %}><span class="long">전체 보기</span><span class="short">전체</span></a></li>
-    </ul>
-  </nav>
+  <div class="pen-rule" aria-hidden="true"></div>
 </header>

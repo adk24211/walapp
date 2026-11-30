@@ -1,5 +1,5 @@
 {%- assign d = include.v.defaults -%}
-<form class="sheet" id="calc-form" method="dialog" novalidate>
+<form class="calc-form" id="calc-form" method="dialog" novalidate>
   {% include calc/form-head.html %}
   <div class="frow">
     <label class="flabel" for="f-start">입사일</label>
@@ -22,7 +22,7 @@
         <label><input type="radio" name="wageType" value="hourly"{% if d.wageType == "hourly" %} checked{% endif %}><span>시급</span></label>
       </div>
       <div class="money" style="margin-top:10px"><input id="f-wage" name="wage" inputmode="numeric" autocomplete="off" value="{{ d.wage | comma }}" aria-label="통상임금 금액" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
-      <p class="hint" id="h-wage"><b data-live="wage">{{ d.wage | manwon }}</b>기본급과 매달 고정으로 받는 수당, 정기상여금처럼 정해진 대로 주는 돈이에요. 비우면 일수만 계산해요</p>
+      <p class="hint" id="h-wage"><b data-live="wage">{{ d.wage | manwon }}</b> 기본급과 매달 고정으로 받는 수당, 정기상여금처럼 정해진 대로 주는 돈이에요. 비우면 일수만 계산해요</p>
     </div>
   </div>
   <div class="frow">

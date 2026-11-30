@@ -10,7 +10,7 @@ lede: 4대보험 네 가지와 세금 두 가지가 각각 얼마씩, 어떤 식
 basis: [pension_rate, pension_band, health, employment, income_tax]
 related: [insurance, minimum-wage, severance]
 changelog:
-  - { date: "2026-11-29", text: "계산기 공개 — 2026년 4대보험 요율, 간이세액표(2026.2.27 개정) 반영" }
+  - { date: "2026-11-29", text: "계산기 공개: 2026년 4대보험 요율, 간이세액표(2026.2.27 개정) 반영" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때), 6세 이하 보육수당 비과세를 자녀 1명당으로 고침" }
   - { date: "2026-11-30", text: "자녀세액공제 설명에 2017년생 제외(소득세법 부칙 제2조)를 더함" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요", planned: true }
@@ -39,19 +39,15 @@ limits:
 
 월급에서는 [4대보험]({{ '/insurance/' | relative_url }}) 네 가지와 세금 두 가지가 빠져요. 회사가 매달 미리 떼고(원천징수) 나머지를 입금해요. 산재보험도 4대보험이지만 회사만 내서 월급에서는 빠지지 않아요.
 
-<div class="table-wrap" role="region" aria-label="공제 항목별 계산 기준" tabindex="0">
-<table class="num-table rule-table">
-<thead><tr><th scope="col">항목</th><th scope="col" class="txt">무엇에 곱하나</th><th scope="col">근로자 몫</th><th scope="col" class="txt">근거</th></tr></thead>
-<tbody>
-<tr><th scope="row">국민연금</th><td class="txt">기준소득월액(과세 대상의 천 원 미만을 버리고 {{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }} 사이로 맞춘 값)</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">국민연금법 제88조</td></tr>
-<tr><th scope="row">건강보험</th><td class="txt">과세 대상(보수월액). 전체 {{ n.health_ppm | ppm_pct }}를 회사와 반씩</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">국민건강보험법 시행령 제44조</td></tr>
-<tr><th scope="row">장기요양보험</th><td class="txt">방금 구한 건강보험료</td><td>{{ n.ltc_of_health_pct }}%</td><td class="txt">노인장기요양보험법</td></tr>
-<tr><th scope="row">고용보험</th><td class="txt">과세 대상</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">고용보험료징수법 시행령 제12조</td></tr>
-<tr><th scope="row">소득세</th><td class="txt">간이세액표에서 과세 대상과 가족 수가 만나는 칸</td><td>표 금액</td><td class="txt">소득세법 시행령 별표 2</td></tr>
-<tr><th scope="row">지방소득세</th><td class="txt">소득세</td><td>{{ site.data.rates.income_tax.local_tax_ratio_pct }}%</td><td class="txt">지방세법</td></tr>
-</tbody>
-</table>
-</div>
+{% comment %} 시안(docs/design/wallaby-sketchbook/salary.html)의 '큰 요율 메모' 여섯 개. 요율은 모두 자료에서 읽는다. {% endcomment %}
+<dl class="rates">
+<div><dt><span class="rate">{{ n.pension_employee_ppm | ppm_pct }}</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 천 원 미만을 버리고 <span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span> 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
+<div><dt><span class="rate">{{ n.health_employee_ppm | ppm_pct }}</span>건강보험</dt><dd>과세 대상에 곱해요. 전체 <span class="nw">{{ n.health_ppm | ppm_pct }}를</span> 회사와 반씩 내요.<cite>국민건강보험법 시행령 제44조</cite></dd></div>
+<div><dt><span class="rate">{{ n.ltc_of_health_pct }}%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요.<cite>노인장기요양보험법</cite></dd></div>
+<div><dt><span class="rate">{{ n.employment_employee_ppm | ppm_pct }}</span>고용보험</dt><dd>과세 대상에 곱해요.<cite>고용보험료징수법 시행령 제12조</cite></dd></div>
+<div><dt><span class="rate rate-word">표</span>소득세</dt><dd>식으로 계산하지 않고, 간이세액표에서 과세 대상과 가족 수가 만나는 칸을 그대로 읽어요.<cite>소득세법 시행령 별표 2</cite></dd></div>
+<div><dt><span class="rate">{{ site.data.rates.income_tax.local_tax_ratio_pct }}%</span>지방소득세</dt><dd>소득세에 곱해요.<cite>지방세법</cite></dd></div>
+</dl>
 
 모든 보험료와 세금은 10원 미만을 버려요. 4대보험은 4대사회보험 정보연계센터 모의계산과 같은 순서로 끝수를 버려서, 위의 계산 과정을 손으로 다시 해 보면 같은 금액이 나와요.
 
@@ -61,12 +57,21 @@ limits:
 
 비과세 식대 {{ ex.meal_nontaxable | manwon }}, 공제대상 가족 1명(본인), 8~20세 자녀 없음으로 계산했어요.
 
-<div class="table-wrap" role="region" aria-label="연봉별 실수령액 표" tabindex="0">
-<table class="num-table sticky-first">
+{% comment %}
+  '내 줄' 형광펜: 위 계산기에서 계산한 연봉(월급)과 같은 줄. 빌드 때는 기본값(연봉 4,000만 원) 줄에 칠해 두고,
+  계산할 때마다 app.mjs 가 data-annual·data-monthly 와 실수령액(data-net)이 모두 같은 줄을 찾아 옮긴다(가족 수·비과세 등이 표의 가정과 다르면 칠하지 않는다). 표에 없는 금액이면 지우고 안내도 숨긴다.
+  넓은 화면은 표 오른쪽 여백의 손글씨 메모, 좁은 화면은 표 위 한 줄로 알린다(둘 다 눈으로 보는 표시라 aria-hidden,
+  낭독기에는 그 칸에 숨은 글로 알린다).
+{% endcomment %}
+<p class="mine-cue" aria-hidden="true">형광펜 칠한 줄이 위에서 계산한 연봉이에요.</p>
+
+<div class="table-wrap has-mine" role="region" aria-label="연봉별 실수령액 표" tabindex="0">
+<table class="num-table sticky-first" id="pay-table">
 <thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액</th></tr></thead>
 <tbody>
 {%- for row in ex.salary.by_annual %}
-<tr><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b></td></tr>
+{%- assign mine = false %}{% if row.annual == ex.salary.basic.annual %}{% assign mine = true %}{% endif %}
+<tr data-annual="{{ row.annual }}" data-monthly="{{ row.monthly }}" data-net="{{ row.net }}"{% if mine %} class="is-mine"{% endif %}><th scope="row">{{ row.annual | manwon }}</th><td>{{ row.monthly | comma }}</td><td>{{ row.pension | plus: row.health | plus: row.ltc | plus: row.employment | comma }}</td><td>{{ row.incomeTax | plus: row.localTax | comma }}</td><td><b>{{ row.net | comma }}</b>{% if mine %}<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21"/></svg>위에서 계산한 연봉</span></span>{% endif %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -95,7 +100,7 @@ limits:
 
 {% include ad.html slot="in_article" %}
 
-## 원천징수 비율 80% · 100% · 120% {#ratio}
+## 원천징수 비율 80%, 100%, 120% {#ratio}
 
 회사에 신청하면 매달 떼는 소득세를 간이세액표 금액의 80%나 120%로 바꿀 수 있어요(소득세법 시행령 제194조). 1년 동안 내야 할 세금이 바뀌는 건 아니에요. 매달 덜 떼면 연말정산 때 덜 돌려받거나 더 내고, 더 떼면 그만큼 더 돌려받아요.
 
@@ -105,7 +110,7 @@ limits:
 <table class="num-table case-table">
 <thead><tr><th scope="col">이런 경우</th><th scope="col" class="txt">이렇게 달라요</th></tr></thead>
 <tbody>
-<tr><th scope="row">연봉에 퇴직금이 들어 있는 계약</th><td class="txt">연봉 ÷ 13을 월급으로 넣어 보세요. 다만 퇴직금을 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010. 5. 20. 선고 2007다90760 전원합의체).</td></tr>
+<tr><th scope="row">연봉에 퇴직금이 들어 있는 계약</th><td class="txt">연봉 ÷ 13을 월급으로 넣어 보세요. 다만 퇴직금을 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010.5.20 선고 2007다90760 전원합의체).</td></tr>
 <tr><th scope="row">연봉이 막 올랐을 때</th><td class="txt">국민연금은 매년 7월에 전년도 소득으로 기준소득월액이 바뀌고, 건강보험은 매년 4월에 전년도 보수로 정산해요. 그 사이에는 보험료가 예전 기준으로 빠질 수 있어요.</td></tr>
 <tr><th scope="row">상여금이 나오는 달</th><td class="txt">상여금 달의 소득세는 지급 대상 기간으로 나눠 계산하는 별도 방식이 있어요. 이 계산기는 매달 같은 금액을 받는 경우를 계산해요.</td></tr>
 <tr><th scope="row">중소기업 취업자 소득세 감면</th><td class="txt">청년(만 15~34세)은 5년간 90%, 60세 이상·장애인·경력단절 근로자는 3년간 70%(모두 연 200만 원 한도)를 감면받아요. 2026년 12월 31일까지 중소기업에 취업한 경우이고, 기한을 늘리는 개정안은 국회에서 심의 중이에요. 감면을 신청했다면 소득세가 이 계산보다 훨씬 적게 빠져요.</td></tr>

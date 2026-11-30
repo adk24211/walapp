@@ -1,4 +1,4 @@
-# 월앱 — 근로·급여 계산기 운영 문서
+# Walapp — 근로·급여 계산기 운영 문서
 
 > 2026-11-29 전환. 그 전(정부 지원 제도 도감, 903쪽)의 설계는 `docs/archive/` 에 있다.
 
@@ -40,7 +40,7 @@
 |---|---|
 | `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 |
 | `scripts/check_calculators.mjs` | 화면 금액 ≠ 엔진 금액, 미리 그린 명세서 ≠ 다시 그린 명세서, 오류 문구 누락, 광고가 입력칸·버튼에서 150px 안, 모바일에서 답이 버튼에서 먼 경우 |
-| `scripts/check_layout.mjs` | 3폭(1440·768·390)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
+| `scripts/check_layout.mjs` | 4폭(1440·768·390·320)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
 | `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
 | `scripts/check_seo.mjs` | title 중복·연도 누락, description 누락·길이, canonical, h1 개수 |
 | `scripts/check_inline_js.mjs` | 인라인 스크립트 문법 오류 |
@@ -106,10 +106,11 @@ node scripts/check_hosts.mjs _site_check
 ## 광고
 
 - 지금은 자동 광고 스크립트만 실려 있다(`_config.yml` 의 `ads_enabled`). **AdSense 콘솔에서 앵커·전면(vignette) 형식은 꺼 둘 것** — 2026-08 크롬 '위험한 사이트' 경고의 원인이었다.
-- 수동 광고 단위 두 개(반응형 `in_article`, 세로형 `sidebar`)를 만들어 `_config.yml` 의 `adsense_slots` 에 ID 를 넣으면,
-  계산기 결과 아래·본문 중간·넓은 화면(1101px 이상)의 곁단에 실린다. 그 전까지 약관 제5조는 '광고라고 표시한 칸' 을 말하지 않는다.
+- 수동 광고 단위(반응형 `in_article`)를 만들어 `_config.yml` 의 `adsense_slots` 에 ID 를 넣으면,
+  계산기 결과 아래·본문 중간·홈 아래에 실린다. 2026-11-30 '왈라비 스케치북' 디자인부터 곁단이 없어서 세로형 `sidebar` 자리는
+  쓰지 않는다(설정 키와 `ad.html` 의 처리는 남겨 두었다). 그 전까지 약관 제5조는 '광고라고 표시한 칸' 을 말하지 않는다.
   ID 를 채우면 약관 제5조 문장이 바뀌니 `terms.md` 의 `updated` 를 그날로 바꿀 것.
-- **자동 광고(페이지 안 광고)는 수동 광고를 넣은 뒤에도 켜 둔다.** 홈의 좁은 화면(곁단 광고가 숨는다), `/rates/`, `/about/` 에는
+- **자동 광고(페이지 안 광고)는 수동 광고를 넣은 뒤에도 켜 둔다.** `/rates/`, `/about/` 에는
   수동 광고 자리가 없어서, 끄면 그 화면들에는 광고가 하나도 없다. 대신 자동 광고가 입력칸·버튼 사이에 들어오지 않게
   콘솔의 **제외된 영역**을 쓴다 — 광고 › 사이트별 › adk24211.github.io › 수정 › 광고 설정 에서 미리보기를 열고,
   `#calc-work`(계산기 입력칸·좁은 화면의 답 상자·복사/인쇄 버튼)와 `#quick-form`(홈 빠른 계산) 안의 광고 자리를 '제외됨' 으로
@@ -140,9 +141,11 @@ Google 은 사이트 이름과 파비콘을 호스트 단위(`https://adk24211.g
 그래서 루트 저장소의 `index.html` 이 파비콘 링크·`og:site_name`·WebSite JSON-LD 를 갖고, `/favicon.ico` 도 루트 저장소에 둔다.
 루트 페이지가 `/walapp/` 로 바로 넘기므로 이 저장소의 파비콘도 같은 그림이어야 한다.
 
-- 파비콘: 흰 '월' 한 글자, 바탕 #2A5B4B(theme-color). `assets/images/favicon.ico`(16·32·48px)와 `favicon-192.png`.
-  32·48·192px 은 로고와 같은 나눔명조 ExtraBold, 16px 은 작은 크기에서 읽히게 IBM Plex Sans KR Bold 로 그렸다.
-- 파비콘을 바꾸면 이 저장소의 두 파일과 루트 저장소의 `favicon.ico` 를 함께 바꾼다.
+- 파비콘: Walapp 왈라비 로고(`docs/design/wallaby-sketchbook/` 의 예전 로고 그대로). `assets/images/favicon.ico`,
+  같은 로고로 만든 `favicon-192.png`(투명)·`apple-touch-icon.png`(180px, 종이색 바탕)·`og-wordmark.png`(1200×630).
+- 파비콘을 바꾸면 이 저장소의 파일과 루트 저장소의 `favicon.ico` 를 함께 바꾼다.
+  **2026-11-30 디자인 전환 때 루트 저장소는 건드리지 않았다** — 루트의 `favicon.ico`·`og:site_name`(월앱)을 Walapp 로고·이름으로
+  바꾸는 일이 남아 있다.
 
 ## 입력값을 밖으로 보내지 않는다 — 지켜야 할 것
 

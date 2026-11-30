@@ -90,7 +90,7 @@ jobs:
           fi
 
       # 실제 브라우저로 계산기 7개를 돌린다: 화면 금액 = 엔진 금액, 오류 문구, 광고와 버튼 거리,
-      # 모바일에서 답 위치, 가로 넘침. 레이아웃(3폭)과 명도 대비(라이트·다크)도 본다.
+      # 모바일에서 답 위치, 가로 넘침. 레이아웃(4폭)과 명도 대비(라이트·다크)도 본다.
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.63.0

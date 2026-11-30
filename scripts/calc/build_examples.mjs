@@ -161,13 +161,12 @@ console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월
 const V = await import('../../assets/js/calc/views.mjs');
 const H = await import('../../assets/js/calc/render.mjs');
 const defs = V.defaults(today, R);
-const seal = R.checked_on.slice(2).replaceAll('-', '.');
-const views = { _about: 'scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것.', as_of: today, seal, ym_choices: V.ymChoices(today) };
+const views = { _about: 'scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것.', as_of: today, ym_choices: V.ymChoices(today) };
 for (const key of Object.keys(V.BUILDERS)) {
   const v = V.buildView(key, defs[key], R, tables);
   views[key] = {
     defaults: defs[key],
-    slip_html: H.slipHTML(v, { seal }),
+    slip_html: H.slipHTML(v),
     answer_html: H.answerHTML(v),
     notes_html: H.notesHTML(v),
     steps_html: H.stepsHTML(v),

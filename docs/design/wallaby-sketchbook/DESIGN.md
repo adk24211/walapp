@@ -1,0 +1,70 @@
+# Walapp 새 디자인 — "왈라비 스케치북" (2026-11-30 사장님 선택)
+
+이 폴더는 **사이트 전체를 다시 만들 때 따를 시안**이다. 빌드에는 들어가지 않는다(`docs/` 는 Jekyll exclude).
+
+- `salary.html`, `index.html`, `styles.css` — 시안(정적 HTML). 로컬에서 그대로 열어 볼 수 있다.
+- `logo.png`(256×256, 투명), `logo-full.png`(890×672), `favicon.ico` — **예전 Walapp 왈라비 로고 그대로**. 선 색·모양을 바꾸지 말 것.
+- `shots/` — 시안 화면(데스크톱·모바일·다크).
+
+## 정해진 것 (사장님 결정)
+
+1. 사이트 이름은 영문 **Walapp**. 화면·제목·JSON-LD·og:site_name·푸터·소개/약관/처리방침 문장·복사 텍스트·인쇄 꼬리말에서 '월앱' 을 모두 Walapp 으로 바꾼다.
+2. 로고는 **예전 왈라비 그림**(위 파일). 파비콘도 예전 `favicon.ico`. 192px PNG·apple-touch-icon(180px)·OG 이미지(1200×630)는 이 로고로 새로 만든다.
+3. 디자인 방향은 이 시안: 로고의 선(진녹색 #173A2F, 세이지 채움)에서 출발한 손그림 스케치북. 결과표 위로 **로고 왈라비 머리가 빼꼼**, 결과 금액에 연필 동그라미와 손글씨 메모 한 줄, 실수령액표의 '내 줄' 형광펜, 흔들리는 펜 선. 따뜻한 종이색 바탕.
+4. **모든 금액은 세 자리 쉼표**(3,000,000원 / 293만 5,813원). 연도·날짜는 쉼표 없이(2026, 2026.11.30). 표 숫자는 tabular-nums.
+
+## 시안 그대로 옮기되 반드시 고칠 것 (평가에서 나온 약점)
+
+- **로고를 바꾸지 말 것**: 시안이 덧그린 '앞발'은 뺀다(로고 머리만 잘라 쓴다). 다크 모드에서 빼꼼 왈라비가 크림색 비석 모양 판에 붙은 듯 보였다 — 다크에서도 자연스러운 받침(예: 연한 세이지 원)으로.
+- **숫자가 길어져도 깨지지 않게**: 큰 결과 숫자는 고정 48px·nowrap 이라 9자리 퇴직금이 390px 에서 카드를, 320px 에서 페이지를 넘쳤다. 폭에 맞춰 줄어들게(clamp/container query) 하고, 연필 동그라미 SVG 는 `preserveAspectRatio=none` 으로 늘어나 찌그러지지 않게.
+- **320px 넘침**: 실수령액표에 가로 스크롤 감싸개, 홈 말풍선 H1 넘침 수정.
+- **휴대폰에서 답이 먼저**: 시안은 결과가 폼 아래 약 1,100px 에 있었다. 지금 사이트처럼 계산하기 버튼 바로 아래 답 상자(`[data-slot="answer"]`)가 보이게 하고, 부가 조건(비과세·가족·원천징수 등)은 접을 수 있게.
+- **메뉴**: 모바일에서 한 줄 가로 스크롤이 '최저임금 월급' 에서 잘렸다. 두 줄로 감싸거나 7개가 다 보이게.
+- **홈 계산기 목록의 흔한 선 아이콘**(지갑·우산·스톱워치 등)은 템플릿 냄새가 난다는 평가. 아이콘 대신 계산기별 예시 숫자나 짧은 설명으로.
+- **글꼴 무게**: Jua(제목·버튼) + Gowun Dodum(본문) + Nunito(숫자) + Gaegu(손글씨 메모, 페이지당 2~3곳만). 사장님이 이 인상을 골랐으니 조합은 유지하되, 쓰지 않는 굵기는 빼고, 제목 한 단어 안에서 Nunito·Jua 가 섞이지 않게, 본문은 15px 이상·충분히 진한 색으로. 손글씨는 꾸밈이 아니라 정보(예: 다음 달 변경 금액)를 담을 때만.
+- **인쇄**: 폼을 숨기고 결과가 첫 장에 오게, 선택된 버튼 글자가 흰 바탕에 흰 글자로 사라지지 않게.
+- 표 `caption`·결과 `aria-live` 등 접근성 유지(지금 사이트에 있는 것은 빼지 말 것).
+
+## 지금 사이트에서 'AI 가 만든 것 같은' 흔적 (다시 들이지 말 것)
+
+- The whole site wears one costume, the 'printed paper form' (site.css header comment: '종이 급여명세서·원천징수영수증 같은 인쇄된 서식'), and applies it to every element. The page-level vocabulary is all form jargon: '기입란' (form head on every calculator), '계산표', '산출 근거', '서식 01 · 근로·급여' (eyebrow), '근로·급여 계산 서식 7종' (home eyebrow), '월급·퇴직금·실업급여 계산 서식' (header). That reads as a concept a model picked and then carried out to the letter, not as taste. The CSS comment even says the design came from 'three variants scored from four perspectives (including "does it look like AI")'. You can see that design-by-rubric in the result: every element has a reason and none of it has a point of view.
+- Brand mismatch: the site does not use the Walapp name or the wallaby logo at all. The mark is a generic two-cell typographic chop 'n월|앱' (.mark-box: 38px cells, 1.5px green border, the second cell filled green, Nanum Myeongjo 800) next to a grey two-line descriptor. Name-in-a-box seals like this are a stock move in AI Korean brand mockups. The favicon is also just a white '월' on #2A5B4B.
+- Fake rubber stamp: the red circular seal '요율 26.11.30' (span.seal, double inset ring box-shadow, --seal #BF321E) sits next to '월 실수령액' and '총 구직급여' on every result sheet, desktop and mobile. It is pure decoration that imitates an official 검인 and adds a ninth date stamp to the page.
+- Letter-spaced faux-official titles: '실 수 령 액   계 산 표', '구 직 급 여   계 산 표' (letter-spacing .4em, centred serif), and the group rows '지 급', '공 제', '하 루 금 액', '받 는 기 간' (letter-spacing .25em). This is the clearest pastiche tic on the page (salary/unemployment result, both widths).
+- Ledger look everywhere: a 1px mint hairline grid with a 1.5px green outer frame, a mint-tinted header row (#EAF2ED) with small bold green labels, a double rule above every total (.net, the steps list ends in a double line), and a '└ 비과세' tree glyph in the slip. The same table skin is reused for the form (label column tinted mint), the slip, the 연봉 실수령액표, '실제 월급이 계산기와 다를 때', '이 계산기가 쓰는 기준', the home '계산기 목록' and even the home '계산 원칙' prose. That is table-itis: content that is not tabular gets a grid anyway.
+- Numbered circles and label badges: steps 1–9 in '내 숫자로 본 계산 과정' sit in 28px outlined circles (border-radius:50%). Every step line starts with a tiny square badge '식' / '표' / '법'. FAQ questions get an outlined '질의' badge. The sidebar TOC '이 페이지' puts each line in a boxed numeral 1–8 plus a boxed '·' for 변경 이력. The home list uses '01'–'07' in a '번호' column, and the home side box gets a red outlined '예고' badge. That adds up to five different badge systems on two pages.
+- Dotted leaders: '월 급여 ........ 3,333,333원' in every step (.s-dots), a receipt/menu tic.
+- Boxed meta strips and trust theatre above the fold. Salary at 1280x900 shows nine date or source stamps before you type anything: header '2026년 요율 · 최종 확인 2026.11.30' and '다음 변경 2027.01.01 · 최저임금 10,700원'; the meta strip '2026년 11월 기준 | 근거 소득세법 시행령 별표 2(2026.2.27 개정), 4대보험 요율 고시 | 마지막 확인 2026.11.30'; result header '2026년 11월 요율 · 간이세액표 2026.3.1 시행분'; slip subtitle '2026년 11월 요율 기준 · 한 달 예상액'; disclaimer '참고용 계산이에요 · 실제 급여명세서나 증빙이 아니에요'. Further down come the '작성·검산' sidebar box (작성/검산/확인일/오류 신고), '확인 자료 1 / 확인 자료 2' links on every basis row, and '정보연계센터 모의계산 96건과 1원 단위까지 대조'. Over-sourcing and hedging like this is a strong LLM writing tell carried into layout.
+- Middot-chained metadata: 49 '·' separators in the salary page text (e.g. '2026년 11월 요율 · 간이세액표 2026.3.1 시행분', '293만 5,813원 · 1년이면 약 3,523만 원', '작성·검산 월앱 운영자 · 소개'). There are also 7 em dashes, including in the ad placeholder '광고 자리 — 로컬 미리보기에서만 보여요' and in '국민연금법 제88조 (2025.3.20 개정 — 2026년 9.5%…)'. Em-dash asides are a known LLM copy tell.
+- Serif headline plus sans body: Nanum Myeongjo 800 for H1/H2/slip titles and the logo, IBM Plex Sans KR for everything else. This is the default 'editorial' pairing. Plex Sans KR is the stock answer to 'not Pretendard', and the CSS comment says so explicitly ('Pretendard 를 일부러 쓰지 않았다').
+- Identical page formula on all 7 calculators: eyebrow ('서식 0N · 근로·급여  작성·검산 월앱 운영자 · 소개'), left-aligned 44px serif H1, one-line lede, a boxed 3-cell meta strip, 2-column form | slip, ad, numbered steps, prose with tables, '질의' FAQ, basis table, 변경 이력, 같이 보는 계산기. salary-d-full and unemployment-d-full are visually interchangeable.
+- Uniform section rhythm: every H2 section opens the same way, with a 2px near-black top rule, a 26px serif heading, an optional small grey date ('2026년 11월 기준'), then about 60px of space. That holds for '내 숫자로 본 계산 과정', '무엇이 어떤 기준으로 빠지나요', '연봉 실수령액표', '가족 수에 따라…', '원천징수 비율…', '실제 월급이…', '자주 묻는 것', '이 계산기가 쓰는 기준', '변경 이력'. No section is allowed to be louder or quieter than another.
+- Blog-template sidebar: on desktop the right column is a stack of identical bordered modules with mint title bars ('이 페이지' TOC, '작성·검산', a 600px ad, '같이 보는 계산기'), and the 2027 changes box on the home page uses the same skin. Below the sidebar the right third of the page is empty for thousands of pixels (salary-d-full).
+- One green for everything: #2A5B4B (dark mode: mint #8DC4AB / #2F6B57) carries the 4px body top border, nav active cell, buttons, toggle-selected state, field labels, eyebrows, table header text, borders, tints (#EAF2ED, #F5F8F6) and the logo. The only other hue is a single red for the seal and '인상'. Dark mode is that same palette auto-inverted to near-black #101512 with mint text.
+- Boxed nav grid: on desktop it is 8 equal bordered cells, the current one filled green. On 390px it becomes a 4x2 grid of bordered boxes ('실수령액 | 4대보험 | 주휴수당 | 최저임금 / 퇴직금 | 연차 | 실업급여 | 전체'), so it looks like another form grid and takes about 95px before any content. The red '다음 변경 2027.01.01' in the mobile header reads like an alert.
+- Segmented toggles with '✓' prefix glyphs ('✓ 연봉 | 월급', '80% | ✓ 100% | 120%', '✓ 2026년 11월 | 2027년 1월부터') and boxed −/+ steppers. They are fine controls, but they are the stock component-library look.
+- Redundant result on mobile: '월 실수령액 2,935,813원 / 293만 5,813원 · 1년이면 약 3,523만 원' shows once in a boxed answer under the button and again, identically, at the bottom of the slip with the seal (salary-m-full). The unemployment page does the same with '총 구직급여 11,888,640원'.
+- Home hero: a long left-aligned serif H1 ('연봉 4,000만 원이면 매달 293만 5,813원을 받아요') over a lede that explains the site in brand voice ('월앱은 이렇게 … 한 줄씩 적어 드려요'), then a boxed 3-cell quick form ('내 연봉 세전 | 40,000,000 원 | 실수령액 보기'). The '40,000,000' there is a grey placeholder, not a value, so it looks prefilled or disabled.
+- Desktop dead space and density: the main column is capped at about 800px, the body copy is grey (#4E5A54) at 15–17px, and hint text sits under every field. The page feels like a compliance document, not a tool someone made for themselves.
+
+## 숫자 표기에서 고칠 곳 (진단 결과)
+
+- Scan method: every built page in /home/user/walapp/_site_check (16 HTML files incl. /404.html and both /support/jobs/* pages) was loaded in Chromium. I collected all text nodes (visible and hidden), meta/og/title, aria-label/title/alt/placeholder, input values and JSON-LD. For all 7 calculators I pressed 계산하기 with the defaults and 3–5 other inputs (e.g. 연봉 123,456,789원 with 가족 4명; 월급 3,500,000원; 연봉 12,000,000원 at 120%; 4대보험 12,345,678원 / 2027-01; 주휴 시급 12,345원 × 40시간 and 52시간; 최저임금 2027 with 내 월급 1,500,000원; 퇴직금 2010 입사 with 상여 6,000,000원; 연차 시급형 3일 × 4시간; 실업급여 55세 9,000,000원), and captured the 결과 복사 clipboard text. Result: no visible amount >= 1,000 anywhere lacks a thousands separator, and money inputs reformat while typing (123456789 → 123,456,789). Formatting goes through comma()/manwon() in assets/js/calc/views.mjs and the Liquid comma filter. The gaps below are inconsistencies, not missing commas.
+- /salary/ result sheet and step 7 of '내 숫자로 본 계산 과정' use a 천 원 unit that appears nowhere else: '간이세액표 3,120~3,140천 원 구간, 가족 1명' (slip 산출 근거) and '간이세액표 3,120~3,140천 원 구간 · 가족 1명 칸 = 84,620원' (step). Other inputs produce '간이세액표 800~805천 원 구간, 가족 1명, 120%' (연봉 1,200만 원), '간이세액표 3,300~3,320천 원 구간' (월급 350만 원) and '간이세액표 월급여 10,000천 원 초과 계산식, 가족 4명, 자녀 2명' (연봉 123,456,789원). Suggest '312만~314만 원 구간' or '3,120,000~3,140,000원 구간', and '월급여 1,000만 원 초과'.
+- /rates/ (간이세액표 section) mixes two unit systems in one phrase: '근거 월급여 770천 원부터 1천만 원까지 646개 구간을 원문 그대로 옮겼고, 1천만 원 초과분은…'. Should be '77만 원부터 1,000만 원까지' (or 770,000원 … 10,000,000원).
+- The 천만/천 style breaks the site's own manwon rule ('4,000만 원', '1억 원'): '/insurance/: 월 10만 원부터 1억 3천만 원까지' and '/rates/: 월 10만 원부터 1억 3천만 원까지 넣어 받은 결과 96건' should be '1억 3,000만 원'. '/minimum-wage/: 2천만 원 이하의 벌금' should be '2,000만 원'. '/rates/: 1천만 원까지', '1천만 원 초과분' should be '1,000만 원'.
+- /salary/ 연봉 실수령액표: the first column is in prose style ('2,400만 원', '4,000만 원', '1억 원') while every other column is in table style ('2,000,000', '3,333,333'). The code comment says tables use 1,234,000 style. A deliberate choice is defensible, but the row reads in two systems.
+- Range notation is inconsistent. Spaced tilde with no unit: '410,000 ~ 6,590,000' (basis table on /salary/ and /insurance/), '120 ~ 270일' (/unemployment/ basis). Unspaced: '3,120~3,140천 원' (/salary/), '41만~659만 원(2026.7~)' (/insurance/ related list). Prose: '기준소득월액 하한 41만 원·상한 659만 원'. Pick one (e.g. '41만~659만 원' in prose, '410,000~6,590,000' in tables, no spaces).
+- Date formats are mixed (years and dates have no comma issue, but they are inconsistent). Unpadded: '2026.3.1', '2026.2.27', '2026.7.14', '2026.9.1', '2019.10.1', '2025.3.20' (/salary/, /insurance/, /minimum-wage/, /rates/, /unemployment/). Padded: '2026.11.30', '2027.01.01', '2026.09.01 ~ 2026.11.30' (header, results). Statutory spaced: '<개정 2026. 2. 27.>', '대법원 2010. 5. 20. 선고' (/rates/, /salary/, /annual-leave/). Month-only, both ways in the same /rates/ table row: '2026.07부터' in column 1 and '(2026.7~2027.6)' in column 4. The same withholding table also has three different date labels on /salary/: '(2026.2.27 개정)' in the meta strip, '간이세액표 2026.3.1 시행분' in the result header, and '간이세액표(2026.3 개정)' in the 작성·검산 box.
+- Home quick calculator (/): the '40,000,000' in the 내 연봉 field is a grey placeholder (placeholder="40,000,000"), not a value. It is correctly comma-formatted but looks like a prefilled or disabled amount. Either make it the real value or use non-numeric placeholder text.
+- 결과 복사 text on every calculator ends with a share URL holding raw, comma-less amounts, e.g. '/salary/#basis=year&amount=40000000&nonTaxable=200000…', '/insurance/#pay=3000000…', '/minimum-wage/#year=2026&weeklyHours=40&monthlyPay=2000000', '/severance/#…monthlyWage=3000000&bonusAnnual=0…', '/unemployment/#…monthlyWage=3000000…', '/weekly-holiday-pay/#hourly=10320&weeklyHours=20'. These are machine parameters and acceptable, but they are the only unseparated amounts a user will see (after pasting into a chat). The amounts in the copied text itself are formatted ('월 실수령액 2,935,813원').
+- Fine, no change needed: phone numbers '국번 없이 1350' (/about/, /disclaimer/, /terms/, /weekly-holiday-pay/) and '1833-6972' (/privacy/); case numbers '2007다90760', '2021다227100', '2020다247190'; '209시간'; and decimal intermediate amounts, which are correctly grouped ('148,817.5원', '225,286.642원', '3,333,333.333원', '98,901.09원', '127,777.77원'). Ledger cells drop '원' under a '금액(원)' header, which is consistent.
+- Tabular numerals: site.css applies tabular-nums to .ledger, .num-table, inputs, .net-amt and slip fields. The prose markdown tables (e.g. /salary/ 연봉 실수령액표, /rates/ tables) line up only because IBM Plex Sans KR digits happen to be tabular by default. If the font changes, add font-variant-numeric: tabular-nums to all .prose table cells.
+
+## 바꾸면 안 되는 것
+
+- 계산 엔진(`assets/js/calc/engine.mjs`)과 요율(`_data/rates.json`)의 숫자. 테스트(`node --test tests/*.test.mjs`)는 그대로 통과해야 한다.
+- 입력값을 브라우저 밖으로 보내지 않는 구조(`<head>` 의 입력값 꺼내기 스크립트, GA 경로만 전송). 바꾸면 `privacy.md` 도.
+- 광고: 입력칸·버튼에서 150px 이상, 고정(sticky) 금지, 입력칸과 계산하기 버튼 사이 금지. 자동 광고 제외용 id `#calc-work`, `#quick-form` 유지. `no_ads` 페이지 유지.
+- 네이버·구글 확인 meta, `google_adsense` 스크립트, 사이트맵·lastmod 플러그인, 리다이렉트.
+- 검사 7종(`scripts/check_*.mjs`)은 새 마크업에 맞게 선택자를 고치되 **검사 내용을 약하게 만들지 말 것**.

@@ -5,23 +5,23 @@ title: 페이지를 찾을 수 없어요
 no_ads: true
 sitemap: false
 ---
-<main id="main" class="wrap">
-  <div class="doc-head">
-    <p class="form-no"><span>404</span></p>
-    <h1>이 주소에는 페이지가 없어요</h1>
-    <p class="lead">주소가 잘못됐거나 옮겨진 페이지예요.</p>
-    <div class="notice-box">
-      <p><b>정부 지원 제도 페이지를 찾으셨나요?</b> 이 사이트는 2026년 11월까지 지원 제도를 정리했고, 지금은 월급·퇴직금·실업급여 계산기로 바뀌었어요. 지원 제도는 <a href="https://www.gov.kr/portal/rcvfvrSvc/main" rel="noopener">정부24 보조금24</a>와 <a href="https://www.bokjiro.go.kr" rel="noopener">복지로</a>에서 찾을 수 있어요.</p>
+<main id="main" class="wrap page">
+  <div class="page-intro lost">
+    <img class="lost-art" src="{{ '/assets/images/logo.png' | relative_url }}" width="256" height="256" alt="">
+    <div>
+      <h1>이 주소에는 페이지가 없어요</h1>
+      <p class="lede">주소가 잘못됐거나 옮겨진 페이지예요.</p>
     </div>
   </div>
-  <div class="lower single">
-    <section class="sec">
-      <h2 class="sec-h">계산기</h2>
-      <ul class="related" style="border:1px solid var(--form)">
-        {%- for c in site.data.calculators %}
-        <li><a href="{{ c.url | relative_url }}"><strong>{{ c.long }}</strong><span>{{ c.desc }}</span></a></li>
-        {%- endfor %}
-      </ul>
-    </section>
+  <div class="notice-box">
+    <p><b>정부 지원 제도 페이지를 찾으셨나요?</b> 이 사이트는 2026년 11월까지 지원 제도를 정리했고, 지금은 월급·퇴직금·실업급여 계산기로 바뀌었어요. 지원 제도는 <a href="https://www.gov.kr/portal/rcvfvrSvc/main" rel="noopener">정부24 보조금24</a>와 <a href="https://www.bokjiro.go.kr" rel="noopener">복지로</a>에서 찾을 수 있어요.</p>
   </div>
+  <section class="sec">
+    <h2 class="sec-h">계산기</h2>
+    <ul class="related">
+      {%- for c in site.data.calculators %}
+      <li><a href="{{ c.url | relative_url }}"><strong>{{ c.long }}</strong> <span>{{ c.desc }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </section>
 </main>

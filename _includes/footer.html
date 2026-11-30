@@ -1,5 +1,7 @@
 <footer class="site-foot">
-  <div class="wrap">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="{{ '/assets/images/logo.webp' | relative_url }}"><img src="{{ '/assets/images/logo.png' | relative_url }}" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
     <ul class="foot-links">
       <li><a href="{{ '/about/' | relative_url }}">소개</a></li>
       <li><a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></li>
@@ -8,7 +10,6 @@
       <li><a href="{{ '/about/#contact' | relative_url }}">오류 신고</a></li>
       <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
     </ul>
-    <p class="disclaimer">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
-    <p class="copy">월앱 · 근로·급여 계산 서식 {{ site.data.calculators | size }}종 · 개인이 운영해요 · 정부 기관과 관계없어요</p>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
   </div>
 </footer>
