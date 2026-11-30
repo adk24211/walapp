@@ -123,15 +123,12 @@ node scripts/check_hosts.mjs _site_check
 ## 검색엔진 등록
 
 - **Google Search Console** — `_config.yml` 의 `google_site_verification` 으로 소유 확인을 마쳤다.
-- **네이버 서치어드바이저** — 아직 등록하지 않았다(2026-11-30 현재). 코드 쪽 준비(`naver_site_verification` 값이 있을 때만
-  `<meta name="naver-site-verification">` 를 내는 `_layouts/default.html`)는 되어 있고, 남은 일은 운영자 계정으로 해야 한다.
-  1. searchadvisor.naver.com › 웹마스터 도구 › 사이트 관리 › 사이트 등록 에 `https://adk24211.github.io` 를 넣는다
-     (호스트 루트를 받지 않으면 `https://adk24211.github.io/walapp/`).
-  2. 소유확인에서 'HTML 태그' 를 골라 content 값을 복사해 `_config.yml` 의 `naver_site_verification` 에 넣고,
-     같은 meta 를 루트 저장소(`adk24211/adk24211.github.io`)의 `index.html` `<head>` 에도 넣는다. 둘 다 배포된 뒤 '소유확인'.
-  3. 요청 › 사이트맵 제출: `https://adk24211.github.io/walapp/sitemap.xml`
-  4. 요청 › 웹 페이지 수집: `/walapp/`, 계산기 7개 주소, `/walapp/rates/`
-  5. 검증 › robots.txt 로 루트 robots.txt(Sitemap 줄이 있다)를 읽게 한다.
+- **네이버 서치어드바이저** — 2026-11-30 등록 완료. 사이트는 호스트 루트 `https://adk24211.github.io` 로 등록했다.
+  - 소유 확인: HTML 태그 방식. 같은 값이 `_config.yml` 의 `naver_site_verification`(모든 페이지 `<head>`)과
+    루트 저장소(`adk24211/adk24211.github.io`) `index.html` 에 들어 있다. **둘 중 하나라도 지우면 소유 확인이 풀린다.**
+  - 사이트맵 제출: `https://adk24211.github.io/walapp/sitemap.xml`
+  - 웹 페이지 수집 요청: `/walapp/`, 계산기 7개, `/walapp/rates/` (9개)
+  - 수집 현황은 일주일쯤 뒤 서치어드바이저 › 리포트에서 본다.
 - **해마다 1월 1일 요율이 바뀐 뒤** — 네이버 '웹 페이지 수집' 을 바뀐 계산기 주소로 다시 요청한다.
   sitemap 의 `<lastmod>` 는 changelog 날짜로 저절로 바뀐다(`_plugins/lastmod.rb` — planned 줄도 날짜가 지나면 센다).
 - (선택) Daum 웹마스터도구 — 루트 robots.txt 에 PIN 주석 줄을 넣는 방식으로 등록할 수 있다.
