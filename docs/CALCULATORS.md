@@ -29,8 +29,11 @@
 | 결과를 화면 모양으로(명세서 줄·계산 과정) | `assets/js/calc/views.mjs`, `render.mjs` |
 | 브라우저 연결(입력 읽기·다시 그리기) | `assets/js/calc/app.mjs` |
 | 예시 숫자·미리 그린 결과(빌드 때 생성) | `scripts/calc/build_examples.mjs` → `_data/examples.json`, `_data/views.json` |
+| 검산 기록(/verification/)의 표 | `scripts/calc/build_verification.mjs`(만드는 법은 `verification.mjs`) → `_data/verification.json` ← `tests/fixtures/4insure-2026-10.json`·`law-cases.json`, 간이세액표 원문 PDF, 엔진 |
+| 법 계산식 예시(손으로 푼 답) | `tests/fixtures/law-cases.json` — 검사와 /verification/ 이 같이 읽는다. 발표 전 값에 기대는 답은 생성기가 '발표 전' 을 붙인다 |
+| 대조 건수·구간 수·받은 날이 나오는 문장 | 홈·/about/·/rates/·/insurance/ 는 `site.data.verification` 을 읽고, 계산기 아래 '검산 방법' 은 `_data/calculators.yml` 의 자리표시(`{모의계산 건수}` 등)를 `_layouts/calculator.html` 이 채운다 — 손으로 적지 않는다 |
 | 계산기 목록(메뉴·홈 색인) | `_data/calculators.yml` |
-| 계산기 페이지(해설 본문·입력값 안내·변경 이력) | `salary.md` 등 7개 |
+| 계산기 페이지(해설 본문·입력값 안내·변경 이력) | `salary.md` 등 7개. 변경 이력 모양은 `_includes/changelog.html`(안내 페이지와 같이 쓴다) |
 | 새해에 바뀌는 것(상태별 목록·연봉별 차이·월급이 달라지는 달) | `changes.md`(/changes/) ← `_data/changes.json` ← `scripts/calc/changes.mjs`(build_examples 가 부른다). 한 줄 모양은 `_includes/change-item.html`, 해마다 바뀌는 제목은 `_plugins/from_data.rb` |
 | 입력칸 | `_includes/calc/form-*.html` |
 | 화면 | `_layouts/calculator.html`, `assets/css/site.css` |
@@ -39,7 +42,8 @@
 
 | 검사 | 무엇을 막나 |
 |---|---|
-| `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 / /changes/ 의 줄에 근거·확인 자료가 없거나, provisional 과 pending·decided 가 어긋나거나, 2026.11·2027.1·2027.8 빌드에서 상태·변경 이력이 틀리면(`tests/changes.test.mjs`. 상태 검사는 얼린 자료 `tests/fixtures/rates-2026-11-30.json` 으로 돌아서, 루틴이 rates.json 에 새 발표를 넣어도 깨지지 않는다) |
+| `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면 / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 |
+| `tests/verification.test.mjs`(위와 함께 돈다) | `_data/verification.json` 이 지금 자료·엔진으로 다시 만든 것과 다르면(낡은 검산 기록) / 대조한 것이 하나라도 다르면 / `income_tax.tables` 의 어느 표든 원문의 구간·1,000만 원 초과 계산식·자녀 세액공제가 데이터와 다르면 / `law-cases.json` 의 손계산 답을 엔진이 못 내면 / 발표 전 값(provisional)에 기대는 답에 '발표 전' 표시가 없으면 / `calculators.yml` 의 '검산 방법' 에 건수를 손으로 적었거나 레이아웃이 채우지 않는 자리표시가 있으면 |
 | `scripts/check_calculators.mjs` | 화면 금액 ≠ 엔진 금액, 미리 그린 명세서 ≠ 다시 그린 명세서, 오류 문구 누락, 광고가 입력칸·버튼에서 150px 안, 모바일에서 답이 버튼에서 먼 경우 |
 | `scripts/check_layout.mjs` | 4폭(1440·768·390·320)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
 | `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
@@ -50,6 +54,7 @@
 
 ```bash
 node scripts/calc/build_examples.mjs
+node scripts/calc/build_verification.mjs   # 자료·엔진·fixture 를 고쳤을 때만 바뀐다(날짜와 무관). 바뀌면 커밋
 bundle exec jekyll build -d _site_check --future
 node --test tests/*.test.mjs
 node scripts/check_calculators.mjs _site_check
@@ -73,6 +78,13 @@ node scripts/check_hosts.mjs _site_check
    `python3 scripts/calc/parse_withholding.py <pdf> _data/withholding_YYYY_MM.json` →
    `income_tax.tables` 에 `{from, data, basis, url}` 추가. 자녀 세액공제 금액이 바뀌었으면 `child_credit` 에도 추가.
 4. 공식 모의계산으로 몇 가지를 대조하고, 4대보험이면 `tests/fixtures/` 에 새 결과를 넣어 검사가 새 요율을 보게 한다.
+   새 fixture 파일 이름은 `scripts/calc/verification.mjs` 의 `FIXTURE_4INSURE` **한 곳**에서만 바꾼다
+   (`tests/engine.test.mjs`·`tests/verification.test.mjs`·생성기가 모두 이 상수를 읽는다. 법 계산식 예시는 `FIXTURE_LAW`).
+   그다음 `node scripts/calc/build_verification.mjs` 로 `_data/verification.json` 을 다시 만들어 함께 커밋한다.
+   받은 날·방법·출처는 `tests/fixtures/README.md` 에 적고, 직접 받았으면 `verification.md` 의 '출처를 밝혀요' 문단도 고친다.
+   새 fixture 가 들어가기 전까지 /verification/ 은 '지금 요율로 받은 공식 모의계산 자료는 아직 없어요' 라고 스스로 적는다
+   (fixture 달의 요율과 지금 달의 요율을 비교해서 — 손댈 것 없음).
+   간이세액표가 개정되면 표 파일만 추가하면 된다. 생성기가 `income_tax.tables` 의 모든 표를 원문 PDF 와 대조한다.
 5. 각 계산기 페이지의 `changelog` 에 한 줄 남긴다. `planned` 줄은 날짜가 지나면 화면에서 저절로 '반영' 으로 바뀌지만,
    실제로 반영한 내용과 다르면 문구를 고친다.
 
@@ -96,6 +108,11 @@ node scripts/check_hosts.mjs _site_check
 - [ ] **시간 단위 연차 법 원문 확인** — `milestones` 의 `hourly_leave`(시행일 2027.6.10, 법률 제21784호)는 law.go.kr 검색 색인과만
       맞춰 봤다(작업 환경에서 law.go.kr 이 열리지 않았다). law.go.kr 이 열리는 곳에서 원문을 확인하고, 그 항목의 `needs_check` 를
       지운 뒤 확인한 원문 주소를 `checked` 에 넣는다(근거 `url` 과 같은 주소면 넣지 않는다). 그때까지 `check_rates_fresh.mjs` 가 매일 알린다
+- [ ] **2027년 요율로 4대보험 모의계산 결과 받기** — 1월 1일부터 /verification/ 은 '2027년 1월 요율로 받은 공식 모의계산 자료는 아직 없어요' 라고 적는다.
+      4insure.or.kr 은 이 컨테이너에서 접속할 수 없으니 사람이 받아 fixture 로 넣는다(위 '해마다 할 일' 4번).
+      `law-cases.json` 의 2027년 실업급여 예시(하한이 상한보다 큼)도 2027년 상한액이 정해지면 다시 푼다.
+      그때까지 /verification/ 의 그 줄에는 rates.json 의 `provisional_what` 으로 만든 '발표 전' 한 줄이 저절로 붙는다.
+      상한액을 넣으면(provisional 해제) 엔진 답이 바뀌어 검사가 실패하니, 그때 손으로 다시 풀어 `expect` 를 고친다
 - [ ] **고용보험 가입 기준 '월 보수 80만 원'** — 법(2026.3.17 개정)은 보수 기준으로 바꾸는 것까지 정했고(`milestones` 의
       `employment_coverage`, 확정), 80만 원은 시행령 개정안 입법예고(2026.7.10~8.19) 단계다(`employment_coverage_amount`, 추진 중).
       시행령이 공포되면 `employment_coverage_amount` 를 확정으로 바꾸고, `insurance.md` 의 '가입 대상이 바뀌는 2027년'

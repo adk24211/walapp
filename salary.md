@@ -13,6 +13,7 @@ changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 4대보험 요율, 간이세액표(2026.2.27 개정) 반영" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때), 6세 이하 보육수당 비과세를 자녀 1명당으로 고침" }
   - { date: "2026-11-30", text: "자녀세액공제 설명에 2017년생 제외(소득세법 부칙 제2조)를 더함" }
+  - { date: "2026-11-30", text: "장기요양 줄의 근거를 반올림한 비율 대신 두 요율로 표시" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요", planned: true }
 basis_text: 소득세법 시행령 별표 2(2026.2.27 개정), 4대보험 요율 고시
 notes:
@@ -43,7 +44,7 @@ limits:
 <dl class="rates">
 <div><dt><span class="rate">{{ n.pension_employee_ppm | ppm_pct }}</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 천 원 미만을 버리고 <span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span> 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
 <div><dt><span class="rate">{{ n.health_employee_ppm | ppm_pct }}</span>건강보험</dt><dd>과세 대상에 곱해요. 전체 <span class="nw">{{ n.health_ppm | ppm_pct }}를</span> 회사와 반씩 내요.<cite>국민건강보험법 시행령 제44조</cite></dd></div>
-<div><dt><span class="rate">{{ n.ltc_of_health_pct }}%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요.<cite>노인장기요양보험법</cite></dd></div>
+<div><dt><span class="rate">{{ n.ltc_of_health_pct }}%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요. 이 값은 <span class="nw">{{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}를</span> 반올림한 것이라, 그대로 곱하면 끝자리가 다를 수 있어요.<cite>노인장기요양보험법</cite></dd></div>
 <div><dt><span class="rate">{{ n.employment_employee_ppm | ppm_pct }}</span>고용보험</dt><dd>과세 대상에 곱해요.<cite>고용보험료징수법 시행령 제12조</cite></dd></div>
 <div><dt><span class="rate rate-word">표</span>소득세</dt><dd>식으로 계산하지 않고, 간이세액표에서 과세 대상과 가족 수가 만나는 칸을 그대로 읽어요.<cite>소득세법 시행령 별표 2</cite></dd></div>
 <div><dt><span class="rate">{{ site.data.rates.income_tax.local_tax_ratio_pct }}%</span>지방소득세</dt><dd>소득세에 곱해요.<cite>지방세법</cite></dd></div>

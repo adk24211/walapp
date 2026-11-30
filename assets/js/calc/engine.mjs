@@ -93,7 +93,8 @@ export const isStale = (R, ym) => ym > R.supported_until;
 // 4대사회보험 정보연계센터 모의계산과 같은 규칙:
 //  · 국민연금: 기준소득월액 = 월 소득의 천원 미만 버림 → 하한·상한 → × 요율의 절반 → 10원 미만 버림
 //  · 건강보험: 보수월액(하한·상한 적용) × 요율 = 전체 보험료(10원 미만 버림) → 절반씩, 10원 미만 버림.
-//    절반의 요율을 바로 곱하면 상한 구간에서 10원이 어긋난다(모의계산 127,725,730원 → 4,591,730원).
+//    (절반의 요율을 바로 곱해도 원 미만·10원 미만을 버리는 한 늘 같은 값이 나온다 — tests/verification.test.mjs.
+//    상한 구간의 10원 차이는 아래의 고시 금액과의 차이다: 모의계산 127,725,730원 → 4,591,730원.)
 //    ⚠️ 상한의 10원 차이: 고시(보건복지부고시 제2025-222호)는 보험료 자체의 상한을 9,183,480원(각자 4,591,740원)으로
 //    정했지만, 정보연계센터 모의계산은 상한 보수월액 × 요율을 10원 미만 버림해 4,591,730원을 낸다. 이 계산기는
 //    모의계산(tests/fixtures)을 따른다 — 월 보수 127,725,731원 이상에서만 10원이 다르다. 건강보험공단이 실제로
@@ -162,6 +163,8 @@ export function childCredit(children, ym, R) {
   const c = need(R.income_tax.child_credit, ym, '자녀 세액공제');
   return children === 1 ? c.one : c.two + c.per_extra * (children - 2);
 }
+/** 근로자가 고를 수 있는 원천징수 비율(소득세법 시행령 제194조 제1항) — 검산 기록 페이지도 이 목록을 읽는다 */
+export const WITHHOLDING_RATIOS = [80, 100, 120];
 export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, ym }, R, tables) {
   const pay = needWon(taxablePay, '과세 대상 급여', 'pay');
   needInt(family, '공제대상 가족 수', 'family', 1, 30, '명');
@@ -171,7 +174,7 @@ export function incomeTax({ taxablePay, family = 1, children = 0, ratio = 100, y
       ? '자녀를 넣으려면 가족 수부터 늘려 주세요. 가족 수는 본인과 자녀를 모두 센 숫자예요.'
       : `8~20세 자녀는 본인을 뺀 가족 수(${family - 1}명)보다 많을 수 없어요.`, 'children');
   }
-  if (![80, 100, 120].includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
+  if (!WITHHOLDING_RATIOS.includes(ratio)) throw new InputError('원천징수 비율은 80·100·120% 중 하나예요.', 'ratio');
   const meta = need(R.income_tax.tables, ym, '근로소득 간이세액표');
   const T = tables[meta.data];
   if (!T) throw new InputError(`간이세액표(${meta.data})를 불러오지 못했어요.`);

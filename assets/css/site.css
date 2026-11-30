@@ -340,6 +340,39 @@ b,strong{font-weight:700}
 .hand-arrow-l{width:44px;height:22px;flex:none;overflow:visible}
 .hand-arrow-l path{fill:none;stroke:var(--clay);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .table-wrap.has-mine{overflow:visible}
+/* 검산 기록(/verification/) — 긴 대조표는 자기 상자 안에서 위아래·옆으로 민다. 머리줄과 첫 칸(월 보수)은 붙어 있다.
+   border-collapse 표에서 붙은 칸의 테두리는 따라오지 않아서 아랫줄·옆줄을 그림자로 긋는다. 인쇄에서는 펼친다(아래 @media print). */
+.prose.wide{max-width:none}
+.prose.wide > *{max-width:780px}
+.prose.wide > .table-wrap{max-width:1000px}
+.prose.wide > .table-wrap.long{max-width:none}
+.table-wrap.long{max-height:min(72vh,620px);overflow:auto;border-bottom:1.5px solid var(--rule-strong)}
+.long thead th{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:0;box-shadow:inset 0 -2px 0 var(--ink)}
+.long tbody th{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:inset -1px 0 0 var(--rule)}
+.long thead th:first-child{left:0;z-index:3}
+.verify-table{font-size:15px}
+.verify-table th,.verify-table td{padding:9px 10px}
+.verify-table thead th{white-space:normal;min-width:5.6em;line-height:1.35}
+.verify-table thead th small,.verify-pairs tbody th small{display:block;font-family:var(--f-text);font-size:13.5px}
+/* 회사 규모 이름(rates.json 의 label)은 낱말 중간에서 끊지 않는다 — 칸이 그만큼 넓어진다 */
+.verify-table thead th small{overflow-wrap:normal}
+.verify-table td small{margin-left:5px;font-size:13.5px}
+.num-table small.miss{display:block;white-space:normal;min-width:12em}
+.num-table .miss{color:var(--warn)}
+.verify-sum{margin:6px 0 12px;font-family:var(--f-head);font-size:19px;color:var(--ink);line-height:1.5}
+.verify-pairs th.g,.verify-pairs td.g{border-left:1px solid var(--rule)}
+.verify-pairs thead tr:first-child th{border-bottom:1px solid var(--rule)}
+.verify-pairs thead th[colspan]{text-align:center;color:var(--ink)}
+.verify-pairs thead tr + tr th:first-child{text-align:right;padding-left:12px}
+.verify-rules tbody th,.verify-law td small{white-space:normal}
+.verify-rules tbody th{min-width:13em;max-width:20em;color:var(--ink)}
+.verify-rules td.txt{min-width:10em}
+.verify-law td.txt{min-width:8em}
+/* 좁은 화면에서 접힌 표(.stack)는 글 칸을 근거 글처럼 흐리게 쓰는데, 이 두 표의 글 칸은 본문이라 흐리지 않는다 */
+.num-table.stack.verify-law td.txt,.num-table.stack.verify-rules td.txt{color:var(--text)}
+.verify-law td small{display:block;margin-top:2px}
+/* 아직 발표 전인 값으로 푼 답 — 변경 이력의 '예정' 과 같은 연필 메모 글씨(.num-table td b 의 굵은 잉크색을 되돌린다) */
+.verify-law td b.plan-tag{font-weight:400;color:var(--clay)}
 
 /* 광고 — '광고' 이름표 하나와 옅은 상자. 끈끈이(sticky) 없음. */
 .ad{margin:64px 0;clear:both}
@@ -627,4 +660,8 @@ b,strong{font-weight:700}
   .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
   .change-list li,.rates > div,.num-table tr{break-inside:avoid}
+  /* 검산 기록의 긴 대조표는 상자를 풀어 모든 줄을 찍는다 */
+  .table-wrap.long{max-height:none;overflow:visible}
+  .long thead th,.long tbody th{position:static;box-shadow:none}
+  .long thead th{border-bottom:2px solid var(--ink)}
 }

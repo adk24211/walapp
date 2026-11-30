@@ -12,6 +12,7 @@ related: [salary, minimum-wage, unemployment]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 요율, 국민연금 기준소득월액 41만~659만 원(2026.7~)" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때). 고용보험료율 인상 추진 중이라고 표시" }
+  - { date: "2026-11-30", text: "끝수 설명 고침(건강보험은 절반 요율을 바로 곱해도 같은 결과), 장기요양 줄의 근거를 반올림한 비율 대신 두 요율로 표시, 검산 기록 링크 추가" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자·회사 각 5%)·장기요양 0.9994%가 기본값이 돼요. 건강보험 상·하한과 고용보험료율은 정해지면 반영해요", planned: true }
 basis_text: 국민연금법·국민건강보험법·고용보험료징수법, 요율 고시
 notes:
@@ -30,6 +31,7 @@ limits:
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
 {%- assign i = ex.insurance.basic -%}
+{%- assign vins = site.data.verification.insurance -%}
 
 ## 4대보험 요율과 부담 <small>{{ ex.label }}</small> {#rates}
 
@@ -39,7 +41,7 @@ limits:
 <tbody>
 <tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span>)</td></tr>
 <tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
-<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료의 {{ n.ltc_of_health_pct }}%를 반씩</td><td class="txt">건강보험료</td></tr>
+<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료 × {{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}(약 {{ n.ltc_of_health_pct }}%)를 반씩</td><td class="txt">건강보험료</td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">고용안정·직업능력개발</th><td class="txt">0.25~0.85%</td><td>없음</td><td class="txt">회사 규모별</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">산재보험</th><td class="txt">업종별</td><td>없음</td><td class="txt">전액</td><td class="txt">보수총액</td></tr>
@@ -51,9 +53,9 @@ limits:
 
 ## 끝수는 이렇게 버려요 {#rounding}
 
-국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | manwon }}보다 적으면 {{ n.pension_floor | manwon }}, {{ n.pension_ceiling | manwon }}보다 많으면 {{ n.pension_ceiling | manwon }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱하면 상한 근처에서 10원이 달라져요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 곱해요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
+국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | manwon }}보다 적으면 {{ n.pension_floor | manwon }}, {{ n.pension_ceiling | manwon }}보다 많으면 {{ n.pension_ceiling | manwon }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율({{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }})을 곱해요. 이 값은 약 {{ n.ltc_of_health_pct }}%지만, 반올림한 {{ n.ltc_of_health_pct }}%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
 
-이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 10만 원부터 1억 3,000만 원까지, 회사 규모 네 가지를 섞은 96가지 경우의 모의계산 결과와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요.
+이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 {{ vins.min_pay | manwon }}부터 {{ vins.max_pay | manwon }}까지, 회사 규모 {{ vins.sizes.size }}가지를 섞은 {{ vins.cases }}가지 경우의 모의계산 결과({{ vins.month | kym }} 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 [검산 기록]({{ '/verification/' | relative_url }}#rounding)에 있어요.
 
 ## 월급별 4대보험 <small>{{ ex.label }}, 150인 미만 회사</small> {#by-pay}
 
