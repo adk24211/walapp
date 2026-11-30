@@ -277,11 +277,14 @@ function weekly(inp) {
 // ── 최저임금 월급 ────────────────────────────────────────────────────────
 function minimum(inp, R) {
   const m = E.minimumWageMonthly({ year: inp.year, weeklyHours: inp.weeklyHours, monthlyPay: inp.monthlyPay ?? null }, R);
-  const exactCenti = (Math.round(inp.weeklyHours * 100) + Math.round(m.holiday * 100)) * 365 / 84;   // ×100
+  // 비교에 넣는 시간은 40시간까지. 넘는 시간은 연장근로라 엔진이 뺐다(m.counted · m.over40)
+  const w = m.counted;
+  const hoursLabel = m.over40 ? `${w}시간 + 연장 ${m.over40}시간` : `${w}시간`;
+  const exactCenti = (Math.round(w * 100) + Math.round(m.holiday * 100)) * 365 / 84;   // ×100
   const rows = [
     { label: '시급', basis: `${inp.year}년 최저임금${m.assumed ? '(결정 전, 직전 값)' : ''}`, amount: m.hourly },
-    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${Math.min(inp.weeklyHours, 40)} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(m.holiday) },
-    { label: '월 환산 시간', basis: `(${inp.weeklyHours} + ${+m.holiday.toFixed(2)}) × 365 ÷ 7 ÷ 12`, amount: null, text: `${m.hours}시간` },
+    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${w} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(m.holiday) },
+    { label: '월 환산 시간', basis: `(${w} + ${+m.holiday.toFixed(2)}) × 365 ÷ 7 ÷ 12`, amount: null, text: `${m.hours}시간` },
     { label: '최소 월급', basis: `시급 × ${m.hours}시간`, amount: m.minimumMonthly, kind: 'sum' },
   ];
   const groups = [{ name: '최저임금', rows }];
@@ -293,8 +296,9 @@ function minimum(inp, R) {
     ] });
   }
   const steps = [
-    { name: '주휴시간', amount: hoursText(m.holiday), tag: '법', calc: inp.weeklyHours >= 15 ? `${Math.min(inp.weeklyHours, 40)}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
-    { name: '월 환산 시간', amount: `${m.hours}시간`, tag: '식', calc: `(${inp.weeklyHours} + ${+m.holiday.toFixed(2)})시간 × 365 ÷ 7 ÷ 12 = ${(exactCenti / 100).toFixed(2)} → 반올림` },
+    { name: '주휴시간', amount: hoursText(m.holiday), tag: '법', calc: inp.weeklyHours >= 15 ? `${w}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
+    { name: '월 환산 시간', amount: `${m.hours}시간`, tag: '식', calc: `(${w} + ${+m.holiday.toFixed(2)})시간 × 365 ÷ 7 ÷ 12 = ${(exactCenti / 100).toFixed(2)} → 반올림`,
+      why: m.over40 ? `1주 ${inp.weeklyHours}시간 가운데 40시간까지만 소정근로시간이에요(근로기준법 제50조).` : '' },
     { name: '최소 월급', amount: won(m.minimumMonthly), tag: '식', calc: `${comma(m.hourly)}원 × ${m.hours}시간`, total: m.monthlyPay == null },
   ];
   if (m.monthlyPay != null) {
@@ -304,21 +308,21 @@ function minimum(inp, R) {
       why: '기본급·고정수당·매달 주는 상여금과 현금 복리후생비만 넣어야 해요. 연장·야간·휴일수당은 빼요.' });
   }
   const net = m.monthlyPay == null
-    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `${manwon(m.minimumMonthly)} · 1주 ${inp.weeklyHours}시간 기준`, check: `${comma(m.hourly)}원 × ${m.hours}시간` }
+    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `${manwon(m.minimumMonthly)} · 1주 ${w}시간 기준`, check: `${comma(m.hourly)}원 × ${m.hours}시간` }
     : m.ok
       ? { label: '최저임금 이상', amount: m.monthlyPay - m.minimumMonthly, unit: '원 더', sub: `최소 월급 ${manwon(m.minimumMonthly)}보다 많아요`, check: `시간당 ${comma(m.perHour)}원 ≥ ${comma(m.hourly)}원` }
       : { label: '최저임금 미만', amount: m.shortfall, unit: '원 부족', sub: `최소 월급 ${manwon(m.minimumMonthly)}보다 적어요`, check: `시간당 ${comma(m.perHour)}원 < ${comma(m.hourly)}원`, warn: true };
   return {
     key: 'minimum',
     caption: `${inp.year}년 최저임금 시급 ${comma(m.hourly)}원${m.assumed ? '(결정 전)' : ''}`,
-    title: '최저임금 계산표', subtitle: `${inp.year}년 · 1주 소정근로시간 ${inp.weeklyHours}시간`, note: DISCLAIM, colHead: '시간·금액(원)',
-    fields: [['적용 연도', `${inp.year}년`], ['시급', `${comma(m.hourly)}원`], ['1주 소정근로시간', `${inp.weeklyHours}시간`], ['월 환산 시간', `${m.hours}시간`]],
+    title: '최저임금 계산표', subtitle: `${inp.year}년 · 1주 소정근로시간 ${hoursLabel}`, note: DISCLAIM, colHead: '시간·금액(원)',
+    fields: [['적용 연도', `${inp.year}년`], ['시급', `${comma(m.hourly)}원`], ['1주 소정근로시간', hoursLabel], ['월 환산 시간', `${m.hours}시간`]],
     groups, net,
     after: m.assumed ? `${inp.year}년 최저임금은 아직 결정 전이라 직전 해 금액으로 계산했어요.` : `${inp.year}년 1월 1일부터 12월 31일까지 적용되는 금액이에요.`,
     summary: m.monthlyPay == null ? `${inp.year}년 최소 월급 ${comma(m.minimumMonthly)}원` : (m.ok ? `최저임금 이상, ${comma(m.monthlyPay - m.minimumMonthly)}원 더 많아요` : `최저임금보다 ${comma(m.shortfall)}원 적어요`),
-    notes: [],
+    notes: m.over40 ? [`40시간을 넘는 ${m.over40}시간은 연장근로라 최저임금 비교에서 뺐어요. 그 시간 임금은 따로 받아야 해요.`] : [],
     steps,
-    copy: `[월앱 최저임금 · ${inp.year}년 · 참고용]\n시급 ${comma(m.hourly)}원 · 1주 ${inp.weeklyHours}시간 → 월 ${m.hours}시간\n최소 월급 ${comma(m.minimumMonthly)}원` + (m.monthlyPay != null ? `\n내 월급 ${comma(m.monthlyPay)}원 → ${m.ok ? '최저임금 이상' : `${comma(m.shortfall)}원 부족`}` : ''),
+    copy: `[월앱 최저임금 · ${inp.year}년 · 참고용]\n시급 ${comma(m.hourly)}원 · 1주 ${hoursLabel} → 월 ${m.hours}시간\n최소 월급 ${comma(m.minimumMonthly)}원` + (m.monthlyPay != null ? `\n내 월급 ${comma(m.monthlyPay)}원 → ${m.ok ? '최저임금 이상' : `${comma(m.shortfall)}원 부족`}` : ''),
   };
 }
 

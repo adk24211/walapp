@@ -215,17 +215,23 @@ export function weeklyHolidayPay({ hourly, weeklyHours }) {
 }
 
 // ── 최저임금 월급 ────────────────────────────────────────────────────────
-/** 월 환산 기준시간 = (1주 소정근로시간 + 주휴시간) × 365/7/12, 반올림. 주 40시간이면 209시간 */
+/** 월 환산 기준시간 = (1주 소정근로시간 + 주휴시간) × 365/7/12, 반올림. 주 40시간이면 209시간.
+ *  소정근로시간은 법정근로시간(주 40시간, 근로기준법 제50조) 안의 시간이라 40시간에서 자른다.
+ *  넘는 시간은 연장근로라 최저임금 비교에도, 월 통상임금 → 시급 환산에도 넣지 않는다. */
 export function monthlyHours(weeklyHours) {
   const hc = holidayCenti(weeklyHours);
-  return { holiday: hc / 100, hours: Math.round((centi(weeklyHours) + hc) * 365 / 8400) };
+  const work = Math.min(centi(weeklyHours), 4000);
+  return { holiday: hc / 100, hours: Math.round((work + hc) * 365 / 8400) };
 }
 export function minimumWageMonthly({ year, weeklyHours = 40, monthlyPay = null }, R) {
   needWeeklyHours(weeklyHours);
   const mw = minimumWage(R, year);
   const { holiday, hours } = monthlyHours(weeklyHours);
   const minimumMonthly = mw.hourly * hours;
-  const out = { year, hourly: mw.hourly, assumed: mw.assumed, basis: mw.basis, weeklyHours, holiday, hours, minimumMonthly };
+  // 비교에 넣은 시간(40시간까지)과 뺀 연장근로 시간 — 화면이 둘을 따로 보여 준다
+  const countedC = Math.min(centi(weeklyHours), 4000);
+  const counted = countedC / 100, over40 = (centi(weeklyHours) - countedC) / 100;
+  const out = { year, hourly: mw.hourly, assumed: mw.assumed, basis: mw.basis, weeklyHours, counted, over40, holiday, hours, minimumMonthly };
   if (monthlyPay != null) {
     needWon(monthlyPay, '월급', 'monthlyPay');
     out.monthlyPay = monthlyPay;

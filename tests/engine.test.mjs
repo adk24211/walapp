@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as E from '../assets/js/calc/engine.mjs';
+import * as V from '../assets/js/calc/views.mjs';
+import * as H from '../assets/js/calc/render.mjs';
 
 const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
 const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
@@ -226,6 +228,30 @@ test('연차 — 주 15시간 미만은 없고, 단시간근로자는 시간으�
   assert.equal(six.totalHours, 90); assert.equal(six.current, 15);
   assert.throws(() => E.annualLeave({ startDate: '2025-03-02', asOfDate: '2026-11-30', dailyHours: 0 }), /하루 소정근로시간/);
   assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
+});
+
+// ── 감사(2026-11-30)가 찾은 것 ─────────────────────────────────────────────
+test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로라 최저임금·연차수당 시급에서 뺀다', () => {
+  assert.equal(E.monthlyHours(48).hours, 209);
+  assert.equal(E.monthlyHours(45).hours, 209);
+  assert.equal(E.monthlyHours(40).hours, 209);
+  const m = E.minimumWageMonthly({ year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R);
+  assert.equal(m.hours, 209);
+  assert.equal(m.minimumMonthly, 2_156_880);
+  assert.equal(m.ok, true);
+  assert.equal(m.counted, 40);
+  assert.equal(m.over40, 8);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 30 }, R).over40, 0);
+  // 주 6일 × 8시간도 월 통상임금 ÷ 209시간
+  const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 });
+  assert.equal(six.leavePay, 1_837_312);
+  // 화면: 40시간으로 계산하고, 뺀 8시간을 알린다
+  const v = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R, tables);
+  assert.equal(v.net.label, '최저임금 이상');
+  assert.match(v.notes.join(' '), /40시간을 넘는 8시간은 연장근로라/);
+  const mh = v.steps.find((s) => s.name === '월 환산 시간');
+  assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
+  assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
 });
 
 test('자녀 수 오류는 할 일을 알려 준다', () => {
