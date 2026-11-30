@@ -6,7 +6,8 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
 {%- assign R = site.data.rates -%}
-{%- capture arrow %}<svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg>{% endcapture -%}
+{%- comment -%} 화살표 그림은 낭독되지 않으므로 숨은 '에서' 를 붙인다 — '10,320원에서 10,700원', '9.5%에서 10%' {%- endcomment -%}
+{%- capture arrow %}<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg>{% endcapture -%}
 <main id="main" class="wrap">
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-art" aria-hidden="true"><picture><source type="image/webp" srcset="{{ '/assets/images/logo-full.webp' | relative_url }}"><img src="{{ '/assets/images/logo-full.png' | relative_url }}" width="890" height="672" alt=""></picture></div>
@@ -71,15 +72,15 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
       {%- for c in nc %}
       {%- case c.key %}
       {%- when "min_wage" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from | comma }}원 {{ arrow }} <b class="new">{{ c.to | comma }}원</b></span><span class="ch-note">{{ c.diff | comma }}원 올라요. {{ c.sub }}이에요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from | comma }}원{{ arrow }} <b class="new">{{ c.to | comma }}원</b></span><span class="ch-note">{{ c.diff | comma }}원 올라요. {{ c.sub }}이에요.</span></li>
       {%- when "pension" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }} {{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">근로자 몫은 {{ c.from_ppm | divided_by: 2 | ppm_pct }}에서 {{ c.to_ppm | divided_by: 2 | ppm_pct }}가 돼요. 과세 월급이 300만 원이면 매달 {{ c.employee_diff_300 | comma }}원 더 빠져요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">근로자 몫은 {{ c.from_ppm | divided_by: 2 | ppm_pct }}에서 {{ c.to_ppm | divided_by: 2 | ppm_pct }}가 돼요. 과세 월급이 300만 원이면 매달 {{ c.employee_diff_300 | comma }}원 더 빠져요.</span></li>
       {%- when "health" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{% if c.same %}<b class="new">{{ c.to_ppm | ppm_pct }}</b> <span class="ch-same">그대로예요</span>{% else %}{{ c.from_ppm | ppm_pct }} {{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b>{% endif %}</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{% if c.same %}<b class="new">{{ c.to_ppm | ppm_pct }}</b> <span class="ch-same">그대로예요</span>{% else %}{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b>{% endif %}</span></li>
       {%- when "ltc" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }} {{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">건강보험료에 곱하는 비율로는 13.90%예요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">건강보험료에 곱하는 비율로는 13.90%예요.</span></li>
       {%- when "employment_pending" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">0.9% {{ arrow }} <b class="new">1.0%</b> <span class="ch-same">추진 중</span></span><span class="ch-note">근로자 몫 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">0.9%{{ arrow }} <b class="new">1.0%</b> <span class="ch-same">추진 중</span></span><span class="ch-note">근로자 몫 인상이 추진 중이에요. 시행령이 바뀌면 반영해요.</span></li>
       {%- endcase %}
       {%- endfor %}
     </ul>
