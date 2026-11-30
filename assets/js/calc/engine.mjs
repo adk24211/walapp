@@ -311,42 +311,59 @@ export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, day
   const start = parseDate(startDate, '입사일', 'startDate');
   const asOf = parseDate(asOfDate, '기준일', 'asOfDate');
   if (asOf < start) throw new InputError('기준일이 입사일보다 앞서요.', 'asOfDate');
-  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 8) throw new InputError('하루 소정근로시간은 0시간보다 많고 8시간 이하로 넣어 주세요.', 'dailyHours');
+  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 8 || centi(dailyHours) < 1) throw new InputError('하루 소정근로시간은 0시간보다 많고 8시간 이하로 넣어 주세요.', 'dailyHours');
   needInt(daysPerWeek, '주 근무일수', 'daysPerWeek', 1, 6, '일');
-  const weeklyHours = dailyHours * daysPerWeek;
+  // 시간은 전부 '백분의 일 시간' 정수(dC·wC·totalC …)로 센다. 2.6 × 6 = 15.600000000000001 처럼
+  // 부동소수가 화면에 새거나, 10,320 × 44.8 이 462,335.99… 가 되어 1원이 모자라지 않게.
+  const dC = centi(dailyHours), wC = dC * daysPerWeek;
+  const weeklyHours = wC / 100;
   const { months, years } = calendarSpan(start, asOf);
   let base, kind;
-  if (weeklyHours < 15) { base = 0; kind = 'none'; }
+  if (wC < 1500) { base = 0; kind = 'none'; }
   else if (years < 1) { base = Math.min(11, months); kind = 'monthly'; }
   else { base = leaveDaysForYear(years); kind = 'annual'; }
-  const partTime = weeklyHours < 40;
+  const partTime = wC < 4000;
   // 연차 '시간'. 통상근로자는 일수 × 하루 소정근로시간, 단시간근로자는 별표 2 의 비례 계산
-  const totalHours = kind === 'none' ? 0 : partTime ? Math.ceil(base * weeklyHours / 40 * 8 - 1e-9) : base * dailyHours;
-  const current = Math.round(totalHours / dailyHours * 100) / 100;    // 이 사람의 '하루' 로 센 일수
+  // (일수 × 주 시간 ÷ 40 × 8 = 일수 × wC ÷ 500 시간, 1시간 미만은 1시간으로)
+  const propC = (days) => (partTime ? Math.ceil(days * wC / 500) * 100 : days * dC);
+  const totalC = kind === 'none' ? 0 : propC(base);
+  const current = Math.round(totalC / dC * 100) / 100;    // 이 사람의 '하루' 로 센 일수
   const schedule = [{ label: '입사 첫해(한 달 개근마다 1일)', days: 11 }];
   for (let n = 1; n <= 21; n++) {
     const d = leaveDaysForYear(n);
     if (n <= 10) schedule.push({ label: `${n + 1}년 차`, afterYears: n, days: d });
     else if (d === 25) { schedule.push({ label: `${n + 1}년 차부터`, afterYears: n, days: d }); break; }
   }
-  needInt(used, '쓴 연차', 'used', 0, 25, '일');
-  const usedHours = Math.min(totalHours, used * dailyHours);
-  const unusedHours = totalHours - usedHours;
-  const unused = Math.round(unusedHours / dailyHours * 100) / 100;
-  let dailyOrdinary = null, hourlyUsed = null;
-  if (hourly != null) hourlyUsed = needWon(hourly, '시급', 'hourly');
-  else if (monthlyOrdinary != null) hourlyUsed = needWon(monthlyOrdinary, '월 통상임금', 'monthlyOrdinary') / monthlyHours(weeklyHours).hours;
-  let leavePay = null;
-  if (hourlyUsed != null) {
-    dailyOrdinary = Math.floor(hourlyUsed * dailyHours);
-    // 통상근로자는 '1일 통상임금 × 남은 일수'(실무 관행), 단시간근로자는 시간 단위로
-    leavePay = partTime ? Math.floor(hourlyUsed * unusedHours) : dailyOrdinary * unused;
+  // 쓴 연차는 반차(0.5일) 단위
+  if (!Number.isFinite(used) || used < 0 || used > 25) throw new InputError('쓴 연차는 0~25일 사이에서 0.5일(반차) 단위로 넣어 주세요.', 'used');
+  if (Math.round(used * 2) !== used * 2) throw new InputError('쓴 연차는 0.5일(반차) 단위로 넣어 주세요. 예: 3.5', 'used');
+  const usedC = used * dC;                                  // 반차면 0.5 가 남을 수 있다(정확한 부동소수)
+  if (kind !== 'none' && usedC > totalC) {
+    throw new InputError(`쓴 날(${used}일)이 지금 생긴 연차(${current}일)보다 많아요. 이번 연차 기간(입사일 기준 1년)에 쓴 날만 넣어 주세요.`, 'used');
   }
+  const unusedC = Math.max(0, totalC - usedC);
+  const unused = Math.round(unusedC / dC * 100) / 100;
+  let dailyOrdinary = null, hourlyUsed = null, leavePay = null;
+  // 금액은 '원 × 백분의 일 시간 ÷ 정수' 한 번으로 버린다(시급을 소수로 만들어 곱하지 않는다)
+  let perHour = null;   // [분자, 분모] — 시간당 통상임금 = 분자 ÷ 분모
+  if (hourly != null) { hourlyUsed = needWon(hourly, '시급', 'hourly'); perHour = [hourlyUsed, 1]; }
+  else if (monthlyOrdinary != null) {
+    const mh = monthlyHours(weeklyHours).hours;
+    perHour = [needWon(monthlyOrdinary, '월 통상임금', 'monthlyOrdinary'), mh];
+    hourlyUsed = perHour[0] / mh;
+  }
+  if (perHour) {
+    const [num, den] = perHour;
+    dailyOrdinary = Math.floor(num * dC / (den * 100));
+    // 통상근로자는 '1일 통상임금 × 남은 일수'(실무 관행), 단시간근로자는 시간 단위로
+    leavePay = partTime ? Math.floor(num * unusedC / (den * 100)) : Math.floor(dailyOrdinary * unusedC / dC);
+  }
+  const nextDays = leaveDaysForYear(years + 1);
   return {
-    start: fmtDate(start), asOf: fmtDate(asOf), months, years, kind, base, current, totalHours, used, unused, unusedHours,
-    dailyHours, daysPerWeek, weeklyHours, partTime, hourly: hourlyUsed, dailyOrdinary, leavePay,
+    start: fmtDate(start), asOf: fmtDate(asOf), months, years, kind, base, current, totalHours: totalC / 100, used, unused, unusedHours: unusedC / 100,
+    dailyHours: dC / 100, daysPerWeek, weeklyHours, partTime, hourly: hourlyUsed, dailyOrdinary, leavePay,
     nextGrant: kind === 'monthly' || kind === 'annual' ? fmtDate(anniversary(start, years + 1)) : null,
-    nextDays: leaveDaysForYear(years + 1),
+    nextDays, nextHours: kind === 'none' ? 0 : propC(nextDays) / 100,
     schedule,
   };
 }

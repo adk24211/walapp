@@ -270,6 +270,47 @@ test('2월 29일 입사자의 기념일은 평년에 3월 1일(민법 제160조)
   assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30' }).nextGrant, '2027-03-02');
 });
 
+test('연차 시간은 백분의 일 시간 정수로 — 15.600000000000001 이나 1원 모자람이 없게', () => {
+  const a = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.6, daysPerWeek: 6 });
+  assert.equal(a.weeklyHours, 15.6);
+  assert.equal(a.totalHours, 50);            // 16일 × 15.6 ÷ 40 × 8 = 49.92 → 50
+  const b = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.51, daysPerWeek: 6, used: 2 });
+  assert.equal(b.unusedHours, 43.98);
+  const c = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 5.2, daysPerWeek: 3, used: 1, hourly: 10_320 });
+  assert.equal(c.unusedHours, 44.8);
+  assert.equal(c.leavePay, 462_336);         // 10,320 × 44.8 — 부동소수로는 462,335
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 5.1, daysPerWeek: 3 }).weeklyHours, 15.3);
+  // 15시간·40시간 경계도 정수로 본다
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 2.5, daysPerWeek: 6 }).kind, 'annual');
+  assert.equal(E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 6.67, daysPerWeek: 6 }).partTime, false);
+  assert.throws(() => E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 0.004 }), /하루 소정근로시간/);
+});
+
+test('쓴 연차는 반차(0.5일) 단위로 받고, 생긴 연차보다 많이 쓰면 알려 준다', () => {
+  const base = { startDate: '2023-03-02', asOfDate: '2026-11-30', hourly: 12_000 };
+  const half = E.annualLeave({ ...base, used: 7.5 });
+  assert.equal(half.current, 16);
+  assert.equal(half.unused, 8.5);
+  assert.equal(half.leavePay, 96_000 * 8.5);
+  assert.equal(E.annualLeave({ ...base, used: 0.5 }).unused, 15.5);
+  assert.throws(() => E.annualLeave({ ...base, used: 1.3 }), /0\.5일\(반차\) 단위/);
+  assert.throws(() => E.annualLeave({ ...base, used: -1 }), /0~25일/);
+  assert.throws(() => E.annualLeave({ ...base, used: 25.5 }), /0~25일/);
+  assert.throws(() => E.annualLeave({ ...base, used: NaN }), /0~25일/);
+  // 생긴 연차보다 많이 쓰면 조용히 0일로 만들지 않는다
+  assert.throws(() => E.annualLeave({ ...base, used: 20 }), (e) => e.field === 'used' && /쓴 날\(20일\)이 지금 생긴 연차\(16일\)보다 많아요/.test(e.message));
+  assert.throws(() => E.annualLeave({ startDate: '2026-03-01', asOfDate: '2026-09-05', used: 8 }), /지금 생긴 연차\(6일\)/);
+  assert.equal(E.annualLeave({ ...base, used: 16 }).unused, 0);
+  // 단시간근로자: 77시간 = 9.63일. 9.5일(76시간)은 되고 10일(80시간)은 많다
+  const pt = { startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 3 };
+  assert.equal(E.annualLeave({ ...pt, used: 9.5 }).unusedHours, 1);
+  assert.throws(() => E.annualLeave({ ...pt, used: 10 }), /9\.63일/);
+  // 반차 × 홀수 1일 통상임금은 원 미만을 버린다
+  const odd = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 7, daysPerWeek: 6, used: 0.5, hourly: 10_321 });
+  assert.equal(odd.dailyOrdinary, 72_247);
+  assert.equal(odd.leavePay, 1_119_828);
+});
+
 test('자녀 수 오류는 할 일을 알려 준다', () => {
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
   assert.throws(() => E.incomeTax({ taxablePay: 3e6, family: 3, children: 3, ym: '2026-11' }, R, tables), /2명\)보다 많을 수 없어요/);
