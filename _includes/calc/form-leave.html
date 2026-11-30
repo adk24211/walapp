@@ -11,7 +11,8 @@
   </div>
   <div class="frow">
     <label class="flabel" for="f-used">이번 연차 중 쓴 날<small>입사일 기준 1년 단위</small></label>
-    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-used" aria-label="하루 줄이기">−</button><input id="f-used" name="used" inputmode="numeric" value="{{ d.used }}" data-min="0" data-max="25"><button type="button" data-step="1" data-for="f-used" aria-label="하루 늘리기">+</button></span><span class="unit">일</span></div>
+    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-used" aria-label="쓴 날 하루 줄이기">−</button><input id="f-used" name="used" inputmode="decimal" value="{{ d.used }}" data-min="0" data-max="25" aria-describedby="h-used"><button type="button" data-step="1" data-for="f-used" aria-label="쓴 날 하루 늘리기">+</button></span><span class="unit">일</span>
+    <p class="hint" id="h-used">반차는 0.5일로 넣어요</p></div>
   </div>
   <div class="frow">
     <span class="flabel" id="l-wtype">통상임금<small>연차수당 계산용</small></span>
@@ -26,7 +27,7 @@
   </div>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수</label>
-    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6"><button type="button" data-step="1" data-for="f-dpw" aria-label="하루 늘리기">+</button></span><span class="unit">일</span></div>
+    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span></div>
   </div>
   <div class="frow">
     <label class="flabel" for="f-daily">하루 소정근로시간</label>
