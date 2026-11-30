@@ -305,6 +305,7 @@ function init(root) {
 
   // 부가 조건(비과세·가족 수 등)은 좁은 화면에서만 접어 둔다 — 휴대폰에서 답이 계산하기 버튼 바로 아래 오게.
   // 넓은 화면은 입력칸 옆에 결과가 있어 접을 까닭이 없다. 공유 주소로 그 칸의 값이 들어오면 펼친다.
+  // 넓은 화면에서 펼치는 일은 details 바로 뒤의 짧은 인라인 스크립트가 그리기 전에 한다(화면 밀림 방지). 아래 줄은 그 대비.
   const more = [...form.querySelectorAll('details.more')];
   if (matchMedia('(min-width: 921px)').matches) more.forEach((d) => { d.open = true; });
 
