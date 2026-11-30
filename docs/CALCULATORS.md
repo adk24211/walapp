@@ -117,7 +117,8 @@ node scripts/check_hosts.mjs _site_check
 
 ## 옛 사이트의 흔적
 
-- `_records/`, `_programs/`, `_data/registry.json` 등 옛 데이터는 전환 PR 에서 일부러 남겨 두었다(그 사이 매일 동기화가
-  main 에서 계속 고치고 있어 지우면 충돌한다). 전환이 머지되면 정리 PR 로 지운다. 빌드에는 쓰이지 않는다.
+- `_records/`, `_programs/`, `_data/registry.json` 등 옛 데이터는 전환(PR #92) 뒤 정리 PR 에서 지웠다.
+  필요하면 git 기록(PR #92 머지 직전 커밋)에서 꺼낼 수 있다. 옛 운영 문서는 `docs/archive/` 에 있다.
+- 옛 파이프라인이 쓰던 저장소 비밀값(공공데이터포털·Groq API 키)은 더 쓰지 않는다. 저장소 Settings → Secrets 에서 지워도 된다.
 - 옛 제도 주소는 404 가 되고, 404 화면이 보조금24·복지로와 계산기 목록을 안내한다.
   구직급여 관련 두 쪽만 실업급여 계산기로 옮겼다(`redirects/`).

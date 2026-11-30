@@ -1,56 +1,24 @@
 # Jekyll
 _site/
 _site_check/
+_site_preview/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
 
-# Python
+# 원천징수 PDF 를 읽는 스크립트(scripts/calc/parse_withholding.py)의 부산물
 __pycache__/
 *.pyc
-*.pyo
-.cache/
-venv/
-.venv/
 
-# 환경변수 (절대 커밋 금지)
-.env
-
-# 기타
-.DS_Store
-*.log
-
-# 로컬 미리보기/빌드 도구 설정 및 잠금파일 (CI가 자체 생성)
+# 로컬 도구 설정·잠금파일 (CI 가 자체 생성)
 .claude/
 Gemfile.lock
 
-# 레이아웃 점검 도구(scripts/check_layout.mjs)가 쓰는 것들.
-# playwright 는 로컬에서만 필요하고 사이트 산출물과 무관하다.
+# 브라우저 검사(scripts/check_*.mjs)가 쓰는 것. playwright 는 로컬·CI 에서 설치만 한다.
 node_modules/
 .layout-shots/
 
-# ── 파이프라인 산출물 ────────────────────────────────────────
-# 실 API 전환 완료. 아래 셋은 **반드시 커밋된다** (더 이상 무시하지 않는다):
-#
-#   _programs/            제도 페이지 (Jekyll 컬렉션)
-#   _records/             레코드 + 해설 원본 — 상태 변경 재렌더가 이걸 읽는다
-#   _data/registry.json   발행 원장 = 중복 방지의 단일 진실 공급원
-#
-# ⚠️ 원장을 다시 무시하면 매 실행이 '발행 이력 0건'에서 시작해 같은 제도를
-#    계속 새 글로 만든다. 중복 방지가 통째로 무너진다.
-#
-# 목 데이터 모드로 로컬 실행하면 여기에 가짜 제도가 쌓인다. 커밋 전에 반드시
-# 지울 것 — `_records/*.json` 의 "is_mock": true 로 구분한다.
-# (CI 는 daily-sync.yml 첫 스텝이 DATA_GO_KR_API_KEY 부재 시 중단시켜 막는다.)
-
-# ── 진단용 산출물 — 커밋하지 않는다 ──────────────────────────
-# 매 실행마다 원천에서 통째로 다시 만들고, 다시 읽지도 사이트가 쓰지도 않는다.
-# 보조금24 1만여 건 기준 queue.json 은 하루 수 MB 라, 커밋하면 파생 데이터만으로
-# 저장소 이력이 연 수백 MB 씩 불어난다. 실행 로그로 충분히 추적된다.
-_data/queue.json
-_data/review_needed.json
-_data/incomplete.json
-_data/period_formats.json
-
-# _data/taxonomy.json 은 커밋한다 — 산출물이 아니라 scripts/taxonomy.py 에서
-# 파생된 값이고, _plugins/hub_generator.rb 가 빌드 시점에 이 파일을 읽는다.
+# 기타
+.env
+.DS_Store
+*.log

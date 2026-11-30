@@ -5,10 +5,9 @@ baseurl: "/walapp"
 url: "https://adk24211.github.io"
 lang: ko_KR
 
-# 2026-11 주제 전환: 정부 지원 제도 도감(903쪽) → 근로·급여 계산기.
-# 옛 제도 페이지(_programs/·_records/)는 빌드하지 않는다 — 컬렉션 설정을 지워서
-# 밑줄 폴더가 그냥 무시된다. 데이터는 git 기록에 남아 있다.
-# 왜 바꿨는지는 README 대신 PR 설명과 docs/CALCULATORS.md 에 있다.
+# 2026-11 주제 전환: 정부 지원 제도 도감(903쪽) → 근로·급여 계산기 (PR #92).
+# 옛 제도 데이터(_programs/·_records/·원장)는 정리 PR 에서 지웠다. git 기록에 남아 있다.
+# 운영 방법은 docs/CALCULATORS.md 에 있다.
 
 # 날짜가 '미래' 인 페이지도 빌드한다(빌드 시점 시간대 차이로 오늘 페이지가 빠지는 것을 막는다).
 future: true
@@ -92,13 +91,11 @@ plugins:
 exclude:
   - scripts/
   - tests/
-  - requirements.txt
-  - "*.py"
+  - docs/
   - Gemfile
   - Gemfile.lock
   - README.md
   - .github/
-  - REDESIGN.md
-  - docs/
   - node_modules/
   - _site_check/
+  - _site_preview/
