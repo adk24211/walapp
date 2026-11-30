@@ -296,6 +296,14 @@ b,strong{font-weight:700}
 .prose ol.conds{margin:0 0 18px;padding-left:1.6em}
 .prose ol.conds li{margin:0 0 10px;padding-left:4px}
 .prose ol.conds li::marker{font-family:var(--f-num);font-weight:800;color:var(--ink)}
+/* 실수령액 '무엇이 어떤 기준으로 빠지나요': 큰 요율과 한 문장, 작은 근거. 넓으면 3×2, 휴대폰은 요율을 왼쪽 칸에 둔 목록. */
+.prose .rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin:28px 0 30px}
+.rates > div{min-width:0}
+.rates dt{font-family:var(--f-head);font-size:18px;color:var(--ink);line-height:1.35}
+.rate{display:block;margin-bottom:4px;font-family:var(--f-num);font-weight:900;font-size:32px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rate-word{font-family:var(--f-head);font-weight:400}
+.rates dd{margin:6px 0 0;font-size:15.5px;line-height:1.65}
+.rates cite{display:block;margin-top:4px;font-style:normal;font-size:13.5px;color:var(--muted)}
 .src{display:inline-flex;align-items:center;min-height:32px;margin-left:6px;font-size:14px;color:var(--ink);white-space:nowrap}
 
 /* 숫자 표 — 격자 없이 가로 줄만. 좁은 화면에서는 표 상자 안에서만 옆으로 민다. */
@@ -310,8 +318,8 @@ b,strong{font-weight:700}
 .num-table td b{font-weight:700;color:var(--ink)}
 .num-table small{color:var(--muted);font-size:14px}
 .num-table .provisional th,.num-table .provisional td{background:var(--panel)}
-.rule-table td.txt,.case-table td.txt{min-width:14em}
-.case-table tbody th,.rule-table tbody th{white-space:normal;min-width:8em}
+.case-table td.txt{min-width:14em}
+.case-table tbody th{white-space:normal;min-width:8em}
 .table-cap{margin:0 0 22px;font-size:15px;color:var(--muted)}
 /* 연봉 실수령액표의 '내 줄' — 위에서 계산한 연봉의 줄에 형광펜(app.mjs 가 계산할 때마다 옮긴다). 오른쪽 여백에 손글씨 메모. */
 .num-table tr.is-mine th,.num-table tr.is-mine td{background:linear-gradient(transparent 10%,var(--hl-soft) 10%,var(--hl-soft) 90%,transparent 90%)}
@@ -502,6 +510,12 @@ b,strong{font-weight:700}
   .how{padding:22px 16px 18px;margin-left:-4px;margin-right:-4px}
   .prose h3{font-size:18px}
   .prose .formula{display:block;font-size:17px}
+  .prose .rates{grid-template-columns:minmax(0,1fr);gap:0;margin-top:18px}
+  .rates > div{position:relative;padding:14px 0 14px 106px;border-top:1px solid var(--rule)}
+  .rates > div:first-child{border-top:0;padding-top:4px}
+  .rate{position:absolute;left:0;top:16px;width:92px;margin:0;font-size:23px}
+  .rates > div:first-child .rate{top:6px}
+  .rates dd{margin-top:2px;font-size:15px}
   .num-table th,.num-table td{padding:8px 8px;font-size:14.5px}
   .sticky-first tbody th,.sticky-first thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--rule)}
   .sticky-first tbody tr.is-mine th{background:linear-gradient(transparent 10%,var(--hl-soft) 10%,var(--hl-soft) 90%,transparent 90%),var(--paper)}

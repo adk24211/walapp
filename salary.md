@@ -39,19 +39,15 @@ limits:
 
 월급에서는 [4대보험]({{ '/insurance/' | relative_url }}) 네 가지와 세금 두 가지가 빠져요. 회사가 매달 미리 떼고(원천징수) 나머지를 입금해요. 산재보험도 4대보험이지만 회사만 내서 월급에서는 빠지지 않아요.
 
-<div class="table-wrap" role="region" aria-label="공제 항목별 계산 기준" tabindex="0">
-<table class="num-table rule-table">
-<thead><tr><th scope="col">항목</th><th scope="col" class="txt">무엇에 곱하나</th><th scope="col">근로자 몫</th><th scope="col" class="txt">근거</th></tr></thead>
-<tbody>
-<tr><th scope="row">국민연금</th><td class="txt">기준소득월액(과세 대상의 천 원 미만을 버리고 {{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }} 사이로 맞춘 값)</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">국민연금법 제88조</td></tr>
-<tr><th scope="row">건강보험</th><td class="txt">과세 대상(보수월액). 전체 {{ n.health_ppm | ppm_pct }}를 회사와 반씩</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">국민건강보험법 시행령 제44조</td></tr>
-<tr><th scope="row">장기요양보험</th><td class="txt">방금 구한 건강보험료</td><td>{{ n.ltc_of_health_pct }}%</td><td class="txt">노인장기요양보험법</td></tr>
-<tr><th scope="row">고용보험</th><td class="txt">과세 대상</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">고용보험료징수법 시행령 제12조</td></tr>
-<tr><th scope="row">소득세</th><td class="txt">간이세액표에서 과세 대상과 가족 수가 만나는 칸</td><td>표 금액</td><td class="txt">소득세법 시행령 별표 2</td></tr>
-<tr><th scope="row">지방소득세</th><td class="txt">소득세</td><td>{{ site.data.rates.income_tax.local_tax_ratio_pct }}%</td><td class="txt">지방세법</td></tr>
-</tbody>
-</table>
-</div>
+{% comment %} 시안(docs/design/wallaby-sketchbook/salary.html)의 '큰 요율 메모' 여섯 개. 요율은 모두 자료에서 읽는다. {% endcomment %}
+<dl class="rates">
+<div><dt><span class="rate">{{ n.pension_employee_ppm | ppm_pct }}</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 천 원 미만을 버리고 <span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span> 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
+<div><dt><span class="rate">{{ n.health_employee_ppm | ppm_pct }}</span>건강보험</dt><dd>과세 대상에 곱해요. 전체 <span class="nw">{{ n.health_ppm | ppm_pct }}를</span> 회사와 반씩 내요.<cite>국민건강보험법 시행령 제44조</cite></dd></div>
+<div><dt><span class="rate">{{ n.ltc_of_health_pct }}%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요.<cite>노인장기요양보험법</cite></dd></div>
+<div><dt><span class="rate">{{ n.employment_employee_ppm | ppm_pct }}</span>고용보험</dt><dd>과세 대상에 곱해요.<cite>고용보험료징수법 시행령 제12조</cite></dd></div>
+<div><dt><span class="rate rate-word">표</span>소득세</dt><dd>식으로 계산하지 않고, 간이세액표에서 과세 대상과 가족 수가 만나는 칸을 그대로 읽어요.<cite>소득세법 시행령 별표 2</cite></dd></div>
+<div><dt><span class="rate">{{ site.data.rates.income_tax.local_tax_ratio_pct }}%</span>지방소득세</dt><dd>소득세에 곱해요.<cite>지방세법</cite></dd></div>
+</dl>
 
 모든 보험료와 세금은 10원 미만을 버려요. 4대보험은 4대사회보험 정보연계센터 모의계산과 같은 순서로 끝수를 버려서, 위의 계산 과정을 손으로 다시 해 보면 같은 금액이 나와요.
 
