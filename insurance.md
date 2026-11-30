@@ -2,10 +2,10 @@
 layout: calculator
 calc: insurance
 permalink: /insurance/
-title: 4대보험 계산기
+title: 4대보험 계산기·요율표
 title_year: true
 h1: 4대보험 계산기
-description: 월 보수를 넣으면 국민연금·건강보험·장기요양보험·고용보험을 근로자와 회사가 각각 얼마씩 내는지 보여줘요. 4대사회보험 정보연계센터 모의계산과 같은 방식으로 끝수를 버려요.
+description: 월급을 넣으면 4대보험(국민연금·건강보험·장기요양보험·고용보험)을 근로자와 회사가 각각 얼마씩 내는지 계산해요. 4대사회보험 정보연계센터 모의계산과 같은 방식으로 끝수를 버려 1원 단위까지 맞춰요.
 lede: 근로자가 내는 돈과 회사가 내는 돈을 나란히 보여줘요. 회사 인건비를 잡을 때도 쓸 수 있어요.
 basis: [pension_rate, pension_band, health, employment]
 related: [salary, minimum-wage, unemployment]
@@ -31,7 +31,7 @@ limits:
 {%- assign n = ex.now -%}
 {%- assign i = ex.insurance.basic -%}
 
-## 누가 얼마씩 내나요 <small>{{ ex.label }}</small>
+## 4대보험 요율과 부담 <small>{{ ex.label }}</small> {#rates}
 
 <div class="table-wrap" role="region" aria-label="4대보험 요율과 부담" tabindex="0">
 <table class="num-table sticky-first">
@@ -55,7 +55,7 @@ limits:
 
 이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 10만 원부터 1억 3천만 원까지, 회사 규모 네 가지를 섞은 96가지 경우를 그 모의계산 결과와 대조해 모두 1원 단위까지 같은 것을 확인했어요.
 
-## 월급별 4대보험 <small>{{ ex.label }} · 150인 미만 회사</small>
+## 월급별 4대보험 <small>{{ ex.label }} · 150인 미만 회사</small> {#by-pay}
 
 <div class="table-wrap" role="region" aria-label="월급별 4대보험 표" tabindex="0">
 <table class="num-table sticky-first">

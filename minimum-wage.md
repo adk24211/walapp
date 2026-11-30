@@ -4,6 +4,8 @@ calc: minimum
 permalink: /minimum-wage/
 title: 최저임금 월급 계산기
 title_year: true
+# 10~12월에 다음 해 최저임금이 정해져 있으면 제목을 '(2026·2027년 기준)' 처럼 두 해로 쓴다(_layouts/default.html).
+title_next_year: true
 h1: 최저임금 월급 계산기
 description: 주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.
 lede: 주 몇 시간 일하는지만 알면 받아야 할 최소 월급이 나와요. 내 월급을 넣으면 모자라는 금액도 보여줘요.
@@ -11,6 +13,7 @@ basis: [minimum_wage]
 related: [weekly-holiday-pay, salary, insurance]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개 — 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)" }
+  - { date: "2027-01-01", text: "2027년 최저임금 시급 10,700원이 기본값이 돼요", planned: true }
 basis_text: 최저임금법, 연도별 최저임금 고시
 notes:
 - k: 적용 연도
@@ -28,7 +31,7 @@ limits:
 {%- assign n = ex.now -%}
 {%- assign m = ex.minimum -%}
 
-## {{ m.year }}년{% unless m.next_assumed %}과 {{ m.next_year }}년{% endunless %} 최저임금
+## {{ m.year }}년{% unless m.next_assumed %}과 {{ m.next_year }}년{% endunless %} 최저임금 {#years}
 
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">

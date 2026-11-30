@@ -21,7 +21,12 @@
     })();
   </script>
   {%- assign ex = site.data.examples -%}
-  <title>{% if page.url == '/' %}{{ site.title }} — {{ site.tagline }}{% else %}{{ page.title }}{% if page.title_year %} ({{ ex.year }}년 기준){% endif %} · {{ site.title }}{% endif %}</title>
+  {%- assign month = ex.ym | slice: 5, 2 | plus: 0 -%}
+  {%- comment -%}
+    title_next_year: 10~12월에 다음 해 값이 이미 정해져 있으면(최저임금) 제목에 두 해를 쓴다 — 머리줄(header.html)이
+    '다음 변경' 을 보여 주기 시작하는 때와 같다. 12월에 몰리는 '2027 최저임금' 검색에 제목이 맞게.
+  {%- endcomment -%}
+  <title>{% if page.url == '/' %}{{ site.title }} — {{ site.tagline }}{% else %}{{ page.title }}{% if page.title_year %}{% if page.title_next_year and month >= 10 and ex.minimum.next_assumed == false %} ({{ ex.year }}·{{ ex.year | plus: 1 }}년 기준){% else %} ({{ ex.year }}년 기준){% endif %}{% endif %} · {{ site.title }}{% endif %}</title>
   {% seo title=false %}
   {% if site.google_analytics and site.google_analytics != "" %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>

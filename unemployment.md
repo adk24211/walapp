@@ -2,10 +2,10 @@
 layout: calculator
 calc: unemployment
 permalink: /unemployment/
-title: 실업급여(구직급여) 계산기
+title: 실업급여 계산기
 title_year: true
 h1: 실업급여 계산기
-description: 마지막 근무일(이직일), 나이, 고용보험 가입 기간, 이직 전 3개월 임금을 넣으면 하루 구직급여와 받을 수 있는 날수, 총액을 계산해요. 하한액·상한액 중 어느 쪽이 적용됐는지도 알려줘요.
+description: 실업급여(구직급여)를 계산해요. 마지막 근무일(이직일), 나이, 고용보험 가입 기간, 이직 전 3개월 임금을 넣으면 하루 받는 금액과 받는 날수, 총액이 나와요. 하한액·상한액 중 어느 쪽이 적용됐는지도 알려줘요.
 lede: 하루에 얼마를, 며칠 동안 받는지 계산해요. 대부분은 상한이나 하한에 걸리는데, 어느 쪽인지 알려줘요.
 basis: [unemployment, minimum_wage]
 related: [severance, annual-leave, insurance]
@@ -32,7 +32,7 @@ limits:
 {%- assign n = ex.now -%}
 {%- assign u = ex.unemployment -%}
 
-## 받을 수 있는 조건
+## 실업급여 받는 조건 {#conditions}
 
 <ol class="conds">
 <li><b>이직 전 18개월 동안 고용보험 피보험 단위기간이 180일 이상</b> — 근무일처럼 보수 지급의 기초가 된 날을 세요. 유급 주휴일은 들어가고 무급 휴무일은 빠져서, 주 5일 근무라면 7개월 남짓이 걸려요.</li>
@@ -42,7 +42,7 @@ limits:
 
 받을 수 있는 기간은 이직일 다음 날부터 12개월이에요. 늦게 신청하면 남은 날수를 다 못 받을 수 있으니 그만두면 바로 신청하는 게 좋아요.
 
-## 하루에 얼마를 받나요
+## 실업급여 하루 금액(상한액·하한액) {#daily}
 
 <p class="formula">구직급여일액 = 1일 평균임금 × 60%</p>
 
@@ -59,7 +59,7 @@ limits:
 
 {% include ad.html slot="in_article" %}
 
-## 며칠 동안 받나요
+## 실업급여 받는 기간(소정급여일수) {#days}
 
 이직일 당시 나이와 고용보험 가입 기간으로 정해져요(고용보험법 별표 1). 장애인은 50세 이상과 같은 날수를 받아요.
 
@@ -74,7 +74,7 @@ limits:
 </table>
 </div>
 
-## 예시 <small>{{ u.leave_day | kdate }}에 이직한 경우</small>
+## 예시 <small>{{ u.leave_day | kdate }}에 이직한 경우</small> {#example}
 
 <div class="table-wrap" role="region" aria-label="구직급여 예시" tabindex="0">
 <table class="num-table sticky-first">

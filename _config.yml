@@ -12,7 +12,12 @@ lang: ko_KR
 # 날짜가 '미래' 인 페이지도 빌드한다(빌드 시점 시간대 차이로 오늘 페이지가 빠지는 것을 막는다).
 future: true
 
-author: 월앱
+# JSON-LD 의 author. 브랜드 이름(월앱)이라 Person 이 아니라 Organization 으로 적는다.
+# name 은 publisher(Organization) 이름으로도 쓰이니 사이트 이름과 같게 둘 것(jekyll-seo-tag).
+author:
+  name: 월앱
+  type: Organization
+  url: https://adk24211.github.io/walapp/about/
 logo: /assets/images/og-wordmark.png
 image: /assets/images/og-wordmark.png
 defaults:

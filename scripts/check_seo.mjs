@@ -41,7 +41,7 @@ for (const f of files) {
     if (!canon || !canon.endsWith(rel)) problems.push(`canonical 이 자기 주소가 아님: ${canon}`);
     if (h1 !== 1) problems.push(`h1 이 ${h1}개`);
     if (/"@type":"BlogPosting"/.test(html)) problems.push('JSON-LD 가 BlogPosting 이라고 주장함');
-    if (/class="work" data-calc=/.test(html) && !/\(\d{4}년 기준\)/.test(title || '')) problems.push('계산기 title 에 연도가 없음');
+    if (/class="work"[^>]*data-calc=/.test(html) && !/\(\d{4}(?:·\d{4})?년 기준\)/.test(title || '')) problems.push('계산기 title 에 연도가 없음');
   }
   if (problems.length) { bad++; console.log(`✗ ${rel}\n   ${problems.join('\n   ')}`); }
 }

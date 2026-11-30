@@ -2,7 +2,7 @@
 layout: calculator
 calc: weekly
 permalink: /weekly-holiday-pay/
-title: 주휴수당 계산기
+title: 주휴수당 계산기·계산법
 title_year: true
 h1: 주휴수당 계산기
 description: 시급과 1주 소정근로시간을 넣으면 주휴수당을 주 단위와 월 단위로 계산해요. 주 15시간 미만이면 왜 없는지, 40시간을 넘으면 왜 8시간에서 멈추는지도 함께 설명해요.
@@ -12,6 +12,7 @@ related: [minimum-wage, salary, annual-leave]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개 — 근로기준법 제55조·시행령 제30조 기준" }
   - { date: "2026-11-30", text: "주휴수당을 정수로 계산하도록 고침(주 23·28시간 등에서 1원 모자라던 것), 그만두는 주의 고용노동부 해석 추가" }
+  - { date: "2027-01-01", text: "2027년 최저임금 시급 10,700원이 기본값이 돼요", planned: true }
 basis_text: 근로기준법 제55조, 시행령 제30조
 notes:
 - k: 시급
@@ -26,7 +27,7 @@ limits:
 {%- assign ex = site.data.examples -%}
 {%- assign n = ex.now -%}
 
-## 받을 수 있는 조건
+## 주휴수당 받는 조건 {#conditions}
 
 근로기준법은 1주에 평균 1회 이상 유급휴일(주휴일)을 주도록 해요(제55조). 이 날은 일하지 않아도 하루치 임금을 받는데, 그 임금을 주휴수당이라고 해요. 두 가지를 모두 채워야 받아요.
 
@@ -37,7 +38,7 @@ limits:
 
 상시 근로자가 5명 미만인 가게도 주휴수당은 줘야 해요. 연장·야간 가산수당과 달리 주휴 규정은 5명 미만 사업장에도 적용돼요. 수습 기간도 마찬가지예요.
 
-## 계산식
+## 주휴수당 계산법 {#formula}
 
 <p class="formula">주휴수당 = (1주 소정근로시간 ÷ 40) × 8 × 시급</p>
 
@@ -45,7 +46,7 @@ limits:
 
 {% include ad.html slot="in_article" %}
 
-## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | comma }}원</small>
+## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | comma }}원</small> {#by-hours}
 
 <div class="table-wrap" role="region" aria-label="주 근로시간별 주휴수당 표" tabindex="0">
 <table class="num-table sticky-first">
