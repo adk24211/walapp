@@ -6,14 +6,14 @@
   long: 연봉 실수령액
   desc: 4대보험·소득세를 뺀 월 실수령액과 공제 내역
   basis: 소득세법 시행령 별표 2
-  check: 소득세는 간이세액표(2026.3 개정) 원문 646행, 4대보험은 정보연계센터 모의계산 96건과 대조
+  check: 소득세는 간이세액표(2026.3 개정) 원문 646행, 4대보험은 정보연계센터 모의계산 결과 96건(korea-payroll 공개 기록)과 대조
 - key: insurance
   url: /insurance/
   short: 4대보험
   long: 4대보험
   desc: 국민연금·건강·장기요양·고용보험의 근로자·회사 부담
   basis: 4대보험 요율 고시
-  check: 4대사회보험 정보연계센터 모의계산 96건과 1원 단위까지 대조
+  check: 4대사회보험 정보연계센터 모의계산 결과 96건(korea-payroll 공개 기록)과 1원 단위까지 대조
 - key: weekly
   url: /weekly-holiday-pay/
   short: 주휴수당
