@@ -236,6 +236,7 @@ b,strong{font-weight:700}
 .units{text-align:right;font-size:13.5px;color:var(--muted);margin-top:4px}
 .units:empty{display:none}
 .net-check{margin-top:18px;font-family:var(--f-hand);font-weight:700;font-size:22px;line-height:1.35;color:var(--clay);font-variant-numeric:tabular-nums}
+.print-note{display:none}
 .after-slip{margin-top:10px}
 .after-slip p{font-size:15px;color:var(--muted);line-height:1.6}
 .after-slip p + p{margin-top:4px}
@@ -556,5 +557,6 @@ b,strong{font-weight:700}
   .is-stale .slip,.is-stale .after-slip,.is-stale [data-slot="notes"]{opacity:1}
   .seg input:checked + span{background:none;color:#000;text-decoration:underline}
   .ledger .grp th span,.calc-steps .total .s-amt,.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
 }

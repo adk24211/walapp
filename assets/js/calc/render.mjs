@@ -15,7 +15,8 @@ function amountCell(r) {
 const bigLen = (v) => num(v.net.amount).length + (v.net.unit || '원').length * 1.6;
 const bigNumber = (v) => `${num(v.net.amount)}<small>${esc(v.net.unit || '원')}</small>`;
 
-/** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 한 줄씩 장부 → 검산 메모.
+/** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 한 줄씩 장부 → 검산 메모 → 인쇄할 때만 보이는 '참고용' 한 줄.
+ *  화면에는 바닥글이 같은 말을 하지만, 인쇄하면 바닥글이 빠져 명세서처럼 보이는 종이만 남기 때문이다.
  *  두 번째 인자(옛 도장 날짜)는 받기만 하고 쓰지 않는다 — 결과지에 도장을 찍지 않는다.
  *  좁은 화면에서 표를 grid 로 접어도 표의 뜻이 남도록 role 을 명시한다(WebKit 이 display 를 바꾸면 표 의미를 버린다). */
 export function slipHTML(v) {
@@ -40,7 +41,8 @@ export function slipHTML(v) {
 ${groups}
 </table>
 <p class="units">${/원/.test(colHead) ? '단위를 적지 않은 금액은 원이에요.' : ''}</p>
-${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}`.trim();
+${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
+${v.note ? `<p class="print-note">${esc(v.note)}</p>` : ''}`.trim();
 }
 
 /** 좁은 화면에서 계산하기 버튼 바로 아래 보이는 답 */
