@@ -322,6 +322,13 @@ function minimumHours(workC, h5, R) {
   return { num: official ? R.monthly_standard_hours : law.num, den: official ? 1 : law.den, official,
            hours: official ? R.monthly_standard_hours : round2(law.num, law.den), lawHours: round2(law.num, law.den) };
 }
+/** 월 통상임금 산정 기준시간(근로기준법 시행령 제6조 제2항 제4호) = (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12.
+ *  최저임금 월 환산 시간과 같은 계산(minimumHours)이라 두 계산기가 같은 값을 쓴다 — 주 40시간은 209시간, 그 밖은 유리수 그대로.
+ *  소정근로시간은 주 40시간까지(근로기준법 제50조). 반환: { num, den, official, hours(표시용 소수 둘째 자리) } */
+export function monthlyStandardHours(weeklyHours, R) {
+  const workC = Math.min(centi(weeklyHours), 4000);
+  return minimumHours(workC, holiday500(weeklyHours), R);
+}
 export function minimumWageMonthly({ year, weeklyHours = 40, monthlyPay = null }, R) {
   needWeeklyHours(weeklyHours);
   const mw = minimumWage(R, year);
@@ -363,14 +370,52 @@ export function calendarSpan(start, end) {
   return { months, years, restDays: daysBetween(anniversary(start, years), end) };
 }
 
+// ── 평균임금 3개월 임금 ──────────────────────────────────────────────────
+// 평균임금은 '산정 사유 발생일 이전 3개월 동안 지급된 임금 총액 ÷ 그 기간의 총일수'다(근로기준법 제2조 제1항 제6호).
+// 그 3개월은 사유 발생일의 3개월 전 같은 날부터라(addMonths, 고용노동부 상담 답변과 같은 말일 처리) 사유 발생일이 1일이
+// 아니면 첫 달과 마지막 달이 일부만 든다. 그 달 임금은 역일로 일할한다: 월 임금 × 그 달에 든 날 ÷ 그 달 날수(원 미만 버림).
+// 예전에는 기간과 상관없이 월 임금 × 3 으로 잡아, 퇴직일 5/28(기간 2/28~5/27, 89일)이면 2월 하루를 한 달 치로 셌다
+// (1일 평균임금 +3.2%). 월말에 그만둬 사유 발생일이 1일이면 세 달이 다 들어 예전과 같다.
+// 회사가 다르게 일할했으면 화면의 '3개월 임금 총액 직접 넣기' 로 실제 지급액을 넣는다(wages3m).
+/** [start, end) 를 달력의 달별 구간으로 나눠 임금을 더한다. 구간: { from, to(포함), days, monthDays, full, amount } */
+export function wagesInPeriod(start, endExclusive, monthlyWage) {
+  const segments = [];
+  let total = 0;
+  for (let cur = start; cur < endExclusive;) {
+    const d = new Date(cur);
+    const y = d.getUTCFullYear(), m = d.getUTCMonth();
+    const monthStart = Date.UTC(y, m, 1), next = Date.UTC(y, m + 1, 1);
+    const segEnd = Math.min(next, endExclusive);
+    const days = daysBetween(cur, segEnd), monthDays = daysBetween(monthStart, next);
+    const full = days === monthDays;
+    // 정수 × 31 이하 ÷ 정수 — 100억 원 × 31 도 2^53 안이라 Number 로 정확하다
+    const amount = full ? monthlyWage : Math.floor(monthlyWage * days / monthDays);
+    segments.push({ from: fmtDate(cur), to: fmtDate(addDays(segEnd, -1)), days, monthDays, full, amount });
+    total += amount;
+    cur = segEnd;
+  }
+  return { total, segments };
+}
+/** 3개월 임금: 직접 넣은 총액이 있으면 그대로, 없으면 월 임금을 달별로 일할해 더한다 */
+function threeMonthWages({ wages3m, monthlyWage }, periodStart, endExclusive) {
+  if (wages3m != null) return { wages3m: needWon(wages3m, '3개월 임금 총액', 'wages3m'), wagesSource: 'input', segments: [], monthlyWage: monthlyWage ?? null };
+  const m = needWon(monthlyWage, '월 임금', 'monthlyWage');
+  const w = wagesInPeriod(periodStart, endExclusive, m);
+  return { wages3m: w.total, wagesSource: 'monthly', segments: w.segments, monthlyWage: m };
+}
+
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
 // 근로자퇴직급여 보장법 제8조: 계속근로기간 1년에 대해 30일분 이상의 평균임금.
 // 평균임금(근로기준법 제2조) = 산정 사유 발생일(퇴직일) 이전 3개월 임금 총액 ÷ 그 기간의 총일수.
 // 연간 상여금·연차수당은 3/12 만큼 더한다(고용노동부 퇴직금 계산 방식).
 // 퇴직일 = 마지막 근무일의 다음날.
 //
-// 1일 평균임금은 소수 둘째 자리에서 버린 값을 화면에 보이고, 퇴직금도 '그 값' 으로 계산한다.
-// 전에는 보이는 값과 계산에 쓴 값이 달라, 화면의 식을 손으로 다시 하면 1~3원이 달랐다.
+// 퇴직금은 버리지 않은 값에서 끝에 한 번만 원 미만을 버린다: 3개월 임금 총액 × 30 × 재직일수 ÷ (기간 일수 × 365).
+// 법령에 끝수 처리 규정이 없고, 1일 평균임금을 먼저 버리면 늘 근로자에게 몇 원(근속 26년이면 8원) 적게 나온다.
+// 화면의 1일 평균임금(소수 둘째 자리 버림)은 보여 주기만 하는 값이다(avgDailyCents). 예전(2026-11-30~12-01)에는 그 값으로
+// 퇴직금을 계산했다. 고용노동부 계산기의 끝수 처리는 확인하지 못해 화면에 '몇 원 다를 수 있어요' 라고 적는다.
+//
+// 가정: 4주 평균 1주 소정근로시간 15시간 이상(같은 법 제4조 제1항 단서). 입력이 없어 화면에 그렇다고 적는다.
 export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 0, leavePayAnnual = 0, wages3m = null }) {
   const start = parseDate(startDate, '입사일', 'startDate');
   const last = parseDate(lastWorkDate, '마지막 근무일', 'lastWorkDate');
@@ -379,22 +424,24 @@ export function severance({ startDate, lastWorkDate, monthlyWage, bonusAnnual = 
   const serviceDays = daysBetween(start, retire);
   const periodStart = addMonths(retire, -3);
   const periodDays = daysBetween(periodStart, retire);
-  const w3 = wages3m != null ? needWon(wages3m, '3개월 임금 총액', 'wages3m') : needWon(monthlyWage, '월 임금', 'monthlyWage') * 3;
+  const w = threeMonthWages({ wages3m, monthlyWage }, periodStart, retire);
   const bonus3 = Math.floor(needWon(bonusAnnual, '연간 상여금', 'bonusAnnual') * 3 / 12);
   const leave3 = Math.floor(needWon(leavePayAnnual, '연차수당', 'leavePayAnnual') * 3 / 12);
-  const total3 = w3 + bonus3 + leave3;
-  const avgDailyCents = Math.floor(total3 * 100 / periodDays);      // 1일 평균임금 × 100 (정수)
+  const total3 = w.wages3m + bonus3 + leave3;
+  const avgDailyCents = Number(BigInt(total3) * 100n / BigInt(periodDays));   // 1일 평균임금 × 100 (표시용, 버림)
   const span = calendarSpan(start, retire);
   // '1년 이상' 은 날수(365)가 아니라 달력으로 본다 — 윤년이 낀 해는 366일이 1년이고,
   // 2월 29일 입사자는 다음 해 2월 28일까지 일해야 1년이다.
   const eligible = span.months >= 12;
-  const amount = eligible ? Number(BigInt(avgDailyCents) * 30n * BigInt(serviceDays) / 36500n) : 0;
+  const amountNum = BigInt(total3) * 30n * BigInt(serviceDays), amountDen = BigInt(periodDays) * 365n;
+  const amount = eligible ? Number(amountNum / amountDen) : 0;
   return {
     start: fmtDate(start), lastWork: fmtDate(last), retire: fmtDate(retire), serviceDays,
     periodStart: fmtDate(periodStart), periodEnd: fmtDate(addDays(retire, -1)), periodDays,
-    wages3m: w3, bonus3, leave3, total3, avgDailyCents, avgDaily: avgDailyCents / 100, eligible, amount,
+    wages3m: w.wages3m, wagesSource: w.wagesSource, segments: w.segments, monthlyWage: w.monthlyWage,
+    bonus3, leave3, total3, avgDailyCents, avgDaily: avgDailyCents / 100, eligible, amount,
     years: span.years, restDays: span.restDays,
-    yearPay: Math.floor(avgDailyCents * 30 / 100),
+    yearPay: Number(BigInt(total3) * 30n / BigInt(periodDays)),   // 1년치(30일분), 원 미만 버림
   };
 }
 
@@ -438,7 +485,9 @@ export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, day
     else if (d === 25) { schedule.push({ label: `${n + 1}년 차부터`, afterYears: n, days: d }); break; }
   }
   // 쓴 연차는 반차(0.5일) 단위
-  if (!Number.isFinite(used) || used < 0 || used > 25) throw new InputError('쓴 연차는 0~25일 사이에서 0.5일(반차) 단위로 넣어 주세요.', 'used');
+  // 상한은 25일이 아니라 '지금 생긴 연차'(아래 usedC > totalC). 주 6일 단시간근로자는 별표 2 로 비례한 시간을 자기 하루로
+  // 바꾸면 25일을 넘는다(하루 6시간 × 주 6일, 근속 21년: 180시간 = 30일). 366 은 숫자가 터무니없을 때만 막는 값.
+  if (!Number.isFinite(used) || used < 0 || used > 366) throw new InputError('쓴 연차는 0일 이상, 0.5일(반차) 단위로 넣어 주세요.', 'used');
   if (Math.round(used * 2) !== used * 2) throw new InputError('쓴 연차는 0.5일(반차) 단위로 넣어 주세요. 예: 3.5', 'used');
   const usedC = used * dC;                                  // 반차면 0.5 가 남을 수 있다(정확한 부동소수)
   if (kind !== 'none' && usedC > totalC) {
@@ -473,9 +522,18 @@ export function annualLeave({ startDate, asOfDate, used = 0, dailyHours = 8, day
 
 // ── 실업급여(구직급여) ───────────────────────────────────────────────────
 // 고용보험법 제45~46조·제50조, [별표 1]
-//  · 구직급여일액 = 평균임금(이직일 이전 3개월 임금 ÷ 그 기간 총일수) × 60%
-//  · 하한 = 이직일 당시 최저임금 × 80% × 1일 소정근로시간(최대 8시간)
-//  · 상한 = 시행령이 정한 금액. 하한이 상한보다 크면 하한을 준다
+//  · 기초일액 = 1일 평균임금(이직일 이전 3개월 임금 ÷ 그 기간 총일수)과 1일 통상임금 중 큰 금액(제45조 제1항·제2항).
+//    평균임금이 통상임금보다 적으면 통상임금을 쓴다. 이직 당시 일용근로자는 이 비교를 하지 않는다 — 이 계산기는 일용근로자용이
+//    아니라고 화면에 적는다. 예전에는 평균임금만 써서, 월급이 전부 고정급인 사람(1일 통상임금이 평균임금보다 약 15% 크다)을
+//    적게 계산했다(월 3,000,000원: 하한 66,048원 → 법대로 상한 68,100원).
+//  · 1일 통상임금 = 월 통상임금 × 1일 소정근로시간 ÷ 월 통상임금 산정 기준시간(근로기준법 시행령 제6조 제2항 제4호).
+//    주 5일 근무로 본다: 1주 소정 = 5 × 하루 시간(40시간까지), 주휴 = 하루 시간(주 15시간 이상일 때). 하루 8시간이면 209시간,
+//    그 밖은 최저임금 계산기와 같은 monthlyStandardHours(유리수 그대로). 1일 소정근로시간은 8시간까지(근로기준법 제50조).
+//  · 구직급여일액 = 기초일액 × 60%. 상한 = 시행령 제68조 기초일액 상한 × 60%(rates.json daily_cap)
+//  · 하한 = 이직일 당시 최저임금 × 80% × 1일 소정근로시간(최대 8시간). 하한이 상한보다 크면 하한을 준다(제46조 제2항)
+//    1일 소정근로시간은 고용보험법 시행규칙 제91조의2(일 단위로 정했으면 그 시간, 주 단위 (주 소정 + 유급주휴) ÷ 48 × 8,
+//    월 단위 ÷ 209 × 8)로 사용자가 구해 넣는다. '소수점 이하는 올려 정수로' 한다는 급여기초임금일액 산정규정(고용노동부 예규)은
+//    원문(고용노동부 첨부파일)을 확인하지 못해 엔진은 넣은 시간 그대로 쓰고, 소수 시간이면 화면이 그렇다고 알린다.
 //  · 받을 수 있는 날수는 이직일 나이(50세 이상)·장애 여부·피보험기간으로 정한다
 export function insuredIndex(years) {
   if (years < 1) return 0;
@@ -484,23 +542,38 @@ export function insuredIndex(years) {
   if (years < 10) return 3;
   return 4;
 }
-export function unemployment({ leaveDate, age, disabled = false, insuredYears, monthlyWage, wages3m = null, dailyHours = 8 }, R) {
-  const leave = parseDate(leaveDate, '마지막 근무일', 'leaveDate');
+export function unemployment({ leaveDate, age, disabled = false, insuredYears, monthlyWage, ordinaryMonthly = null, wages3m = null, dailyHours = 8 }, R) {
+  const leave = parseDate(leaveDate, '이직일', 'leaveDate');
   needInt(age, '나이', 'age', 15, 100, '세');
   if (!Number.isFinite(insuredYears) || insuredYears < 0 || insuredYears > 60) throw new InputError('고용보험 가입 기간을 0~60년 사이로 넣어 주세요.', 'insuredYears');
-  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) throw new InputError('하루 소정근로시간은 0시간보다 많고 24시간 이하로 넣어 주세요.', 'dailyHours');
+  // 시간은 백분의 일 시간 정수로 센다 — 0.004시간처럼 0이 되는 값은 받지 않는다(통상임금 기준시간 0으로 나누지 않게)
+  if (!Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24 || centi(dailyHours) < 1) throw new InputError('하루 소정근로시간은 0시간보다 많고 24시간 이하로 넣어 주세요.', 'dailyHours');
   const ym = ymOf(fmtDate(leave));
   const year = +ym.slice(0, 4);
-  // 이직일 = 마지막 근무일. 평균임금 기간은 이직일 다음날(산정 사유 발생일) 이전 3개월.
+  // 이직일 = 고용관계가 끝나는 날. 평균임금 기간은 이직일 다음날(산정 사유 발생일) 이전 3개월.
   const reason = addDays(leave, 1);
   const periodStart = addMonths(reason, -3);
   const periodDays = daysBetween(periodStart, reason);
-  const w3 = wages3m != null ? needWon(wages3m, '3개월 임금 총액', 'wages3m') : needWon(monthlyWage, '월 임금', 'monthlyWage') * 3;
-  const avgDaily = Math.floor(w3 / periodDays);
-  const raw = Math.floor(avgDaily * R.unemployment_benefit_ratio_pct / 100);
+  const w = threeMonthWages({ wages3m, monthlyWage }, periodStart, reason);
+  const avgDaily = Math.floor(w.wages3m / periodDays);
+  // 1일 통상임금(넣었을 때만). 하루 시간은 백분의 일 시간 정수로, 8시간까지
+  let ordinaryDaily = null, ordinaryHours = null, ordinaryDailyHours = null;
+  if (ordinaryMonthly != null) {
+    const om = needWon(ordinaryMonthly, '월 통상임금', 'ordinaryMonthly');
+    const dC = Math.min(centi(dailyHours), 800);
+    ordinaryHours = monthlyStandardHours(5 * dC / 100, R);
+    ordinaryDailyHours = dC / 100;
+    // 월 × (dC/100) ÷ (num/den) — 100억 × 800 × 8400 은 2^53 을 넘을 수 있어 BigInt
+    ordinaryDaily = Number(BigInt(om) * BigInt(dC) * BigInt(ordinaryHours.den) / (100n * BigInt(ordinaryHours.num)));
+  }
+  const base = ordinaryDaily != null && ordinaryDaily > avgDaily ? ordinaryDaily : avgDaily;
+  const baseFrom = ordinaryDaily == null ? 'average' : ordinaryDaily > avgDaily ? 'ordinary' : ordinaryDaily === avgDaily ? 'same' : 'average';
+  const raw = Math.floor(base * R.unemployment_benefit_ratio_pct / 100);
   const mw = minimumWage(R, year);
-  const hoursForFloor = Math.min(dailyHours, 8);
-  const floor = Math.floor(mw.hourly * R.unemployment_floor_ratio_pct / 100 * hoursForFloor);
+  // 최저임금 × 80% × 시간 — 시간은 백분의 일 시간 정수로 곱해 7.3 같은 소수에서 부동소수 끝수가 새지 않게(화면의 시간도 같은 값)
+  const floorC = Math.min(centi(dailyHours), 800);
+  const hoursForFloor = floorC / 100;
+  const floor = Math.floor(mw.hourly * R.unemployment_floor_ratio_pct * floorC / 10_000);
   const capP = need(R.unemployment, ym, '구직급여 상한액');
   let daily, rule;
   if (floor > capP.daily_cap) { daily = floor; rule = 'floor-over-cap'; }
@@ -512,7 +585,9 @@ export function unemployment({ leaveDate, age, disabled = false, insuredYears, m
   const days = (older ? R.unemployment_days.over50_or_disabled : R.unemployment_days.under50)[idx];
   return {
     leave: fmtDate(leave), ym, periodStart: fmtDate(periodStart), periodEnd: fmtDate(leave), periodDays,
-    wages3m: w3, avgDaily, raw, floor, cap: capP.daily_cap, daily, rule,
+    wages3m: w.wages3m, wagesSource: w.wagesSource, segments: w.segments, monthlyWage: w.monthlyWage,
+    avgDaily, ordinaryMonthly, ordinaryDaily, ordinaryHours, ordinaryDailyHours, base, baseFrom,
+    raw, floor, cap: capP.daily_cap, daily, rule,
     minimumHourly: mw.hourly, minimumAssumed: mw.assumed, hoursForFloor,
     older, insuredIndex: idx, insuredLabel: R.unemployment_days.insured_years[idx], days,
     total: daily * days, per30: daily * 30,

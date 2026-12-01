@@ -141,8 +141,12 @@ test('최저임금·실업급여 — 그만두는 날이 해를 넘기면 하한
   assert.equal(u.before_day, '2026-12-31');
   assert.equal(u.after_day, '2027-01-01');
   const low = u.cases.find((c) => c.key === 'low');
-  assert.equal(low.before.daily, 66048); assert.equal(low.after.daily, 68480);
-  assert.equal(low.before.total, 66048 * 180); assert.equal(low.after.total, 68480 * 180);
+  // 월 3,000,000원을 모두 고정급으로 받던 사람: 1일 통상임금 114,832원(3,000,000 × 8 ÷ 209)이 평균임금보다 커서 기초일액이 되고
+  // (고용보험법 제45조 제2항), 60%가 상한을 넘는다 → 12.31 이직은 상한 68,100원. 2026-12-01 정확성 재검증 전에는 평균임금만 써서
+  // 하한 66,048원이었다(차이 437,760원 → 68,400원)
+  assert.equal(low.before.daily, 68100); assert.equal(low.before.rule, 'cap'); assert.equal(low.after.daily, 68480);
+  assert.equal(low.before.total, 68100 * 180); assert.equal(low.after.total, 68480 * 180);
+  assert.equal(low.diff_total, 68400);
   // 2027년 하한(68,480원)이 2026년 상한(68,100원)보다 높아 월급이 많던 사람도 하한을 받는다
   const high = u.cases.find((c) => c.key === 'high');
   assert.equal(high.before.daily, 68100);

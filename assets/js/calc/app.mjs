@@ -122,6 +122,15 @@ function init(root) {
     form.elements.severanceIncluded?.addEventListener('change', () => formatMoneyInput(form.elements.amount));
   }
 
+  // 체크 상자가 가리는 칸: data-hides="이름" 인 체크 상자를 풀면 data-hidden-by="이름" 인 칸이 열린다
+  // (실업급여 '월 임금이 모두 매달 고정으로 받는 돈이에요' → 월 통상임금)
+  function syncHidden() {
+    form.querySelectorAll('input[type="checkbox"][data-hides]').forEach((cb) => {
+      form.querySelectorAll(`[data-hidden-by="${cb.dataset.hides}"]`).forEach((el) => { el.hidden = cb.checked; });
+    });
+  }
+  form.querySelectorAll('input[type="checkbox"][data-hides]').forEach((cb) => cb.addEventListener('change', syncHidden));
+
   // ── 빌드한 날과 오늘이 다르면: 날짜 기본값·기준 달·적용 연도를 오늘에 맞춘다 ──
   function syncToToday() {
     if (!builtOn || builtOn === today) return;
@@ -159,15 +168,20 @@ function init(root) {
       case 'weekly': return { hourly: moneyVal('hourly'), weeklyHours: numVal('weeklyHours') };
       case 'minimum': return { year: Number(radio('year')), weeklyHours: numVal('weeklyHours'), monthlyPay: moneyVal('monthlyPay') };
       case 'severance': return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
-        monthlyWage: moneyVal('monthlyWage'), bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
+        monthlyWage: moneyVal('monthlyWage'), wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
       case 'leave': {
         const wage = moneyVal('wage');
         return { startDate: form.elements.startDate.value, asOfDate: form.elements.asOfDate.value, used: numVal('used'),
           wageType: wage == null ? 'none' : radio('wageType'), wage: wage ?? 0, dailyHours: numVal('dailyHours'),
           daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
       }
-      case 'unemployment': return { leaveDate: form.elements.leaveDate.value, age: numVal('age'), disabled: form.elements.disabled.checked,
-        insuredYears: Number(form.elements.insuredYears.value), monthlyWage: moneyVal('monthlyWage'), dailyHours: numVal('dailyHours') };
+      case 'unemployment': {
+        // 체크(기본)면 월 통상임금 = 월 임금이라 통상임금 칸은 읽지 않는다. 풀면 그 칸은 꼭 넣어야 한다(비면 NaN → 그 칸 오류)
+        const allFixed = form.elements.allFixed ? form.elements.allFixed.checked : true;
+        return { leaveDate: form.elements.leaveDate.value, age: numVal('age'), disabled: form.elements.disabled.checked,
+          insuredYears: Number(form.elements.insuredYears.value), monthlyWage: moneyVal('monthlyWage'),
+          allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'), wages3m: moneyVal('wages3m') ?? null, dailyHours: numVal('dailyHours') };
+      }
     }
   }
 
@@ -258,7 +272,8 @@ function init(root) {
     for (const el of form.elements) {
       if (!el.name || el.type === 'submit' || el.type === 'button' || el.type === 'hidden') continue;
       if (el.type === 'radio' && !el.checked) continue;
-      if (el.type === 'checkbox') { if (el.checked) q.set(el.name, '1'); continue; }
+      // 기본으로 체크된 상자를 풀었으면 '0' 을 남긴다 — 빠지면 받은 사람에게 기본(체크)이 돌아와 결과가 달라진다
+      if (el.type === 'checkbox') { if (el.checked) q.set(el.name, '1'); else if (el.defaultChecked) q.set(el.name, '0'); continue; }
       // 비운 선택 칸(비과세·통상임금)은 빈 값으로 남긴다 — 빠지면 받은 사람에게 빌드 기본값이 돌아와 결과가 달라진다
       if (el.value === '') { if (el.hasAttribute('data-optional')) q.set(el.name, ''); continue; }
       q.set(el.name, el.hasAttribute('data-money') ? digits(el.value) : el.value);
@@ -355,14 +370,19 @@ function init(root) {
   // 부가 조건(비과세·가족 수 등)은 좁은 화면에서만 접어 둔다 — 휴대폰에서 답이 계산하기 버튼 바로 아래 오게.
   // 넓은 화면은 입력칸 옆에 결과가 있어 접을 까닭이 없다. 공유 주소로 그 칸의 값이 들어오면 펼친다.
   // 넓은 화면에서 펼치는 일은 details 바로 뒤의 짧은 인라인 스크립트가 그리기 전에 한다(화면 밀림 방지). 아래 줄은 그 대비.
-  const more = [...form.querySelectorAll('details.more')];
+  // details.more.opt(3개월 임금 총액 직접 넣기)는 넓은 화면에서도 접어 둔다 — 실제 지급액을 아는 사람만 여는 칸
+  const more = [...form.querySelectorAll('details.more:not(.opt)')];
   if (matchMedia('(min-width: 921px)').matches) more.forEach((d) => { d.open = true; });
 
   // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
   syncToToday();
   const fromURL = prefill();
   if (key === 'salary') applyBasis();   // 공유 주소·브라우저가 되살린 선택(실수령액 등)에 라벨을 맞춘다
-  for (const d of more) if ([...incoming.keys()].some((k) => d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
+  syncHidden();   // 공유 주소로 들어온 체크 상자(allFixed=0)·브라우저가 되살린 체크에 맞춰 칸을 연다
+  // 공유 주소로 들어온 칸은 접어 둔 곳에 있어도 펼친다. 3개월 임금 총액(.opt)은 비어 들어오면 그대로 접어 둔다(비운 게 기본값)
+  for (const d of form.querySelectorAll('details')) {
+    if ([...incoming].some(([k, v]) => (v !== '' || !d.classList.contains('opt')) && d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
+  }
   ready.then(() => {
     const v = run({ announce: false, scroll: false });
     // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 답 상자로 다시 옮기지 않는다

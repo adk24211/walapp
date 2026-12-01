@@ -712,46 +712,102 @@
  },
  "severance": {
   "three_years": {
-   "start": "2023-01-02",
+   "start": "2023-01-01",
    "lastWork": "2025-12-31",
    "retire": "2026-01-01",
-   "serviceDays": 1095,
+   "serviceDays": 1096,
    "periodStart": "2025-10-01",
    "periodEnd": "2025-12-31",
    "periodDays": 92,
    "wages3m": 9000000,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2025-10-01",
+     "to": "2025-10-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2025-11-01",
+     "to": "2025-11-30",
+     "days": 30,
+     "monthDays": 30,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2025-12-01",
+     "to": "2025-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    }
+   ],
+   "monthlyWage": 3000000,
    "bonus3": 0,
    "leave3": 0,
    "total3": 9000000,
    "avgDailyCents": 9782608,
    "avgDaily": 97826.08,
    "eligible": true,
-   "amount": 8804347,
-   "years": 2,
-   "restDays": 364,
+   "amount": 8812388,
+   "years": 3,
+   "restDays": 0,
    "yearPay": 2934782
   },
   "five_years": {
-   "start": "2021-03-02",
+   "start": "2021-03-01",
    "lastWork": "2026-02-28",
    "retire": "2026-03-01",
-   "serviceDays": 1825,
+   "serviceDays": 1826,
    "periodStart": "2025-12-01",
    "periodEnd": "2026-02-28",
    "periodDays": 90,
    "wages3m": 10500000,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2025-12-01",
+     "to": "2025-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3500000
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-01-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3500000
+    },
+    {
+     "from": "2026-02-01",
+     "to": "2026-02-28",
+     "days": 28,
+     "monthDays": 28,
+     "full": true,
+     "amount": 3500000
+    }
+   ],
+   "monthlyWage": 3500000,
    "bonus3": 1000000,
    "leave3": 0,
    "total3": 11500000,
    "avgDailyCents": 12777777,
    "avgDaily": 127777.77,
    "eligible": true,
-   "amount": 19166665,
-   "years": 4,
-   "restDays": 364,
+   "amount": 19177168,
+   "years": 5,
+   "restDays": 0,
    "yearPay": 3833333
   },
-  "five_if92": 18750000
+  "five_if92": 18760273
  },
  "leave": {
   "schedule": [
@@ -901,15 +957,120 @@
   }
  },
  "unemployment": {
+  "leave_day": "2026-12-31",
   "low": {
-   "leave": "2026-12-01",
+   "leave": "2026-12-31",
    "ym": "2026-12",
-   "periodStart": "2026-09-02",
-   "periodEnd": "2026-12-01",
-   "periodDays": 91,
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-12-31",
+   "periodDays": 92,
    "wages3m": 9000000,
-   "avgDaily": 98901,
-   "raw": 59340,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "days": 30,
+     "monthDays": 30,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    }
+   ],
+   "monthlyWage": 3000000,
+   "avgDaily": 97826,
+   "ordinaryMonthly": 3000000,
+   "ordinaryDaily": 114832,
+   "ordinaryHours": {
+    "num": 209,
+    "den": 1,
+    "official": true,
+    "hours": 209,
+    "lawHours": 208.57
+   },
+   "ordinaryDailyHours": 8,
+   "base": 114832,
+   "baseFrom": "ordinary",
+   "raw": 68899,
+   "floor": 66048,
+   "cap": 68100,
+   "daily": 68100,
+   "rule": "cap",
+   "minimumHourly": 10320,
+   "minimumAssumed": false,
+   "hoursForFloor": 8,
+   "older": false,
+   "insuredIndex": 2,
+   "insuredLabel": "3년 이상 5년 미만",
+   "days": 180,
+   "total": 12258000,
+   "per30": 2043000,
+   "provisional": false
+  },
+  "mixed": {
+   "leave": "2026-12-31",
+   "ym": "2026-12",
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-12-31",
+   "periodDays": 92,
+   "wages3m": 9000000,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "days": 30,
+     "monthDays": 30,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    }
+   ],
+   "monthlyWage": 3000000,
+   "avgDaily": 97826,
+   "ordinaryMonthly": 2400000,
+   "ordinaryDaily": 91866,
+   "ordinaryHours": {
+    "num": 209,
+    "den": 1,
+    "official": true,
+    "hours": 209,
+    "lawHours": 208.57
+   },
+   "ordinaryDailyHours": 8,
+   "base": 97826,
+   "baseFrom": "average",
+   "raw": 58695,
    "floor": 66048,
    "cap": 68100,
    "daily": 66048,
@@ -926,14 +1087,54 @@
    "provisional": false
   },
   "high": {
-   "leave": "2026-12-01",
+   "leave": "2026-12-31",
    "ym": "2026-12",
-   "periodStart": "2026-09-02",
-   "periodEnd": "2026-12-01",
-   "periodDays": 91,
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-12-31",
+   "periodDays": 92,
    "wages3m": 18000000,
-   "avgDaily": 197802,
-   "raw": 118681,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 6000000
+    },
+    {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "days": 30,
+     "monthDays": 30,
+     "full": true,
+     "amount": 6000000
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 6000000
+    }
+   ],
+   "monthlyWage": 6000000,
+   "avgDaily": 195652,
+   "ordinaryMonthly": 6000000,
+   "ordinaryDaily": 229665,
+   "ordinaryHours": {
+    "num": 209,
+    "den": 1,
+    "official": true,
+    "hours": 209,
+    "lawHours": 208.57
+   },
+   "ordinaryDailyHours": 8,
+   "base": 229665,
+   "baseFrom": "ordinary",
+   "raw": 137799,
    "floor": 66048,
    "cap": 68100,
    "daily": 68100,
@@ -950,14 +1151,54 @@
    "provisional": false
   },
   "part": {
-   "leave": "2026-12-01",
+   "leave": "2026-12-31",
    "ym": "2026-12",
-   "periodStart": "2026-09-02",
-   "periodEnd": "2026-12-01",
-   "periodDays": 91,
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-12-31",
+   "periodDays": 92,
    "wages3m": 3300000,
-   "avgDaily": 36263,
-   "raw": 21757,
+   "wagesSource": "monthly",
+   "segments": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 1100000
+    },
+    {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "days": 30,
+     "monthDays": 30,
+     "full": true,
+     "amount": 1100000
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 1100000
+    }
+   ],
+   "monthlyWage": 1100000,
+   "avgDaily": 35869,
+   "ordinaryMonthly": 1100000,
+   "ordinaryDaily": 42191,
+   "ordinaryHours": {
+    "num": 876000,
+    "den": 8400,
+    "official": false,
+    "hours": 104.29,
+    "lawHours": 104.29
+   },
+   "ordinaryDailyHours": 4,
+   "base": 42191,
+   "baseFrom": "ordinary",
+   "raw": 25314,
    "floor": 33024,
    "cap": 68100,
    "daily": 33024,
@@ -998,7 +1239,6 @@
     270
    ]
   },
-  "leave_day": "2026-12-01",
   "rule_labels": {
    "raw": "60% 그대로",
    "floor": "하한",

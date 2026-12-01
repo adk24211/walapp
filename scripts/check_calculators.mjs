@@ -68,6 +68,15 @@ const SCENARIOS = {
     input: { startDate: '2023-06-01', asOfDate: '2026-03-15', used: 2, wageType: 'hourly', wage: 11_000, daysPerWeek: 4, dailyHours: 6 }, bad: { asOfDate: '2022-01-01' } },
   unemployment: { url: '/unemployment/', set: { leaveDate: '2026-10-31', age: '55', insuredYears: '12', monthlyWage: '2500000', dailyHours: '8' },
     input: { leaveDate: '2026-10-31', age: 55, disabled: false, insuredYears: 12, monthlyWage: 2_500_000, dailyHours: 8 }, bad: { age: '7' } },
+  // 체크 상자('월 임금이 모두 매달 고정으로 받는 돈이에요')를 풀면 월 통상임금 칸이 열린다 — 비우면 그 칸의 오류
+  unemploymentOrdinary: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-05-27', age: '40', insuredYears: '7', monthlyWage: '3,500,000', allFixed: false, ordinaryMonthly: '2,600,000', dailyHours: '7' },
+    input: { leaveDate: '2026-05-27', age: 40, disabled: false, insuredYears: 7, monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, dailyHours: 7 },
+    bad: { ordinaryMonthly: '' } },
+  // 3개월 임금 총액 직접 넣기(접어 둔 칸)
+  severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
+    input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
+    bad: { wages3m: '9000' } },
 };
 
 const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
@@ -266,6 +275,54 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     else console.log(`  ✓ ${c.url} ${c.clear} 비움 — 받은 사람도 "${got.slice(0, 40)}"`);
     if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
     await recv.close();
+  }
+}
+
+// ⑧-2 새 칸도 공유 주소로 같은 답 — 실업급여 체크 해제(allFixed=0)·월 통상임금·3개월 임금 총액, 퇴직금 3개월 임금 총액
+{
+  console.log('▸ 실업급여·퇴직금 새 칸과 공유 주소');
+  const cases = [
+    { url: '/unemployment/', key: 'unemployment', uncheck: 'allFixed', fill: { ordinaryMonthly: '2600000', wages3m: '9100000' },
+      want: ['allFixed=0', 'ordinaryMonthly=2600000', 'wages3m=9100000'] },
+    { url: '/severance/', key: 'severance', fill: { wages3m: '8800000' }, want: ['wages3m=8800000'] },
+  ];
+  for (const c of cases) {
+    const before = failed;
+    const page = await open(c.url);
+    await page.evaluate(() => {
+      window.__copied = '';
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+    });
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
+    if (c.uncheck) {
+      await page.setChecked(`#calc-form [name="${c.uncheck}"]`, false);
+      const shown = await page.$eval('#calc-form [name="ordinaryMonthly"]', (e) => !e.closest('[hidden]'));
+      if (!shown) fail(`${c.url}: 체크를 풀었는데 월 통상임금 칸이 숨어 있습니다`);
+    }
+    for (const [k, v] of Object.entries(c.fill)) await page.fill(`#calc-form [name="${k}"]`, v);
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const err = await page.$eval('[data-slot="error"]', (e) => e.textContent);
+    if (err) fail(`${c.url}: 오류 문구 "${err}"`);
+    const sent = norm(await page.$eval('.slip .net', (e) => e.textContent));
+    await page.click('[data-act="copy"]');
+    await page.waitForTimeout(100);
+    const link = String(await page.evaluate(() => window.__copied)).trim().split('\n').pop();
+    await page.close();
+    for (const w of c.want) if (!link.includes(w)) fail(`${c.url}: 공유 주소에 ${w} 가 없습니다 — ${link}`);
+    const recv = await open(link.replace(base, ''));
+    const got = norm(await recv.$eval('.slip .net', (e) => e.textContent));
+    const st = await recv.evaluate(() => ({
+      checked: document.querySelector('#calc-form [name="allFixed"]')?.checked ?? null,
+      ordShown: document.querySelector('#calc-form [name="ordinaryMonthly"]') ? !document.querySelector('#calc-form [name="ordinaryMonthly"]').closest('[hidden]') : null,
+      w3open: document.querySelector('#calc-form [name="wages3m"]').closest('details').open,
+    }));
+    if (got !== sent) fail(`${c.url}: 보낸 결과 "${sent}" ≠ 받은 결과 "${got}"`);
+    if (c.uncheck && (st.checked !== false || st.ordShown !== true)) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}`);
+    if (!st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
+    if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
+    await recv.close();
+    if (failed === before) console.log(`  ✓ ${c.url} — 받은 사람도 "${got.slice(0, 40)}"`);
   }
 }
 

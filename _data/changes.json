@@ -910,14 +910,17 @@
     "age": 35,
     "insuredYears": 4,
     "before": {
-     "daily": 66048,
+     "daily": 68100,
      "floor": 66048,
      "cap": 68100,
-     "rule": "floor",
+     "rule": "cap",
      "days": 180,
-     "total": 11888640,
+     "total": 12258000,
      "provisional": false,
-     "hours": 8
+     "hours": 8,
+     "base": 114832,
+     "base_from": "ordinary",
+     "raw": 68899
     },
     "after": {
      "daily": 68480,
@@ -927,10 +930,13 @@
      "days": 180,
      "total": 12326400,
      "provisional": true,
-     "hours": 8
+     "hours": 8,
+     "base": 114832,
+     "base_from": "ordinary",
+     "raw": 68899
     },
-    "diff_daily": 2432,
-    "diff_total": 437760
+    "diff_daily": 380,
+    "diff_total": 68400
    },
    {
     "key": "high",
@@ -945,7 +951,10 @@
      "days": 180,
      "total": 12258000,
      "provisional": false,
-     "hours": 8
+     "hours": 8,
+     "base": 229665,
+     "base_from": "ordinary",
+     "raw": 137799
     },
     "after": {
      "daily": 68480,
@@ -955,7 +964,10 @@
      "days": 180,
      "total": 12326400,
      "provisional": true,
-     "hours": 8
+     "hours": 8,
+     "base": 229665,
+     "base_from": "ordinary",
+     "raw": 137799
     },
     "diff_daily": 380,
     "diff_total": 68400

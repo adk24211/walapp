@@ -279,9 +279,13 @@ function unemploymentCompare(R, Y) {
     { key: 'low', monthlyWage: 3_000_000, age: 35, insuredYears: 4 },
     { key: 'high', monthlyWage: 6_000_000, age: 35, insuredYears: 4 },
   ].map((c) => {
-    const pick = (u) => ({ daily: u.daily, floor: u.floor, cap: u.cap, rule: u.rule, days: u.days, total: u.total, provisional: u.provisional, hours: u.hoursForFloor });
-    const b = E.unemployment({ leaveDate: before_day, age: c.age, insuredYears: c.insuredYears, monthlyWage: c.monthlyWage }, R);
-    const a = E.unemployment({ leaveDate: after_day, age: c.age, insuredYears: c.insuredYears, monthlyWage: c.monthlyWage }, R);
+    const pick = (u) => ({ daily: u.daily, floor: u.floor, cap: u.cap, rule: u.rule, days: u.days, total: u.total, provisional: u.provisional, hours: u.hoursForFloor,
+      base: u.base, base_from: u.baseFrom, raw: u.raw });
+    // 월급을 모두 매달 고정으로 받던 사람(월 통상임금 = 월급) — 계산기의 기본 체크와 같다. 1일 통상임금(월급 × 8 ÷ 209)이
+    // 평균임금보다 커서 기초일액이 된다(고용보험법 제45조 제2항)
+    const inp = { age: c.age, insuredYears: c.insuredYears, monthlyWage: c.monthlyWage, ordinaryMonthly: c.monthlyWage };
+    const b = E.unemployment({ leaveDate: before_day, ...inp }, R);
+    const a = E.unemployment({ leaveDate: after_day, ...inp }, R);
     return { ...c, before: pick(b), after: pick(a), diff_daily: a.daily - b.daily, diff_total: a.total - b.total };
   });
   return { before_day, after_day, cases, min_wage_decided: Boolean(R.minimum_wage.find((m) => m.year === Y)) };

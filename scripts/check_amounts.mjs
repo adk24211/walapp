@@ -185,6 +185,11 @@ const SCENARIOS = [
   '/annual-leave/#wageType=monthly&wage=4500000&startDate=2015-03-02',
   '/unemployment/#age=55&insuredYears=12&monthlyWage=9000000',
   '/unemployment/#age=30&insuredYears=1&monthlyWage=1500000',
+  // 일할한 3개월(달별 구간 식), 통상임금 칸, 3개월 임금 총액 직접 넣기
+  '/unemployment/#leaveDate=2026-05-27&allFixed=0&ordinaryMonthly=2600000&monthlyWage=3500000&dailyHours=7.5',
+  '/unemployment/#leaveDate=2026-05-27&wages3m=9100000',
+  '/severance/#startDate=2019-04-15&lastWorkDate=2026-05-27&monthlyWage=3456789',
+  '/severance/#startDate=2019-04-15&lastWorkDate=2026-05-27&wages3m=8800000',
 ];
 
 // ⑨ 잘못 넣은 값 — 계산하기를 누르면 그 칸의 오류 문구가 나와야 하고, 그 글에도 금액 규칙을 본다
@@ -197,6 +202,8 @@ const ERROR_SCENARIOS = [
   '/severance/#monthlyWage=300',
   '/annual-leave/#wageType=monthly&wage=300',
   '/unemployment/#monthlyWage=300',
+  '/unemployment/#allFixed=0&ordinaryMonthly=',
+  '/severance/#wages3m=9000',
 ];
 
 const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));

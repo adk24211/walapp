@@ -207,9 +207,10 @@ test('주휴수당은 정수로 계산한다 — 4.6 × 10,320 이 47,471 이 �
   assert.equal(E.monthlyHours(40).hours, 209);
 });
 
-test('퇴직금 — 보이는 1일 평균임금(소수 둘째 자리)으로 계산하고, 1년은 달력으로', () => {
+test('퇴직금 — 끝에서 한 번만 원 미만을 버리고(1일 평균임금은 보여 주기용), 1년은 달력으로', () => {
   const s = E.severance({ startDate: '2023-11-30', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000 });
-  assert.equal(s.amount, Math.floor(s.avgDailyCents * 30 * s.serviceDays / 36500));
+  // 2026-12-01 정확성 재검증: 보이는 1일 평균임금(소수 둘째 자리 버림)으로 곱하던 것을 총액 × 30 × 재직일수 ÷ (기간 × 365) 한 번 버림으로
+  assert.equal(s.amount, Number(BigInt(s.total3) * 30n * BigInt(s.serviceDays) / (BigInt(s.periodDays) * 365n)));
   assert.equal(s.avgDaily, 98_901.09);
   assert.equal(s.years, 3);
   assert.equal(s.restDays, 1);          // 365일로 나누면 '3년 2일' 이 됐다
@@ -314,9 +315,10 @@ test('쓴 연차는 반차(0.5일) 단위로 받고, 생긴 연차보다 많이 
   assert.equal(half.leavePay, 96_000 * 8.5);
   assert.equal(E.annualLeave({ ...base, used: 0.5 }).unused, 15.5);
   assert.throws(() => E.annualLeave({ ...base, used: 1.3 }), /0\.5일\(반차\) 단위/);
-  assert.throws(() => E.annualLeave({ ...base, used: -1 }), /0~25일/);
-  assert.throws(() => E.annualLeave({ ...base, used: 25.5 }), /0~25일/);
-  assert.throws(() => E.annualLeave({ ...base, used: NaN }), /0~25일/);
+  // 2026-12-01: 25일 고정 상한을 없앴다(주 6일 단시간근로자는 30일까지 생긴다) — 넘으면 '생긴 연차보다 많아요'
+  assert.throws(() => E.annualLeave({ ...base, used: -1 }), /0일 이상, 0\.5일\(반차\) 단위/);
+  assert.throws(() => E.annualLeave({ ...base, used: 25.5 }), /쓴 날\(25\.5일\)이 지금 생긴 연차\(16일\)보다 많아요/);
+  assert.throws(() => E.annualLeave({ ...base, used: NaN }), /0일 이상/);
   // 생긴 연차보다 많이 쓰면 조용히 0일로 만들지 않는다
   assert.throws(() => E.annualLeave({ ...base, used: 20 }), (e) => e.field === 'used' && /쓴 날\(20일\)이 지금 생긴 연차\(16일\)보다 많아요/.test(e.message));
   assert.throws(() => E.annualLeave({ startDate: '2026-03-01', asOfDate: '2026-09-05', used: 8 }), /지금 생긴 연차\(6일\)/);

@@ -1108,8 +1108,8 @@
  ],
  "law": {
   "file": "tests/fixtures/law-cases.json",
-  "total": 11,
-  "matched": 11,
+  "total": 12,
+  "matched": 12,
   "provisional": 1,
   "cases": [
    {
@@ -1330,6 +1330,32 @@
     "input_text": "2027년, 주 40시간",
     "expect_text": "209시간, 월 2,236,300원",
     "walapp_text": "209시간, 월 2,236,300원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "unemployment-ordinary-wage",
+    "calc": "unemployment",
+    "calc_label": "실업급여",
+    "url": "/unemployment/",
+    "what": "1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 구직급여를 계산해요",
+    "basis": "고용보험법 제45조 제2항, 근로기준법 시행령 제6조, 고용보험법 시행령 제68조",
+    "input": {
+     "leaveDate": "2026-11-30",
+     "age": 35,
+     "insuredYears": 4,
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000
+    },
+    "expect": {
+     "ordinaryDaily": 114832,
+     "rule": "cap",
+     "daily": 68100
+    },
+    "input_text": "2026.11.30 이직, 월 3,000,000원(모두 고정급)",
+    "expect_text": "1일 통상임금 114,832원, 상한, 하루 68,100원",
+    "walapp_text": "1일 통상임금 114,832원, 상한, 하루 68,100원",
     "same": true,
     "provisional": false,
     "provisional_note": null

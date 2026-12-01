@@ -49,9 +49,9 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
           {%- when "insurance" -%}<b>근로자 월 {{ ex.insurance.basic.employee | won }}</b><span>월 보수 {{ ex.insurance.basic.pay | won }}</span>
           {%- when "weekly" -%}<b>주 {{ ex.weekly.by_hours[5].weekly | won }}</b><span>주 40시간, 시급 {{ ex.weekly.hourly | won }}</span>
           {%- when "minimum" -%}<b>월 {{ n.min_monthly_40h | won }}</b><span>시급 {{ n.min_wage | won }} × 209시간</span>
-          {%- when "severance" -%}<b>{{ ex.severance.three_years.amount | won }}</b><span>월 {{ ex.severance.three_years.wages3m | divided_by: 3 | won }}, 3년 근무, 세전</span>
+          {%- when "severance" -%}<b>{{ ex.severance.three_years.amount | won }}</b><span>월 {{ ex.severance.three_years.monthlyWage | won }}, 3년 근무, 세전</span>
           {%- when "leave" -%}<b>연 {{ ex.leave.example.current }}일</b><span>3년 근무, 출근율 80% 이상</span>
-          {%- when "unemployment" -%}<b>하루 {{ ex.unemployment.low.daily | won }}</b><span>월 {{ ex.unemployment.low.wages3m | divided_by: 3 | won }}, {{ ex.unemployment.low.days }}일</span>
+          {%- when "unemployment" -%}<b>하루 {{ ex.unemployment.low.daily | won }}</b><span>월 {{ ex.unemployment.low.monthlyWage | won }}, {{ ex.unemployment.low.days }}일</span>
           {%- endcase -%}
         </span>
         <span class="cl-desc">{{ c.desc }}</span>

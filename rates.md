@@ -126,7 +126,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 </table>
 </div>
 
-하한은 이직일 당시 최저임금 × {{ R.unemployment_floor_ratio_pct }}% × 하루 소정근로시간(최대 8시간)이고, 구직급여는 1일 평균임금의 {{ R.unemployment_benefit_ratio_pct }}%예요. 받을 수 있는 날수는 {{ R.unemployment_days.basis }}를 따라요.
+하한은 이직일 당시 최저임금 × {{ R.unemployment_floor_ratio_pct }}% × 하루 소정근로시간(최대 8시간)이고, 구직급여는 기초일액(1일 평균임금과 1일 통상임금 중 큰 금액, 고용보험법 제45조)의 {{ R.unemployment_benefit_ratio_pct }}%예요. 받을 수 있는 날수는 {{ R.unemployment_days.basis }}를 따라요.
 
 이 값으로 계산하기: [실업급여]({{ '/unemployment/' | relative_url }})
 

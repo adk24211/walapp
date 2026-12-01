@@ -395,11 +395,11 @@ function inputText(c) {
     case 'leave': return `${dot(i.startDate)} 입사, ${dot(i.asOfDate)} 기준${i.dailyHours ? `, 하루 ${i.dailyHours}시간씩 주 ${i.daysPerWeek}일` : ''}`;
     case 'weekly': return `시급 ${won(i.hourly)}, 주 ${i.weeklyHours}시간`;
     case 'minimum': return `${i.year}년, 주 ${i.weeklyHours}시간`;
-    case 'unemployment': return `${dot(i.leaveDate)} 이직, 월 ${won(i.monthlyWage)}`;
+    case 'unemployment': return `${dot(i.leaveDate)} 이직, 월 ${won(i.monthlyWage)}${i.ordinaryMonthly != null ? (i.ordinaryMonthly === i.monthlyWage ? '(모두 고정급)' : `, 월 통상임금 ${won(i.ordinaryMonthly)}`) : ''}`;
     default: return '';
   }
 }
-const RULE_TEXT = { 'floor-over-cap': '하한이 상한보다 커서 하한', floor: '하한', cap: '상한', raw: '평균임금의 60%' };
+const RULE_TEXT = { 'floor-over-cap': '하한이 상한보다 커서 하한', floor: '하한', cap: '상한', raw: '기초일액의 60%' };
 function valuesText(keys, v) {
   const out = [];
   for (const k of keys) {
@@ -416,6 +416,7 @@ function valuesText(keys, v) {
       case 'minimumMonthly': out.push(`월 ${won(v[k])}`); break;
       case 'rule': out.push(RULE_TEXT[v[k]] || v[k]); break;
       case 'daily': out.push(`하루 ${won(v[k])}`); break;
+      case 'ordinaryDaily': out.push(`1일 통상임금 ${won(v[k])}`); break;
       default: throw new Error(`law-cases.json: 화면에 적는 법을 모르는 값 ${k}`);
     }
   }

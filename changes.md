@@ -126,7 +126,7 @@ changelog:
 {%- assign low = U.cases | where: "key", "low" | first %}
 {%- assign high = U.cases | where: "key", "high" | first %}
 
-실업급여(구직급여)의 하한은 그만둔 날의 최저임금으로 정해요. 그래서 {{ U.before_day | kdate }}에 그만둔 사람과 {{ U.after_day | kdate }}에 그만둔 사람은 받는 돈이 다를 수 있어요.
+실업급여(구직급여)의 하한은 이직일(회사와의 고용관계가 끝나는 날)의 최저임금으로 정해요. 그래서 {{ U.before_day | kdate }}에 그만둔 사람과 {{ U.after_day | kdate }}에 그만둔 사람은 받는 돈이 다를 수 있어요. 연차를 다 쓰고 그만두면 마지막 출근일이 아니라 연차 마지막 날이 이직일이에요.
 {%- if U.min_wage_decided %} 나이 {{ low.age }}세, 고용보험 가입 {{ low.insuredYears }}년, 하루 {{ low.after.hours }}시간 일한 사람으로 계산했어요.
 
 {% comment %} 휴대폰에서 먼저 보여야 할 것은 사람별 금액이라 그만둔 날 바로 다음에 둔다. 하한·상한은 뒤로. {% endcomment %}
@@ -140,9 +140,12 @@ changelog:
 </tbody>
 </table>
 </div>
-<p class="table-cap">'월 {{ low.monthlyWage | won }}'과 '월 {{ high.monthlyWage | won }}'은 그만두기 전 3개월 동안 그 월급을 받던 사람의 하루 금액이고, '{{ low.after.days }}일 합계'는 월 {{ low.monthlyWage | won }}이던 사람이 {{ low.after.days }}일 동안 받는 돈이에요.{% if low.after.provisional %} 아직 정해지지 않은 상한은 지금 값으로 넣었어요.{% endif %}</p>
+<p class="table-cap">'월 {{ low.monthlyWage | won }}'과 '월 {{ high.monthlyWage | won }}'은 그만두기 전 3개월 동안 그 월급을 모두 매달 고정으로 받던(월 통상임금 = 월급) 사람의 하루 금액이고, '{{ low.after.days }}일 합계'는 월 {{ low.monthlyWage | won }}이던 사람이 {{ low.after.days }}일 동안 받는 돈이에요.{% if low.after.provisional %} 아직 정해지지 않은 상한은 지금 값으로 넣었어요.{% endif %}</p>
 
-{% if low.after.rule == "floor" or low.after.rule == "floor-over-cap" %}월 {{ low.monthlyWage | won }}이던 사람은 평균임금의 {{ R.unemployment_benefit_ratio_pct }}%가 하한보다 적어 하한을 받아요. {% endif %}{% if low.diff_total > 0 %}하루만 늦게 그만둬도 {{ low.after.days }}일 동안 {{ low.diff_total | won }}을 더 받아요.{% endif %}
+{% comment %} 이유는 그날의 규칙(rule)대로 말한다 — 월 3,000,000원 고정급은 1일 통상임금이 평균임금보다 커서(고용보험법 제45조 제2항) 기초일액이 되고, 그 60%가 상한을 넘는다 {% endcomment -%}
+{% if low.before.base_from == "ordinary" %}월 {{ low.monthlyWage | won }}을 고정급으로 받던 사람은 1일 통상임금({{ low.before.base | won }})이 1일 평균임금보다 커서 통상임금으로 계산해요. {% endif -%}
+{% if low.before.rule == "cap" %}{{ U.before_day | kdate }}에 그만두면 그 {{ R.unemployment_benefit_ratio_pct }}%({{ low.before.raw | won }})가 상한을 넘어 상한 {{ low.before.daily | won }}을 받아요. {% elsif low.before.rule == "floor" %}{{ U.before_day | kdate }}에 그만두면 기초일액의 {{ R.unemployment_benefit_ratio_pct }}%가 하한보다 적어 하한을 받아요. {% endif -%}
+{% if low.diff_total > 0 %}하루만 늦게 그만둬도 {{ low.after.days }}일 동안 {{ low.diff_total | won }}을 더 받아요.{% endif %}
 {%- if high.after.rule == "floor-over-cap" %} {{ U.after_day | kdate }}부터는 하한이 상한보다 높아져서, 법에 따라 하한을 줘요. 그래서 월 {{ high.monthlyWage | won }}이던 사람도 {{ high.after.daily | won }}을 받아요.{% if ucap.status == st.pending %} 상한을 바꾸는 개편안이 추진 중이라, 정해지면 이 금액은 달라질 수 있어요.{% elsif ucap.status == st.unknown %} 새 상한이 발표되면 이 금액은 달라질 수 있어요.{% endif %}{% endif %}
 {%- else %} {{ M.after_year }}년 최저임금이 정해지면 두 날짜의 하한을 여기에 나란히 계산해 넣어요. 지금 하한은 하루 {{ low.before.hours }}시간 일한 사람 기준으로 {{ low.before.floor | won }}이에요.
 {%- endif %} 내 경우는 [실업급여 계산기]({{ '/unemployment/' | relative_url }})에 그만둘 날을 넣어 보면 돼요.{% assign lj = site.pages | where: "url", "/leaving-a-job/" | first %}{% if lj %} 그만둘 때 받는 돈 전체는 [{{ lj.h1 | default: lj.title }}]({{ lj.url | relative_url }})에 모았어요.{% endif %}

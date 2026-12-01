@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import * as E from '../../assets/js/calc/engine.mjs';
 import { won, wonRange } from '../../assets/js/calc/views.mjs';
+import { severanceExamples, unemploymentExamples } from './examples.mjs';
 
 const root = new URL('../../', import.meta.url);
 const R = JSON.parse(fs.readFileSync(new URL('_data/rates.json', root)));
@@ -42,8 +43,9 @@ const ins300 = E.insurance({ monthlyPay: 3_000_000, ym, companySize: 'under150' 
 const mw = E.minimumWage(R, year);
 const mwNext = E.minimumWage(R, year + 1);
 
-const sev3 = E.severance({ startDate: `${year - 3}-01-02`, lastWorkDate: `${year - 1}-12-31`, monthlyWage: 3_000_000 });
-const sev5 = E.severance({ startDate: `${year - 5}-03-02`, lastWorkDate: `${year}-02-28`, monthlyWage: 3_500_000, bonusAnnual: 4_000_000 });
+// 퇴직금·실업급여 예시 입력은 scripts/calc/examples.mjs(검사가 2026~2034년 빌드를 모두 돌려 본다)
+const sevEx = severanceExamples(year);
+const unEx = unemploymentExamples(R, year, +ym.slice(5, 7));
 
 // 이 달에 적용되는 값 — 해설 문장이 이것만 읽는다(Liquid 에서 기간을 고르지 않도록).
 const pr = E.pick(R.pension_rate, ym), pb = E.pick(R.pension_band, ym), h = E.pick(R.health, ym);
@@ -247,21 +249,15 @@ const out = {
         monthly: m.minimumMonthly, next_monthly: E.minimumWageMonthly({ year: year + 1, weeklyHours: h }, R).minimumMonthly };
     }),
   },
-  severance: {
-    three_years: sev3, five_years: sev5,
-    // 같은 3개월 임금이라도 기간이 92일이었다면 — 퇴사 시기에 따라 얼마나 달라지는지 보여 주려고
-    five_if92: Math.floor(Math.floor(sev5.total3 * 100 / 92) * 30 * sev5.serviceDays / 36500),
-  },
+  // five_if92: 같은 3개월 임금이라도 기간이 92일이었다면 — 퇴사 시기에 따라 얼마나 달라지는지 보여 주려고
+  severance: sevEx,
   leave: {
     schedule: E.annualLeave({ startDate: `${year - 1}-01-02`, asOfDate: today }).schedule,
     example: E.annualLeave({ startDate: `${year - 3}-03-02`, asOfDate: `${year}-03-02`, used: 10, monthlyOrdinary: 3_000_000 }),
   },
   unemployment: {
-    low: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 35, insuredYears: 4, monthlyWage: 3_000_000 }, R),
-    high: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 52, insuredYears: 12, monthlyWage: 6_000_000 }, R),
-    part: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 28, insuredYears: 2, monthlyWage: 1_100_000, dailyHours: 4 }, R),
+    ...unEx,
     days: R.unemployment_days,
-    leave_day: `${year}-${ym.slice(5, 7)}-01`,
     rule_labels: { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한' },
   },
 };
