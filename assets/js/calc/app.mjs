@@ -174,7 +174,8 @@ function init(root) {
         const allFixed = form.elements.allFixed ? form.elements.allFixed.checked : true;
         return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
           monthlyWage: moneyVal('monthlyWage'), allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'),
-          wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
+          wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0,
+          dailyHours: form.elements.dailyHours ? numVal('dailyHours') : 8, daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
       }
       case 'leave': {
         const wage = moneyVal('wage');
@@ -198,8 +199,11 @@ function init(root) {
   const allowed = new Set([...form.elements].map((el) => el.name).filter(Boolean));
   if (key === 'salary') { allowed.add('annual'); allowed.add('monthly'); }
   // 같은 계산기 페이지에서 공유 주소를 주소창에 붙여 넣으면 # 뒤만 바뀌어 페이지가 다시 열리지 않는다 — 입력값이 든 주소면
-  // 다시 연다(<head> 의 스크립트가 값을 꺼내 채우고 주소창에서 지운다). 목차 같은 다른 # 이동은 그대로 둔다
+  // 다시 연다(<head> 의 스크립트가 값을 꺼내 채우고 주소창에서 지운다). 목차 같은 다른 # 이동은 그대로 둔다.
+  // 입력값이 든 주소인지는 <head> 스크립트와 같은 규칙으로 본다: # 뒤에 '=' 가 있고 칸 이름이 하나라도 있을 때.
+  // '=' 를 보지 않으면 /salary/ 의 본문 링크 '#ratio'·'#family'(제목 id 가 칸 이름과 같다)도 다시 열어 넣은 값이 사라졌다
   window.addEventListener('hashchange', () => {
+    if (!location.hash.includes('=')) return;
     const h = new URLSearchParams(location.hash.slice(1));
     if ([...h.keys()].some((k) => allowed.has(k))) location.reload();
   });

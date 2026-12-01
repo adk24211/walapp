@@ -49,7 +49,7 @@ test('퇴직금 — 1일 통상임금이 더 크면 통상임금으로 계산한
   assert.match(v.summary, /10,353,804원/);
   const stOrd = v.steps.find((s) => s.name === '1일 통상임금');
   assert.match(stOrd.calc, /^월 통상임금 3,000,000원 × 8시간 ÷ 209시간 = 114,832\.535원 → 소수 둘째 자리까지\(버림\)$/);
-  assert.match(stOrd.why, /주 40시간/);
+  assert.match(stOrd.why, /주 5일, 하루 8시간 근무라 1주 소정근로시간이 40시간이에요/);
   const stBase = v.steps.find((s) => s.name === '퇴직금 계산에 쓰는 하루 임금');
   assert.match(stBase.calc, /1일 평균임금 98,865\.64원과 1일 통상임금 114,832\.53원 중 큰 금액/);
   assert.match(stBase.why, /근로기준법 제2조 제2항/);
@@ -102,9 +102,12 @@ test('퇴직금 — 3개월 임금 총액을 넣으면 통상임금 출처를 �
   // 2019.4.15 입사·2026.11.30 마지막 근무: 퇴직일 2026.12.1, 기간 9.1~11.30(91일, 다 든 달 셋)
   const inp = { startDate: '2020-01-01', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, wages3m: 6_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
   const service = days('2020-01-01', '2026-12-01');
-  const v = V.buildView('severance', inp, R, tables);
-  // 1일 통상임금 114,832.53원 > 1일 평균임금 65,934.06원 → 통상임금(월 임금 칸) 기준
-  assert.equal(v.net.amount, Number(ordAmount(3_000_000, service)));
+  // 넣은 총액이 월 임금으로 센 9,000,000원보다 10% 넘게 적으면 계산하지 않는다(정확성 재검증 6 — tests/accuracy-r3.test.mjs).
+  // 예전에는 월 임금 칸(기본값)으로 통상임금을 잡아 23,841,122원을 냈다
+  assert.throws(() => V.buildView('severance', inp, R, tables), (e) => e instanceof E.InputError && e.field === 'monthlyWage');
+  // 10% 넘게 많으면 계산하고 알린다: 12,000,000 ÷ 91 = 131,868.13원 > 1일 통상임금 114,832.53원 → 평균임금 기준
+  const v = V.buildView('severance', { ...inp, wages3m: 12_000_000 }, R, tables);
+  assert.equal(v.net.amount, Number(avgAmount(12_000_000, service, 91)));
   const notes = v.notes.join(' ');
   assert.match(notes, /‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/);
   assert.match(notes, /9,000,000원/);   // 월 임금으로 센 3개월 임금
@@ -127,7 +130,7 @@ test('퇴직금 — 3개월 임금 총액을 넣으면 통상임금 출처를 �
   // 넣은 값 줄에 월 임금·3개월 총액·월 통상임금이 보인다
   const f = Object.fromEntries(v.fields);
   assert.equal(f['월 임금'], '3,000,000원');
-  assert.equal(f['3개월 임금 총액'], '6,000,000원');
+  assert.equal(f['3개월 임금 총액'], '12,000,000원');
   assert.equal(f['월 통상임금'], '월 임금과 같음(3,000,000원)');
 });
 
@@ -188,16 +191,17 @@ test('구직급여 하한 — 둘째 자리 아래 소수도 올린다(7.0048시
 
 test('구직급여 1일 통상임금 — 주 근무일수로 월 기준시간을 만든다(주 4일 × 8시간: (32 + 6.4) × 365 ÷ 84)', () => {
   // 이직 2026.12.31, 35세, 가입 4년, 월 2,400,000원 모두 고정급, 주 4일 하루 8시간
+  // 정확성 재검증 6: 단시간근로자(1주 32시간)의 하루 시간은 32 ÷ 5 = 6.4시간(근로기준법 시행령 별표 2) — 8시간을 곱하던 115,068원은 25% 많았다
   const inp = { leaveDate: '2026-12-31', age: 35, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 4 };
-  const ord = Number(2_400_000n * 800n * 84n / (3_840n * 365n));       // 115,068원
-  assert.equal(ord, 115_068);
+  const ord = Number(2_400_000n * 640n * 84n / (3_840n * 365n));       // 92,054원
+  assert.equal(ord, 92_054);
   const u = E.unemployment({ ...inp, ordinaryMonthly: 2_400_000 }, R);
   assert.equal(u.ordinaryDaily, ord);
-  assert.equal(u.raw, Math.floor(ord * 60 / 100));                     // 69,040원 > 상한 68,100원
-  assert.equal(u.daily, 68_100);
-  assert.equal(u.total, 68_100 * 180);                                // 12,258,000원(주 5일로 보면 11,888,640원)
+  assert.equal(u.raw, Math.floor(ord * 60 / 100));                     // 55,232원 < 하한 66,048원
+  assert.equal(u.daily, 66_048);
+  assert.equal(u.total, 66_048 * 180);                                // 11,888,640원
   const v = V.buildView('unemployment', inp, R, tables);
-  assert.equal(v.net.amount, 12_258_000);
+  assert.equal(v.net.amount, 11_888_640);
   const st = v.steps.find((s) => s.name === '1일 통상임금');
   assert.ok(st.calc.includes('((32 + 6.4)시간 × 365 ÷ 7 ÷ 12)'), st.calc);
   assert.match(st.why, /주 4일/);

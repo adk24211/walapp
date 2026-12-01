@@ -233,9 +233,13 @@ test('퇴직금 — 1년 미만이면 평균임금 줄을 숨기고 계산하지
   assert.doesNotMatch(v.copy, /1일 /);
 });
 
-test('퇴직금 — 4주 평균 주 15시간 이상이라고 보고 계산한다고 결과와 limits 에 적는다', () => {
-  const v = V.buildView('severance', { startDate: '2023-01-01', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 }, R, tables);
-  assert.match(v.notes.join(' '), /4주 평균 1주 소정근로시간이 15시간 이상이라고 보고 계산했어요/);
+test('퇴직금 — 4주 평균 주 15시간 이상인지 넣은 근무 시간으로 보고, 결과와 limits 에 적는다', () => {
+  // 정확성 재검증 6(2026-12-01)부터 주 근무일수·하루 소정근로시간 칸이 있어 '15시간 이상이라고 보고' 가정 대신 넣은 시간으로 본다.
+  // 주 40시간보다 짧으면 그 시간으로 대상이라고 봤다고 알린다(15시간 미만이면 0원 — tests/accuracy-r3.test.mjs)
+  const base = { startDate: '2023-01-01', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
+  const v = V.buildView('severance', { ...base, daysPerWeek: 4, dailyHours: 5 }, R, tables);
+  assert.match(v.notes.join(' '), /1주 소정근로시간이 20시간이라 퇴직금 대상이라고 봤어요\. 법은 4주 평균 1주 15시간 이상인지로 봐요/);
+  assert.doesNotMatch(V.buildView('severance', base, R, tables).notes.join(' '), /15시간/);
   const md = text('severance.md');
   assert.match(md.split('---')[1], /limits:[\s\S]*15시간 미만/);
 });

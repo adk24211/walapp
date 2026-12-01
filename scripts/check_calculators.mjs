@@ -75,10 +75,10 @@ const SCENARIOS = {
     input: { leaveDate: '2026-05-27', age: 40, disabled: false, insuredYears: 7, monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, dailyHours: 7 },
     bad: { ordinaryMonthly: '' } },
   // 3개월 임금 총액만 넣고 월 임금 칸은 기본값(3,000,000원) 그대로, '모두 고정급' 체크 그대로 — 1일 통상임금은 월 임금 칸에서 오므로
-  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes)
+  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes). 총액이 10% 넘게 적으면 계산하지 않는다(아래 ⑧-4)
   unemploymentWages3m: { calc: 'unemployment', url: '/unemployment/',
-    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '6,000,000', dailyHours: '8' },
-    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 },
+    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '12,000,000', dailyHours: '8' },
+    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 12_000_000, dailyHours: 8 },
     notes: [/‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/, /많이 달라요/],
     bad: { monthlyWage: '' } },
   // 퇴직금도 같은 체크 상자 — 풀고 월 통상임금을 적게 넣으면 평균임금으로, 비우면 그 칸의 오류(2026-12-01 정확성 재검증 5)
@@ -91,6 +91,11 @@ const SCENARIOS = {
     set: { leaveDate: '2026-11-30', age: '35', insuredYears: '4', monthlyWage: '2,400,000', daysPerWeek: '4', dailyHours: '8' },
     input: { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 4 },
     bad: { daysPerWeek: '9' } },
+  // 퇴직금 근무 시간(정확성 재검증 6) — 주 6일·하루 6.67시간이면 1일 통상임금이 하루 6.67시간 기준이라 평균임금이 더 크다
+  severanceDays: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', daysPerWeek: '6', dailyHours: '6.67' },
+    input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 6, dailyHours: 6.67 },
+    bad: { dailyHours: '0' } },
   // 3개월 임금 총액 직접 넣기(접어 둔 칸)
   severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
     input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
@@ -311,6 +316,7 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     { url: '/severance/', key: 'severance', uncheck: 'allFixed', fill: { ordinaryMonthly: '2400000', wages3m: '8800000', monthlyWage: '' },
       want: ['allFixed=0', 'ordinaryMonthly=2400000', 'wages3m=8800000', 'monthlyWage=&'] },
     { url: '/unemployment/', key: 'unemployment', fill: { daysPerWeek: '4' }, want: ['daysPerWeek=4'] },
+    { url: '/severance/', key: 'severance', fill: { daysPerWeek: '6', dailyHours: '6.67' }, want: ['daysPerWeek=6', 'dailyHours=6.67'] },
   ];
   for (const c of cases) {
     const before = failed;
@@ -371,6 +377,48 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   else if (/#/.test(st.href)) fail(`같은 페이지 공유 주소: 입력값이 주소창에 남았습니다 — ${st.href}`);
   else console.log(`  ✓ 다시 열어 ${amountOf(st.shown).toLocaleString()}`);
   await page.close();
+
+  // 입력값이 없는 # 이동(본문 안 링크 '#ratio', '#family' — /salary/ 는 칸 이름과 제목 id 가 같다)은 다시 열지 않는다.
+  // 전에는 # 뒤의 이름이 칸 이름과 같기만 하면 다시 열어, 넣은 연봉과 결과가 빌드 기본값으로 돌아갔다
+  for (const anchor of ['ratio', 'family']) {
+    const pg = await open('/salary/');
+    if (!(await pg.$(`a[href="#${anchor}"]`))) { fail(`/salary/: a[href="#${anchor}"] 링크가 없습니다(이 검사를 고치세요)`); await pg.close(); continue; }
+    await pg.fill('#calc-form [name="amount"]', '55000000');
+    await pg.click('#calc-form button[type="submit"]');
+    await pg.waitForTimeout(250);
+    const before = await pg.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent);
+    let loads = 0;
+    pg.on('load', () => { loads++; });
+    await pg.click(`a[href="#${anchor}"]`);
+    await pg.waitForTimeout(600);
+    const st = await pg.evaluate(() => ({ amount: document.querySelector('#calc-form [name="amount"]').value,
+      shown: document.querySelector('[data-slot="slip"] .net-amt').textContent, hash: location.hash }));
+    if (loads || st.amount !== '55,000,000' || st.shown !== before) fail(`/salary/ #${anchor} 링크: 페이지를 다시 열었습니다(load ${loads}번, 연봉 칸 ${st.amount}, 결과 ${st.shown} ← ${before})`);
+    else console.log(`  ✓ /salary/ #${anchor} 링크는 다시 열지 않고 넣은 값 그대로(${st.hash})`);
+    await pg.close();
+  }
+}
+
+// ⑧-4 '모두 고정급' 체크 그대로 넣은 3개월 임금 총액이 월 임금 칸으로 센 금액보다 10% 넘게 적으면 계산하지 않고 월 임금 칸에 오류
+// (정확성 재검증 6 — 전에는 월 임금 기본값으로 통상임금을 잡아 퇴직금이 크게 나왔다)
+{
+  console.log('▸ 3개월 임금 총액과 월 임금이 어긋날 때');
+  for (const url of ['/severance/', '/unemployment/']) {
+    const page = await open(url);
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
+    const before = await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent);
+    await page.fill('#calc-form [name="wages3m"]', '6000000');
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const st = await page.evaluate(() => ({ err: document.querySelector('[data-slot="error"]').textContent,
+      invalid: document.querySelector('#calc-form [name="monthlyWage"]').getAttribute('aria-invalid'),
+      fieldErr: !!document.querySelector('#calc-form [name="monthlyWage"]').closest('.fcell')?.querySelector('.field-err'),
+      shown: document.querySelector('[data-slot="slip"] .net-amt').textContent }));
+    if (!/10% 넘게 적어요/.test(st.err) || st.invalid !== 'true' || !st.fieldErr || st.shown !== before) fail(`${url}: 어긋난 3개월 총액인데 "${st.err}"(월 임금 칸 aria-invalid ${st.invalid}, 칸 오류 ${st.fieldErr}, 결과 ${st.shown} ← ${before})`);
+    else console.log(`  ✓ ${url} 월 임금 칸에 오류 — "${st.err.slice(0, 40)}…"`);
+    if (page.jsErrors.length) fail(`${url}: 자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
+    await page.close();
+  }
 }
 
 // ⑨ 10~12월에 복사한 링크(ym=그해 12월)를 1월에 열면: 라디오가 하나뿐이어도 값을 덮어쓰지 않고 오늘 기준 달로 계산

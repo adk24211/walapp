@@ -184,11 +184,16 @@ test('구직급여 — 3개월 총액을 넣어도 통상임금은 월 임금 �
   const inp = { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 };
   const u = E.unemployment({ ...inp, ordinaryMonthly: 3_000_000 }, R);
   assert.equal(u.wagesFromMonthly, 2_900_000 + 3_000_000 + 3_000_000 + Math.floor(3_000_000 / 31));
-  const v = V.buildView('unemployment', inp, R, tables);
+  // 넣은 총액이 10% 넘게 적으면(6,000,000원 < 8,996,774원 × 0.9) 계산하지 않고 월 임금 칸에서 막는다(정확성 재검증 6)
+  assert.throws(() => V.buildView('unemployment', inp, R, tables),
+    (e) => e instanceof E.InputError && e.field === 'monthlyWage' && /8,996,774원/.test(e.message) && /6,000,000원/.test(e.message));
+  // 10% 넘게 많으면 계산하고 알린다(통상임금이 부풀지 않는다)
+  const v = V.buildView('unemployment', { ...inp, wages3m: 12_000_000 }, R, tables);
   const notes = v.notes.join(' ');
   assert.match(notes, /‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/);
   assert.match(notes, /8,996,774원/);
-  assert.match(notes, /6,000,000원/);
+  assert.match(notes, /12,000,000원/);
+  assert.match(notes, /많이 달라요/);
   assert.equal(v.fields.find((f) => f[0] === '월 통상임금')[1], '월 임금과 같음(3,000,000원)');
   // 월 임금이 3개월 총액과 맞으면(2,000,000원 → 5,997,849원, 차이 0.04%) 출처만 알리고 경고는 없다
   const ok = V.buildView('unemployment', { ...inp, monthlyWage: 2_000_000 }, R, tables).notes.join(' ');

@@ -771,9 +771,22 @@
    "avgDailyCents": 9782608,
    "avgDaily": 97826.08,
    "eligible": true,
+   "eligibleTenure": true,
+   "under15": false,
+   "dailyHours": 8,
+   "daysPerWeek": 5,
+   "weeklyHours": 40,
    "ordinary": {
     "monthly": 3000000,
     "hours": 209,
+    "official": true,
+    "hoursNum": 209,
+    "hoursDen": 1,
+    "dayHours": 8,
+    "day500": 4000,
+    "weekC": 4000,
+    "dC": 800,
+    "partTime": false,
     "dailyCents": 11483253,
     "daily": 114832.53,
     "amount": 10344366,
@@ -830,9 +843,22 @@
    "avgDailyCents": 13888888,
    "avgDaily": 138888.88,
    "eligible": true,
+   "eligibleTenure": true,
+   "under15": false,
+   "dailyHours": 8,
+   "daysPerWeek": 5,
+   "weeklyHours": 40,
    "ordinary": {
     "monthly": 3500000,
     "hours": 209,
+    "official": true,
+    "hoursNum": 209,
+    "hoursDen": 1,
+    "dayHours": 8,
+    "day500": 4000,
+    "weekC": 4000,
+    "dC": 800,
+    "partTime": false,
     "dailyCents": 13397129,
     "daily": 133971.29,
     "amount": 20106705,
@@ -1050,6 +1076,20 @@
     "lawHours": 208.57
    },
    "ordinaryDailyHours": 8,
+   "ordinaryBasis": {
+    "dC": 800,
+    "weekC": 4000,
+    "partTime": false,
+    "day500": 4000,
+    "dayHours": 8,
+    "hours": {
+     "num": 209,
+     "den": 1,
+     "official": true,
+     "hours": 209,
+     "lawHours": 208.57
+    }
+   },
    "base": 114832,
    "baseFrom": "ordinary",
    "raw": 68899,
@@ -1118,6 +1158,20 @@
     "lawHours": 208.57
    },
    "ordinaryDailyHours": 8,
+   "ordinaryBasis": {
+    "dC": 800,
+    "weekC": 4000,
+    "partTime": false,
+    "day500": 4000,
+    "dayHours": 8,
+    "hours": {
+     "num": 209,
+     "den": 1,
+     "official": true,
+     "hours": 209,
+     "lawHours": 208.57
+    }
+   },
    "base": 97826,
    "baseFrom": "average",
    "raw": 58695,
@@ -1186,6 +1240,20 @@
     "lawHours": 208.57
    },
    "ordinaryDailyHours": 8,
+   "ordinaryBasis": {
+    "dC": 800,
+    "weekC": 4000,
+    "partTime": false,
+    "day500": 4000,
+    "dayHours": 8,
+    "hours": {
+     "num": 209,
+     "den": 1,
+     "official": true,
+     "hours": 209,
+     "lawHours": 208.57
+    }
+   },
    "base": 229665,
    "baseFrom": "ordinary",
    "raw": 137799,
@@ -1254,6 +1322,20 @@
     "lawHours": 104.29
    },
    "ordinaryDailyHours": 4,
+   "ordinaryBasis": {
+    "dC": 400,
+    "weekC": 2000,
+    "partTime": true,
+    "day500": 2000,
+    "dayHours": 4,
+    "hours": {
+     "num": 876000,
+     "den": 8400,
+     "official": false,
+     "hours": 104.29,
+     "lawHours": 104.29
+    }
+   },
    "base": 42191,
    "baseFrom": "ordinary",
    "raw": 25314,

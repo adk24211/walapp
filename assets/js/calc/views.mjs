@@ -73,7 +73,7 @@ export function defaults(today, R) {
     insurance: { pay: 3_000_000, companySize: 'under150', ym: E.ymOf(today) },
     weekly: { hourly: mw, weeklyHours: 20, year },
     minimum: { year, weeklyHours: 40, monthlyPay: null },
-    severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0 },
+    severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, dailyHours: 8, daysPerWeek: 5 },
     leave: { startDate: `${year - 3}-03-02`, asOfDate: today, used: 0, wageType: 'monthly', wage: 3_000_000, dailyHours: 8, daysPerWeek: 5 },
     // allFixed: '월 임금이 모두 매달 고정으로 받는 돈이에요' 체크(기본) — 월 통상임금 = 월 임금
     unemployment: { leaveDate: today, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 5 },
@@ -494,6 +494,9 @@ function minimum(inp, R) {
   }
   // 40시간을 넘게 정했으면: 5명 이상 사업장 기준(40시간까지)으로 계산하고, 5명 미만 사업장 기준(정한 시간 전부)도 알린다
   const notes = [];
+  // 주 5일이면 하루 시간 = 1주 ÷ 5 — 셋째 자리까지 정확히(40.01시간 → 8.002시간). 예전 toFixed(2) 는 8시간으로 보여
+  // '8시간을 넘으면 … 주 5일 × 8시간이면' 처럼 스스로 어긋났다
+  const day5 = ratioText(Math.round(inp.weeklyHours * 100), 500);
   // 주 40시간인데 월급이 법 계산식(208.57시간) 최소 월급 이상, 고시의 209시간 최소 월급 미만 — '미만' 판정은 209시간 관행 때문이라고 밝힌다
   if (m.official && m.monthlyPay != null && !m.ok && m.monthlyPay >= m.lawMinimumMonthly) {
     notes.push(`법 계산식(${m.lawHours}시간)으로는 최소 월급이 ${won(m.lawMinimumMonthly)}이라 내 월급이 그보다 많아요. 하지만 최저임금 고시와 고용노동부는 주 40시간의 월 환산 시간을 ${m.hours}시간으로 보고 판단해서, 이 계산도 ${m.hours}시간 기준으로 미만이라고 했어요.`);
@@ -503,7 +506,6 @@ function minimum(inp, R) {
     // 5명 미만 사업장 줄은 주휴 8시간 기준이라고 밝히고(주휴수당 계산기와 같게), 하루 8시간을 넘는 흔한 경우(주 5일)도 함께 적는다
     const all = m.minimumMonthlyAll, all5 = m.minimumMonthlyAll5Day;
     const judge = (min) => (m.monthlyPay == null ? '' : m.monthlyPay >= min ? ' 내 월급은 이 기준으로도 최저임금 이상이에요.' : ` 이 기준이면 내 월급이 ${won(min - m.monthlyPay)} 모자라요.`);
-    const day5 = +(inp.weeklyHours / 5).toFixed(2);
     notes.push(`상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 ${inp.weeklyHours}시간 전부가 소정근로시간이에요. 주휴 8시간 기준으로 최소 월급은 ${won(all)}(${m.hoursAll}시간)이에요.${judge(all)}`
       + ` 다만 5명 미만 사업장에서 하루 소정근로시간이 8시간을 넘으면 주휴시간도 그 하루치라 최소 월급이 더 많아요. 주 5일 × ${day5}시간이면 주휴 ${day5}시간이라 ${won(all5)}(${m.hoursAll5Day}시간)이에요.${judge(all5)}`);
   }
@@ -525,7 +527,7 @@ function minimum(inp, R) {
     provisionalCopy: m.assumed ? [mwAssumedText(inp.year, m.hourly, R).copy] : [],
     copy: `[Walapp 최저임금, ${inp.year}년, 참고용]\n시급 ${won(m.hourly)} · ${m.over40 ? hoursLabel : `1주 ${w}시간`} → 월 ${hoursTxt}\n최소 월급 ${won(m.minimumMonthly)}`
       + (m.monthlyPay != null ? `\n내 월급 ${won(m.monthlyPay)} → ${m.ok ? '최저임금 이상' : `${won(m.shortfall)} 부족`}` : '')
-      + (m.over40 ? `\n상시 5명 미만 사업장이면 ${m.hoursAll}시간(주휴 8시간 기준) → 최소 월급 ${won(m.minimumMonthlyAll)}, 주 5일 × ${+(inp.weeklyHours / 5).toFixed(2)}시간이면 ${won(m.minimumMonthlyAll5Day)}` : ''),
+      + (m.over40 ? `\n상시 5명 미만 사업장이면 ${m.hoursAll}시간(주휴 8시간 기준) → 최소 월급 ${won(m.minimumMonthlyAll)}, 주 5일 × ${day5}시간이면 ${won(m.minimumMonthlyAll5Day)}` : ''),
   };
 }
 
@@ -570,10 +572,47 @@ function fixedPayInputs(inp) {
 function fixedSourceNotes(allFixed, x, ordinaryMonthly, use) {
   if (!allFixed || x.wagesSource !== 'input') return [];
   const out = [`${josa(use, '은', '는')} ‘월 임금’ 칸의 ${won(ordinaryMonthly)}을 월 통상임금으로 보고 계산했어요(‘월 임금이 모두 매달 고정으로 받는 돈이에요’ 체크). 3개월 임금 총액은 1일 평균임금에만 써요.`];
-  if (x.wagesFromMonthly != null && Math.abs(x.wages3m - x.wagesFromMonthly) * 10 > x.wagesFromMonthly) {
+  // 넣은 총액이 10% 넘게 많은 쪽만 알린다 — 적은 쪽은 fixedMismatch 가 계산 전에 막는다
+  if (x.wagesFromMonthly != null && (x.wages3m - x.wagesFromMonthly) * 10 > x.wagesFromMonthly) {
     out.push(`월 임금 ${won(ordinaryMonthly)}으로 센 3개월 임금(${won(x.wagesFromMonthly)})이 직접 넣은 3개월 임금 총액(${won(x.wages3m)})과 많이 달라요. 월 임금 칸이 실제 월급과 맞는지 확인하세요. 월급에 고정급이 아닌 돈이 섞였다면 체크를 풀고 월 통상임금을 넣으세요.`);
   }
   return out;
+}
+/** 체크 그대로인데 직접 넣은 3개월 임금 총액이 ‘월 임금’ 칸으로 센 3개월 임금보다 10% 넘게 적으면 계산하지 않는다(퇴직금·실업급여 공통).
+ *  체크하면 월 임금 칸이 월 통상임금이 되는데, 그 칸이 기본값(3,000,000원) 그대로면 1일 통상임금이 실제보다 커서 결과가 부푼다
+ *  — 예전(정확성 재검증 5)에는 퇴직금 23,841,122원(평균임금 기준 13,688,995원)을 내고 알림만 달았다. 월급은 맞는데 결근·무급휴가로
+ *  덜 받은 사람은 체크를 풀고 월 통상임금을 넣으면 계산한다(그때도 통상임금이 더 크면 통상임금으로 — 근로기준법 제2조 제2항). */
+function fixedMismatch(allFixed, x, ordinaryMonthly) {
+  if (!allFixed || x.wagesSource !== 'input' || x.wagesFromMonthly == null) return;
+  if ((x.wagesFromMonthly - x.wages3m) * 10 <= x.wagesFromMonthly) return;
+  throw new E.InputError(`직접 넣은 3개월 임금 총액(${won(x.wages3m)})이 월 임금 ${won(ordinaryMonthly)}으로 센 3개월 임금(${won(x.wagesFromMonthly)})보다 10% 넘게 적어요. ‘월 임금이 모두 매달 고정으로 받는 돈이에요’를 체크하면 월 임금을 월 통상임금으로 써서 결과가 실제보다 많아질 수 있어요. 월 임금 칸을 실제 월급으로 고치거나, 월급은 맞는데 결근·무급휴가로 덜 받았다면 체크를 풀고 월 통상임금을 넣어 주세요.`, 'monthlyWage');
+}
+/** 1일 통상임금의 식과 설명(퇴직금·실업급여 공통). b = 엔진의 ordinaryDayBasis, entered = 넣은 하루 시간.
+ *  식에는 반올림한 기준시간(166.86시간) 대신 계산식을 그대로 넣는다 — 손으로 다시 하면 같은 답이 나오게(최저임금 계산기와 같은 방식).
+ *  반환 { day: '6.4'(1일 소정근로시간), expr: '209시간' | '((32 + 6.4)시간 × 365 ÷ 7 ÷ 12)', bare: 단위 없는 식, why } */
+function ordinaryDayText(b, entered, daysPerWeek) {
+  const capped = Math.min(b.weekC, 4000);
+  const W = capped / 100;
+  const hol = b.weekC >= 1500 ? +(capped / 500).toFixed(3) : 0;
+  const oh = b.hours;
+  const expr = oh.official ? `${oh.hours}시간` : `((${W} + ${hol})시간 × 365 ÷ 7 ÷ 12)`;
+  const bare = oh.official ? `${oh.hours}` : `((${W} + ${hol}) × 365 ÷ 7 ÷ 12)`;
+  const day = ratioText(b.day500, 500);
+  const LIMIT = '근로기준법 제50조의 한도로, 상시 5명 이상 사업장 기준이에요.';
+  const work = `주 ${daysPerWeek}일, 하루 ${entered}시간 근무`;
+  // 흔한 주 5일 × 8시간은 한 문장으로
+  const plain = !b.partTime && b.weekC === 4000 && entered <= 8;
+  let why = plain ? `${work}라 1주 소정근로시간이 40시간이에요.` : `${work}예요.`;
+  if (entered > 8) why += ` 하루 소정근로시간은 8시간까지만 쳐요(넣은 ${entered}시간 → 8시간). ${LIMIT}`;
+  if (b.partTime) {
+    why += ` 1주 소정근로시간 ${W}시간이 통상 근로자(주 40시간)보다 짧은 단시간근로자라, 1일 소정근로시간은 4주 소정근로시간을 통상 근로자의 4주 소정근로일수 20일로 나눈 ${W} ÷ 5 = ${day}시간이에요(근로기준법 시행령 별표 2).`
+      + ` 시간급은 월 통상임금을 (주 ${W}시간 + 주휴 ${hol}시간) × 365 ÷ 7 ÷ 12 ≈ ${oh.hours}시간으로 나눈 금액이고, 끝수를 자르지 않고 계산에 넣어요(근로기준법 시행령 제6조).`;
+  } else {
+    if (b.weekC > 4000) why += ` 주 ${daysPerWeek}일 × 하루 ${b.dC / 100}시간 = 1주 ${b.weekC / 100}시간이지만 1주 소정근로시간은 40시간까지예요. ${LIMIT}`;
+    else if (!plain) why += ' 1주 소정근로시간은 40시간이에요.';
+    why += ` 월 통상임금을 월 ${oh.hours}시간으로 나눠 시간급으로 바꾸고 하루 ${day}시간을 곱해요(근로기준법 시행령 제6조).`;
+  }
+  return { day, expr, bare, why };
 }
 /** 넣은 값 줄의 임금 칸들(퇴직금·실업급여 공통) */
 function wageFields(allFixed, monthlyWage, ordinaryMonthly, x) {
@@ -585,21 +624,32 @@ function wageFields(allFixed, monthlyWage, ordinaryMonthly, x) {
 }
 function severance(inp, R) {
   const fx = fixedPayInputs(inp);
-  const s = E.severance({ ...inp, monthlyWage: fx.monthlyWage, ordinaryMonthly: fx.ordinaryMonthly }, R);
+  const s = E.severance({ ...inp, monthlyWage: fx.monthlyWage, ordinaryMonthly: fx.ordinaryMonthly,
+    dailyHours: inp.dailyHours ?? 8, daysPerWeek: inp.daysPerWeek ?? 5 }, R);
+  // 체크 그대로인데 3개월 총액이 월 임금 칸과 크게 어긋나면(적은 쪽) 계산하지 않고 월 임금 칸에서 까닭을 말한다
+  if (s.eligible) fixedMismatch(fx.allFixed, s, fx.ordinaryMonthly);
   const o = s.ordinary;
   const useOrd = s.baseFrom === 'ordinary';
   const tenure = s.years ? `${s.years}년 ${s.restDays}일` : `${s.restDays}일`;
   const avg = centsText(s.avgDailyCents);
   const ordTxt = centsText(o.dailyCents);
+  const ot = ordinaryDayText({ weekC: o.weekC, partTime: o.partTime, day500: o.day500, dC: o.dC, hours: { hours: o.hours, official: o.official } }, s.dailyHours, s.daysPerWeek);
+  // 1일 통상임금 = oN ÷ oD (엔진과 같은 정수 식)
+  const oN = BigInt(o.monthly) * BigInt(o.day500) * BigInt(o.hoursDen), oD = 500n * BigInt(o.hoursNum);
+  const workTxt = `주 ${s.daysPerWeek}일, 하루 ${s.dailyHours}시간`;
   const NOT_YET = '1년 미만이라 평균임금은 계산하지 않았어요';
+  // 4주 평균 1주 소정근로시간 15시간 미만 — 근로자퇴직급여 보장법 제4조 제1항 단서(넣은 주 근무일수 × 하루 시간으로 본다)
+  const H15 = '1주 소정근로시간이 15시간 미만이라 퇴직금이 없어요';
+  const noReason = !s.eligibleTenure ? NOT_YET : s.under15 ? H15 : '';
   // 근거 문장 — 결과·알림·복사 글이 같은 말을 쓴다
   const LAW = '평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 해요(근로기준법 제2조 제2항). 고용노동부(근로기준정책과-579, 2023.2.22)와 법제처(법령해석 26-0209, 2026.5.26)도 퇴직금을 이렇게 계산한다고 봐요.';
-  const ordExact = ratioText(BigInt(o.monthly) * 8n * 30n * BigInt(s.serviceDays), BigInt(o.hours) * 365n);
+  const ordDaily = ratioText(oN, oD);
+  const ordExact = ratioText(oN * 30n * BigInt(s.serviceDays), oD * 365n);
   const avgExact = ratioText(BigInt(s.total3) * 30n * BigInt(s.serviceDays), BigInt(s.periodDays) * 365n);
   const steps = [
     { name: '퇴직일', amount: dateLabel(s.retire), tag: '법', calc: `마지막 근무일 ${dateLabel(s.lastWork)}의 다음 날` },
     { name: '재직일수', amount: `${comma(s.serviceDays)}일`, tag: '식', calc: `${dateLabel(s.start)}~${dateLabel(s.lastWork)} (달력으로 ${tenure})`,
-      why: s.eligible ? '' : '계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).' },
+      why: s.eligibleTenure ? '' : '계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).' },
   ];
   if (s.eligible) {
     const extra = (s.bonus3 ? ` + 상여금 3/12 ${won(s.bonus3)}` : '') + (s.leave3 ? ` + 연차수당 3/12 ${won(s.leave3)}` : '');
@@ -609,17 +659,21 @@ function severance(inp, R) {
       ...(extra ? [{ name: '3개월 임금 총액', amount: won(s.total3), tag: '식', calc: `임금 ${won(s.wages3m)}${extra}` }] : []),
       { name: '1일 평균임금', amount: `${avg}원`, tag: '식', calc: `${won(s.total3)} ÷ ${s.periodDays}일 → 소수 둘째 자리까지(버림)`,
         why: '보여 주기만 하는 값이에요. 퇴직금은 버리지 않은 값으로 계산해요.' },
-      { name: '1일 통상임금', amount: `${ordTxt}원`, tag: '식', calc: `월 통상임금 ${won(o.monthly)} × 8시간 ÷ ${o.hours}시간 = ${ratioText(o.monthly * 8, o.hours)}원${ratioText(o.monthly * 8, o.hours) !== ordTxt ? ' → 소수 둘째 자리까지(버림)' : ''}`,
-        why: `주 5일·하루 8시간(주 40시간) 근무로 보고 월 통상임금을 월 ${o.hours}시간으로 나눠 시간급으로 바꿔요(근로기준법 시행령 제6조).` },
+      // 주 5일 × 8시간이면 '월 통상임금 3,000,000원 × 8시간 ÷ 209시간 = 114,832.535원'(예전과 같은 식)
+      { name: '1일 통상임금', amount: `${ordTxt}원`, tag: '식', calc: `월 통상임금 ${won(o.monthly)} × ${ot.day}시간 ÷ ${ot.expr} = ${ordDaily}원${ordDaily !== ordTxt ? ' → 소수 둘째 자리까지(버림)' : ''}`,
+        why: ot.why },
       { name: '퇴직금 계산에 쓰는 하루 임금', amount: useOrd ? '1일 통상임금' : '1일 평균임금', tag: '법',
         calc: `1일 평균임금 ${avg}원과 1일 통상임금 ${ordTxt}원 중 큰 금액`,
         why: useOrd ? `1일 통상임금이 더 커서 통상임금으로 계산해요. ${LAW}` : s.baseFrom === 'same' ? '두 금액이 같아요.' : '평균임금이 더 커서 평균임금으로 계산해요.' },
       { name: '퇴직금', amount: won(s.amount), tag: '식', total: true,
         calc: useOrd
-          ? `${won(o.monthly)} × 8 ÷ ${o.hours} × 30일 × ${comma(s.serviceDays)}일 ÷ 365 = ${ordExact}원 → 원 미만 버림`
+          ? `${won(o.monthly)} × ${ot.day} ÷ ${ot.bare} × 30일 × ${comma(s.serviceDays)}일 ÷ 365 = ${ordExact}원 → 원 미만 버림`
           : `${won(s.total3)} × 30일 × ${comma(s.serviceDays)}일 ÷ (${s.periodDays}일 × 365) = ${avgExact}원 → 원 미만 버림`,
         why: `세금을 빼기 전 금액이에요. 하루 임금을 미리 버리지 않고 끝에서 한 번만 원 미만을 버렸어요. ${ROUNDING_NOTE}` },
     );
+  } else if (s.eligibleTenure) {
+    steps.push({ name: '퇴직금', amount: won(0), tag: '법', total: true, calc: `${workTxt} = 1주 ${s.weeklyHours}시간`,
+      why: '1주 소정근로시간이 15시간 미만이라 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조 제1항 단서). 법은 4주 평균으로 봐요.' });
   } else {
     steps.push({ name: '퇴직금', amount: won(0), tag: '법', total: true, calc: '1년 미만 근무', why: `${NOT_YET}.` });
   }
@@ -629,8 +683,11 @@ function severance(inp, R) {
   // 체크 그대로인데 상여금을 넣었으면: 정기상여금이면 통상임금에 들어간다(대법원 2024.12.19 2023다302838 등 전원합의체)
   const bonusNote = s.eligible && fx.allFixed && s.bonus3 > 0
     ? '연간 상여금이 정기상여금(정해진 때 정해진 금액을 주는 상여금)이면 통상임금에도 들어가요(대법원 2024.12.19 선고 2023다302838 전원합의체). 그렇다면 체크를 풀고 월 통상임금에 상여금의 1/12을 더해 넣으세요. 지금은 월 임금만 통상임금으로 봤어요.' : '';
+  // 주 40시간보다 짧게 일하면 퇴직금 대상(4주 평균 15시간 이상)인지 넣은 시간으로 봤다고 적는다
+  const hoursNote = s.eligible && s.weeklyHours < 40
+    ? `넣은 근무 시간(${workTxt})으로 1주 소정근로시간이 ${s.weeklyHours}시간이라 퇴직금 대상이라고 봤어요. 법은 4주 평균 1주 15시간 이상인지로 봐요(근로자퇴직급여 보장법 제4조 제1항).` : '';
   const notes = s.eligible ? [
-    '4주 평균 1주 소정근로시간이 15시간 이상이라고 보고 계산했어요. 그보다 적게 일했다면 퇴직금이 없어요(근로자퇴직급여 보장법 제4조 제1항).',
+    ...(hoursNote ? [hoursNote] : []),
     ...fixedSourceNotes(fx.allFixed, s, fx.ordinaryMonthly, '1일 통상임금'),
     ...(bonusNote ? [bonusNote] : []),
     ...(altNote ? [altNote] : []),
@@ -641,14 +698,14 @@ function severance(inp, R) {
     title: '퇴직금 계산 결과', subtitle: `재직 ${tenure}, 세금 빼기 전`, note: DISCLAIM,
     fields: [['입사일', dateLabel(s.start)], ['퇴직일', dateLabel(s.retire)], ['재직일수', `${comma(s.serviceDays)}일`],
       ...(s.eligible ? [['평균임금 기간', `${s.periodDays}일`]] : []),
-      ...wageFields(fx.allFixed, fx.monthlyWage, fx.ordinaryMonthly, s)],
+      ...wageFields(fx.allFixed, fx.monthlyWage, fx.ordinaryMonthly, s), ['근무', workTxt]],
     groups: s.eligible ? [
       { name: '하루 임금', rows: [
         { label: '3개월 임금', basis: s.wagesSource === 'input' ? '직접 넣은 금액' : `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)}`, amount: s.wages3m },
         { label: '상여금 3/12', basis: '연간 상여금 × 3 ÷ 12', amount: s.bonus3 },
         { label: '연차수당 3/12', basis: '연간 연차수당 × 3 ÷ 12', amount: s.leave3 },
         { label: '1일 평균임금', basis: `${won(s.total3)} ÷ ${s.periodDays}일`, amount: null, text: `${avg}원` },
-        { label: '1일 통상임금', basis: `월 ${won(o.monthly)} × 8 ÷ ${o.hours}시간`, amount: null, text: `${ordTxt}원` },
+        { label: '1일 통상임금', basis: `월 ${won(o.monthly)} × ${ot.day}시간 ÷ ${ot.expr}`, amount: null, text: `${ordTxt}원` },
         { label: '퇴직금에 쓰는 하루 임금', basis: `둘 중 큰 금액(${useOrd ? '통상임금' : '평균임금'})`, amount: null, text: `${useOrd ? ordTxt : avg}원`, kind: 'sum' },
       ] },
       { name: '퇴직금', rows: [
@@ -656,22 +713,25 @@ function severance(inp, R) {
       ] },
     ] : [
       { name: '퇴직금', rows: [
-        { label: '퇴직금(세전)', basis: NOT_YET, amount: 0, kind: 'sum' },
+        { label: '퇴직금(세전)', basis: noReason, amount: 0, kind: 'sum' },
       ] },
     ],
     net: { label: s.eligible ? '퇴직금' : '퇴직금 없음', amount: s.amount, unit: '원',
-      sub: s.eligible ? `세금 빼기 전 금액이에요.${useOrd ? ' 1일 통상임금으로 계산했어요.' : ''}` : '계속근로 1년이 되면 생겨요',
+      sub: s.eligible ? `세금 빼기 전 금액이에요.${useOrd ? ' 1일 통상임금으로 계산했어요.' : ''}` : s.eligibleTenure ? '4주 평균 1주 15시간 이상 일하면 생겨요' : '계속근로 1년이 되면 생겨요',
       check: s.eligible ? `1년 치(30일분) ${won(s.yearPay)}` : '', warn: !s.eligible },
-    after: s.eligible ? '회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.' : '같은 회사에서 1년을 채우면 퇴직금이 생겨요.',
-    summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일` : `계속근로 1년 미만이라 퇴직금이 없어요. ${NOT_YET}`,
-    // 입력에 근로시간이 없다 — 4주 평균 주 15시간 미만이면 퇴직금이 없다(근로자퇴직급여 보장법 제4조 제1항 단서)
+    after: s.eligible ? '회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.'
+      : s.eligibleTenure ? '4주 평균 1주 소정근로시간이 15시간 이상이면 퇴직금이 생겨요.' : '같은 회사에서 1년을 채우면 퇴직금이 생겨요.',
+    summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일`
+      : s.eligibleTenure ? `${H15}.` : `계속근로 1년 미만이라 퇴직금이 없어요. ${NOT_YET}`,
     notes,
     steps,
-    copy: `[Walapp 퇴직금, 참고용]\n${dateLabel(s.start)} 입사 · ${dateLabel(s.lastWork)} 마지막 근무(재직 ${comma(s.serviceDays)}일)\n`
+    // 복사 글: 한 줄에 괄호를 겹치지 않는다. 통상임금으로 계산했으면 근거를 마지막 줄에
+    copy: `[Walapp 퇴직금, 참고용]\n${dateLabel(s.start)} 입사 · ${dateLabel(s.lastWork)} 마지막 근무(재직 ${comma(s.serviceDays)}일) · 주 ${s.daysPerWeek}일 하루 ${s.dailyHours}시간\n`
       + (s.eligible
-        ? `1일 평균임금 ${avg}원 · 1일 통상임금 ${ordTxt}원(월 통상임금 ${won(o.monthly)}, 주 40시간)\n`
-          + `퇴직금(세전) ${won(s.amount)}` + (useOrd ? ` · 1일 통상임금 기준, 평균임금 기준이면 ${won(s.amountAverage)}` : '')
-        : `계속근로 1년 미만이라 퇴직금이 없어요(${NOT_YET})`),
+        ? `1일 평균임금 ${avg}원 · 1일 통상임금 ${ordTxt}원(월 통상임금 ${won(o.monthly)})\n`
+          + `퇴직금(세전) ${won(s.amount)}` + (useOrd ? ` · 1일 통상임금 기준, 평균임금 기준이면 ${won(s.amountAverage)}`
+            + '\n근거: 근로기준법 제2조 제2항, 고용노동부 근로기준정책과-579, 법제처 법령해석 26-0209' : '')
+        : s.eligibleTenure ? `${H15}. 근로자퇴직급여 보장법 제4조 제1항 단서` : `계속근로 1년 미만이라 퇴직금이 없어요(${NOT_YET})`),
   };
 }
 
@@ -789,6 +849,8 @@ function unemployment(inp, R) {
   const fx = fixedPayInputs(inp);
   const allFixed = fx.allFixed;
   const u = E.unemployment({ ...inp, monthlyWage: fx.monthlyWage, ordinaryMonthly: fx.ordinaryMonthly, daysPerWeek: inp.daysPerWeek ?? 5 }, R);
+  // 체크 그대로인데 3개월 총액이 월 임금 칸으로 센 금액보다 10% 넘게 적으면 계산하지 않는다(퇴직금과 같은 규칙)
+  fixedMismatch(allFixed, u, u.ordinaryMonthly);
   // 3개월 임금 총액을 직접 넣었는데 체크 그대로: 통상임금의 출처(월 임금 칸)를 밝히고, 크게 다르면 경고한다
   const srcNotes = fixedSourceNotes(allFixed, u, u.ordinaryMonthly, '1일 통상임금');
   const ruleTxt = { raw: '기초일액의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
@@ -797,20 +859,11 @@ function unemployment(inp, R) {
   const baseWhy = { ordinary: '통상임금이 더 커서 통상임금으로 계산했어요(고용보험법 제45조 제2항).',
     average: '평균임금이 더 커서 평균임금으로 계산했어요.', same: '두 금액이 같아요.' }[u.baseFrom];
   const oh = u.ordinaryHours;
-  // 월 기준시간: 하루 8시간이면 209시간, 그 밖은 (주 소정 + 주휴) × 365 ÷ 7 ÷ 12(최저임금 계산기와 같은 식, 화면은 소수 둘째 자리)
-  const ohText = oh ? `${oh.hours}시간` : '';
-  // 식에는 반올림한 기준시간(104.29시간) 대신 계산식을 그대로 넣는다 — 손으로 다시 하면 같은 답이 나오게(최저임금 계산기와 같은 방식)
-  // 1주 소정 = 주 근무일수 × 하루 시간(40시간까지), 주휴 = 1주 소정 ÷ 40 × 8(주 15시간 이상) — 엔진의 monthlyStandardHours 와 같은 값
-  const weekC = oh ? Math.min(u.ordinaryWeekC, 4000) : 0;
-  const ordW = weekC / 100;
-  const ordHol = oh && u.ordinaryWeekC >= 1500 ? +(weekC / 500).toFixed(3) : 0;
-  const ohExpr = oh && !oh.official ? `((${ordW} + ${ordHol})시간 × 365 ÷ 7 ÷ 12)` : ohText;
-  const ordExact = oh ? ratioText(BigInt(u.ordinaryMonthly) * BigInt(Math.round(u.ordinaryDailyHours * 100)) * BigInt(oh.den), 100n * BigInt(oh.num)) : '';
-  const workTxt = `주 ${u.daysPerWeek}일, 하루 ${u.ordinaryDailyHours}시간`;
-  const capTxt = u.enteredHours > 8 ? ` 하루 소정근로시간은 8시간까지만 쳐요(넣은 ${u.enteredHours}시간 → 8시간, 근로기준법 제50조).` : '';
-  const ordWhy = (oh && !oh.official
-    ? `${workTxt} 근무라 1주 소정근로시간은 ${ordW}시간이에요. 월 통상임금을 시간급으로 바꾸는 월 기준시간은 (주 ${ordW}시간 + 주휴 ${ordHol}시간) × 365 ÷ 7 ÷ 12 ≈ ${ohText}이고, 끝수를 자르지 않고 계산에 넣어요(근로기준법 시행령 제6조).`
-    : `${workTxt} 근무라 1주 소정근로시간이 40시간이에요. 월 통상임금을 월 209시간으로 나눠 시간급으로 바꿔요(근로기준법 시행령 제6조).`) + capTxt;
+  // 1일 통상임금의 하루 시간·월 기준시간 식과 설명 — 퇴직금과 같은 함수(ordinaryDayText). 단시간근로자의 하루 시간은 1주 소정 ÷ 5(시행령 별표 2),
+  // 1주 40시간을 넘게 넣으면 40시간까지만 소정근로시간이라고(상시 5명 이상 사업장 기준) 까닭을 적는다
+  const ot = u.ordinaryBasis ? ordinaryDayText(u.ordinaryBasis, u.enteredHours, u.daysPerWeek) : null;
+  const ohExpr = ot ? ot.expr : '';
+  const ordExact = ot ? ratioText(BigInt(u.ordinaryMonthly) * BigInt(u.ordinaryBasis.day500) * BigInt(oh.den), 500n * BigInt(oh.num)) : '';
   // 하한의 시간: 소수면 올려 정수로, 8시간까지(급여기초임금일액 산정규정 제3조). 넣은 시간과 다르면 둘 다 보인다
   const floorRounded = u.enteredHours !== u.hoursForFloor;
   const floorHoursTxt = floorRounded ? `${u.enteredHours}시간 → ${u.hoursForFloor}시간` : `${u.hoursForFloor}시간`;
@@ -823,7 +876,7 @@ function unemployment(inp, R) {
     { name: '1일 평균임금', amount: won(u.avgDaily), tag: '식', calc: `${won(u.wages3m)} ÷ ${u.periodDays}일 → 원 미만 버림` },
     ...(u.ordinaryDaily != null ? [
       { name: '1일 통상임금', amount: won(u.ordinaryDaily), tag: '식',
-        calc: `월 통상임금 ${won(u.ordinaryMonthly)} × ${u.ordinaryDailyHours}시간 ÷ ${ohExpr} = ${ordExact}원${ordExact !== comma(u.ordinaryDaily) ? ' → 원 미만 버림' : ''}`, why: ordWhy },
+        calc: `월 통상임금 ${won(u.ordinaryMonthly)} × ${ot.day}시간 ÷ ${ohExpr} = ${ordExact}원${ordExact !== comma(u.ordinaryDaily) ? ' → 원 미만 버림' : ''}`, why: ot.why },
       { name: '기초일액', amount: won(u.base), tag: '법',
         calc: `1일 평균임금 ${won(u.avgDaily)}과 1일 통상임금 ${won(u.ordinaryDaily)} 중 큰 금액`, why: baseWhy },
     ] : []),
@@ -860,7 +913,7 @@ function unemployment(inp, R) {
       { name: '하루 금액', rows: [
         { label: '1일 평균임금', basis: `${won(u.wages3m)} ÷ ${u.periodDays}일`, amount: u.avgDaily },
         ...(u.ordinaryDaily != null ? [
-          { label: '1일 통상임금', basis: `월 ${won(u.ordinaryMonthly)} × ${u.ordinaryDailyHours}시간 ÷ ${ohExpr}`, amount: u.ordinaryDaily },
+          { label: '1일 통상임금', basis: `월 ${won(u.ordinaryMonthly)} × ${ot.day}시간 ÷ ${ohExpr}`, amount: u.ordinaryDaily },
           { label: '기초일액', basis: `둘 중 큰 금액(${baseLabel})`, amount: u.base },
         ] : []),
         { label: '60%', basis: '기초일액 × 60%', amount: u.raw },
