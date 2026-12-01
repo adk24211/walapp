@@ -97,11 +97,32 @@ export function provisionalItems(R, ym, keys) {
   }
   return [...new Set(out)];
 }
-function rateNotes(R, ym, keys) {
-  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`];
+/** 발표 전 값·확인하지 못한 달 알림. note 는 결과 화면의 문장, copy 는 '결과 복사' 끝에 붙는 줄이다 —
+ *  화면에는 '아직 정해지지 않은 값' 이 보이는데 복사한 글에는 빠지면, 정해지지 않은 금액이 확정된 금액처럼 퍼진다. */
+function rateNotice(R, ym, keys) {
+  if (E.isStale(R, ym)) {
+    return { note: `${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`,
+      copy: `${ymLabel(ym)}의 요율은 아직 확인하지 못해 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.` };
+  }
   const items = provisionalItems(R, ym, keys);
-  if (!items.length) return [];
-  return [`아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
+  if (!items.length) return null;
+  return { note: `아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`,
+    copy: `아직 정해지지 않은 값: ${items.join(', ')}. 지금 값으로 계산했어요.` };
+}
+function rateNotes(R, ym, keys) {
+  const n = rateNotice(R, ym, keys);
+  return n ? [n.note] : [];
+}
+function rateCopy(R, ym, keys) {
+  const n = rateNotice(R, ym, keys);
+  return n ? [n.copy] : [];
+}
+const INS_KEYS = ['pension_rate', 'pension_band', 'health', 'employment'];
+/** 그해 최저임금이 자료에 아직 없어 직전 해 금액으로 계산했을 때의 알림(최저임금·실업급여 하한) */
+function mwAssumedText(year, hourly, R) {
+  const from = E.minimumWage(R, year).year;
+  return { note: `${year}년 최저임금이 아직 정해지지 않아 ${from}년 금액(${won(hourly)})으로 계산했어요.`,
+    copy: `${year}년 최저임금은 아직 정해지지 않아 ${from}년 금액(${won(hourly)})으로 계산했어요.` };
 }
 
 const DISCLAIM = '참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.';
@@ -269,7 +290,8 @@ function salaryView(p, inp, R) {
     after: (sev ? `연봉의 13분의 1인 ${won(Math.floor(inp.amount / 13))}은 퇴직금 몫이라 매달 받지 않아요. ` : '')
       + `월급의 ${share}%가 공제돼요. 1년이면 ${won(p.deductions * 12)}이에요.`,
     summary: `월 실수령액 ${won(p.net)}, 공제 합계 ${won(p.deductions)}`,
-    notes: rateNotes(R, inp.ym, ['pension_rate', 'pension_band', 'health', 'employment']),
+    notes: rateNotes(R, inp.ym, INS_KEYS),
+    provisionalCopy: rateCopy(R, inp.ym, INS_KEYS),
     steps,
     copy: `[Walapp 연봉 실수령액, ${ymLabel(inp.ym)} 요율, 참고용]\n${inp.basis === 'year' ? '연봉' : '월급'} ${won(inp.amount)}${sev ? '(퇴직금 포함, ÷ 13)' : ''} · 비과세 ${won(p.nonTaxable)} · 가족 ${inp.family}명 · 자녀 ${inp.children}명\n국민연금 ${won(pens.employee)} / 건강 ${won(h.employee)} / 장기요양 ${won(ins.ltc.employee)} / 고용 ${won(ins.employment.employee)} / 소득세 ${won(tax.incomeTax)} / 지방세 ${won(tax.localTax)}\n월 실수령액 ${won(p.net)}`,
   };
@@ -327,7 +349,8 @@ function insurance(inp, R) {
     // 회사가 쓰는 돈 전체가 아니다 — 퇴직급여 적립분(근로자퇴직급여 보장법 제8조, 약 1/12)·비과세 수당·산재보험료는 들어 있지 않다
     after: `4대보험만 보면 회사는 월 보수 ${won(inp.pay)}에 더해 ${won(i.totalEmployer)}을 내요(산재보험료는 따로). 회사가 쓰는 돈 전체를 잡을 때는 퇴직급여 적립분(1년 이상 일하면 한 달 임금의 약 12분의 1)과 비과세 수당도 더해야 해요.`,
     summary: `근로자 4대보험 월 ${won(i.totalEmployee)}, 회사 부담 ${won(i.totalEmployer)}`,
-    notes: rateNotes(R, inp.ym, ['pension_rate', 'pension_band', 'health', 'employment']),
+    notes: rateNotes(R, inp.ym, INS_KEYS),
+    provisionalCopy: rateCopy(R, inp.ym, INS_KEYS),
     steps,
     copy: `[Walapp 4대보험, ${ymLabel(inp.ym)} 요율, 참고용]\n월 보수 ${won(inp.pay)} · ${i.employment.sizeLabel}\n근로자: 국민연금 ${won(i.pension.employee)} / 건강 ${won(i.health.employee)} / 장기요양 ${won(i.ltc.employee)} / 고용 ${won(i.employment.employee)} = ${won(i.totalEmployee)}\n회사: ${won(i.totalEmployer)}(산재 제외)`,
   };
@@ -462,6 +485,7 @@ function minimum(inp, R) {
     summary: m.monthlyPay == null ? `${inp.year}년 최소 월급 ${won(m.minimumMonthly)}` : (m.ok ? `최저임금 이상, ${won(m.monthlyPay - m.minimumMonthly)} 더 많아요` : `최저임금보다 ${won(m.shortfall)} 적어요`),
     notes,
     steps,
+    provisionalCopy: m.assumed ? [mwAssumedText(inp.year, m.hourly, R).copy] : [],
     copy: `[Walapp 최저임금, ${inp.year}년, 참고용]\n시급 ${won(m.hourly)} · ${m.over40 ? hoursLabel : `1주 ${w}시간`} → 월 ${hoursTxt}\n최소 월급 ${won(m.minimumMonthly)}`
       + (m.monthlyPay != null ? `\n내 월급 ${won(m.monthlyPay)} → ${m.ok ? '최저임금 이상' : `${won(m.shortfall)} 부족`}` : '')
       + (m.over40 ? `\n상시 5명 미만 사업장이면 ${m.hoursAll}시간 → 최소 월급 ${won(m.minimumMonthlyAll)}` : ''),
@@ -686,7 +710,10 @@ function unemployment(inp, R) {
     // 이직 전 1년간 보수로 계산한다. 이 계산기는 아직 지금 방식(이직 전 3개월 평균임금)만 안다.
     ...(u.ym >= '2028-01' ? ['2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요(고용보험법 2026.3.17 개정). 이 결과는 지금 방식(이직 전 3개월 평균임금)으로 계산한 참고값이에요.'] : []),
     ...rateNotes(R, u.ym, ['unemployment']),
+    // 이직한 해의 최저임금이 자료에 아직 없으면 하한을 직전 해 최저임금으로 계산했다(결과의 '하한액' 줄만으로는 알 수 없다)
+    ...(u.minimumAssumed ? [mwAssumedText(+u.ym.slice(0, 4), u.minimumHourly, R).note] : []),
   ];
+  const provisionalCopy = [...rateCopy(R, u.ym, ['unemployment']), ...(u.minimumAssumed ? [mwAssumedText(+u.ym.slice(0, 4), u.minimumHourly, R).copy] : [])];
   const baseLabel = u.baseFrom === 'ordinary' ? '통상임금' : '평균임금';
   return {
     key: 'unemployment',
@@ -718,6 +745,7 @@ function unemployment(inp, R) {
     summary: `하루 ${won(u.daily)}, ${u.days}일, 총 ${won(u.total)}`,
     notes,
     steps,
+    provisionalCopy,
     copy: `[Walapp 실업급여, 참고용]\n${dateLabel(u.leave)} 이직 · ${inp.age}세 · 고용보험 ${u.insuredLabel}\n`
       + `기초일액 ${won(u.base)}(1일 ${baseLabel}) · 하루 ${won(u.daily)}(${ruleTxt}) × ${u.days}일 = ${won(u.total)}`,
   };
@@ -727,5 +755,8 @@ export const BUILDERS = { salary, insurance, weekly, minimum, severance, leave, 
 export function buildView(key, input, R, tables) {
   const b = BUILDERS[key];
   if (!b) throw new Error(`알 수 없는 계산기: ${key}`);
-  return b(input, R, tables);
+  const v = b(input, R, tables);
+  // 발표 전 값으로 계산했으면 '결과 복사' 글에도 그렇다고 적는다(화면의 notes 와 같은 사실). 까닭이 둘이어도 한 줄로
+  if (v.provisionalCopy && v.provisionalCopy.length) v.copy += `\n예상 금액이에요. ${v.provisionalCopy.join(' ')}`;
+  return v;
 }

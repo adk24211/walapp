@@ -6,6 +6,18 @@
  "year": 2026,
  "provisional": false,
  "stale": false,
+ "home_provisional": {
+  "cards": {
+   "salary": false,
+   "insurance": false,
+   "weekly": false,
+   "minimum": false,
+   "severance": false,
+   "leave": false,
+   "unemployment": false
+  },
+  "any": false
+ },
  "meal_nontaxable": 200000,
  "now": {
   "pension_total_ppm": 95000,
@@ -27,7 +39,7 @@
   "child_extra": 33330,
   "tax_table_basis": "소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터)",
   "min_wage": 10320,
-  "min_wage_basis": "고용노동부 고시 (2026년 적용 최저임금)",
+  "min_wage_basis": "고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시)",
   "min_wage_assumed": false,
   "min_monthly_40h": 2156880,
   "next_min_wage": 10700,
@@ -505,7 +517,9 @@
    "from_ppm": 9448,
    "to_ppm": 9994,
    "diff_ppm": 546,
-   "to_of_health_pct": "13.90"
+   "to_of_health_pct": "13.90",
+   "decided_by": "장기요양위원회 의결",
+   "stage": "노인장기요양보험법 시행령 제4조 개정·공포 전"
   },
   {
    "key": "employment_pending",

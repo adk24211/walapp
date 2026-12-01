@@ -2,6 +2,8 @@
   /changes/ 의 한 줄. include.i = _data/changes.json 의 items 하나(scripts/calc/changes.mjs).
   숫자와 날짜는 모두 자료에서 온다. 여기에는 문장만 있다.
   상태별 문장: 확정(정해진 날, 적용일) · 적용(이미 적용 중) · 추진 중(누가 언제 낸 안인지, 지금 값으로 계산) · 미발표.
+  확정이라도 효력이 생기는 단계가 남았으면(decided_stage, 예: 위원회 의결 뒤 시행령 공포 전) 값 옆에 '공포 전' 을 달고 그 단계를 적는다.
+  추진 중인 줄의 다른 값이 아직 아무것도 나오지 않았으면(also_unannounced) 그것도 함께 말한다.
   미발표 줄의 값 칸은 '지금 값' 이므로, 그 값이 새 값처럼 읽히지 않게 '언제부터 쓸 값이 아직 없다' 를 먼저 말한다.
   일정(milestone) 줄: 확정이면 '시행', 아직이면 '시행 목표', 목표일이 지났는데 아직이면 그렇다고 말한다(overdue).
   홈의 '1월에 바뀌는 것' 상자와 같은 모양(.change-list)을 쓴다.
@@ -16,7 +18,7 @@
 {%- case i.kind -%}
 {%- when "ppm" -%}
   {%- if done and i.same -%}<b class="new">{{ i.to | ppm_pct }}</b> <span class="ch-same">그대로예요</span>
-  {%- elsif done -%}{{ i.from | ppm_pct }}{{ arrow }} <b class="new">{{ i.to | ppm_pct }}</b>
+  {%- elsif done -%}{{ i.from | ppm_pct }}{{ arrow }} <b class="new">{{ i.to | ppm_pct }}</b>{% if i.decided_stage %} <span class="ch-same">공포 전</span>{% endif %}
   {%- elsif i.proposed -%}{{ i.from | ppm_pct }}{{ arrow }} <b class="new">{{ i.proposed | ppm_pct }}</b> <span class="ch-same">정부안</span>
   {%- else -%}<b class="new">{{ i.from | ppm_pct }}</b> <span class="ch-same">지금 값</span>{%- endif -%}
 {%- when "won" -%}
@@ -47,8 +49,9 @@
 {%- if i.kind != "milestone" -%}
 {%- capture decided_s %}{% if i.decided_on and i.key == "ui_floor" %}최저임금이 {{ i.decided_on | kdate }}에 정해지면서({{ i.decided_by }}) 함께 정해졌어요.{% elsif i.decided_on %}{{ i.decided_on | kdate }}에 정해졌어요({{ i.decided_by }}).{% endif %}{% endcapture -%}
 {%- if i.status == st.applied %} {{ i.effective | kdate }}부터 적용되고 있어요. {{ decided_s }}
+{%- elsif i.status == st.decided and i.decided_stage %} {{ decided_s }} 다만 {{ i.decided_stage }}이에요. {% if i.effective > site.data.changes.as_of %}계산기는 {{ i.effective | kdate }}부터 이 값으로 계산하고, 공포되면 그 날짜를 적어요.{% else %}계산기는 {{ i.effective | kdate }}부터 이 값으로 계산하고 있고, 공포를 확인하면 '이미 적용된 것'으로 옮겨요.{% endif %}
 {%- elsif i.status == st.decided %} {{ decided_s }} {{ i.effective | kdate }}부터 적용돼요.
-{%- elsif i.status == st.pending %} {% if i.proposed_on %}{{ i.proposed_on | kdate }}에 나온 {{ i.proposed_by }}은 {{ i.proposed_what | default: "값을 바꾸는 안" }}이에요. {% endif %}법령이 바뀌기 전이라 계산기는 지금 값으로 계산해요.
+{%- elsif i.status == st.pending %} {% if i.proposed_on %}{{ i.proposed_on | kdate }}에 나온 {{ i.proposed_by }}은 {{ i.proposed_what | default: "값을 바꾸는 안" }}이에요. {% endif %}{% if i.also_unannounced %}{{ i.effective | kdate }}부터 쓸 값의 고시도 아직 나오지 않았어요. {% endif %}법령이 바뀌기 전이라 계산기는 지금 값으로 계산해요.
 {%- else %} {{ i.effective | kdate }}부터 쓸 값은 아직 발표되지 않았어요. 위 {% if i.kind == "ppm" %}요율{% else %}금액{% endif %}은 지금 값이에요.{% if i.backed %} 계산기도 발표될 때까지 이 값으로 계산하고, 결과 위에 그렇다고 적어요.{% else %} 발표되면 이 표와 계산기에 넣어요.{% endif %}
 {%- endif -%}
 {%- endif -%}

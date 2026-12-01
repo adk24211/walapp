@@ -14,6 +14,7 @@ lede: 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인�
 changelog:
   - { date: "2026-11-30", text: "페이지 공개: 새해에 바뀌는 값을 확정, 추진 중, 발표 전으로 나누고 연봉별 실수령액 차이, 최저임금 월급, 실업급여 하한, 월급이 달라지는 달을 계산해 넣음" }
   - { date: "2026-12-01", text: "건강보험료 상한 답을 고시의 보험료 상·하한(20,160원~9,183,480원) 중심으로 고침(근로자 몫 상한 4,591,730원 → 4,591,740원, 보수월액은 거꾸로 계산한 참고값). 최저임금 표의 한 달 시간을 반올림하지 않은 값으로 고침(주 20시간 104시간 → 104.29시간)" }
+  - { date: "2026-12-01", text: "정한 날과 근거를 바로잡음: 국민연금 2026~2028년 요율은 국민연금법 부칙 제4조, 2025년 4월 2일 공포(전에는 국회 의결일 3월 20일로 적음), 2027년 최저임금은 2026년 8월 5일 고용노동부 결정·고시(전에는 7월 14일 최저임금위원회 의결로 적음). 2027년 건강보험료 하한은 최저임금 연동 개편안이 나와 ‘추진 중’으로 옮기고, 2027년 장기요양보험료율에 ‘시행령 공포 전’을 달고, 구직급여 주 6일 지급 개편안(추진 중)을 더함" }
 ---
 {%- assign C = site.data.changes -%}
 {%- assign st = C.status -%}
@@ -199,8 +200,8 @@ changelog:
 {% if hc.provisional -%}
 {{ hc_year }}년 상한과 하한은 아직 고시 전이에요. 그래서 Walapp은 마지막으로 고시된 {{ hc.announced_from | kym }}부터의 값으로 계산해요. 직장가입자 건강보험료(근로자·회사 합계)는 한 달에 하한 {{ hc.premium_floor | won }}, 상한 {{ hc.premium_ceiling | won }}이고, 회사와 반씩 내서 지금 계산으로는 근로자 몫이 월 {{ hc.employee_floor | won }}~{{ hc.employee | won }}이에요(장기요양보험료는 따로). 새 값이 고시되면 바로 바꿔요.
 {%- else -%}
-{{ hc.from | kym }}부터 직장가입자 건강보험료(근로자·회사 합계)는 고시로 하한 {{ hc.premium_floor | won }}, 상한 {{ hc.premium_ceiling | won }}이 정해져 있어요. 회사와 반씩 내서 근로자 몫은 월 {{ hc.employee_floor | won }}~{{ hc.employee | won }}이에요(장기요양보험료는 따로).{% if hband.status == st.unknown %} {{ C.year }}년 상한과 하한은 아직 고시 전이라, 고시될 때까지는 {{ C.year }}년에도 이 값으로 계산해요.{% elsif hband.status == st.decided %} {{ hband.effective | kdate }}부터는 보험료 상한이 {{ hband.to.ceiling | won }}, 하한이 {{ hband.to.floor | won }}이 돼요.{% endif %}
-{%- endif %} 월 보수로 따지면 {{ hc.pay_floor | won }} 이하이거나 {{ hc.pay_ceiling | won }} 이상일 때 여기에 걸려요. 이 보수월액은 고시에 적힌 금액이 아니라, 보험료 상·하한을 요율로 나눠 거꾸로 계산한 값이에요.{% if hcap and hcap.status == st.pending %} 상한 자체를 올리는 안도 [추진 중](#c-health_premium_cap)이에요.{% endif %}{% if hc_mock and hc_mock.walapp == hc.employee %} 4대사회보험 정보연계센터 모의계산은 상한 구간의 근로자 몫을 {{ hc_mock.official | won }}으로 내는데, Walapp은 고시 금액을 따라요. 까닭은 [검산 기록]({{ '/verification/#insurance' | relative_url }})에 적었어요.{% endif %}
+{{ hc.from | kym }}부터 직장가입자 건강보험료(근로자·회사 합계)는 고시로 하한 {{ hc.premium_floor | won }}, 상한 {{ hc.premium_ceiling | won }}이 정해져 있어요. 회사와 반씩 내서 근로자 몫은 월 {{ hc.employee_floor | won }}~{{ hc.employee | won }}이에요(장기요양보험료는 따로).{% if hband.status == st.unknown or hband.status == st.pending %} {{ C.year }}년 상한과 하한은 아직 고시 전이라, 고시될 때까지는 {{ C.year }}년에도 이 값으로 계산해요.{% elsif hband.status == st.decided %} {{ hband.effective | kdate }}부터는 보험료 상한이 {{ hband.to.ceiling | won }}, 하한이 {{ hband.to.floor | won }}이 돼요.{% endif %}
+{%- endif %} 월 보수로 따지면 {{ hc.pay_floor | won }} 이하이거나 {{ hc.pay_ceiling | won }} 이상일 때 여기에 걸려요. 이 보수월액은 고시에 적힌 금액이 아니라, 보험료 상·하한을 요율로 나눠 거꾸로 계산한 값이에요.{% if hband and hband.status == st.pending and hband.proposed_what %} {{ hband.proposed_what }}도 [추진 중](#c-health_band)이에요.{% endif %}{% if hcap and hcap.status == st.pending %} 상한 자체를 올리는 안도 [추진 중](#c-health_premium_cap)이에요.{% endif %}{% if hc_mock and hc_mock.walapp == hc.employee %} 4대사회보험 정보연계센터 모의계산은 상한 구간의 근로자 몫을 {{ hc_mock.official | won }}으로 내는데, Walapp은 고시 금액을 따라요. 까닭은 [검산 기록]({{ '/verification/#insurance' | relative_url }})에 적었어요.{% endif %}
 
 <section class="sec quiet" id="log" aria-labelledby="h-log">
 <h2 class="sec-h" id="h-log">변경 이력</h2>

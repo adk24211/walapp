@@ -34,10 +34,14 @@ const ymAdd = (ym, n) => { const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + 
 const pct2 = (num, den) => (Math.round((num / den) * 10000) / 100).toFixed(2);   // 13.14, 13.90
 const uniq = (a) => [...new Set(a.filter(Boolean))];
 
-/** 한 항목(rates.json 의 기간 하나)에서 필드의 상태와 정한 날·안을 찾는다 */
+/** 한 항목(rates.json 의 기간 하나)에서 필드의 상태와 정한 날·안을 찾는다.
+ *  한 줄이 필드 둘을 함께 말할 때(건강보험료 하한·상한) 하나라도 정부안이 나와 있으면 '추진 중' 으로 말하고,
+ *  나머지가 아직 아무것도 나오지 않았으면(미발표) unannounced 로 함께 알린다 — 2027년 하한은 최저임금 연동 안이 추진 중이고,
+ *  상한·하한 고시는 아직이다. */
 function fieldState(entry, fields) {
-  const pend = (entry.pending || []).find((p) => p.fields.some((f) => fields.includes(f)));
-  if (pend) return { status: pend.status, pending: pend };
+  const pends = (entry.pending || []).filter((p) => p.fields.some((f) => fields.includes(f)));
+  const pend = pends.find((p) => p.status === STATUS.pending) || pends[0];
+  if (pend) return { status: pend.status, pending: pend, unannounced: pend.status === STATUS.pending && pends.some((p) => p.status === STATUS.unknown) };
   const dec = (entry.decided || []).find((d) => d.fields.some((f) => fields.includes(f)));
   return { status: STATUS.decided, decided: dec };
 }
@@ -47,8 +51,10 @@ function sources(...entries) {
   return { basis: e.map((x) => x.basis).filter(Boolean).join(' / '), url: e.find((x) => x.url)?.url || null, checked: uniq(e.flatMap((x) => x.checked || [])) };
 }
 
+// 정해진 값이라도 효력이 생기는 단계(stage, 예: '시행령 개정·공포 전')가 남아 있으면 날짜가 지나도 '적용' 으로 옮기지 않는다.
+// 루틴이 공포를 확인하고 stage 를 지우면 그때 옮긴다.
 function finish(row, today) {
-  if (row.status === STATUS.decided && row.effective && row.effective <= today) row.status = STATUS.applied;
+  if (row.status === STATUS.decided && !row.decided_stage && row.effective && row.effective <= today) row.status = STATUS.applied;
   return row;
 }
 
@@ -76,12 +82,14 @@ function rateRows(R, Y, today, spec) {
       row.same = JSON.stringify(row.to) === JSON.stringify(row.from);
       row.decided_on = st.decided?.on || null;
       row.decided_by = st.decided?.by || null;
+      row.decided_stage = st.decided?.stage || null;
     } else {
       row.to = null;
       row.pending_what = entry.provisional_what || null;
       row.proposed_on = st.pending.on || null;
       row.proposed_by = st.pending.by || null;
       row.proposed_what = st.pending.what || null;
+      row.also_unannounced = Boolean(st.unannounced);
       const pv = st.pending.proposed && spec.fields.length === 1 ? st.pending.proposed[spec.fields[0]] : undefined;
       row.proposed = pv ?? null;
     }

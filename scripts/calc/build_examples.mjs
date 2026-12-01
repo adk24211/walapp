@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import * as E from '../../assets/js/calc/engine.mjs';
 import { won, wonRange } from '../../assets/js/calc/views.mjs';
-import { severanceExamples, unemploymentExamples } from './examples.mjs';
+import { severanceExamples, unemploymentExamples, homeProvisional } from './examples.mjs';
 
 const root = new URL('../../', import.meta.url);
 const R = JSON.parse(fs.readFileSync(new URL('_data/rates.json', root)));
@@ -83,8 +83,11 @@ const nextChanges = [];
       employee_diff_300: Math.floor(3_000_000 * (b.total_ppm - a.total_ppm) / 2 / 1e6), provisional: !!b.provisional }); }
   if (has(R.health, nextYm)) { const a = E.pick(R.health, ym), b = E.pick(R.health, nextYm);
     nextChanges.push({ key: 'health', label: '건강보험료율', from_ppm: a.rate_ppm, to_ppm: b.rate_ppm, same: a.rate_ppm === b.rate_ppm });
+    // 위원회 의결 뒤 시행령 공포 전처럼 효력이 생기는 단계가 남았으면(decided[].stage) 상자에도 그렇다고 적는다
+    const ltcDec = (b.decided || []).find((d) => d.fields.includes('ltc_ppm'));
     if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm,
-      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2) }); }
+      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2),
+      decided_by: ltcDec?.by || null, stage: ltcDec?.stage || null }); }
   if (has(R.employment, nextYm)) { const a = E.pick(R.employment, ym), b = E.pick(R.employment, nextYm);
     // 정부안 값(pending.proposed)이 있으면 그 값을 함께 낸다 — 홈 상자가 '0.9% → 1.0%' 를 박아 두지 않게
     const pend = (b.pending || []).find((x) => x.fields.includes('employee_ppm'));
@@ -204,6 +207,8 @@ const out = {
   year,
   provisional: basic.provisional,
   stale: basic.stale,
+  // 홈의 큰 숫자·계산기 카드가 발표 전 값에 기대는지(카드마다) — 기대면 '(예상)' 과 /rates/ 링크를 붙인다
+  home_provisional: homeProvisional(R, tables, ym),
   meal_nontaxable: mealNT,
   now,
   salary: {

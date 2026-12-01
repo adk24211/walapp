@@ -22,6 +22,30 @@ export function severanceExamples(year) {
 }
 
 /**
+ * 홈의 큰 숫자와 계산기 카드 7개가 발표 전 값(provisional)이나 확인하지 못한 달(stale)에 기대는지.
+ * 기대면 홈이 그 금액 옆에 '(예상)' 을 붙이고 /rates/ 로 잇는다(계산기 결과 화면은 이미 notes 로 알린다).
+ * 카드의 예시 입력은 build_examples.mjs 와 같다: 연봉 4,000만 원(가족 1명, 비과세 식대), 월 보수 3,000,000원,
+ * 그해 최저임금 시급(주휴수당·최저임금 카드), 빌드한 달 말일 이직(실업급여 카드). 퇴직금·연차는 요율을 쓰지 않는다.
+ */
+export function homeProvisional(R, tables, ym) {
+  const year = +ym.slice(0, 4), month = +ym.slice(5, 7);
+  const p = E.netPay({ annual: 40_000_000, nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ym }, R, tables);
+  const ins = E.insurance({ monthlyPay: 3_000_000, ym, companySize: 'under150' }, R);
+  const mw = E.minimumWage(R, year);
+  const un = unemploymentExamples(R, year, month).low;
+  const cards = {
+    salary: Boolean(p.provisional || p.stale),
+    insurance: Boolean(ins.provisional || ins.stale),
+    weekly: Boolean(mw.assumed),
+    minimum: Boolean(mw.assumed),
+    severance: false,
+    leave: false,
+    unemployment: Boolean(un.provisional || E.isStale(R, un.ym)),
+  };
+  return { cards, any: Object.values(cards).some(Boolean) };
+}
+
+/**
  * 실업급여 예시. 이직일은 빌드한 달의 말일 — 3개월이 다 든 달이라(일할 없음) 표의 '월 임금 → 1일 평균임금' 을 손으로 다시 할 수 있고,
  * 이직한 해가 빌드한 해와 같다(상한·하한이 그해 값). 월 임금은 모두 매달 고정으로 받는 돈(월 통상임금 = 월 임금)으로 본다 —
  * 계산기의 기본 체크와 같다. mixed 는 같은 월급 중 통상임금이 일부(나머지는 연장수당 등)여서 평균임금으로 계산되는 사람.

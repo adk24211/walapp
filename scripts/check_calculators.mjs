@@ -15,6 +15,7 @@
  *  ⑪ 연차: 반차(0.5일)를 받고, 스테퍼가 소수를 지키고, 스테퍼 이름이 겹치지 않는다
  *  ⑫ 실수령액: '실수령액으로 연봉 찾기' 의 큰 숫자·검산 줄 = 엔진, 퇴직금 포함 연봉(÷ 13) = 엔진,
  *     칸을 바꾸면 방금 결과로 금액을 옮기고(4,000만 원 → 그 실수령액 → 다시 4,000만 원), 공유 주소로 같은 결과
+ *  ⑬ 발표 전 값으로 계산한 달(실수령액·4대보험·실업급여): 화면의 '아직 정해지지 않은 값' 이 결과 복사 글에도 붙는다
  *
  *   bundle exec jekyll build -d _site_check && node scripts/check_calculators.mjs _site_check
  */
@@ -501,6 +502,55 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   }
   if (failed === before) console.log(`  ✓ 4,000만 원 → ${fwd.net.amount.toLocaleString()}원 → ${r.annual.toLocaleString()}원 · 퇴직금 포함 ${sev.net.amount.toLocaleString()}원 · 350만 원(퇴직금 포함) → ${r5.annual.toLocaleString()}원, 공유 주소 같음`);
 }
+// ⑬ 발표 전 값(provisional)으로 계산한 달 — 화면의 '아직 정해지지 않은 값' 문장이 '결과 복사' 글에도 붙는다.
+//    정해지지 않은 금액이 '2027년 1월 요율' 이라는 확정 표현으로만 복사되어 퍼지지 않게(2026-12-01 정확성 재검증).
+//    자료에서 그런 달을 찾아 브라우저 시계를 그달로 돌린다(실업급여는 그달에 이직한 날). 그런 달이 자료에 없으면 건너뛴다.
+{
+  console.log('▸ 발표 전 값으로 계산한 달의 결과 복사');
+  const before = failed;
+  const INS = ['pension_rate', 'pension_band', 'health', 'employment'];
+  const ymAdd = (ym, n) => { const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; return `${y + Math.floor(m / 12)}-${String(((m % 12) + 12) % 12 + 1).padStart(2, '0')}`; };
+  let provYm = null;
+  for (let ym = asOf.slice(0, 7); ym <= R.supported_until && !provYm; ym = ymAdd(ym, 1)) if (V.provisionalItems(R, ym, INS).length) provYm = ym;
+  const uProv = R.unemployment.find((p) => p.provisional);
+  const cases = [];
+  if (provYm) {
+    const base = { nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: provYm };
+    cases.push({ url: '/salary/#annual=40000000', clock: provYm, items: V.provisionalItems(R, provYm, INS),
+      want: V.buildView('salary', { basis: 'year', amount: 40_000_000, ...base }, R, tables).copy });
+    cases.push({ url: '/insurance/#pay=3000000', clock: provYm, items: V.provisionalItems(R, provYm, INS),
+      want: V.buildView('insurance', { pay: 3_000_000, companySize: 'under150', ym: provYm }, R, tables).copy });
+  }
+  if (uProv) {
+    const leaveDate = `${uProv.from}-15`;
+    cases.push({ url: `/unemployment/#leaveDate=${leaveDate}&age=35&insuredYears=4&monthlyWage=3000000&dailyHours=8`, clock: null,
+      items: V.provisionalItems(R, uProv.from, ['unemployment']),
+      want: V.buildView('unemployment', { leaveDate, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 }, R, tables).copy });
+  }
+  if (!cases.length) console.log('  · 자료에 발표 전 값이 없어 건너뜀');
+  for (const c of cases) {
+    const page = await open(c.url, undefined, async (p) => {
+      if (c.clock) await p.clock.setFixedTime(new Date(`${c.clock}-02T03:00:00Z`));
+      await p.addInitScript(() => {
+        window.__copied = '';
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+      });
+    });
+    const notes = norm(await page.$eval('[data-slot="notes"]', (e) => e.textContent));
+    await page.click('[data-act="copy"]');
+    await page.waitForTimeout(100);
+    const copied = String(await page.evaluate(() => window.__copied));
+    const body = copied.trim().split('\n').slice(0, -1).join('\n');   // 마지막 줄은 공유 주소
+    const path0 = c.url.split('#')[0];
+    if (!/아직 정해지지 않은 값이 있어요/.test(notes)) fail(`${path0}: 화면에 발표 전 값 안내가 없습니다 — "${notes.slice(0, 80)}"`);
+    if (!c.items.every((it) => body.includes(it)) || !/예상 금액이에요\. 아직 정해지지 않은 값: /.test(body)) fail(`${path0}: 복사한 글에 발표 전 값 줄이 없습니다 — ${JSON.stringify(body)}`);
+    else if (body !== c.want) fail(`${path0}: 복사한 글이 엔진과 다릅니다\n    화면 ${JSON.stringify(body)}\n    엔진 ${JSON.stringify(c.want)}`);
+    if (page.jsErrors.length) fail(`${path0}: 자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
+    await page.close();
+  }
+  if (cases.length && failed === before) console.log(`  ✓ ${cases.map((c) => c.url.split('#')[0]).join(' · ')} — 복사한 글에도 '아직 정해지지 않은 값' 줄${provYm ? `(${provYm})` : ''}`);
+}
+
 await browser.close();
 server.close();
 if (failed) { console.log(`\n문제 ${failed}건`); process.exit(1); }
