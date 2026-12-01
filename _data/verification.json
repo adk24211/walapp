@@ -1108,8 +1108,8 @@
  ],
  "law": {
   "file": "tests/fixtures/law-cases.json",
-  "total": 12,
-  "matched": 12,
+  "total": 18,
+  "matched": 18,
   "provisional": 1,
   "cases": [
    {
@@ -1128,7 +1128,7 @@
      "serviceDays": 365,
      "eligible": false
     },
-    "input_text": "2024.1.1 입사, 2024.12.30까지 근무",
+    "input_text": "2024.1.1 입사, 2024.12.30까지 근무, 월 3,000,000원",
     "expect_text": "재직 365일, 퇴직금 없음",
     "walapp_text": "재직 365일, 퇴직금 없음",
     "same": true,
@@ -1151,7 +1151,7 @@
      "serviceDays": 366,
      "eligible": true
     },
-    "input_text": "2024.1.1 입사, 2024.12.31까지 근무",
+    "input_text": "2024.1.1 입사, 2024.12.31까지 근무, 월 3,000,000원",
     "expect_text": "재직 366일, 퇴직금 있음",
     "walapp_text": "재직 366일, 퇴직금 있음",
     "same": true,
@@ -1173,7 +1173,7 @@
     "expect": {
      "eligible": false
     },
-    "input_text": "2024.2.29 입사, 2025.2.27까지 근무",
+    "input_text": "2024.2.29 입사, 2025.2.27까지 근무, 월 3,000,000원",
     "expect_text": "퇴직금 없음",
     "walapp_text": "퇴직금 없음",
     "same": true,
@@ -1197,9 +1197,167 @@
      "years": 1,
      "restDays": 0
     },
-    "input_text": "2024.2.29 입사, 2025.2.28까지 근무",
+    "input_text": "2024.2.29 입사, 2025.2.28까지 근무, 월 3,000,000원",
     "expect_text": "퇴직금 있음, 1년 0일 근무",
     "walapp_text": "퇴직금 있음, 1년 0일 근무",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-ordinary-wage",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "월급이 모두 고정급이면 1일 통상임금이 1일 평균임금보다 많아 통상임금으로 퇴직금을 계산해요",
+    "basis": "근로기준법 제2조 제2항, 시행령 제6조, 근로자퇴직급여 보장법 제8조",
+    "input": {
+     "startDate": "2023-01-01",
+     "lastWorkDate": "2025-12-31",
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000,
+     "daysPerWeek": 5,
+     "dailyHours": 8
+    },
+    "expect": {
+     "baseFrom": "ordinary",
+     "amount": 10344366
+    },
+    "input_text": "2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간",
+    "expect_text": "1일 통상임금 기준, 퇴직금 10,344,366원",
+    "walapp_text": "1일 통상임금 기준, 퇴직금 10,344,366원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-six-day",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "주 6일 근무자는 1일 소정근로시간과 주휴시간을 모두 1주 소정근로시간을 6일로 나눈 하루치로 봐요(고용노동부 상담 사례). 주휴를 8시간으로 보는 곳도 있는데, 그러면 1일 통상임금이 적어 평균임금으로 계산해요",
+    "basis": "근로기준법 시행령 제6조, 고용노동부 상담 사례(월~토 근무의 주휴시간)·근로기준과-4615(2005.9.7), 근로기준법 제2조 제2항",
+    "input": {
+     "startDate": "2023-01-01",
+     "lastWorkDate": "2025-12-31",
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000,
+     "daysPerWeek": 6,
+     "dailyHours": 6.67
+    },
+    "expect": {
+     "baseFrom": "ordinary",
+     "amount": 8884818
+    },
+    "input_text": "2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 6일 하루 6.67시간",
+    "expect_text": "1일 통상임금 기준, 퇴직금 8,884,818원; 주휴 8시간(월 209시간)으로 보면 1일 평균임금 기준, 퇴직금 8,812,388원",
+    "walapp_text": "1일 통상임금 기준, 퇴직금 8,884,818원; 주휴 8시간(월 209시간)으로 보면 1일 평균임금 기준, 퇴직금 8,812,388원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-part-time",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "1주 40시간보다 짧게 일하는 단시간근로자의 1일 소정근로시간은 4주 소정근로시간을 통상 근로자의 4주 소정근로일수로 나눈 시간이에요",
+    "basis": "근로기준법 시행령 별표 2 제2호, 시행령 제6조, 근로기준법 제2조 제2항",
+    "input": {
+     "startDate": "2023-01-01",
+     "lastWorkDate": "2025-12-31",
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000,
+     "daysPerWeek": 4,
+     "dailyHours": 8
+    },
+    "expect": {
+     "baseFrom": "ordinary",
+     "amount": 10365622
+    },
+    "input_text": "2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 4일 하루 8시간",
+    "expect_text": "1일 통상임금 기준, 퇴직금 10,365,622원",
+    "walapp_text": "1일 통상임금 기준, 퇴직금 10,365,622원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-mid-month",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "달 중간에 퇴직하면 평균임금 기간의 첫 달과 마지막 달 임금을 그 달에 든 날수로 나눠 넣어요. 월급이 모두 고정급이면 1일 통상임금이 더 커서 퇴직금은 통상임금으로 계산해요",
+    "basis": "근로기준법 제2조 제1항 제6호·제2항, 근로자퇴직급여 보장법 제8조",
+    "input": {
+     "startDate": "2023-05-28",
+     "lastWorkDate": "2026-05-27",
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000,
+     "daysPerWeek": 5,
+     "dailyHours": 8
+    },
+    "expect": {
+     "periodDays": 89,
+     "wages3m": 8720045,
+     "amountAverage": 8826076,
+     "baseFrom": "ordinary",
+     "amount": 10344366
+    },
+    "input_text": "2023.5.28 입사, 2026.5.27까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간",
+    "expect_text": "평균임금 기간 89일, 3개월 임금 8,720,045원, 평균임금 기준 퇴직금 8,826,076원, 1일 통상임금 기준, 퇴직금 10,344,366원",
+    "walapp_text": "평균임금 기간 89일, 3개월 임금 8,720,045원, 평균임금 기준 퇴직금 8,826,076원, 1일 통상임금 기준, 퇴직금 10,344,366원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-small-business",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "상시 5명 미만 사업장은 2010년 12월부터 2012년 12월까지 일한 기간을 50%로 세고, 그 전 기간은 빼요",
+    "basis": "근로자퇴직급여 보장법 부칙(상시 4명 이하 사업 적용 특례), 근로기준법 제2조 제2항",
+    "input": {
+     "startDate": "2011-03-02",
+     "lastWorkDate": "2026-11-30",
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000,
+     "daysPerWeek": 5,
+     "dailyHours": 8,
+     "under5": true
+    },
+    "expect": {
+     "baseFrom": "ordinary",
+     "amount": 51131939
+    },
+    "input_text": "2011.3.2 입사, 2026.11.30까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간, 상시 5명 미만 사업장",
+    "expect_text": "1일 통상임금 기준, 퇴직금 51,131,939원",
+    "walapp_text": "1일 통상임금 기준, 퇴직금 51,131,939원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "severance-under-15h",
+    "calc": "severance",
+    "calc_label": "퇴직금",
+    "url": "/severance/",
+    "what": "1주 소정근로시간이 15시간 미만이면 1년 넘게 일해도 퇴직금이 없어요",
+    "basis": "근로자퇴직급여 보장법 제4조 제1항 단서",
+    "input": {
+     "startDate": "2023-01-01",
+     "lastWorkDate": "2025-12-31",
+     "monthlyWage": 3000000,
+     "daysPerWeek": 2,
+     "dailyHours": 7
+    },
+    "expect": {
+     "eligible": false
+    },
+    "input_text": "2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원, 주 2일 하루 7시간",
+    "expect_text": "퇴직금 없음",
+    "walapp_text": "퇴직금 없음",
     "same": true,
     "provisional": false,
     "provisional_note": null

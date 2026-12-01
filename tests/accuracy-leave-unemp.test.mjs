@@ -108,10 +108,13 @@ test('실업급여 1일 통상임금 — 주 5일로 보고 월 기준시간은 
   const mw = E.minimumWageMonthly({ year: 2026, weeklyHours: 20 }, R);
   assert.equal(u.ordinaryHours.num * mw.hoursDen, mw.hoursNum * u.ordinaryHours.den);   // 두 계산기의 월 환산 시간이 같다
   assert.equal(u.ordinaryHours.hours, 104.29);
-  // 8시간이 넘게 넣어도 1일 소정근로시간은 8시간(근로기준법 제50조) → 209시간
-  const long = E.unemployment({ leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 10 }, R);
-  assert.equal(long.ordinaryDaily, 114_832);
-  assert.equal(long.ordinaryHours.hours, 209);
+  // 하루 8시간을 넘게 넣으면: 상시 5명 이상은 연장근로가 섞인 것이라 그 칸에서 막는다(근로기준법 제50조, 정확성 재검증 7 — 예전에는
+  // 8시간·209시간으로 잘라 114,832원). 5명 미만이면 정한 시간이 모두 소정근로시간: 5일 × 10시간, 주휴 10시간 →
+  // 3,000,000 × 10 ÷ ((50 + 10) × 365 ÷ 84) = 3,000,000 × 14 ÷ 365
+  const longIn = { leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 10 };
+  assert.throws(() => E.unemployment(longIn, R), (e) => e instanceof E.InputError && e.field === 'dailyHours');
+  const long = E.unemployment({ ...longIn, under5: true }, R);
+  assert.equal(long.ordinaryDaily, Number(3_000_000n * 14n / 365n));
   // 백분의 일 시간으로 0이 되는 값은 그 칸에서 막는다(기준시간 0으로 나누지 않게)
   assert.throws(() => E.unemployment({ leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 0.004 }, R),
     (e) => e instanceof E.InputError && e.field === 'dailyHours');
@@ -208,7 +211,8 @@ test('퇴직금 — 끝에서 한 번만 원 미만 버림, 1일 평균임금은
   assert.equal(five.serviceDays, 1826);
   assert.equal(five.periodDays, 90);
   assert.equal(five.amount, 19_177_168);
-  const v = V.buildView('severance', { ...cases[1], leavePayAnnual: 0 }, R, tables);
+  // 화면의 평균임금 식 — 월 통상임금을 따로 적게 넣어(체크 해제) 평균임금으로 계산되는 경우(2,500,000 × 8 ÷ 209 = 95,693원 < 127,777원)
+  const v = V.buildView('severance', { ...cases[1], leavePayAnnual: 0, allFixed: false, ordinaryMonthly: 2_500_000 }, R, tables);
   const avg = v.steps.find((s) => s.name === '1일 평균임금');
   assert.equal(avg.amount, '127,777.77원');
   assert.match(avg.why, /보여 주기만 하는 값/);
@@ -232,9 +236,13 @@ test('퇴직금 — 1년 미만이면 평균임금 줄을 숨기고 계산하지
   assert.doesNotMatch(v.copy, /1일 /);
 });
 
-test('퇴직금 — 4주 평균 주 15시간 이상이라고 보고 계산한다고 결과와 limits 에 적는다', () => {
-  const v = V.buildView('severance', { startDate: '2023-01-01', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 }, R, tables);
-  assert.match(v.notes.join(' '), /4주 평균 1주 소정근로시간이 15시간 이상이라고 보고 계산했어요/);
+test('퇴직금 — 4주 평균 주 15시간 이상인지 넣은 근무 시간으로 보고, 결과와 limits 에 적는다', () => {
+  // 정확성 재검증 6(2026-12-01)부터 주 근무일수·하루 소정근로시간 칸이 있어 '15시간 이상이라고 보고' 가정 대신 넣은 시간으로 본다.
+  // 주 40시간보다 짧으면 그 시간으로 대상이라고 봤다고 알린다(15시간 미만이면 0원 — tests/accuracy-r3.test.mjs)
+  const base = { startDate: '2023-01-01', lastWorkDate: '2025-12-31', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
+  const v = V.buildView('severance', { ...base, daysPerWeek: 4, dailyHours: 5 }, R, tables);
+  assert.match(v.notes.join(' '), /1주 소정근로시간이 20시간이라 퇴직금 대상이라고 봤어요\. 법은 4주 평균 1주 15시간 이상인지로 봐요/);
+  assert.doesNotMatch(V.buildView('severance', base, R, tables).notes.join(' '), /15시간/);
   const md = text('severance.md');
   assert.match(md.split('---')[1], /limits:[\s\S]*15시간 미만/);
 });
@@ -242,7 +250,7 @@ test('퇴직금 — 4주 평균 주 15시간 이상이라고 보고 계산한다
 test('퇴직금 예시 날짜 — 3년·5년이 달력으로 꼭 차고, 윤년(2028) 빌드에도 2월이 낀 3개월이 92일보다 짧다', async () => {
   const { severanceExamples } = await import('../scripts/calc/examples.mjs');
   for (let year = 2026; year <= 2034; year++) {
-    const ex = severanceExamples(year);
+    const ex = severanceExamples(year, R);
     const s3 = ex.three_years, s5 = ex.five_years;
     assert.equal(s3.years, 3, `${year} 3년`); assert.equal(s3.restDays, 0, `${year} 3년`);
     assert.equal(s5.years, 5, `${year} 5년`); assert.equal(s5.restDays, 0, `${year} 5년`);
@@ -256,9 +264,10 @@ test('퇴직금 예시 날짜 — 3년·5년이 달력으로 꼭 차고, 윤년(
     assert.equal(s3.wages3m, 9_000_000);   // 퇴직일이 1월 1일이라 일할 없음
     assert.equal(s5.wages3m, 10_500_000);
   }
-  const y28 = severanceExamples(2028).five_years;
+  const y28 = severanceExamples(2028, R).five_years;
   assert.equal(y28.serviceDays, daysBetween('2023-03-01', '2028-03-01'));
-  assert.equal(y28.amount, sevAmount(11_500_000, y28.serviceDays, 91));
+  // 2026-12-01 정확성 재검증 5: 5년 예의 상여금을 성과급 8,000,000원으로(평균임금이 1일 통상임금보다 커서 평균임금 기준)
+  assert.equal(y28.amount, sevAmount(10_500_000 + 2_000_000, y28.serviceDays, 91));
 });
 
 test('평균임금 기간 — 고용노동부 상담 답변의 말일 사례(퇴직일 5/30·5/31 평년·윤년, 7/31)', () => {

@@ -17,7 +17,7 @@
 <tr><th scope="row">국민연금 기준소득월액</th><td data-k="적용 값"><span class="nw">{{ p.floor | won }}~{{ p.ceiling | won }}</span></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- when "health" %}{% assign p = R.health | where_exp: "x", "x.from <= ym" | last %}
 <tr><th scope="row">건강·장기요양보험료율</th><td data-k="적용 값">{{ p.rate_ppm | ppm_pct }} <small>근로자 {{ p.rate_ppm | divided_by: 2 | ppm_pct }} · 장기요양 {{ p.ltc_ppm | ppm_pct }}</small></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
-{%- when "employment" %}{% assign p = R.employment | last %}
+{%- when "employment" %}{% assign p = R.employment | where_exp: "x", "x.from <= ym" | last %}
 <tr><th scope="row">고용보험(실업급여)</th><td data-k="적용 값">{{ p.employee_ppm | times: 2 | ppm_pct }} <small>근로자 {{ p.employee_ppm | ppm_pct }}</small></td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- when "income_tax" %}{% assign p = R.income_tax.tables | where_exp: "x", "x.from <= ym" | last %}
 <tr><th scope="row">근로소득 간이세액표</th><td data-k="적용 값">{{ site.data[p.data].rows | size }}개 구간</td><td class="txt" data-k="근거">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
