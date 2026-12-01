@@ -60,7 +60,7 @@
   <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
@@ -102,7 +102,7 @@
     <label class="flabel" for="f-pay">월 보수<small>비과세 뺀 금액</small></label>
     <div class="fcell">
       <div class="money"><input id="f-pay" name="pay" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-pay" data-money required><span>원</span></div>
-      <p class="hint" id="h-pay"><b data-live="pay">300만 원</b> 식대 같은 비과세 금액은 빼고 넣으세요</p>
+      <p class="hint" id="h-pay">식대 같은 비과세 금액은 빼고 넣으세요</p>
     </div>
   </div>
   <div class="frow">
@@ -129,7 +129,7 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">근로자 월 부담</span> <b class="ans-amt" style="--len:8.6">291,520<small>원</small></b> <span class="ans-sub">회사도 29만 9,020원을 내요. 둘을 합치면 59만 540원이에요.</span></div>
+    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">근로자 월 부담</span> <b class="ans-amt" style="--len:8.6">291,520<small>원</small></b> <span class="ans-sub">회사도 299,020원을 내요. 둘을 합치면 590,540원이에요.</span></div>
 
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/insurance/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
@@ -142,18 +142,17 @@
       <div class="slip" data-slot="slip"><div class="net" style="--len:8.6">
 <h2 id="r-title" class="net-label">근로자 월 부담</h2>
 <p class="net-amt">291,520<small>원</small></p>
-<p class="net-sub">회사도 29만 9,020원을 내요. 둘을 합치면 59만 540원이에요.</p>
+<p class="net-sub">회사도 299,020원을 내요. 둘을 합치면 590,540원이에요.</p>
 <p class="net-cond">넣은 값: 월 보수 3,000,000원, 회사 규모 150인 미만, 기준소득월액 3,000,000원, 산재보험 제외(회사 전액)</p>
 </div>
-<table class="ledger" role="table"><caption class="vh">4대보험 계산 결과: 항목, 계산 근거, 금액(원)</caption>
-<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액(원)</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>근로자 부담</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">4.75%</td><td class="n" role="cell">142,500</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">107,850</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">건강보험료 × 0.9448% ÷ 7.19%</td><td class="n" role="cell">14,170</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9%</td><td class="n" role="cell">27,000</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">근로자 합계</th><td class="basis" role="cell">월급에서 빠지는 금액</td><td class="n" role="cell">291,520</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>회사 부담</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">4.75%</td><td class="n" role="cell">142,500</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">107,850</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">근로자와 같은 금액</td><td class="n" role="cell">14,170</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9% + 0.25%</td><td class="n" role="cell">34,500</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">회사 합계</th><td class="basis" role="cell">산재보험 제외</td><td class="n" role="cell">299,020</td></tr></tbody>
+<table class="ledger" role="table"><caption class="vh">4대보험 계산 결과: 항목, 계산 근거, 금액</caption>
+<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액</th></tr></thead>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>근로자 부담</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">4.75%</td><td class="n" role="cell">142,500원</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">107,850원</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">건강보험료 × 0.9448% ÷ 7.19%</td><td class="n" role="cell">14,170원</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9%</td><td class="n" role="cell">27,000원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">근로자 합계</th><td class="basis" role="cell">월급에서 빠지는 금액</td><td class="n" role="cell">291,520원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>회사 부담</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">4.75%</td><td class="n" role="cell">142,500원</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">107,850원</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">근로자와 같은 금액</td><td class="n" role="cell">14,170원</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9% + 0.25%</td><td class="n" role="cell">34,500원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">회사 합계</th><td class="basis" role="cell">산재보험 제외</td><td class="n" role="cell">299,020원</td></tr></tbody>
 </table>
-<p class="units">단위를 적지 않은 금액은 원이에요.</p>
 <p class="net-check">월 보수의 9.7%</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
-        <p data-slot="after">회사 입장의 한 달 인건비는 월 보수 300만 원에 29만 9,020원과 산재보험료를 더한 금액이에요.</p>
+        <p data-slot="after">회사 입장의 한 달 인건비는 월 보수 3,000,000원에 299,020원과 산재보험료를 더한 금액이에요.</p>
         <p class="slip-cap" data-slot="caption">2026년 12월 요율, 150인 미만 기준으로 계산했어요.</p>
       </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
@@ -183,7 +182,7 @@
 <li>
 <p class="s-head"><span class="s-name">국민연금</span><span class="s-amt">142,500원</span></p>
 <p class="s-calc">3,000,000원 × 4.75% = 142,500원 → 10원 미만 버림</p>
-<p class="s-why">기준소득월액은 월 보수에서 천 원 미만을 버리고 41만~659만 원 사이로 맞춘 금액이에요. 회사도 같은 금액을 내요.</p>
+<p class="s-why">기준소득월액은 월 보수에서 1,000원 미만을 버리고 410,000원~6,590,000원 사이로 맞춘 금액이에요. 회사도 같은 금액을 내요.</p>
 </li>
 <li>
 <p class="s-head"><span class="s-name">건강보험</span><span class="s-amt">107,850원</span></p>
@@ -207,7 +206,7 @@
 </li>
 <li class="total">
 <p class="s-head"><span class="s-name">근로자 합계</span><span class="s-amt">291,520원</span></p>
-<p class="s-calc">142,500 + 107,850 + 14,170 + 27,000 = 291,520원</p>
+<p class="s-calc">142,500원 + 107,850원 + 14,170원 + 27,000원 = 291,520원</p>
 
 </li>
       </ol>
@@ -220,7 +219,7 @@
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
 <tbody>
-<tr><th scope="row">국민연금</th><td>9.5%</td><td>4.75%</td><td>4.75%</td><td class="txt">기준소득월액(<span class="nw">41만 원~659만 원</span>)</td></tr>
+<tr><th scope="row">국민연금</th><td>9.5%</td><td>4.75%</td><td>4.75%</td><td class="txt">기준소득월액(<span class="nw">410,000원~6,590,000원</span>)</td></tr>
 <tr><th scope="row">건강보험</th><td>7.19%</td><td>3.595%</td><td>3.595%</td><td class="txt">보수월액</td></tr>
 <tr><th scope="row">장기요양보험</th><td>0.9448%</td><td colspan="2" class="txt">건강보험료 × 0.9448% ÷ 7.19%(약 13.14%)를 반씩</td><td class="txt">건강보험료</td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td>1.8%</td><td>0.9%</td><td>0.9%</td><td class="txt">보수총액</td></tr>
@@ -234,9 +233,9 @@
 
 <h2 id="rounding">끝수는 이렇게 버려요</h2>
 
-<p>국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, 41만 원보다 적으면 41만 원, 659만 원보다 많으면 659만 원으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 7.19%로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 3.595%를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율(0.9448% ÷ 7.19%)을 곱해요. 이 값은 약 13.14%지만, 반올림한 13.14%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.</p>
+<p>국민연금은 월 보수에서 1,000원 미만을 먼저 버려 기준소득월액을 만들고, 410,000원보다 적으면 410,000원, 6,590,000원보다 많으면 6,590,000원으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 7.19%로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 3.595%를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율(0.9448% ÷ 7.19%)을 곱해요. 이 값은 약 13.14%지만, 반올림한 13.14%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.</p>
 
-<p>이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 10만 원부터 1억 3,000만 원까지, 회사 규모 4가지를 섞은 96가지 경우의 모의계산 결과(2026년 10월 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 <a href="/walapp/verification/#rounding">검산 기록</a>에 있어요.</p>
+<p>이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 100,000원부터 130,000,000원까지, 회사 규모 4가지를 섞은 96가지 경우의 모의계산 결과(2026년 10월 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 <a href="/walapp/verification/#rounding">검산 기록</a>에 있어요.</p>
 
 <h2 id="by-pay">월급별 4대보험 <small>2026년 12월, 150인 미만 회사</small></h2>
 
@@ -244,17 +243,17 @@
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">월 보수</th><th scope="col">국민연금</th><th scope="col">건강</th><th scope="col">장기요양</th><th scope="col">고용</th><th scope="col">근로자 합계</th><th scope="col">회사 합계</th></tr></thead>
 <tbody>
-<tr><th scope="row">2,156,880</th><td>102,410</td><td>77,530</td><td>10,180</td><td>19,410</td><td><b>209,530</b></td><td>214,920</td></tr>
-<tr><th scope="row">2,500,000</th><td>118,750</td><td>89,870</td><td>11,800</td><td>22,500</td><td><b>242,920</b></td><td>249,170</td></tr>
-<tr><th scope="row">3,000,000</th><td>142,500</td><td>107,850</td><td>14,170</td><td>27,000</td><td><b>291,520</b></td><td>299,020</td></tr>
-<tr><th scope="row">4,000,000</th><td>190,000</td><td>143,800</td><td>18,890</td><td>36,000</td><td><b>388,690</b></td><td>398,690</td></tr>
-<tr><th scope="row">5,000,000</th><td>237,500</td><td>179,750</td><td>23,620</td><td>45,000</td><td><b>485,870</b></td><td>498,370</td></tr>
-<tr><th scope="row">7,000,000</th><td>313,020</td><td>251,650</td><td>33,060</td><td>63,000</td><td><b>660,730</b></td><td>678,230</td></tr>
+<tr><th scope="row">2,156,880원</th><td>102,410원</td><td>77,530원</td><td>10,180원</td><td>19,410원</td><td><b>209,530원</b></td><td>214,920원</td></tr>
+<tr><th scope="row">2,500,000원</th><td>118,750원</td><td>89,870원</td><td>11,800원</td><td>22,500원</td><td><b>242,920원</b></td><td>249,170원</td></tr>
+<tr><th scope="row">3,000,000원</th><td>142,500원</td><td>107,850원</td><td>14,170원</td><td>27,000원</td><td><b>291,520원</b></td><td>299,020원</td></tr>
+<tr><th scope="row">4,000,000원</th><td>190,000원</td><td>143,800원</td><td>18,890원</td><td>36,000원</td><td><b>388,690원</b></td><td>398,690원</td></tr>
+<tr><th scope="row">5,000,000원</th><td>237,500원</td><td>179,750원</td><td>23,620원</td><td>45,000원</td><td><b>485,870원</b></td><td>498,370원</td></tr>
+<tr><th scope="row">7,000,000원</th><td>313,020원</td><td>251,650원</td><td>33,060원</td><td>63,000원</td><td><b>660,730원</b></td><td>678,230원</td></tr>
 </tbody>
 </table>
 </div>
 
-<p>첫 줄 2,156,880원은 2026년 <a href="/walapp/minimum-wage/">최저임금</a>으로 주 40시간 일한 월급이에요. 월 보수 300만 원이면 근로자가 29만 1,520원, 회사가 29만 9,020원(산재보험 제외)을 내요.</p>
+<p>첫 줄 2,156,880원은 2026년 <a href="/walapp/minimum-wage/">최저임금</a>으로 주 40시간 일한 월급이에요. 월 보수 3,000,000원이면 근로자가 291,520원, 회사가 299,020원(산재보험 제외)을 내요.</p>
 
 <h2 id="base">보험료 기준이 실제 월급과 다를 수 있어요</h2>
 
@@ -264,7 +263,7 @@
 
 <h2 id="coverage">가입 대상이 바뀌는 2027년</h2>
 
-<p>국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 80만 원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.</p>
+<p>국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 800,000원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.</p>
 
 <p>새해에 바뀌는 보험료율과 상·하한이 지금 어떤 상태인지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요. 연봉별로 매달 얼마나 달라지는지도 계산해 두었어요.</p>
 
@@ -287,7 +286,7 @@
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 <tr><th scope="row">국민연금 보험료율</th><td data-k="적용 값">9.5% <small>근로자 4.75%</small></td><td class="txt" data-k="근거">국민연금법 제88조(2025.3.20 개정, 2026년 9.5%에서 매년 0.5%p씩 올라 2033년 13%) <a class="src" href="https://www.law.go.kr/법령/국민연금법" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://biz.sbs.co.kr/amp/article/20000321964" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
-<tr><th scope="row">국민연금 기준소득월액</th><td data-k="적용 값"><span class="nw">410,000~6,590,000</span></td><td class="txt" data-k="근거">보건복지부 고시, 기준소득월액 하한 41만 원, 상한 659만 원(2026.7~2027.6) <a class="src" href="https://www.nps.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260111508142" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://biz.sbs.co.kr/amp/article/20000321964" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
+<tr><th scope="row">국민연금 기준소득월액</th><td data-k="적용 값"><span class="nw">410,000원~6,590,000원</span></td><td class="txt" data-k="근거">보건복지부 고시, 기준소득월액 하한 410,000원, 상한 6,590,000원(2026.7~2027.6) <a class="src" href="https://www.nps.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260111508142" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://biz.sbs.co.kr/amp/article/20000321964" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
 <tr><th scope="row">건강·장기요양보험료율</th><td data-k="적용 값">7.19% <small>근로자 3.595% · 장기요양 0.9448%</small></td><td class="txt" data-k="근거">건강보험료율 7.19%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9448%(노인장기요양보험법 시행령 제4조). 보수월액 하한 280,528원·상한 127,725,730원(보건복지부고시 제2025-222호: 보험료 하한 20,160원·상한 9,183,480원) <a class="src" href="https://www.nhis.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.korea.kr/news/policyNewsView.do?newsId=148971715" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td data-k="적용 값">1.8% <small>근로자 0.9%</small></td><td class="txt" data-k="근거">정부 개편안(2026.9.1 고용보험위원회): 실업급여 보험료율 1.8%→2.0%(근로자 1.0%) 인상 추진. 시행령이 바뀌기 전이라 지금 요율 0.9%로 계산해요. <a class="src" href="https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.etnews.com/20260901000131?m=1" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
 </tbody>
@@ -305,7 +304,7 @@
         <li><time datetime="2026-11-30">2026.11.30</time><span>국민연금 상·하한이 바뀌는 7월 전후로 결과가 달라지는 이유를 더하고, 본문에서 실수령액, 최저임금, 실업급여 계산기로 이음</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>끝수 설명 고침(건강보험은 절반 요율을 바로 곱해도 같은 결과), 장기요양 줄의 근거를 반올림한 비율 대신 두 요율로 표시, 검산 기록 링크 추가</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때). 고용보험료율 인상 추진 중이라고 표시</span></li>
-        <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 2026년 요율, 국민연금 기준소득월액 41만~659만 원(2026.7~)</span></li>
+        <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 2026년 요율, 국민연금 기준소득월액 410,000원~6,590,000원(2026.7~)</span></li>
       </ol>
     </section>
 

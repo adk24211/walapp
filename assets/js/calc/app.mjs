@@ -1,7 +1,7 @@
 // 계산기 화면 — 입력칸을 읽어 엔진을 돌리고, 빌드 때와 같은 함수로 결과를 다시 그린다.
 // 입력값은 이 페이지 밖으로 보내지 않는다(분석 이벤트에도 금액은 넣지 않는다).
 import { RATES } from './rates.js';
-import { buildView, manwon, comma, ymChoices } from './views.mjs';
+import { buildView, comma, won, ymChoices } from './views.mjs';
 import { slipHTML, answerHTML, notesHTML, stepsHTML } from './render.mjs';
 import * as E from './engine.mjs';
 
@@ -64,14 +64,13 @@ function init(root) {
     }
     const live = form.querySelector(`[data-live="${el.name}"]`);
     if (live) {
-      // 금액 덩어리('4,000만 원', '월 333만 3,333원')는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
-      const parts = d ? [manwon(Number(d))] : [];
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / (sevOn() ? 13 : 12)))}`);
+      // 연봉 칸 아래에 월 급여를 보인다('월 3,333,333원'). 넣은 금액을 '4,000만 원' 처럼 다시 읽어 주던 것은 뺐다 —
+      // 화면의 금액은 모두 세 자리 쉼표 + 원이고, 입력칸이 이미 쉼표로 바뀐다(40,000,000 원).
+      // 금액 덩어리는 한 줄에 — 320px 에서 '월' 과 금액이 갈라지지 않게
       live.textContent = '';
-      parts.forEach((t, i) => {
-        if (i) live.append(', ');
-        const s = document.createElement('span'); s.className = 'nw'; s.textContent = t; live.append(s);
-      });
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') {
+        const s = document.createElement('span'); s.className = 'nw'; s.textContent = `월 ${won(Math.floor(Number(d) / (sevOn() ? 13 : 12)))}`; live.append(s);
+      }
     }
   }
   form.querySelectorAll('[data-money]').forEach((el) => {
@@ -91,14 +90,14 @@ function init(root) {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
-  // 연봉/월급/실수령액을 바꾸면 라벨·안내·만원 표시를 바꾸고, 퇴직금 포함 칸은 연봉일 때만 보인다.
+  // 연봉/월급/실수령액을 바꾸면 라벨·안내·입력칸 아래 월 급여 표시를 바꾸고, 퇴직금 포함 칸은 연봉일 때만 보인다.
   // 방금 계산한 값에서 칸을 바꾸면 금액도 그 결과로 옮긴다: 연봉 4,000만 원 → 실수령액 칸에 그 실수령액,
   // 실수령액 → 연봉(월급) 칸에 찾은 연봉(월 급여). 그래서 바꾼 뒤 계산하기를 누르면 같은 짝이 돌아온다.
   // 금액을 고친 뒤라면 옮기지 않는다(넣은 숫자를 지우지 않게). 연봉 ↔ 월급은 전처럼 숫자를 그대로 둔다.
   const BASIS_TEXT = {
     year: { label: '연봉', small: '세전', hint: '' },
     month: { label: '월급', small: '세전', hint: '' },
-    net: { label: '원하는 실수령액', small: '세후, 한 달', hint: '이만큼 받으려면 연봉이 얼마여야 하는지 만 원 단위로 찾아요' },
+    net: { label: '원하는 실수령액', small: '세후, 한 달', hint: '이만큼 받으려면 연봉이 얼마여야 하는지 10,000원 단위로 찾아요' },
   };
   function applyBasis() {
     const b = radio('basis'), t = BASIS_TEXT[b] || BASIS_TEXT.year;
@@ -141,7 +140,7 @@ function init(root) {
       const seg = form.querySelector('[aria-labelledby="l-year"]');
       if (seg) seg.innerHTML = [year, year + 1].map((y, i) => {
         const m = E.minimumWage(RATES, y);
-        return `<label><input type="radio" name="year" value="${y}"${i === 0 ? ' checked' : ''}><span>${y}년 <small class="tnum">${comma(m.hourly)}원${m.assumed ? '(미정)' : ''}</small></span></label>`;
+        return `<label><input type="radio" name="year" value="${y}"${i === 0 ? ' checked' : ''}><span>${y}년 <small class="tnum">${won(m.hourly)}${m.assumed ? '(미정)' : ''}</small></span></label>`;
       }).join('');
     }
     // 주휴수당 기본 시급은 그해 최저임금

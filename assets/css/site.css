@@ -3,8 +3,12 @@
  * 로고의 선(진녹색 #173A2F, 세이지 채움)에서 출발한 손그림 공책. 색은 넷이고 일이 하나씩이다.
  *   잉크 녹색 = 글자와 뼈대      세이지 = 채움과 조용한 선
  *   메리골드 = 형광펜(볼 곳)      흙빛(clay) = 연필 메모와 동그라미
- * 글꼴: Jua(제목·라벨·버튼, 로고처럼 끝이 둥글다) + Gowun Dodum(본문) + Nunito(큰 숫자) + Gaegu(손글씨 메모, 쪽마다 두세 곳).
+ * 글꼴: Jua(제목·라벨·버튼, 로고처럼 끝이 둥글다) + Gowun Dodum(본문) + Nunito(큰 숫자). 세 가지뿐이다.
  *   제목은 Jua 하나로 쓴다(숫자도 Jua) — 한 단어 안에서 두 글꼴이 섞이지 않게. Nunito 는 숫자만 있는 자리에만.
+ *   Nunito 에는 한글이 없어 금액 끝의 '원'(명세서·계산 과정 금액)은 --f-num 두 번째인 Gowun Dodum 으로 그린다 —
+ *   시스템 글꼴로 떨어지지 않게. 본문이 이미 받는 글자라 더 받는 것은 없다.
+ *   연필 메모(.hand-note·검산 줄·여백 메모)는 손글씨 글꼴(Gaegu)을 쓰다가 읽기 어렵다는 말에 뺐다(2026-12-01).
+ *   지금은 본문 글꼴 보통 굵기·보통 크기에 흙빛과 손그림 화살표만 남겨, 스케치 느낌은 색과 선이 맡고 글자는 그냥 읽힌다.
  * 디자인 메모: docs/design/wallaby-sketchbook/DESIGN.md
  */
 
@@ -38,8 +42,7 @@
 
   --f-text:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-head:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --f-num:"Nunito","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --f-hand:"Gaegu","Gowun Dodum",sans-serif;
+  --f-num:"Nunito","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 
   --wobble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 14'%3E%3Cpath d='M0 7 C 50 5.4, 92 8.6, 150 7.2 S 248 5, 302 7.4 S 418 9.2, 470 6.6 S 556 6, 600 7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
   --squiggle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 14 2.5, 24 8.5, 38 5.2 S 64 2.8, 78 5.6 S 92 6.8, 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -88,7 +91,8 @@ b,strong{font-weight:700}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
 .skip{position:absolute;left:8px;top:-60px;z-index:10;padding:8px 14px;background:var(--btn);color:var(--btn-text);border-radius:8px;text-decoration:none}
 .skip:focus{top:8px}
-.hand-note{font-family:var(--f-hand);font-weight:700;color:var(--clay);line-height:1.25}
+/* 연필 메모 — 흙빛 본문 글꼴. 굵기·크기는 본문과 같게 두어 꾸밈 글자처럼 보이지 않게 한다 */
+.hand-note{font-family:var(--f-text);font-weight:400;color:var(--clay);line-height:1.5}
 
 /* ── 머리 ─────────────────────────── */
 .site-head{padding-top:14px}
@@ -247,13 +251,11 @@ b,strong{font-weight:700}
 .ledger .minus td.basis{padding-left:18px}
 .ledger .minus th::before{content:"";position:absolute;left:3px;top:2px;width:9px;height:11px;border-left:2px solid var(--sage-line);border-bottom:2px solid var(--sage-line);border-bottom-left-radius:6px}
 .ledger .minus td.n{color:var(--muted)}
-.ledger tr.sum{position:relative;border-top:0;padding-top:16px}
-.ledger tr.sum::before{content:"";position:absolute;left:-4px;right:-4px;top:-4px;height:12px;background:var(--ink);-webkit-mask:var(--wobble) 0 50% / 600px 12px repeat-x;mask:var(--wobble) 0 50% / 600px 12px repeat-x}
+/* 합계 줄은 손그림 구불선 대신 반듯한 선으로 — 숫자 표는 깔끔하게 읽혀야 한다(2026-12-01 사장님 요청) */
+.ledger tr.sum{border-top:2px solid var(--rule-strong);padding-top:12px}
 .ledger tr.sum th{font-family:var(--f-head);color:var(--ink)}
 .ledger tr.sum td.n{font-weight:900;font-size:21px}
-.units{text-align:right;font-size:13.5px;color:var(--muted);margin-top:4px}
-.units:empty{display:none}
-.net-check{margin-top:18px;font-family:var(--f-hand);font-weight:700;font-size:22px;line-height:1.35;color:var(--clay);font-variant-numeric:tabular-nums}
+.net-check{margin-top:18px;font-family:var(--f-text);font-weight:400;font-size:17px;line-height:1.6;color:var(--clay);font-variant-numeric:tabular-nums}
 .print-note{display:none}
 .after-slip{margin-top:10px}
 .after-slip p{font-size:15px;color:var(--muted);line-height:1.6}
@@ -293,8 +295,7 @@ b,strong{font-weight:700}
 .s-calc{margin-top:4px;font-size:15.5px;line-height:1.6;font-variant-numeric:tabular-nums}
 .s-src{color:var(--muted)}
 .s-why{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.6}
-.calc-steps .total{position:relative;border-top:0;padding-top:20px}
-.calc-steps .total::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:var(--ink);-webkit-mask:var(--wobble) 0 50% / 600px 12px repeat-x;mask:var(--wobble) 0 50% / 600px 12px repeat-x}
+.calc-steps .total{border-top:2px solid var(--rule-strong);padding-top:16px}
 .calc-steps .total .s-name{font-size:21px}
 .calc-steps .total .s-amt{font-size:21px;font-weight:900;background:linear-gradient(transparent 55%,var(--hl-mark) 55%,var(--hl-mark) 92%,transparent 92%);padding:0 3px}
 
@@ -341,7 +342,7 @@ b,strong{font-weight:700}
 .num-table tr.is-mine td b{padding:0 3px;margin-right:-3px;background:linear-gradient(transparent 50%,var(--hl-mark) 50%,var(--hl-mark) 92%,transparent 92%)}
 .mine-cue{display:none}
 .prose .mine-cue{margin:0 0 10px;font-size:15px;color:var(--muted)}
-.margin-note{position:absolute;left:100%;top:50%;transform:translateY(-58%);margin-left:20px;display:flex;align-items:center;gap:6px;font-size:20px;white-space:nowrap}
+.margin-note{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:20px;display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
 .hand-arrow-l{width:44px;height:22px;flex:none;overflow:visible}
 .hand-arrow-l path{fill:none;stroke:var(--clay);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .table-wrap.has-mine{overflow:visible}
@@ -426,7 +427,7 @@ b,strong{font-weight:700}
 .calcs{margin-top:96px}
 .calcs-head{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
 .calcs-head h2{font-size:32px}
-.calcs-head .hand-note{font-size:21px}
+.calcs-head .hand-note{font-size:16px}
 .calc-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
 .calc-list li{border-top:1.5px solid var(--rule-strong)}
 .calc-list li:nth-child(-n+2){border-top:2px solid var(--ink)}
@@ -469,7 +470,7 @@ b,strong{font-weight:700}
 .ch-note cite{display:block;margin-top:2px;font-style:normal;font-size:13.5px;color:var(--muted)}
 .ch-note cite .src{font-size:14px}
 .prose p.grp-lead{margin:2px 0 0}
-.prose .chg-hand{margin:0 0 10px;font-size:23px}
+.prose .chg-hand{margin:0 0 10px;font-size:18px}
 .prose .rates.cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}
 .prose .sec{margin-top:80px}
 /* 칸이 많은 표는 머리글을 두 줄로 접어 본문 폭(780px) 안에 넣는다 */
@@ -566,7 +567,7 @@ b,strong{font-weight:700}
   .ledger tbody th{font-size:16px}
   .ledger td.n{font-size:17.5px}
   .ledger tr.sum td.n{font-size:19px}
-  .net-check{font-size:20px}
+  .net-check{font-size:16px}
 
   .lower{margin-top:56px}
   .sec{margin-top:60px}
@@ -583,7 +584,7 @@ b,strong{font-weight:700}
   .rates dd{margin-top:2px;font-size:15px}
   .prose .rates.cal{grid-template-columns:minmax(0,1fr);gap:0}
   .prose .change-list .ch-val .new{font-size:21px}
-  .prose .chg-hand{font-size:20px}
+  .prose .chg-hand{font-size:17px}
   .num-table th,.num-table td{padding:8px 8px;font-size:14.5px}
   .sticky-first tbody th,.sticky-first thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--rule)}
   .sticky-first tbody tr.is-mine th{background:linear-gradient(transparent 10%,var(--hl-soft) 10%,var(--hl-soft) 90%,transparent 90%),var(--paper)}
@@ -610,7 +611,7 @@ b,strong{font-weight:700}
   .quick .go{width:100%}
   .calcs{margin-top:72px}
   .calcs-head h2{font-size:26px}
-  .calcs-head .hand-note{font-size:19px}
+  .calcs-head .hand-note{font-size:15.5px}
   .calc-list{grid-template-columns:minmax(0,1fr)}
   .calc-list li:nth-child(2){border-top:1.5px solid var(--rule-strong)}
   .cl-name{font-size:21px}
@@ -631,6 +632,11 @@ b,strong{font-weight:700}
   .pair{grid-template-columns:minmax(0,1fr)}
   /* 세 칸짜리 선택(연봉·월급·실수령액)이 320px 에서 '실수령 / 액' 으로 갈라지지 않게 */
   .seg span{padding:6px 3px;font-size:16px}
+}
+/* 320~340px: 첫 화면 말풍선이 140~150px 뿐이라 '40,000,000원이면'(19px 에서 150px)이 '원이 / 면' 으로 갈라진다.
+   한 어절이 한 줄에 들어가게 글자를 줄인다 — 345px 부터는 위 clamp 그대로 */
+@media (max-width: 340px){
+  .bubble h1{font-size:17px}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */

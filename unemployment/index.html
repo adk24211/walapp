@@ -60,7 +60,7 @@
   <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
@@ -123,7 +123,7 @@
     <label class="flabel" for="f-wage">월 임금<small>세전, 이직 전 3개월 기준</small></label>
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage"><b data-live="monthlyWage">300만 원</b> 기본급과 매달 받는 수당의 3개월 평균에, 1년 상여금의 1/12을 더한 금액이에요</p>
+      <p class="hint" id="h-wage">기본급과 매달 받는 수당의 3개월 평균에, 1년 상여금의 1/12을 더한 금액이에요</p>
     </div>
   </div>
   <div class="frow">
@@ -139,7 +139,7 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">총 구직급여</span> <b class="ans-amt" style="--len:11.6">11,888,640<small>원</small></b> <span class="ans-sub">하루 6만 6,048원씩 180일 받아요. 30일이면 약 198만 1,440원이에요.</span></div>
+    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">총 구직급여</span> <b class="ans-amt" style="--len:11.6">11,888,640<small>원</small></b> <span class="ans-sub">하루 66,048원씩 180일 받아요. 30일이면 약 1,981,440원이에요.</span></div>
 
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/unemployment/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
@@ -152,14 +152,13 @@
       <div class="slip" data-slot="slip"><div class="net" style="--len:11.6">
 <h2 id="r-title" class="net-label">총 구직급여</h2>
 <p class="net-amt">11,888,640<small>원</small></p>
-<p class="net-sub">하루 6만 6,048원씩 180일 받아요. 30일이면 약 198만 1,440원이에요.</p>
+<p class="net-sub">하루 66,048원씩 180일 받아요. 30일이면 약 1,981,440원이에요.</p>
 <p class="net-cond">넣은 값: 이직일 2026.12.1, 나이 35세, 고용보험 3년 이상 5년 미만, 하루 소정근로 8시간</p>
 </div>
-<table class="ledger" role="table"><caption class="vh">구직급여 계산 결과: 항목, 계산 근거, 일수·금액(원)</caption>
-<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">일수·금액(원)</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>하루 금액</span></th></tr><tr role="row"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000 ÷ 91일</td><td class="n" role="cell">98,901</td></tr><tr role="row"><th scope="row" role="rowheader">60%</th><td class="basis" role="cell">평균임금 × 60%</td><td class="n" role="cell">59,340</td></tr><tr role="row"><th scope="row" role="rowheader">하한</th><td class="basis" role="cell">최저임금 × 80% × 8시간</td><td class="n" role="cell">66,048</td></tr><tr role="row"><th scope="row" role="rowheader">상한</th><td class="basis" role="cell">2026년 이직자</td><td class="n" role="cell">68,100</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">하루 구직급여</th><td class="basis" role="cell">하한 적용</td><td class="n" role="cell">66,048</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 기간</span></th></tr><tr role="row"><th scope="row" role="rowheader">소정급여일수</th><td class="basis" role="cell">50세 미만, 3년 이상 5년 미만</td><td class="n" role="cell">180일</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">총액</th><td class="basis" role="cell">66,048 × 180일</td><td class="n" role="cell">11,888,640</td></tr></tbody>
+<table class="ledger" role="table"><caption class="vh">구직급여 계산 결과: 항목, 계산 근거, 일수·금액</caption>
+<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">일수·금액</th></tr></thead>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>하루 금액</span></th></tr><tr role="row"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000원 ÷ 91일</td><td class="n" role="cell">98,901원</td></tr><tr role="row"><th scope="row" role="rowheader">60%</th><td class="basis" role="cell">평균임금 × 60%</td><td class="n" role="cell">59,340원</td></tr><tr role="row"><th scope="row" role="rowheader">하한</th><td class="basis" role="cell">최저임금 × 80% × 8시간</td><td class="n" role="cell">66,048원</td></tr><tr role="row"><th scope="row" role="rowheader">상한</th><td class="basis" role="cell">2026년 이직자</td><td class="n" role="cell">68,100원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">하루 구직급여</th><td class="basis" role="cell">하한 적용</td><td class="n" role="cell">66,048원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 기간</span></th></tr><tr role="row"><th scope="row" role="rowheader">소정급여일수</th><td class="basis" role="cell">50세 미만, 3년 이상 5년 미만</td><td class="n" role="cell">180일</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">총액</th><td class="basis" role="cell">66,048원 × 180일</td><td class="n" role="cell">11,888,640원</td></tr></tbody>
 </table>
-<p class="units">단위를 적지 않은 금액은 원이에요.</p>
 <p class="net-check">하한 적용</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
@@ -283,14 +282,14 @@
 <table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">월 임금</th><th scope="col">1일 평균임금</th><th scope="col">60%</th><th scope="col">하루 구직급여</th><th scope="col">날수</th><th scope="col">총액</th></tr></thead>
 <tbody>
-<tr><th scope="row">35세 · 가입 4년</th><td>3,000,000</td><td>98,901</td><td>59,340</td><td>66,048 <small>하한</small></td><td>180일</td><td><b>11,888,640</b></td></tr>
-<tr><th scope="row">52세 · 가입 12년</th><td>6,000,000</td><td>197,802</td><td>118,681</td><td>68,100 <small>상한</small></td><td>270일</td><td><b>18,387,000</b></td></tr>
-<tr><th scope="row">28세 · 가입 2년 · 하루 4시간</th><td>1,100,000</td><td>36,263</td><td>21,757</td><td>33,024 <small>하한</small></td><td>150일</td><td><b>4,953,600</b></td></tr>
+<tr><th scope="row">35세 · 가입 4년</th><td>3,000,000원</td><td>98,901원</td><td>59,340원</td><td>66,048원 <small>하한</small></td><td>180일</td><td><b>11,888,640원</b></td></tr>
+<tr><th scope="row">52세 · 가입 12년</th><td>6,000,000원</td><td>197,802원</td><td>118,681원</td><td>68,100원 <small>상한</small></td><td>270일</td><td><b>18,387,000원</b></td></tr>
+<tr><th scope="row">28세 · 가입 2년 · 하루 4시간</th><td>1,100,000원</td><td>36,263원</td><td>21,757원</td><td>33,024원 <small>하한</small></td><td>150일</td><td><b>4,953,600원</b></td></tr>
 </tbody>
 </table>
 </div>
 
-<p>월 300만 원을 받던 사람은 60%가 59,340원이라 하한 66,048원을 받고, 월 600만 원을 받던 사람은 상한 68,100원을 받아요. 월급이 두 배 차이 나도 하루 구직급여 차이는 2,052원이에요.</p>
+<p>월 3,000,000원을 받던 사람은 60%가 59,340원이라 하한 66,048원을 받고, 월 6,000,000원을 받던 사람은 상한 68,100원을 받아요. 월급이 두 배 차이 나도 하루 구직급여 차이는 2,052원이에요.</p>
 
 <h2 id="신청-순서">신청 순서</h2>
 
@@ -319,10 +318,10 @@
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">구직급여 상한(하루)</th><td data-k="적용 값">68,100</td><td class="txt" data-k="근거">고용보험법 시행령 제68조, 구직급여일액 상한 68,100원(2026.1.1 이후 이직자) <a class="src" href="https://www.law.go.kr/법령/고용보험법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18736" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://v.daum.net/v/y9hcyWxpgW" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.bizforms.co.kr/magazine/articles/62784" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a></td></tr>
+<tr><th scope="row">구직급여 상한(하루)</th><td data-k="적용 값">68,100원</td><td class="txt" data-k="근거">고용보험법 시행령 제68조, 구직급여일액 상한 68,100원(2026.1.1 이후 이직자) <a class="src" href="https://www.law.go.kr/법령/고용보험법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18736" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://v.daum.net/v/y9hcyWxpgW" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.bizforms.co.kr/magazine/articles/62784" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a></td></tr>
 <tr><th scope="row">소정급여일수</th><td data-k="적용 값"><span class="nw">120~270일</span></td><td class="txt" data-k="근거">고용보험법 [별표 1] 구직급여의 소정급여일수(2019.10.1 시행) <a class="src" href="https://www.law.go.kr/법령/고용보험법" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320</td><td class="txt" data-k="근거">고용노동부 고시 (2026년 적용 최저임금) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14), 고용노동부 고시 <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부 고시 (2026년 적용 최저임금) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14), 고용노동부 고시 <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
 </tbody>
 </table>
 </div>

@@ -1,13 +1,14 @@
 // 보기(view) → HTML 문자열. 빌드(Node)와 브라우저가 같은 함수를 쓴다.
-import { comma } from './views.mjs';
+import { comma, won } from './views.mjs';
 
 /** 결과의 큰 숫자 — 정수는 1,234 처럼, 소수(단시간근로자 연차 9.63일 등)는 버리지 않고 둘째 자리까지 */
 const num = (n) => (Number.isInteger(n) ? comma(n) : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/** 명세서 금액 칸 — 칸마다 원을 붙인다(3,333,333원). 시간·일수 칸은 text 를 그대로 */
 function amountCell(r) {
   if (r.amount == null) return esc(r.text ?? '');
-  return comma(r.amount);
+  return won(r.amount);
 }
 
 /** 연필 동그라미를 두를 큰 숫자. 글자 수(--len)를 바깥 상자에 넘겨 CSS 가 상자 폭에 맞춰 글자 크기를 줄인다 —
@@ -28,7 +29,7 @@ export function slipHTML(v) {
     }).join('');
     return `<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>${esc(g.name)}</span></th></tr>${rows}</tbody>`;
   }).join('');
-  const colHead = v.colHead || '금액(원)';
+  const colHead = v.colHead || '금액';
   return `
 <div class="net${v.net.warn ? ' warn' : ''}" style="--len:${bigLen(v)}">
 <h2 id="r-title" class="net-label">${esc(v.net.label)}</h2>
@@ -40,7 +41,6 @@ export function slipHTML(v) {
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">${esc(colHead)}</th></tr></thead>
 ${groups}
 </table>
-<p class="units">${/원/.test(colHead) ? '단위를 적지 않은 금액은 원이에요.' : ''}</p>
 ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
 ${v.note ? `<p class="print-note">${esc(v.note)}</p>` : ''}`.trim();
 }

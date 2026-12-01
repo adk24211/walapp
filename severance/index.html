@@ -60,7 +60,7 @@
   <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/walapp/assets/css/site.css">
 </head>
 <body>
@@ -111,18 +111,18 @@
     <label class="flabel" for="f-wage">월 임금<small>세전, 최근 3개월 평균</small></label>
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage"><b data-live="monthlyWage">300만 원</b> 기본급과 매달 받는 수당을 더한 금액이에요</p>
+      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요</p>
     </div>
   </div>
   <details class="more">
   <summary>상여금, 연차수당<small>받은 적 없으면 그대로 두세요</small></summary>
   <div class="frow">
-    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0</small></label>
+    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0원</small></label>
     <div class="fcell"><div class="money"><input id="f-bonus" name="bonusAnnual" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-bonus" data-money data-optional><span>원</span></div>
     <p class="hint" id="h-bonus">퇴직 전 1년 동안 받은 상여금 합계예요</p></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0</small></label>
+    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0원</small></label>
     <div class="fcell"><div class="money"><input id="f-leavepay" name="leavePayAnnual" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-leavepay" data-money data-optional><span>원</span></div>
     <p class="hint" id="h-leavepay">퇴직 전 1년 동안 받은 연차수당(전년도 미사용분)이에요</p></div>
   </div>
@@ -136,7 +136,7 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">퇴직금</span> <b class="ans-amt" style="--len:10.6">8,917,355<small>원</small></b> <span class="ans-sub">891만 7,355원이에요. 세금 빼기 전 금액이에요.</span></div>
+    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">퇴직금</span> <b class="ans-amt" style="--len:10.6">8,917,355<small>원</small></b> <span class="ans-sub">세금 빼기 전 금액이에요.</span></div>
 
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/severance/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
@@ -149,14 +149,13 @@
       <div class="slip" data-slot="slip"><div class="net" style="--len:10.6">
 <h2 id="r-title" class="net-label">퇴직금</h2>
 <p class="net-amt">8,917,355<small>원</small></p>
-<p class="net-sub">891만 7,355원이에요. 세금 빼기 전 금액이에요.</p>
+<p class="net-sub">세금 빼기 전 금액이에요.</p>
 <p class="net-cond">넣은 값: 입사일 2023.12.1, 퇴직일 2026.12.2, 재직일수 1,097일, 평균임금 기간 91일</p>
 </div>
-<table class="ledger" role="table"><caption class="vh">퇴직금 계산 결과: 항목, 계산 근거, 금액(원)</caption>
-<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액(원)</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>평균임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">3개월 임금</th><td class="basis" role="cell">2026.9.2~2026.12.1</td><td class="n" role="cell">9,000,000</td></tr><tr role="row"><th scope="row" role="rowheader">상여금 3/12</th><td class="basis" role="cell">연간 상여금 × 3 ÷ 12</td><td class="n" role="cell">0</td></tr><tr role="row"><th scope="row" role="rowheader">연차수당 3/12</th><td class="basis" role="cell">연간 연차수당 × 3 ÷ 12</td><td class="n" role="cell">0</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000 ÷ 91일</td><td class="n" role="cell">98,901.09</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>퇴직금</span></th></tr><tr role="row" class="sum"><th scope="row" role="rowheader">퇴직금(세전)</th><td class="basis" role="cell">평균임금 × 30 × 1,097 ÷ 365</td><td class="n" role="cell">8,917,355</td></tr></tbody>
+<table class="ledger" role="table"><caption class="vh">퇴직금 계산 결과: 항목, 계산 근거, 금액</caption>
+<thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액</th></tr></thead>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>평균임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">3개월 임금</th><td class="basis" role="cell">2026.9.2~2026.12.1</td><td class="n" role="cell">9,000,000원</td></tr><tr role="row"><th scope="row" role="rowheader">상여금 3/12</th><td class="basis" role="cell">연간 상여금 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row"><th scope="row" role="rowheader">연차수당 3/12</th><td class="basis" role="cell">연간 연차수당 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000원 ÷ 91일</td><td class="n" role="cell">98,901.09원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>퇴직금</span></th></tr><tr role="row" class="sum"><th scope="row" role="rowheader">퇴직금(세전)</th><td class="basis" role="cell">평균임금 × 30 × 1,097일 ÷ 365</td><td class="n" role="cell">8,917,355원</td></tr></tbody>
 </table>
-<p class="units">단위를 적지 않은 금액은 원이에요.</p>
 <p class="net-check">1년치(30일분) 2,967,032원</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
@@ -242,11 +241,11 @@
 
 <h2 id="examples">예시</h2>
 
-<p><strong>3년 근무, 월 300만 원.</strong> 2023년 1월 2일에 입사해 2025년 12월 31일까지 일한 경우예요. 퇴직일은 2026년 1월 1일, 재직일수는 1,095일이에요. 평균임금 기간은 2025년 10월 1일부터 2025년 12월 31일까지 92일이고, 그동안 받은 900만 원을 92일로 나누면 1일 평균임금은 97,826.08원이에요. 퇴직금은 880만 4,347원이에요.</p>
+<p><strong>3년 근무, 월 3,000,000원.</strong> 2023년 1월 2일에 입사해 2025년 12월 31일까지 일한 경우예요. 퇴직일은 2026년 1월 1일, 재직일수는 1,095일이에요. 평균임금 기간은 2025년 10월 1일부터 2025년 12월 31일까지 92일이고, 그동안 받은 9,000,000원을 92일로 나누면 1일 평균임금은 97,826.08원이에요. 퇴직금은 8,804,347원이에요.</p>
 
-<p><strong>5년 근무, 월 350만 원과 연간 상여금 400만 원.</strong> 2021년 3월 2일부터 2026년 2월 28일까지 일했어요. 3개월 임금 1,050만 원에 상여금 3개월분 100만 원을 더한 1,150만 원을 90일로 나누면 1일 평균임금은 127,777.77원, 퇴직금은 1,916만 6,665원이에요.</p>
+<p><strong>5년 근무, 월 3,500,000원과 연간 상여금 4,000,000원.</strong> 2021년 3월 2일부터 2026년 2월 28일까지 일했어요. 3개월 임금 10,500,000원에 상여금 3개월분 1,000,000원을 더한 11,500,000원을 90일로 나누면 1일 평균임금은 127,777.77원, 퇴직금은 19,166,665원이에요.</p>
 
-<p>두 번째 예는 2월이 낀 3개월이라 90일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 1,875만 원이었을 거예요. 날수 차이만으로 41만 6,665원이 달라진 거예요. 근속이 길수록 이 차이도 커져요.</p>
+<p>두 번째 예는 2월이 낀 3개월이라 90일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 18,750,000원이었을 거예요. 날수 차이만으로 416,665원이 달라진 거예요. 근속이 길수록 이 차이도 커져요.</p>
 
 <h2 id="tax">퇴직금에서 빠지는 세금</h2>
 
