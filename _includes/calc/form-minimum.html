@@ -5,8 +5,8 @@
   <div class="frow">
     <span class="flabel" id="l-year">적용 연도</span>
     <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-year">
-      <label><input type="radio" name="year" value="{{ ex.year }}" checked><span>{{ ex.year }}년 <small class="tnum">{{ ex.now.min_wage | comma }}원</small></span></label>
-      <label><input type="radio" name="year" value="{{ ex.year | plus: 1 }}"><span>{{ ex.year | plus: 1 }}년 <small class="tnum">{{ ex.now.next_min_wage | comma }}원{% if ex.now.next_min_wage_assumed %}(미정){% endif %}</small></span></label>
+      <label><input type="radio" name="year" value="{{ ex.year }}" checked><span>{{ ex.year }}년 <small class="tnum">{{ ex.now.min_wage | won }}</small></span></label>
+      <label><input type="radio" name="year" value="{{ ex.year | plus: 1 }}"><span>{{ ex.year | plus: 1 }}년 <small class="tnum">{{ ex.now.next_min_wage | won }}{% if ex.now.next_min_wage_assumed %}(미정){% endif %}</small></span></label>
     </div></div>
   </div>
   <div class="frow">

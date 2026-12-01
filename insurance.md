@@ -10,7 +10,7 @@ lede: 근로자가 내는 돈과 회사가 내는 돈을 나란히 보여줘요.
 basis: [pension_rate, pension_band, health, employment]
 related: [salary, minimum-wage, unemployment]
 changelog:
-  - { date: "2026-11-29", text: "계산기 공개: 2026년 요율, 국민연금 기준소득월액 41만~659만 원(2026.7~)" }
+  - { date: "2026-11-29", text: "계산기 공개: 2026년 요율, 국민연금 기준소득월액 410,000원~6,590,000원(2026.7~)" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때). 고용보험료율 인상 추진 중이라고 표시" }
   - { date: "2026-11-30", text: "끝수 설명 고침(건강보험은 절반 요율을 바로 곱해도 같은 결과), 장기요양 줄의 근거를 반올림한 비율 대신 두 요율로 표시, 검산 기록 링크 추가" }
   - { date: "2026-11-30", text: "국민연금 상·하한이 바뀌는 7월 전후로 결과가 달라지는 이유를 더하고, 본문에서 실수령액, 최저임금, 실업급여 계산기로 이음" }
@@ -40,7 +40,7 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
 <tbody>
-<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | manwon }}~{{ n.pension_ceiling | manwon }}</span>)</td></tr>
+<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | won }}~{{ n.pension_ceiling | won }}</span>)</td></tr>
 <tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
 <tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료 × {{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}(약 {{ n.ltc_of_health_pct }}%)를 반씩</td><td class="txt">건강보험료</td></tr>
 <tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>
@@ -54,9 +54,9 @@ limits:
 
 ## 끝수는 이렇게 버려요 {#rounding}
 
-국민연금은 월 보수에서 천 원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | manwon }}보다 적으면 {{ n.pension_floor | manwon }}, {{ n.pension_ceiling | manwon }}보다 많으면 {{ n.pension_ceiling | manwon }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율({{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }})을 곱해요. 이 값은 약 {{ n.ltc_of_health_pct }}%지만, 반올림한 {{ n.ltc_of_health_pct }}%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
+국민연금은 월 보수에서 1,000원 미만을 먼저 버려 기준소득월액을 만들고, {{ n.pension_floor | won }}보다 적으면 {{ n.pension_floor | won }}, {{ n.pension_ceiling | won }}보다 많으면 {{ n.pension_ceiling | won }}으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 {{ n.health_ppm | ppm_pct }}로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 {{ n.health_employee_ppm | ppm_pct }}를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율({{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }})을 곱해요. 이 값은 약 {{ n.ltc_of_health_pct }}%지만, 반올림한 {{ n.ltc_of_health_pct }}%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.
 
-이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 {{ vins.min_pay | manwon }}부터 {{ vins.max_pay | manwon }}까지, 회사 규모 {{ vins.sizes.size }}가지를 섞은 {{ vins.cases }}가지 경우의 모의계산 결과({{ vins.month | kym }} 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 [검산 기록]({{ '/verification/' | relative_url }}#rounding)에 있어요.
+이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 {{ vins.min_pay | won }}부터 {{ vins.max_pay | won }}까지, 회사 규모 {{ vins.sizes.size }}가지를 섞은 {{ vins.cases }}가지 경우의 모의계산 결과({{ vins.month | kym }} 요율)와 대조해 모두 1원 단위까지 같은 것을 확인했어요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 [검산 기록]({{ '/verification/' | relative_url }}#rounding)에 있어요.
 
 ## 월급별 4대보험 <small>{{ ex.label }}, 150인 미만 회사</small> {#by-pay}
 
@@ -65,13 +65,13 @@ limits:
 <thead><tr><th scope="col">월 보수</th><th scope="col">국민연금</th><th scope="col">건강</th><th scope="col">장기요양</th><th scope="col">고용</th><th scope="col">근로자 합계</th><th scope="col">회사 합계</th></tr></thead>
 <tbody>
 {%- for row in ex.insurance.by_pay %}
-<tr><th scope="row">{{ row.pay | comma }}</th><td>{{ row.pension | comma }}</td><td>{{ row.health | comma }}</td><td>{{ row.ltc | comma }}</td><td>{{ row.employment | comma }}</td><td><b>{{ row.employee | comma }}</b></td><td>{{ row.employer | comma }}</td></tr>
+<tr><th scope="row">{{ row.pay | won }}</th><td>{{ row.pension | won }}</td><td>{{ row.health | won }}</td><td>{{ row.ltc | won }}</td><td>{{ row.employment | won }}</td><td><b>{{ row.employee | won }}</b></td><td>{{ row.employer | won }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
 
-첫 줄 {{ ex.insurance.by_pay[0].pay | comma }}원은 {{ ex.year }}년 [최저임금]({{ '/minimum-wage/' | relative_url }})으로 주 40시간 일한 월급이에요. 월 보수 300만 원이면 근로자가 {{ i.employee | manwon }}, 회사가 {{ i.employer | manwon }}(산재보험 제외)을 내요.
+첫 줄 {{ ex.insurance.by_pay[0].pay | won }}은 {{ ex.year }}년 [최저임금]({{ '/minimum-wage/' | relative_url }})으로 주 40시간 일한 월급이에요. 월 보수 {{ i.pay | won }}이면 근로자가 {{ i.employee | won }}, 회사가 {{ i.employer | won }}(산재보험 제외)을 내요.
 
 {% include ad.html slot="in_article" %}
 
@@ -83,7 +83,7 @@ limits:
 
 ## 가입 대상이 바뀌는 2027년 {#coverage}
 
-국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 80만 원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.
+국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 800,000원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.
 
 새해에 바뀌는 보험료율과 상·하한이 지금 어떤 상태인지는 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.{% if site.data.changes.salary.lines.size > 0 %} 연봉별로 매달 얼마나 달라지는지도 계산해 두었어요.{% endif %}
 

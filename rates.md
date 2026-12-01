@@ -31,7 +31,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">적용</th><th scope="col">기준소득월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.pension_band %}
-<tr><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="기준소득월액 하한">{{ p.floor | comma }}</td><td data-k="상한">{{ p.ceiling | comma }}</td><td data-k="근거" class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="기준소득월액 하한">{{ p.floor | won }}</td><td data-k="상한">{{ p.ceiling | won }}</td><td data-k="근거" class="txt">{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -48,7 +48,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">보수월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.health %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="보수월액 하한">{{ p.base_floor | comma }}</td><td data-k="상한">{{ p.base_ceiling | comma }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="보수월액 하한">{{ p.base_floor | won }}</td><td data-k="상한">{{ p.base_ceiling | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -93,7 +93,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">연도</th><th scope="col">시급</th><th scope="col">월급(209시간)</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for m in R.minimum_wage %}
-<tr><th scope="row">{{ m.year }}년</th><td data-k="시급">{{ m.hourly | comma }}</td><td data-k="월급(209시간)">{{ m.hourly | times: R.monthly_standard_hours | comma }}</td><td data-k="근거" class="txt">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
+<tr><th scope="row">{{ m.year }}년</th><td data-k="시급">{{ m.hourly | won }}</td><td data-k="월급(209시간)">{{ m.hourly | times: R.monthly_standard_hours | won }}</td><td data-k="근거" class="txt">{{ m.basis }}{% include source-links.html p=m %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -105,10 +105,10 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 {%- for t in R.income_tax.tables %}
 {%- assign T = site.data[t.data] %}
-<p>{{ t.from | kym }}부터: {{ t.basis }}{% include source-links.html p=t %} 월급여 {{ T.rows.first[0] | times: 1000 | manwon }}부터 1,000만 원까지 {{ T.rows.size }}개 구간을 원문 그대로 옮겼고, 1,000만 원 초과분은 원문 표 끝에 적힌 계산식을 따라요.</p>
+<p>{{ t.from | kym }}부터: {{ t.basis }}{% include source-links.html p=t %} 월급여 {{ T.rows.first[0] | times: 1000 | won }}부터 10,000,000원까지 {{ T.rows.size }}개 구간을 원문 그대로 옮겼고, 10,000,000원 초과분은 원문 표 끝에 적힌 계산식을 따라요.</p>
 {%- endfor %}
 
-8~20세 자녀 세액공제: 1명 {{ R.income_tax.child_credit.last.one | comma }}원, 2명 {{ R.income_tax.child_credit.last.two | comma }}원, 3명 이상은 2명 초과 1명당 {{ R.income_tax.child_credit.last.per_extra | comma }}원을 더해요({{ R.income_tax.child_credit.last.basis }}). 지방소득세는 소득세의 {{ R.income_tax.local_tax_ratio_pct }}%예요.
+8~20세 자녀 세액공제: 1명 {{ R.income_tax.child_credit.last.one | won }}, 2명 {{ R.income_tax.child_credit.last.two | won }}, 3명 이상은 2명 초과 1명당 {{ R.income_tax.child_credit.last.per_extra | won }}을 더해요({{ R.income_tax.child_credit.last.basis }}). 지방소득세는 소득세의 {{ R.income_tax.local_tax_ratio_pct }}%예요.
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }})
 
@@ -119,7 +119,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">이직일</th><th scope="col">하루 상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.unemployment %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="하루 상한">{{ p.daily_cap | comma }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="하루 상한">{{ p.daily_cap | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -133,9 +133,9 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요. 대조한 경우와 결과는 [검산 기록]({{ '/verification/' | relative_url }})에 표로 모두 실었어요.
 
-- **4대보험**: 4대사회보험 정보연계센터 모의계산 결과 {{ vins.cases }}건(월 <span class="nw">{{ vins.min_pay | manwon }}~{{ vins.max_pay | manwon }}</span>, 회사 규모 {{ vins.sizes.size }}가지)과 1원 단위까지 같은지 대조해요. 이 {{ vins.cases }}건은 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록을 그대로 가져왔어요.
+- **4대보험**: 4대사회보험 정보연계센터 모의계산 결과 {{ vins.cases }}건(월 <span class="nw">{{ vins.min_pay | won }}~{{ vins.max_pay | won }}</span>, 회사 규모 {{ vins.sizes.size }}가지)과 1원 단위까지 같은지 대조해요. 이 {{ vins.cases }}건은 공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록을 그대로 가져왔어요.
 - **간이세액표**: 법제처에 올라온 소득세법 시행령 별표 2 원문 PDF를 다시 읽어, 사이트가 쓰는 표와 {{ site.data.verification.withholding.last.rows }}개 구간이 모두 같은지 대조해요. 원문 PDF는 공개 저장소에 함께 보관해요.
-- **최저임금 월급**: 고용노동부가 발표한 월 환산액({% for c in min_cases %}{{ c.input.year }}년 {{ c.expect.minimumMonthly | comma }}원{% unless forloop.last %}, {% endunless %}{% endfor %})과 같은지 확인해요.
+- **최저임금 월급**: 고용노동부가 발표한 월 환산액({% for c in min_cases %}{{ c.input.year }}년 {{ c.expect.minimumMonthly | won }}{% unless forloop.last %}, {% endunless %}{% endfor %})과 같은지 확인해요.
 - **나머지**: 법조문의 계산식을 손으로 푼 예시(퇴직금 기간 계산, 윤년, 연차 가산, 구직급여 상·하한)와 같은지 확인해요.
 
 계산은 모두 이 페이지를 연 브라우저 안에서 해요. 입력한 금액과 날짜는 어디로도 보내지 않아요.

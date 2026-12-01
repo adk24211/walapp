@@ -45,7 +45,7 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 ## 4대보험: 정보연계센터 모의계산 {{ I.cases }}건 {#insurance}
 
-4대사회보험 정보연계센터의 [보험료 모의계산](https://www.4insure.or.kr)에 월 보수와 회사 규모를 넣어 받은 결과예요. 월 보수 {{ I.pays }}가지(<span class="nw">{{ I.min_pay | manwon }}~{{ I.max_pay | manwon }}</span>)에 회사 규모 {{ I.sizes.size }}가지를 곱한 {{ I.cases }}건이고, 경우마다 국민연금 기준소득월액과 네 가지 보험의 근로자 몫, 회사 몫까지 {{ I.fields }}개 금액을 하나씩 맞대요.
+4대사회보험 정보연계센터의 [보험료 모의계산](https://www.4insure.or.kr)에 월 보수와 회사 규모를 넣어 받은 결과예요. 월 보수 {{ I.pays }}가지(<span class="nw">{{ I.min_pay | won }}~{{ I.max_pay | won }}</span>)에 회사 규모 {{ I.sizes.size }}가지를 곱한 {{ I.cases }}건이고, 경우마다 국민연금 기준소득월액과 네 가지 보험의 근로자 몫, 회사 몫까지 {{ I.fields }}개 금액을 하나씩 맞대요.
 
 **출처를 밝혀요.** 이 {{ I.cases }}건은 Walapp 운영자가 모의계산에서 직접 받은 것이 아니에요. 공개 라이브러리 [korea-payroll](https://github.com/GreenteaPIE/korea-payroll-api)(MIT 라이선스)이 <time datetime="{{ I.fetched_on }}">{{ I.fetched_on | kdate }}</time>에 모의계산에서 받아 검사용으로 공개한 기록을 데이터로만 가져왔어요. 그 라이브러리의 코드는 쓰지 않고, 대조에 필요한 필드만 남긴 [고정 자료 파일]({{ repo }}{{ I.file }})을 공개 저장소에 두었어요.
 
@@ -59,18 +59,18 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 <div class="table-wrap long" role="region" aria-label="4대보험 모의계산 대조표" tabindex="0">
 <table class="num-table verify-table">
-<caption class="vh">4대사회보험 정보연계센터 모의계산 결과({{ I.month | kym }} 요율)와 Walapp 계산 대조, 단위 원</caption>
+<caption class="vh">4대사회보험 정보연계센터 모의계산 결과({{ I.month | kym }} 요율)와 Walapp 계산 대조</caption>
 <thead><tr><th scope="col">월 보수</th><th scope="col">국민연금 기준소득월액</th><th scope="col">국민연금</th><th scope="col">건강보험</th><th scope="col">장기요양</th><th scope="col">고용보험 근로자</th>
 {%- for s in I.sizes %}<th scope="col">고용보험 회사 <small>{{ s.label }}</small></th>{% endfor -%}
 <th scope="col">같은 금액</th></tr></thead>
 <tbody>
 {%- for row in I.rows %}
-<tr><th scope="row">{% if same_rates %}<a href="{{ '/insurance/' | relative_url }}#pay={{ row.pay }}&amp;companySize=under150">{{ row.pay | comma }}</a>{% else %}{{ row.pay | comma }}{% endif %}</th><td>{{ row.pension_base | comma }}{% if row.pension_mark == "floor" %}<small>하한</small>{% elsif row.pension_mark == "ceiling" %}<small>상한</small>{% endif %}</td><td>{{ row.pension | comma }}</td><td>{{ row.health | comma }}{% if row.health_mark == "floor" %}<small>하한</small>{% elsif row.health_mark == "ceiling" %}<small>상한</small>{% endif %}</td><td>{{ row.ltc | comma }}</td><td>{{ row.employment | comma }}</td>{% for e in row.employer_employment %}<td>{{ e | comma }}</td>{% endfor %}<td>{{ row.matched }}/{{ row.compared }}{% for m in row.mismatches %}<small class="miss">{{ m.size }} {{ m.field }}: 모의계산 {{ m.official | comma }}, Walapp {{ m.walapp | comma }}</small>{% endfor %}</td></tr>
+<tr><th scope="row">{% if same_rates %}<a href="{{ '/insurance/' | relative_url }}#pay={{ row.pay }}&amp;companySize=under150">{{ row.pay | won }}</a>{% else %}{{ row.pay | won }}{% endif %}</th><td>{{ row.pension_base | won }}{% if row.pension_mark == "floor" %}<small>하한</small>{% elsif row.pension_mark == "ceiling" %}<small>상한</small>{% endif %}</td><td>{{ row.pension | won }}</td><td>{{ row.health | won }}{% if row.health_mark == "floor" %}<small>하한</small>{% elsif row.health_mark == "ceiling" %}<small>상한</small>{% endif %}</td><td>{{ row.ltc | won }}</td><td>{{ row.employment | won }}</td>{% for e in row.employer_employment %}<td>{{ e | won }}</td>{% endfor %}<td>{{ row.matched }}/{{ row.compared }}{% for m in row.mismatches %}<small class="miss">{{ m.size }} {{ m.field }}: 모의계산 {{ m.official | won }}, Walapp {{ m.walapp | won }}</small>{% endfor %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
-<p class="table-cap">칸의 숫자는 모의계산이 돌려준 금액이에요(원). Walapp 계산기도 모든 칸에서 같은 금액을 내서 한 번만 적었어요. 다른 금액이 하나라도 있으면 사이트를 배포하지 않아요. 국민연금, 건강보험, 장기요양보험은 회사도 근로자와 같은 금액을 내요. ‘하한’, ‘상한’은 월 보수가 범위를 벗어나 그 금액으로 맞춘 칸이에요.</p>
+<p class="table-cap">칸의 금액은 모의계산이 돌려준 금액이에요. Walapp 계산기도 모든 칸에서 같은 금액을 내서 한 번만 적었어요. 다른 금액이 하나라도 있으면 사이트를 배포하지 않아요. 국민연금, 건강보험, 장기요양보험은 회사도 근로자와 같은 금액을 내요. ‘하한’, ‘상한’은 월 보수가 범위를 벗어나 그 금액으로 맞춘 칸이에요.</p>
 
 ## 이 {{ I.cases }}건이 붙잡는 끝수 규칙 {#rounding}
 
@@ -84,8 +84,8 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 <tbody>
 {%- for r in I.rules %}
 <tr><th scope="row">{% case r.key %}
-{%- when "pension_thousand" %}국민연금 기준소득월액은 월 보수에서 천 원 미만을 버린 금액이에요
-{%- when "pension_band" %}기준소득월액은 <span class="nw">{{ r0.pension_floor | manwon }}~{{ r0.pension_ceiling | manwon }}</span> 사이로 맞춰요
+{%- when "pension_thousand" %}국민연금 기준소득월액은 월 보수에서 1,000원 미만을 버린 금액이에요
+{%- when "pension_band" %}기준소득월액은 <span class="nw">{{ r0.pension_floor | won }}~{{ r0.pension_ceiling | won }}</span> 사이로 맞춰요
 {%- when "health_band" %}건강보험 보수월액도 하한·상한 사이로 맞춰요
 {%- when "health_half" %}건강보험은 전체 요율 {{ r0.health_ppm | ppm_pct }}로 보험료를 구해 10원 미만을 버리고 반으로 나눠요
 {%- when "ltc_ratio" %}장기요양보험료는 건강보험료에 장기요양보험료율 ÷ 건강보험료율을 곱해요
@@ -100,10 +100,10 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 {%- when "health_half" %}절반 요율 {{ r0.health_employee_ppm | ppm_pct }}를 바로 곱하면
 {%- when "ltc_ratio" %}건강보험료에 반올림한 {{ r0.ltc_of_health_ppm | ppm_pct }}를 곱하면
 {%- when "ltc_on_health" %}월 보수에 장기요양보험료율 {{ r0.ltc_ppm | ppm_pct }}를 곱해 반으로 나누면
-{%- when "employment_whole" %}천 원 미만을 버리고 곱하면
+{%- when "employment_whole" %}1,000원 미만을 버리고 곱하면
 {%- when "employer_split" %}두 요율을 합쳐 한 번에 곱하면
 {%- when "floor_not_round" %}10원 단위로 반올림하면
-{%- endcase %}</td><td data-k="틀리는 경우">{% if r.wrong > 0 %}<b>{{ r.wrong }}건</b>{% else %}없음{% endif %} <small>/ {{ I.cases }}</small></td><td class="txt" data-k="첫 예">{% if r.example %}월 {{ r.example.pay | comma }}원의 {{ r.example.field }}: 모의계산 {{ r.example.official | comma }}원, 바꾸면 {{ r.example.alt | comma }}원{% else %}어느 쪽으로 해도 같은 금액이 나와요{% endif %}</td></tr>
+{%- endcase %}</td><td data-k="틀리는 경우">{% if r.wrong > 0 %}<b>{{ r.wrong }}건</b>{% else %}없음{% endif %} <small>/ {{ I.cases }}</small></td><td class="txt" data-k="첫 예">{% if r.example %}월 {{ r.example.pay | won }}의 {{ r.example.field }}: 모의계산 {{ r.example.official | won }}, 바꾸면 {{ r.example.alt | won }}{% else %}어느 쪽으로 해도 같은 금액이 나와요{% endif %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -111,7 +111,7 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 건강보험을 절반 요율로 바로 곱해도 같은 금액이 나오는 것은 우연이 아니에요. 원 미만과 10원 미만을 버리는 한 두 방법은 어떤 월 보수에서도 같은 값을 내요. 그래서 근로자 몫만 알고 싶으면 절반 요율을 곱해도 돼요.
 
-한 가지는 고시와 달라요. 월 보수가 건강보험 보수월액 상한({{ r0.health_ceiling | manwon }})을 넘으면, 보건복지부 고시가 정한 보험료 상한과 모의계산이 낸 근로자 몫이 끝자리에서 달라요. Walapp은 모의계산을 따르고, 두 금액은 [계산 기준과 출처]({{ '/rates/' | relative_url }})에 적어 두었어요.
+한 가지는 고시와 달라요. 월 보수가 건강보험 보수월액 상한({{ r0.health_ceiling | won }})을 넘으면, 보건복지부 고시가 정한 보험료 상한과 모의계산이 낸 근로자 몫이 끝자리에서 달라요. Walapp은 모의계산을 따르고, 두 금액은 [계산 기준과 출처]({{ '/rates/' | relative_url }})에 적어 두었어요.
 
 {% include ad.html slot="in_article" %}
 
@@ -123,8 +123,8 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 <ol class="conds">
 <li><b>원문을 처음부터 다시 읽어요.</b> PDF에서 글자를 뽑아 표를 새로 읽고, 사이트가 쓰는 표 파일과 {{ w.rows }}개 구간마다 {{ w.families | plus: 2 }}칸(월급여 이상, 미만, 공제대상 가족 1~{{ w.families }}명 세액)을 하나씩 맞대요. {{ w.cells_compared | comma }}칸 중 {{ w.cells_matched | comma }}칸이 같아요.</li>
-<li><b>Walapp 계산기로 표를 찾아봐요.</b> 원문의 구간마다 첫 금액과 다음 구간 바로 앞 금액을 계산기에 넣어 가족 1~{{ w.families }}명 세액을 뽑고, 월급여 {{ w.top_pay | manwon }}인 줄까지 {{ w.lookups | comma }}번 찾아 원문과 비교해요. {{ w.lookups_matched | comma }}번 같아요. 표 파일은 맞는데 계산기가 엉뚱한 줄을 읽는 실수를 여기서 잡아요.</li>
-<li><b>표 아래 계산식과 비고도 읽어요.</b> 월급여 {{ w.top_pay | manwon }} 초과분 계산식 {{ w.formulas }}개 중 {{ w.formulas_matched }}개가 원문과 같아요. 8~20세 자녀 세액공제(1명 {{ cc.one | comma }}원, 2명 {{ cc.two | comma }}원, 3명부터 1명당 {{ cc.per_extra | comma }}원 더)도 원문 비고와 {% if w.child_credit_ok %}같아요{% else %}달라요{% endif %}.</li>
+<li><b>Walapp 계산기로 표를 찾아봐요.</b> 원문의 구간마다 첫 금액과 다음 구간 바로 앞 금액을 계산기에 넣어 가족 1~{{ w.families }}명 세액을 뽑고, 월급여 {{ w.top_pay | won }}인 줄까지 {{ w.lookups | comma }}번 찾아 원문과 비교해요. {{ w.lookups_matched | comma }}번 같아요. 표 파일은 맞는데 계산기가 엉뚱한 줄을 읽는 실수를 여기서 잡아요.</li>
+<li><b>표 아래 계산식과 비고도 읽어요.</b> 월급여 {{ w.top_pay | won }} 초과분 계산식 {{ w.formulas }}개 중 {{ w.formulas_matched }}개가 원문과 같아요. 8~20세 자녀 세액공제(1명 {{ cc.one | won }}, 2명 {{ cc.two | won }}, 3명부터 1명당 {{ cc.per_extra | won }} 더)도 원문 비고와 {% if w.child_credit_ok %}같아요{% else %}달라요{% endif %}.</li>
 {%- if w.data == "withholding_2026_03" %}
 <li><b>처음 옮길 때는 두 갈래로 읽었어요.</b> 표 파일을 만든 변환 스크립트와 따로, 같은 PDF로 표를 만든 korea-payroll의 표와도 {{ w.rows }}개 구간을 맞춰 봤어요. 이것은 옮길 때 한 번 한 대조라 사이트를 새로 만들 때마다 하지는 않아요.</li>
 {%- endif %}
@@ -134,14 +134,14 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 <div class="table-wrap" role="region" aria-label="간이세액표 원문과 Walapp 소득세 비교" tabindex="0">
 <table class="num-table sticky-first verify-pairs">
-<caption class="vh">간이세액표 원문 칸과 Walapp 소득세, 단위 원</caption>
+<caption class="vh">간이세액표 원문 칸과 Walapp 소득세</caption>
 <thead>
 <tr><th scope="col" rowspan="2">월급여</th>{% for f in w.sample_families %}<th scope="colgroup" colspan="2" class="g">가족 {{ f }}명</th>{% endfor %}</tr>
 <tr>{% for f in w.sample_families %}<th scope="col" class="g">원문</th><th scope="col">Walapp</th>{% endfor %}</tr>
 </thead>
 <tbody>
 {%- for s in w.samples %}
-<tr><th scope="row">{{ s.pay | comma }}<small>{% if s.hi %}{{ s.lo | comma }}~{{ s.hi | comma }} 구간{% else %}표 끝 줄{% endif %}</small></th>{% for c in s.cells %}<td class="g">{{ c.pdf | comma }}</td><td{% unless c.same %} class="miss"{% endunless %}>{{ c.walapp | comma }}</td>{% endfor %}</tr>
+<tr><th scope="row">{{ s.pay | won }}<small>{% if s.hi %}{{ s.lo | won }}~{{ s.hi | won }} 구간{% else %}표 끝 줄{% endif %}</small></th>{% for c in s.cells %}<td class="g">{{ c.pdf | won }}</td><td{% unless c.same %} class="miss"{% endunless %}>{{ c.walapp | won }}</td>{% endfor %}</tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -149,7 +149,7 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 <p class="table-cap">월급여는 비과세를 뺀 금액이에요.</p>
 {% endfor %}
 
-표에서 세액을 찾는 방법도 검사에 들어 있어요. 월급여는 천 원 단위로 보고 ‘이상~미만’ 구간을 찾아요. {% assign other_ratios = V.withholding_ratios | where_exp: "r", "r != 100" %}원천징수 비율로 {{ other_ratios | join: "%나 " }}%를 고르면 표 금액에 그 비율을 곱해 10원 미만을 버리고, 지방소득세는 소득세의 {{ R.income_tax.local_tax_ratio_pct }}%를 구해 다시 10원 미만을 버려요. 자녀 세액공제를 빼서 음수가 되면 0원이에요.
+표에서 세액을 찾는 방법도 검사에 들어 있어요. 월급여는 1,000원 단위로 보고 ‘이상~미만’ 구간을 찾아요. {% assign other_ratios = V.withholding_ratios | where_exp: "r", "r != 100" %}원천징수 비율로 {{ other_ratios | join: "%나 " }}%를 고르면 표 금액에 그 비율을 곱해 10원 미만을 버리고, 지방소득세는 소득세의 {{ R.income_tax.local_tax_ratio_pct }}%를 구해 다시 10원 미만을 버려요. 자녀 세액공제를 빼서 음수가 되면 0원이에요.
 
 ## 법 계산식 예시 {{ V.law.total }}건 {#law}
 

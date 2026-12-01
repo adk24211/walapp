@@ -38,15 +38,15 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
 <tbody>
-<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | comma }}</td><td>{{ m.hourly | times: 8 | comma }}</td><td><b>{{ m.hourly | times: 209 | comma }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | comma }}</td></tr>
+<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | won }}</td><td>{{ m.hourly | times: 8 | won }}</td><td><b>{{ m.hourly | times: 209 | won }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | won }}</td></tr>
 {%- unless m.next_assumed %}
-<tr><th scope="row">{{ m.next_year }}년</th><td>{{ m.next_hourly | comma }}</td><td>{{ m.next_hourly | times: 8 | comma }}</td><td><b>{{ m.next_hourly | times: 209 | comma }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | comma }}</td></tr>
+<tr><th scope="row">{{ m.next_year }}년</th><td>{{ m.next_hourly | won }}</td><td>{{ m.next_hourly | times: 8 | won }}</td><td><b>{{ m.next_hourly | times: 209 | won }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | won }}</td></tr>
 {%- endunless %}
 </tbody>
 </table>
 </div>
 
-{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | comma }}원 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | comma }}원 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
+{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | won }} 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | won }} 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
 
 ## 209시간은 어디서 나왔나요
 
@@ -63,7 +63,7 @@ limits:
 <thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">{{ m.year }}년 최소 월급</th>{% unless m.next_assumed %}<th scope="col">{{ m.next_year }}년</th>{% endunless %}</tr></thead>
 <tbody>
 {%- for r in m.by_hours %}
-<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.holiday }}시간</td><td>{{ r.hours }}시간</td><td><b>{{ r.monthly | comma }}</b></td>{% unless m.next_assumed %}<td>{{ r.next_monthly | comma }}</td>{% endunless %}</tr>
+<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.holiday }}시간</td><td>{{ r.hours }}시간</td><td><b>{{ r.monthly | won }}</b></td>{% unless m.next_assumed %}<td>{{ r.next_monthly | won }}</td>{% endunless %}</tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -83,11 +83,11 @@ limits:
 </table>
 </div>
 
-이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 2,000만 원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).
+이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 20,000,000원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).
 
 {% comment %} 실수령액 계산기를 '월급' 칸에 이 해 주 40시간 최소 월급을 넣은 채로 연다(공유 주소와 같은 # 뒤 값) {% endcomment -%}
 {%- assign m40 = m.by_hours[0] -%}
-위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 {{ m40.weeklyHours }}시간 최소 월급 {{ m40.monthly | manwon }}을 받을 때 통장에 들어오는 금액은 [이 월급을 넣은 연봉 실수령액 계산기]({{ '/salary/' | relative_url }}#basis=month&amount={{ m40.monthly }})에서 바로 볼 수 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 [주휴수당 계산기]({{ '/weekly-holiday-pay/' | relative_url }})로 한 주에 얼마가 붙는지 볼 수 있어요.
+위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 {{ m40.weeklyHours }}시간 최소 월급 {{ m40.monthly | won }}을 받을 때 통장에 들어오는 금액은 [이 월급을 넣은 연봉 실수령액 계산기]({{ '/salary/' | relative_url }}#basis=month&amount={{ m40.monthly }})에서 바로 볼 수 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 [주휴수당 계산기]({{ '/weekly-holiday-pay/' | relative_url }})로 한 주에 얼마가 붙는지 볼 수 있어요.
 
 ## 예외
 

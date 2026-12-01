@@ -1,9 +1,9 @@
 {%- comment -%}
-  늘거나 준 금액(원). 표 칸: 48810 → "+48,810", -48810 → "−48,810"(빼기 기호 U+2212), 0 → "0".
-  say=true 면 문장: "4만 8,810원 많아요" · "4만 8,810원 적어요" · "차이가 없어요".
+  늘거나 준 금액. 표 칸: 48810 → "+48,810원", -48810 → "−48,810원"(빼기 기호 U+2212), 0 → "0원"(signed_won).
+  say=true 면 문장: "48,810원 많아요" · "48,810원 적어요" · "차이가 없어요".
 {%- endcomment -%}
 {%- if include.say -%}
-{%- if include.n > 0 -%}{{ include.n | manwon }} 많아요{%- elsif include.n < 0 -%}{{ include.n | abs | manwon }} 적어요{%- else -%}차이가 없어요{%- endif -%}
+{%- if include.n > 0 -%}{{ include.n | won }} 많아요{%- elsif include.n < 0 -%}{{ include.n | abs | won }} 적어요{%- else -%}차이가 없어요{%- endif -%}
 {%- else -%}
-{%- if include.n > 0 -%}+{{ include.n | comma }}{%- elsif include.n < 0 -%}−{{ include.n | abs | comma }}{%- else -%}0{%- endif -%}
+{{- include.n | signed_won -}}
 {%- endif -%}

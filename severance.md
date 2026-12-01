@@ -56,11 +56,11 @@ limits:
 
 ## 예시 {#examples}
 
-**3년 근무, 월 300만 원.** {{ s3.start | kdate }}에 입사해 {{ s3.lastWork | kdate }}까지 일한 경우예요. 퇴직일은 {{ s3.retire | kdate }}, 재직일수는 {{ s3.serviceDays | comma }}일이에요. 평균임금 기간은 {{ s3.periodStart | kdate }}부터 {{ s3.periodEnd | kdate }}까지 {{ s3.periodDays }}일이고, 그동안 받은 {{ s3.total3 | manwon }}을 {{ s3.periodDays }}일로 나누면 1일 평균임금은 {{ s3.avgDaily | comma2 }}원이에요. 퇴직금은 {{ s3.amount | manwon }}이에요.
+**3년 근무, 월 {{ s3.wages3m | divided_by: 3 | won }}.** {{ s3.start | kdate }}에 입사해 {{ s3.lastWork | kdate }}까지 일한 경우예요. 퇴직일은 {{ s3.retire | kdate }}, 재직일수는 {{ s3.serviceDays | comma }}일이에요. 평균임금 기간은 {{ s3.periodStart | kdate }}부터 {{ s3.periodEnd | kdate }}까지 {{ s3.periodDays }}일이고, 그동안 받은 {{ s3.total3 | won }}을 {{ s3.periodDays }}일로 나누면 1일 평균임금은 {{ s3.avgDaily | comma2 }}원이에요. 퇴직금은 {{ s3.amount | won }}이에요.
 
-**5년 근무, 월 350만 원과 연간 상여금 400만 원.** {{ s5.start | kdate }}부터 {{ s5.lastWork | kdate }}까지 일했어요. 3개월 임금 {{ s5.wages3m | manwon }}에 상여금 3개월분 {{ s5.bonus3 | manwon }}을 더한 {{ s5.total3 | manwon }}을 {{ s5.periodDays }}일로 나누면 1일 평균임금은 {{ s5.avgDaily | comma2 }}원, 퇴직금은 {{ s5.amount | manwon }}이에요.
+**5년 근무, 월 {{ s5.wages3m | divided_by: 3 | won }}과 연간 상여금 {{ s5.bonus3 | times: 4 | won }}.** {{ s5.start | kdate }}부터 {{ s5.lastWork | kdate }}까지 일했어요. 3개월 임금 {{ s5.wages3m | won }}에 상여금 3개월분 {{ s5.bonus3 | won }}을 더한 {{ s5.total3 | won }}을 {{ s5.periodDays }}일로 나누면 1일 평균임금은 {{ s5.avgDaily | comma2 }}원, 퇴직금은 {{ s5.amount | won }}이에요.
 
-두 번째 예는 2월이 낀 3개월이라 {{ s5.periodDays }}일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 {{ ex.severance.five_if92 | manwon }}이었을 거예요. 날수 차이만으로 {{ s5.amount | minus: ex.severance.five_if92 | manwon }}이 달라진 거예요. 근속이 길수록 이 차이도 커져요.
+두 번째 예는 2월이 낀 3개월이라 {{ s5.periodDays }}일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 {{ ex.severance.five_if92 | won }}이었을 거예요. 날수 차이만으로 {{ s5.amount | minus: ex.severance.five_if92 | won }}이 달라진 거예요. 근속이 길수록 이 차이도 커져요.
 
 ## 퇴직금에서 빠지는 세금 {#tax}
 

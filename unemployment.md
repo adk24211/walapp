@@ -48,13 +48,13 @@ limits:
 
 1일 평균임금은 이직일 이전 3개월 동안 받은 세전 임금 총액을 그 기간의 날수(89~92일)로 나눈 금액이에요. 여기에 위아래 한계가 있어요.
 
-- **상한**: 하루 {{ n.unemployment_cap | comma }}원{% if n.unemployment_cap_provisional %}(올해 상한은 아직 발표 전이라 작년 금액){% endif %}.{% if n.unemployment_floor_8h < n.unemployment_cap %} 1일 평균임금이 약 {{ n.unemployment_cap | times: 10 | divided_by: 6 | comma }}원을 넘으면 모두 상한을 받아요.{% endif %}
-- **하한**: 이직일 당시 [최저임금]({{ '/minimum-wage/' | relative_url }}) × 80% × 하루 소정근로시간. {{ ex.year }}년 하루 8시간이면 {{ n.min_wage | comma }}원 × 80% × 8 = {{ n.unemployment_floor_8h | comma }}원이에요. 하루 4시간 일했다면 그 절반이에요.
+- **상한**: 하루 {{ n.unemployment_cap | won }}{% if n.unemployment_cap_provisional %}(올해 상한은 아직 발표 전이라 작년 금액){% endif %}.{% if n.unemployment_floor_8h < n.unemployment_cap %} 1일 평균임금이 약 {{ n.unemployment_cap | times: 10 | divided_by: 6 | won }}을 넘으면 모두 상한을 받아요.{% endif %}
+- **하한**: 이직일 당시 [최저임금]({{ '/minimum-wage/' | relative_url }}) × 80% × 하루 소정근로시간. {{ ex.year }}년 하루 8시간이면 {{ n.min_wage | won }} × 80% × 8 = {{ n.unemployment_floor_8h | won }}이에요. 하루 4시간 일했다면 그 절반이에요.
 
 {% if n.unemployment_floor_8h < n.unemployment_cap -%}
-상한과 하한의 차이가 하루 {{ n.unemployment_cap | minus: n.unemployment_floor_8h | comma }}원밖에 안 돼서, 하루 8시간 일한 사람은 월급과 상관없이 대부분 이 두 금액 사이에서 받아요.
+상한과 하한의 차이가 하루 {{ n.unemployment_cap | minus: n.unemployment_floor_8h | won }}밖에 안 돼서, 하루 8시간 일한 사람은 월급과 상관없이 대부분 이 두 금액 사이에서 받아요.
 {%- else -%}
-{{ ex.year }}년에는 하루 8시간 기준 하한 {{ n.unemployment_floor_8h | comma }}원이 상한 {{ n.unemployment_cap | comma }}원보다 높아요. 이럴 때는 법에 따라 하한액을 받아서, 하루 8시간 일한 사람은 월급과 상관없이 하루 {{ n.unemployment_floor_8h | comma }}원이에요.{% if n.unemployment_cap_provisional %} 상한액이 새로 정해지면 달라질 수 있어요.{% endif %}
+{{ ex.year }}년에는 하루 8시간 기준 하한 {{ n.unemployment_floor_8h | won }}이 상한 {{ n.unemployment_cap | won }}보다 높아요. 이럴 때는 법에 따라 하한액을 받아서, 하루 8시간 일한 사람은 월급과 상관없이 하루 {{ n.unemployment_floor_8h | won }}이에요.{% if n.unemployment_cap_provisional %} 상한액이 새로 정해지면 달라질 수 있어요.{% endif %}
 {%- endif %}
 
 {% assign cu = site.data.changes.unemployment -%}
@@ -85,17 +85,17 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">월 임금</th><th scope="col">1일 평균임금</th><th scope="col">60%</th><th scope="col">하루 구직급여</th><th scope="col">날수</th><th scope="col">총액</th></tr></thead>
 <tbody>
-<tr><th scope="row">35세 · 가입 4년</th><td>{{ u.low.wages3m | divided_by: 3 | comma }}</td><td>{{ u.low.avgDaily | comma }}</td><td>{{ u.low.raw | comma }}</td><td>{{ u.low.daily | comma }} <small>{{ u.rule_labels[u.low.rule] }}</small></td><td>{{ u.low.days }}일</td><td><b>{{ u.low.total | comma }}</b></td></tr>
-<tr><th scope="row">52세 · 가입 12년</th><td>{{ u.high.wages3m | divided_by: 3 | comma }}</td><td>{{ u.high.avgDaily | comma }}</td><td>{{ u.high.raw | comma }}</td><td>{{ u.high.daily | comma }} <small>{{ u.rule_labels[u.high.rule] }}</small></td><td>{{ u.high.days }}일</td><td><b>{{ u.high.total | comma }}</b></td></tr>
-<tr><th scope="row">28세 · 가입 2년 · 하루 4시간</th><td>{{ u.part.wages3m | divided_by: 3 | comma }}</td><td>{{ u.part.avgDaily | comma }}</td><td>{{ u.part.raw | comma }}</td><td>{{ u.part.daily | comma }} <small>{{ u.rule_labels[u.part.rule] }}</small></td><td>{{ u.part.days }}일</td><td><b>{{ u.part.total | comma }}</b></td></tr>
+<tr><th scope="row">35세 · 가입 4년</th><td>{{ u.low.wages3m | divided_by: 3 | won }}</td><td>{{ u.low.avgDaily | won }}</td><td>{{ u.low.raw | won }}</td><td>{{ u.low.daily | won }} <small>{{ u.rule_labels[u.low.rule] }}</small></td><td>{{ u.low.days }}일</td><td><b>{{ u.low.total | won }}</b></td></tr>
+<tr><th scope="row">52세 · 가입 12년</th><td>{{ u.high.wages3m | divided_by: 3 | won }}</td><td>{{ u.high.avgDaily | won }}</td><td>{{ u.high.raw | won }}</td><td>{{ u.high.daily | won }} <small>{{ u.rule_labels[u.high.rule] }}</small></td><td>{{ u.high.days }}일</td><td><b>{{ u.high.total | won }}</b></td></tr>
+<tr><th scope="row">28세 · 가입 2년 · 하루 4시간</th><td>{{ u.part.wages3m | divided_by: 3 | won }}</td><td>{{ u.part.avgDaily | won }}</td><td>{{ u.part.raw | won }}</td><td>{{ u.part.daily | won }} <small>{{ u.rule_labels[u.part.rule] }}</small></td><td>{{ u.part.days }}일</td><td><b>{{ u.part.total | won }}</b></td></tr>
 </tbody>
 </table>
 </div>
 
 {% if u.high.daily > u.low.daily -%}
-월 {{ u.low.wages3m | divided_by: 3 | manwon }}을 받던 사람은 60%가 {{ u.low.raw | comma }}원이라 {{ u.rule_labels[u.low.rule] }} {{ u.low.daily | comma }}원을 받고, 월 {{ u.high.wages3m | divided_by: 3 | manwon }}을 받던 사람은 {{ u.rule_labels[u.high.rule] }} {{ u.high.daily | comma }}원을 받아요. 월급이 두 배 차이 나도 하루 구직급여 차이는 {{ u.high.daily | minus: u.low.daily | comma }}원이에요.
+월 {{ u.low.wages3m | divided_by: 3 | won }}을 받던 사람은 60%가 {{ u.low.raw | won }}이라 {{ u.rule_labels[u.low.rule] }} {{ u.low.daily | won }}을 받고, 월 {{ u.high.wages3m | divided_by: 3 | won }}을 받던 사람은 {{ u.rule_labels[u.high.rule] }} {{ u.high.daily | won }}을 받아요. 월급이 두 배 차이 나도 하루 구직급여 차이는 {{ u.high.daily | minus: u.low.daily | won }}이에요.
 {%- else -%}
-월 {{ u.low.wages3m | divided_by: 3 | manwon }}을 받던 사람과 월 {{ u.high.wages3m | divided_by: 3 | manwon }}을 받던 사람이 하루 {{ u.low.daily | comma }}원으로 같아요. 하한이 상한보다 높아서 하루 8시간 일한 사람은 모두 하한을 받기 때문이에요. 받는 날수만 나이와 가입 기간에 따라 달라요.
+월 {{ u.low.wages3m | divided_by: 3 | won }}을 받던 사람과 월 {{ u.high.wages3m | divided_by: 3 | won }}을 받던 사람이 하루 {{ u.low.daily | won }}으로 같아요. 하한이 상한보다 높아서 하루 8시간 일한 사람은 모두 하한을 받기 때문이에요. 받는 날수만 나이와 가입 기간에 따라 달라요.
 {%- endif %}
 
 ## 신청 순서

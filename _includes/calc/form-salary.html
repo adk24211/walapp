@@ -27,7 +27,7 @@
     <label class="flabel" for="f-nontax">비과세액<small>식대 등, 월</small></label>
     <div class="fcell">
       <div class="money"><input id="f-nontax" name="nonTaxable" inputmode="numeric" autocomplete="off" value="{{ d.nonTaxable | comma }}" aria-describedby="h-nontax" data-money data-optional><span>원</span></div>
-      <p class="hint" id="h-nontax">모르면 그대로 두세요. 식대는 월 {{ d.nonTaxable | manwon }}까지, 6세 이하 자녀 보육수당은 자녀 한 명당 월 20만 원까지 비과세예요</p>
+      <p class="hint" id="h-nontax">모르면 그대로 두세요. 식대는 월 {{ d.nonTaxable | won }}까지, 6세 이하 자녀 보육수당은 자녀 한 명당 월 200,000원까지 비과세예요</p>
     </div>
   </div>
   <div class="frow">
