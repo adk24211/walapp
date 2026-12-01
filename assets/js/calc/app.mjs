@@ -1,7 +1,7 @@
 // 계산기 화면 — 입력칸을 읽어 엔진을 돌리고, 빌드 때와 같은 함수로 결과를 다시 그린다.
 // 입력값은 이 페이지 밖으로 보내지 않는다(분석 이벤트에도 금액은 넣지 않는다).
 import { RATES } from './rates.js';
-import { buildView, manwon, comma, ymChoices } from './views.mjs';
+import { buildView, manwon, comma, won, ymChoices } from './views.mjs';
 import { slipHTML, answerHTML, notesHTML, stepsHTML } from './render.mjs';
 import * as E from './engine.mjs';
 
@@ -64,9 +64,11 @@ function init(root) {
     }
     const live = form.querySelector(`[data-live="${el.name}"]`);
     if (live) {
-      // 금액 덩어리('4,000만 원', '월 333만 3,333원')는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
+      // 넣은 금액을 만 원으로 읽어 준다('4,000만 원'). 연봉이면 월 급여는 정확한 금액으로 덧붙인다('월 3,333,333원') —
+      // 화면의 금액은 모두 세 자리 쉼표 + 원이고, 만 원 표기는 같은 금액(여기서는 입력칸 값) 곁의 읽기 도움으로만 쓴다.
+      // 덩어리는 한 줄에, 줄은 덩어리 사이에서만 바꾼다 — 320px 에서 넘치지 않게
       const parts = d ? [manwon(Number(d))] : [];
-      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${manwon(Math.floor(Number(d) / (sevOn() ? 13 : 12)))}`);
+      if (key === 'salary' && el.name === 'amount' && d && radio('basis') === 'year') parts.push(`월 ${won(Math.floor(Number(d) / (sevOn() ? 13 : 12)))}`);
       live.textContent = '';
       parts.forEach((t, i) => {
         if (i) live.append(', ');
@@ -98,7 +100,7 @@ function init(root) {
   const BASIS_TEXT = {
     year: { label: '연봉', small: '세전', hint: '' },
     month: { label: '월급', small: '세전', hint: '' },
-    net: { label: '원하는 실수령액', small: '세후, 한 달', hint: '이만큼 받으려면 연봉이 얼마여야 하는지 만 원 단위로 찾아요' },
+    net: { label: '원하는 실수령액', small: '세후, 한 달', hint: '이만큼 받으려면 연봉이 얼마여야 하는지 10,000원 단위로 찾아요' },
   };
   function applyBasis() {
     const b = radio('basis'), t = BASIS_TEXT[b] || BASIS_TEXT.year;
@@ -141,7 +143,7 @@ function init(root) {
       const seg = form.querySelector('[aria-labelledby="l-year"]');
       if (seg) seg.innerHTML = [year, year + 1].map((y, i) => {
         const m = E.minimumWage(RATES, y);
-        return `<label><input type="radio" name="year" value="${y}"${i === 0 ? ' checked' : ''}><span>${y}년 <small class="tnum">${comma(m.hourly)}원${m.assumed ? '(미정)' : ''}</small></span></label>`;
+        return `<label><input type="radio" name="year" value="${y}"${i === 0 ? ' checked' : ''}><span>${y}년 <small class="tnum">${won(m.hourly)}${m.assumed ? '(미정)' : ''}</small></span></label>`;
       }).join('');
     }
     // 주휴수당 기본 시급은 그해 최저임금

@@ -29,13 +29,29 @@ end
 
 Liquid::Template.register_filter(Jekyll::NumberFilters)
 
-# 글 속 금액: 2935813 → "293만 5,813원", 200000 → "20만 원", 100000000 → "1억 원".
-# 표·계산표에서는 comma(1,234,000)를 쓰고, 문장에서는 이 필터를 쓴다.
-# assets/js/calc/views.mjs 의 manwon 과 똑같아야 한다(계산기 결과 문장과 해설 문장이 같은 모양).
+# 금액 표기 — 화면의 모든 금액은 세 자리 쉼표 + 원이다(사장님 결정 2026-12-01: '금액에 세자리 콤마 형식 적용하고 끝에 원').
+#   won:        3333333 → "3,333,333원", -148810 → "−148,810원", 97826.08 → "97,826.08원"   표·글·결과 모두 이것
+#   signed_won: 10450 → "+10,450원", -6380 → "−6,380원", 0 → "0원"                      늘거나 준 금액(signed_filter.rb)
+#   manwon:     2935813 → "293만 5,813원"   읽기 도움으로만 — 같은 금액의 won 곁(입력칸 아래 등)에서만 쓴다
+# assets/js/calc/views.mjs 의 won·signedWon·manwon 과 똑같아야 한다(계산기 결과와 해설이 같은 모양).
+# scripts/check_amounts.mjs 가 빌드한 화면에서 '원 없는 금액'·'만 원 표기만 있는 금액' 을 찾는다.
 # 만·억 사이는 줄이 바뀌지 않는 공백(U+00A0)이다 — 한 금액이 두 줄로 갈라지지 않게.
 module Jekyll
   module WonFilters
     NBSP = "\u00A0"
+
+    MINUS = "−"
+
+    # 정수·소수로 읽히지 않는 값은 그대로 돌려준다(comma 와 같은 까닭)
+    def won(input)
+      return input if input.nil?
+
+      m = input.to_s.strip.match(/\A(-)?(\d+)(\.\d+)?\z/)
+      return input unless m
+
+      sign = m[1] ? MINUS : ""
+      "#{sign}#{comma(m[2])}#{m[3]}원"
+    end
 
     def manwon(input)
       return input if input.nil?

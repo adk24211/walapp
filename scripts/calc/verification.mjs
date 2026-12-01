@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import * as E from '../../assets/js/calc/engine.mjs';
+import { comma, won } from '../../assets/js/calc/views.mjs';   // 화면과 같은 금액 표기(3,333,333원)
 
 const root = new URL('../../', import.meta.url);
 const readJson = (rel) => JSON.parse(fs.readFileSync(new URL(rel, root)));
@@ -363,8 +364,6 @@ const CALCS = {
   minimum: { label: '최저임금 월급', url: '/minimum-wage/' },
   unemployment: { label: '실업급여', url: '/unemployment/' },
 };
-const comma = (n) => Number(n).toLocaleString('en-US');
-const won = (n) => `${comma(n)}원`;
 /** 사이트의 점 표기(_plugins 의 dotdate 와 같게): 2024-02-29 → 2024.2.29 */
 const dot = (s) => s.split('-').map((x, i) => (i ? String(+x) : x)).join('.');
 

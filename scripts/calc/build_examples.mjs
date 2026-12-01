@@ -7,6 +7,7 @@
 // 빌드부터 예시가 새 요율로 바뀐다. 날짜를 고정하려면: node build_examples.mjs 2026-11
 import fs from 'node:fs';
 import * as E from '../../assets/js/calc/engine.mjs';
+import { won, wonRange } from '../../assets/js/calc/views.mjs';
 
 const root = new URL('../../', import.meta.url);
 const R = JSON.parse(fs.readFileSync(new URL('_data/rates.json', root)));
@@ -71,7 +72,7 @@ const nextChanges = [];
 {
   const mwN = R.minimum_wage.find((m) => m.year === year + 1);
   if (mwN) nextChanges.push({ key: 'min_wage', label: '최저임금 시급', from: mw.hourly, to: mwN.hourly, unit: '원', diff: mwN.hourly - mw.hourly,
-    sub: `월 209시간 환산 ${(mwN.hourly * 209).toLocaleString('en-US')}원` });
+    sub: `월 209시간 환산 ${won(mwN.hourly * 209)}` });
   if (has(R.pension_rate, nextYm)) { const a = E.pick(R.pension_rate, ym), b = E.pick(R.pension_rate, nextYm);
     if (b.total_ppm !== a.total_ppm) nextChanges.push({ key: 'pension', label: '국민연금 보험료율', from_ppm: a.total_ppm, to_ppm: b.total_ppm, diff_ppm: b.total_ppm - a.total_ppm,
       employee_diff_300: Math.floor(3_000_000 * (b.total_ppm - a.total_ppm) / 2 / 1e6), provisional: !!b.provisional }); }
@@ -172,10 +173,9 @@ const reverseRows = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_00
            steps: r.path.length, dip: r.dip };
 });
 // 연봉이 만 원 늘었는데 실수령액이 준 첫 곳(연봉 4,000만 원부터 찾는다) — 간이세액표 칸이 바뀌는 자리
-const { manRange } = await import('../../assets/js/calc/views.mjs');
 const dipExample = (() => {
   const row = (annual) => E.netPay({ annual, ...whyDiffer.params.base, ym }, R, tables);
-  const bracketText = (b) => (b ? `${manRange(b[0], b[1])} 구간` : '');
+  const bracketText = (b) => (b ? `${wonRange(b[0], b[1])} 구간` : '');
   for (let a = 40_000_000; a < 60_000_000; a += 10_000) {
     const x = row(a), y = row(a + 10_000);
     if (y.net < x.net && !x.tax.formula && !y.tax.formula) {
