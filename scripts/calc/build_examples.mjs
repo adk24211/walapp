@@ -44,7 +44,7 @@ const mw = E.minimumWage(R, year);
 const mwNext = E.minimumWage(R, year + 1);
 
 // 퇴직금·실업급여 예시 입력은 scripts/calc/examples.mjs(검사가 2026~2034년 빌드를 모두 돌려 본다)
-const sevEx = severanceExamples(year);
+const sevEx = severanceExamples(year, R);
 const unEx = unemploymentExamples(R, year, +ym.slice(5, 7));
 
 // 이 달에 적용되는 값 — 해설 문장이 이것만 읽는다(Liquid 에서 기간을 고르지 않도록).

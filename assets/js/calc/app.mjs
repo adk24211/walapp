@@ -124,9 +124,11 @@ function init(root) {
 
   // 체크 상자가 가리는 칸: data-hides="이름" 인 체크 상자를 풀면 data-hidden-by="이름" 인 칸이 열린다
   // (실업급여 '월 임금이 모두 매달 고정으로 받는 돈이에요' → 월 통상임금)
+  // 낭독기에도 칸이 열리고 닫힌 것을 알린다(체크 상자의 aria-controls → 그 칸, aria-expanded = 열렸는지)
   function syncHidden() {
     form.querySelectorAll('input[type="checkbox"][data-hides]').forEach((cb) => {
       form.querySelectorAll(`[data-hidden-by="${cb.dataset.hides}"]`).forEach((el) => { el.hidden = cb.checked; });
+      if (cb.hasAttribute('aria-controls')) cb.setAttribute('aria-expanded', String(!cb.checked));
     });
   }
   form.querySelectorAll('input[type="checkbox"][data-hides]').forEach((cb) => cb.addEventListener('change', syncHidden));
@@ -167,8 +169,13 @@ function init(root) {
       case 'insurance': return { pay: moneyVal('pay'), companySize: form.elements.companySize.value, ym: radio('ym') || form.elements.ym?.value };
       case 'weekly': return { hourly: moneyVal('hourly'), weeklyHours: numVal('weeklyHours') };
       case 'minimum': return { year: Number(radio('year')), weeklyHours: numVal('weeklyHours'), monthlyPay: moneyVal('monthlyPay') };
-      case 'severance': return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
-        monthlyWage: moneyVal('monthlyWage'), wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
+      case 'severance': {
+        // 실업급여와 같은 체크 상자 — 체크(기본)면 월 통상임금 = 월 임금. 비운 월 임금·통상임금 칸은 null 로 넘겨 views 가 까닭을 말한다
+        const allFixed = form.elements.allFixed ? form.elements.allFixed.checked : true;
+        return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
+          monthlyWage: moneyVal('monthlyWage'), allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'),
+          wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0 };
+      }
       case 'leave': {
         const wage = moneyVal('wage');
         return { startDate: form.elements.startDate.value, asOfDate: form.elements.asOfDate.value, used: numVal('used'),
@@ -176,11 +183,13 @@ function init(root) {
           daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
       }
       case 'unemployment': {
-        // 체크(기본)면 월 통상임금 = 월 임금이라 통상임금 칸은 읽지 않는다. 풀면 그 칸은 꼭 넣어야 한다(비면 NaN → 그 칸 오류)
+        // 체크(기본)면 월 통상임금 = 월 임금이라 통상임금 칸은 읽지 않는다. 풀면 그 칸은 꼭 넣어야 한다 — 비우면 null 이고
+        // views 가 그 칸에서 까닭을 말한다(월 임금·통상임금 칸은 data-optional 이라 아래 일반 검사에 걸리지 않는다)
         const allFixed = form.elements.allFixed ? form.elements.allFixed.checked : true;
         return { leaveDate: form.elements.leaveDate.value, age: numVal('age'), disabled: form.elements.disabled.checked,
           insuredYears: Number(form.elements.insuredYears.value), monthlyWage: moneyVal('monthlyWage'),
-          allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'), wages3m: moneyVal('wages3m') ?? null, dailyHours: numVal('dailyHours') };
+          allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'), wages3m: moneyVal('wages3m') ?? null, dailyHours: numVal('dailyHours'),
+          daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
       }
     }
   }
@@ -188,6 +197,12 @@ function init(root) {
   // 받을 수 있는 입력 이름 — 이 기입란에 실제로 있는 칸만(그 밖의 이름은 버린다)
   const allowed = new Set([...form.elements].map((el) => el.name).filter(Boolean));
   if (key === 'salary') { allowed.add('annual'); allowed.add('monthly'); }
+  // 같은 계산기 페이지에서 공유 주소를 주소창에 붙여 넣으면 # 뒤만 바뀌어 페이지가 다시 열리지 않는다 — 입력값이 든 주소면
+  // 다시 연다(<head> 의 스크립트가 값을 꺼내 채우고 주소창에서 지운다). 목차 같은 다른 # 이동은 그대로 둔다
+  window.addEventListener('hashchange', () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if ([...h.keys()].some((k) => allowed.has(k))) location.reload();
+  });
 
   // 공유 링크·홈 빠른 계산으로 들어온 값을 채운다
   function prefill() {

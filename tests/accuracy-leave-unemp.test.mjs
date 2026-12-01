@@ -208,7 +208,8 @@ test('퇴직금 — 끝에서 한 번만 원 미만 버림, 1일 평균임금은
   assert.equal(five.serviceDays, 1826);
   assert.equal(five.periodDays, 90);
   assert.equal(five.amount, 19_177_168);
-  const v = V.buildView('severance', { ...cases[1], leavePayAnnual: 0 }, R, tables);
+  // 화면의 평균임금 식 — 월 통상임금을 따로 적게 넣어(체크 해제) 평균임금으로 계산되는 경우(2,500,000 × 8 ÷ 209 = 95,693원 < 127,777원)
+  const v = V.buildView('severance', { ...cases[1], leavePayAnnual: 0, allFixed: false, ordinaryMonthly: 2_500_000 }, R, tables);
   const avg = v.steps.find((s) => s.name === '1일 평균임금');
   assert.equal(avg.amount, '127,777.77원');
   assert.match(avg.why, /보여 주기만 하는 값/);
@@ -242,7 +243,7 @@ test('퇴직금 — 4주 평균 주 15시간 이상이라고 보고 계산한다
 test('퇴직금 예시 날짜 — 3년·5년이 달력으로 꼭 차고, 윤년(2028) 빌드에도 2월이 낀 3개월이 92일보다 짧다', async () => {
   const { severanceExamples } = await import('../scripts/calc/examples.mjs');
   for (let year = 2026; year <= 2034; year++) {
-    const ex = severanceExamples(year);
+    const ex = severanceExamples(year, R);
     const s3 = ex.three_years, s5 = ex.five_years;
     assert.equal(s3.years, 3, `${year} 3년`); assert.equal(s3.restDays, 0, `${year} 3년`);
     assert.equal(s5.years, 5, `${year} 5년`); assert.equal(s5.restDays, 0, `${year} 5년`);
@@ -256,9 +257,10 @@ test('퇴직금 예시 날짜 — 3년·5년이 달력으로 꼭 차고, 윤년(
     assert.equal(s3.wages3m, 9_000_000);   // 퇴직일이 1월 1일이라 일할 없음
     assert.equal(s5.wages3m, 10_500_000);
   }
-  const y28 = severanceExamples(2028).five_years;
+  const y28 = severanceExamples(2028, R).five_years;
   assert.equal(y28.serviceDays, daysBetween('2023-03-01', '2028-03-01'));
-  assert.equal(y28.amount, sevAmount(11_500_000, y28.serviceDays, 91));
+  // 2026-12-01 정확성 재검증 5: 5년 예의 상여금을 성과급 8,000,000원으로(평균임금이 1일 통상임금보다 커서 평균임금 기준)
+  assert.equal(y28.amount, sevAmount(10_500_000 + 2_000_000, y28.serviceDays, 91));
 });
 
 test('평균임금 기간 — 고용노동부 상담 답변의 말일 사례(퇴직일 5/30·5/31 평년·윤년, 7/31)', () => {

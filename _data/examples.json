@@ -764,17 +764,27 @@
     }
    ],
    "monthlyWage": 3000000,
+   "wagesFromMonthly": null,
    "bonus3": 0,
    "leave3": 0,
    "total3": 9000000,
    "avgDailyCents": 9782608,
    "avgDaily": 97826.08,
    "eligible": true,
-   "amount": 8812388,
-   "ordinaryAlt": null,
+   "ordinary": {
+    "monthly": 3000000,
+    "hours": 209,
+    "dailyCents": 11483253,
+    "daily": 114832.53,
+    "amount": 10344366,
+    "yearPay": 3444976
+   },
+   "baseFrom": "ordinary",
+   "amountAverage": 8812388,
+   "amount": 10344366,
    "years": 3,
    "restDays": 0,
-   "yearPay": 2934782
+   "yearPay": 3444976
   },
   "five_years": {
    "start": "2021-03-01",
@@ -813,19 +823,29 @@
     }
    ],
    "monthlyWage": 3500000,
-   "bonus3": 1000000,
+   "wagesFromMonthly": null,
+   "bonus3": 2000000,
    "leave3": 0,
-   "total3": 11500000,
-   "avgDailyCents": 12777777,
-   "avgDaily": 127777.77,
+   "total3": 12500000,
+   "avgDailyCents": 13888888,
+   "avgDaily": 138888.88,
    "eligible": true,
-   "amount": 19177168,
-   "ordinaryAlt": null,
+   "ordinary": {
+    "monthly": 3500000,
+    "hours": 209,
+    "dailyCents": 13397129,
+    "daily": 133971.29,
+    "amount": 20106705,
+    "yearPay": 4019138
+   },
+   "baseFrom": "average",
+   "amountAverage": 20844748,
+   "amount": 20844748,
    "years": 5,
    "restDays": 0,
-   "yearPay": 3833333
+   "yearPay": 4166666
   },
-  "five_if92": 18760273
+  "five_if92": 20391602
  },
  "leave": {
   "schedule": [
@@ -1041,6 +1061,8 @@
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
+   "daysPerWeek": 5,
+   "ordinaryWeekC": 4000,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1107,6 +1129,8 @@
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
+   "daysPerWeek": 5,
+   "ordinaryWeekC": 4000,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1173,6 +1197,8 @@
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
+   "daysPerWeek": 5,
+   "ordinaryWeekC": 4000,
    "older": true,
    "insuredIndex": 4,
    "insuredLabel": "10년 이상",
@@ -1239,6 +1265,8 @@
    "minimumAssumed": false,
    "hoursForFloor": 4,
    "enteredHours": 4,
+   "daysPerWeek": 5,
+   "ordinaryWeekC": 2000,
    "older": false,
    "insuredIndex": 1,
    "insuredLabel": "1년 이상 3년 미만",

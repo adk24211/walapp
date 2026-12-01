@@ -81,6 +81,16 @@ const SCENARIOS = {
     input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 },
     notes: [/‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/, /많이 달라요/],
     bad: { monthlyWage: '' } },
+  // 퇴직금도 같은 체크 상자 — 풀고 월 통상임금을 적게 넣으면 평균임금으로, 비우면 그 칸의 오류(2026-12-01 정확성 재검증 5)
+  severanceOrdinary: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,500,000', allFixed: false, ordinaryMonthly: '2,600,000' },
+    input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0 },
+    bad: { ordinaryMonthly: '' } },
+  // 실업급여 주 근무일수 — 주 4일 × 8시간이면 월 기준시간이 (32 + 6.4) × 365 ÷ 84(1일 통상임금이 주 5일보다 크다)
+  unemploymentDays: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-11-30', age: '35', insuredYears: '4', monthlyWage: '2,400,000', daysPerWeek: '4', dailyHours: '8' },
+    input: { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 4 },
+    bad: { daysPerWeek: '9' } },
   // 3개월 임금 총액 직접 넣기(접어 둔 칸)
   severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
     input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
@@ -298,6 +308,9 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     { url: '/unemployment/', key: 'unemployment', uncheck: 'allFixed', fill: { ordinaryMonthly: '2600000', wages3m: '9100000' },
       want: ['allFixed=0', 'ordinaryMonthly=2600000', 'wages3m=9100000'] },
     { url: '/severance/', key: 'severance', fill: { wages3m: '8800000' }, want: ['wages3m=8800000'] },
+    { url: '/severance/', key: 'severance', uncheck: 'allFixed', fill: { ordinaryMonthly: '2400000', wages3m: '8800000', monthlyWage: '' },
+      want: ['allFixed=0', 'ordinaryMonthly=2400000', 'wages3m=8800000', 'monthlyWage=&'] },
+    { url: '/unemployment/', key: 'unemployment', fill: { daysPerWeek: '4' }, want: ['daysPerWeek=4'] },
   ];
   for (const c of cases) {
     const before = failed;
@@ -308,9 +321,14 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     });
     await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
     if (c.uncheck) {
+      const aria0 = await page.$eval(`#calc-form [name="${c.uncheck}"]`, (e) => e.getAttribute('aria-expanded'));
       await page.setChecked(`#calc-form [name="${c.uncheck}"]`, false);
       const shown = await page.$eval('#calc-form [name="ordinaryMonthly"]', (e) => !e.closest('[hidden]'));
       if (!shown) fail(`${c.url}: 체크를 풀었는데 월 통상임금 칸이 숨어 있습니다`);
+      // 낭독기에도 칸이 열린 것을 알린다(aria-controls 가 가리키는 칸, aria-expanded)
+      const aria = await page.$eval(`#calc-form [name="${c.uncheck}"]`, (e) => ({ ctl: e.getAttribute('aria-controls'), exp: e.getAttribute('aria-expanded') }));
+      const target = aria.ctl && await page.$(`#${aria.ctl} [name="ordinaryMonthly"]`);
+      if (aria0 !== 'false' || aria.exp !== 'true' || !target) fail(`${c.url}: 체크 상자의 aria-controls·aria-expanded 가 맞지 않습니다(${aria0} → ${aria.exp}, ${aria.ctl})`);
     }
     for (const [k, v] of Object.entries(c.fill)) await page.fill(`#calc-form [name="${k}"]`, v);
     await page.click('#calc-form button[type="submit"]');
@@ -327,16 +345,32 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     const got = norm(await recv.$eval('.slip .net', (e) => e.textContent));
     const st = await recv.evaluate(() => ({
       checked: document.querySelector('#calc-form [name="allFixed"]')?.checked ?? null,
+      expanded: document.querySelector('#calc-form [name="allFixed"]')?.getAttribute('aria-expanded') ?? null,
       ordShown: document.querySelector('#calc-form [name="ordinaryMonthly"]') ? !document.querySelector('#calc-form [name="ordinaryMonthly"]').closest('[hidden]') : null,
       w3open: document.querySelector('#calc-form [name="wages3m"]').closest('details').open,
     }));
     if (got !== sent) fail(`${c.url}: 보낸 결과 "${sent}" ≠ 받은 결과 "${got}"`);
-    if (c.uncheck && (st.checked !== false || st.ordShown !== true)) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}`);
-    if (!st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
+    if (c.uncheck && (st.checked !== false || st.ordShown !== true || st.expanded !== 'true')) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}, aria-expanded ${st.expanded}`);
+    if (c.fill.wages3m && !st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
     if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
     await recv.close();
     if (failed === before) console.log(`  ✓ ${c.url} — 받은 사람도 "${got.slice(0, 40)}"`);
   }
+}
+
+// ⑧-3 같은 계산기 페이지에서 공유 주소를 주소창에 붙여 넣으면(# 뒤만 바뀜) 다시 열어 그 값으로 계산한다
+{
+  console.log('▸ 같은 페이지에 붙여 넣은 공유 주소');
+  const page = await open('/unemployment/');
+  const want = V.buildView('unemployment', { leaveDate: '2026-10-31', age: 55, disabled: false, insuredYears: 12, monthlyWage: 2_500_000, dailyHours: 8 }, R, tables).net.amount;
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => { location.hash = 'leaveDate=2026-10-31&age=55&insuredYears=12&monthlyWage=2500000&dailyHours=8'; })]);
+  await page.waitForTimeout(300);
+  const st = await page.evaluate(() => ({ age: document.querySelector('#calc-form [name="age"]').value, href: location.href,
+    shown: document.querySelector('[data-slot="slip"] .net-amt').textContent }));
+  if (st.age !== '55' || amountOf(st.shown) !== want) fail(`같은 페이지 공유 주소: 나이 ${st.age}, 화면 ${st.shown}(엔진 ${want.toLocaleString()})`);
+  else if (/#/.test(st.href)) fail(`같은 페이지 공유 주소: 입력값이 주소창에 남았습니다 — ${st.href}`);
+  else console.log(`  ✓ 다시 열어 ${amountOf(st.shown).toLocaleString()}`);
+  await page.close();
 }
 
 // ⑨ 10~12월에 복사한 링크(ym=그해 12월)를 1월에 열면: 라디오가 하나뿐이어도 값을 덮어쓰지 않고 오늘 기준 달로 계산

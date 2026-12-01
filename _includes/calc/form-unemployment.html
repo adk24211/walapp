@@ -26,16 +26,16 @@
   <div class="frow">
     <label class="flabel" for="f-wage">월 임금<small>세전, 이직 전 3개월 기준</small></label>
     <div class="fcell">
-      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money required><span>원</span></div>
+      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
       <p class="hint" id="h-wage">기본급과 매달 받는 수당이에요. 상여금이나 이미 받은 연차수당이 있으면 1년 치의 1/12을 더하고, 그때는 아래 체크를 풀어 월 통상임금을 따로 넣어요. 이직일이 말일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
       {%- comment -%} 체크(기본)면 월 통상임금 = 월 임금. 풀면 아래 '월 통상임금' 칸이 열린다(app.mjs: data-hides).
         연차수당은 통상임금이 아니라서 1/12을 더했다면 체크를 풀어야 한다 {%- endcomment %}
-      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
+      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
     </div>
   </div>
-  <div class="frow" data-hidden-by="ordinary"{% if d.allFixed %} hidden{% endif %}>
+  <div class="frow" id="row-ordinary" data-hidden-by="ordinary"{% if d.allFixed %} hidden{% endif %}>
     <label class="flabel" for="f-ordinary">월 통상임금<small>기본급 + 매달 고정 수당</small></label>
-    <div class="fcell"><div class="money"><input id="f-ordinary" name="ordinaryMonthly" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-ordinary" data-money><span>원</span></div>
+    <div class="fcell"><div class="money"><input id="f-ordinary" name="ordinaryMonthly" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-ordinary" data-money data-optional><span>원</span></div>
     <p class="hint" id="h-ordinary">기본급과 매달 고정으로 받는 수당이에요. 정기상여금이 있으면 1년 치의 1/12을 더하고, 연장·야간·휴일수당과 실적 성과급은 빼요. 1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해요</p></div>
   </div>
   <details class="more opt">
@@ -47,9 +47,14 @@
   </div>
   </details>
   <div class="frow">
+    <label class="flabel" for="f-dpw">주 근무일수<small>1일 통상임금 계산용</small></label>
+    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
+    <p class="hint" id="h-dpw">1주 소정근로시간(주 근무일수 × 하루 소정근로시간, 40시간까지)으로 월 통상임금을 시간급으로 바꿔요</p></div>
+  </div>
+  <div class="frow">
     <label class="flabel" for="f-daily">하루 소정근로시간</label>
     <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="{{ d.dailyHours }}" aria-describedby="h-daily" required><span>시간</span></div>
-    <p class="hint" id="h-daily">근로계약에서 하루 시간을 정했으면 그 시간이에요(주 4일·하루 8시간이면 8). 주 단위로 정했으면 (주 소정근로시간 + 유급 주휴시간) ÷ 48 × 8, 월 단위로 정했으면 (월 소정근로시간 + 유급휴일 시간) ÷ 209 × 8이에요(고용보험법 시행규칙 제91조의2). 하한액은 이 시간의 소수점 이하는 올려 정수 시간으로, 8시간까지 계산해요(급여기초임금일액 산정규정). 1일 통상임금은 넣은 시간 그대로, 주 5일 근무로 보고 계산해요</p></div>
+    <p class="hint" id="h-daily">근로계약서에 하루 시간을 적었으면 그 시간이에요(주 4일·하루 8시간이면 8). 주 시간만 적었으면 (주 소정근로시간 + 유급 주휴시간) ÷ 48 × 8, 월 시간만 적었으면 (월 소정근로시간 + 유급휴일 시간) ÷ 209 × 8이에요(고용보험법 시행규칙 제91조의2). 하한액은 이 시간의 소수점 이하는 올려 정수 시간으로, 8시간까지 계산해요(급여기초임금일액 산정규정). 1일 통상임금은 넣은 시간 그대로(8시간까지) 계산해요</p></div>
   </div>
   {% include calc/form-foot.html %}
 </form>

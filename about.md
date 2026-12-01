@@ -37,7 +37,7 @@ seo:
 
 모든 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }}) 페이지에 적힌 값으로만 계산해요. 4대보험 요율과 최저임금은 고시·법령을, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겼어요. 값마다 근거와, 운영자가 그 값을 확인한 자료를 함께 적어 두었어요.
 
-사이트를 고칠 때마다 자동 검사가 돌아요. 4대보험은 4대사회보험 정보연계센터 모의계산 결과 {{ vins.cases }}건(공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록)과 1원 단위까지 같아야 하고, 간이세액표는 원문 PDF를 다시 읽었을 때 {{ site.data.verification.withholding.last.rows }}개 구간이 모두 같아야 배포돼요. 대조한 경우 하나하나와 결과, 대조하지 않는 것은 [검산 기록]({{ '/verification/' | relative_url }})에 그대로 실었어요.
+사이트를 고칠 때마다 자동 검사가 돌아요. 4대보험은 4대사회보험 정보연계센터 모의계산 결과 {{ vins.cases }}건(공개 라이브러리 korea-payroll(MIT 라이선스)이 {{ vins.fetched_on | kdate }} 모의계산에서 받아 공개한 기록)의 금액 {{ vins.compared | comma }}개와 1원 단위까지 같아야 하고{% if vins.intentional_fields > 0 %}(건강보험 상한 구간 {{ vins.intentional_fields }}칸은 고시 금액을 따라 일부러 10원 달라요){% endif %}, 간이세액표는 원문 PDF를 다시 읽었을 때 {{ site.data.verification.withholding.last.rows }}개 구간이 모두 같아야 배포돼요. 대조한 경우 하나하나와 결과, 대조하지 않는 것은 [검산 기록]({{ '/verification/' | relative_url }})에 그대로 실었어요.
 
 ## 하지 않는 것
 
