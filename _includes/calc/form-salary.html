@@ -17,7 +17,7 @@
     <label class="flabel" for="f-amount"><span data-label-for="basis">연봉</span><small data-small-for="basis">세전</small></label>
     <div class="fcell">
       <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
-      <p class="hint" id="h-amount"><b data-live="amount">{{ d.amount | manwon }}</b> <span data-hint-for="basis"></span></p>
+      <p class="hint" id="h-amount"><b data-live="amount">{% if d.basis == "year" %}{% if d.severanceIncluded %}{% assign div = 13 %}{% else %}{% assign div = 12 %}{% endif %}<span class="nw">월 {{ d.amount | divided_by: div | won }}</span>{% endif %}</b> <span data-hint-for="basis"></span></p>
       <label class="check" data-sev><input type="checkbox" name="severanceIncluded" value="1"{% if d.severanceIncluded %} checked{% endif %}><span>퇴직금 포함 연봉 <small>연봉 ÷ 13이 월급이에요</small></span></label>
     </div>
   </div>

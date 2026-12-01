@@ -370,12 +370,13 @@ test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음�
   const bad = (key, inp, field, re) => assert.throws(() => V.buildView(key, inp, R, tables),
     (e) => e instanceof E.InputError && e.field === field && (!re || re.test(e.message)));
   const sal = { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym };
-  bad('salary', { ...sal, amount: 4000 }, 'amount', /원 단위로 넣었는지 확인해 주세요\. 4,000만\s원이면 40,000,000원이에요/);
-  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /300만\s원이면 3,000,000원이에요/);
+  // 안내도 원 단위 금액만 — '4,000만 원' 같은 만·억 표기 없이
+  bad('salary', { ...sal, amount: 4000 }, 'amount', /^금액을 원 단위로 넣었는지 확인해 주세요\. 10,000원 단위로 넣었다면 40,000,000원이에요\.$/);
+  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /^금액을 원 단위로 넣었는지 확인해 주세요\. 10,000원 단위로 넣었다면 3,000,000원이에요\.$/);
   bad('salary', { ...sal, amount: 0 }, 'amount');
   assert.ok(V.buildView('salary', { ...sal, amount: 1_000_000 }, R, tables).net.amount > 0);
   assert.ok(V.buildView('salary', { ...sal, basis: 'month', amount: 100_000, nonTaxable: 200_000 }, R, tables).net.amount > 0);
-  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /300만\s원이면/);
+  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /10,000원 단위로 넣었다면 3,000,000원이에요/);
   const sev = { startDate: '2023-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
   bad('severance', { ...sev, monthlyWage: 300 }, 'monthlyWage');
   bad('unemployment', { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 300, dailyHours: 8 }, 'monthlyWage');
@@ -504,7 +505,9 @@ test('실수령액은 연봉에 대해 단조가 아니다 — 그래서 이분 
 });
 
 test('실수령액으로 연봉 찾기 — 너무 큰 목표와 잘못된 값은 그 칸의 오류', () => {
-  assert.throws(() => E.annualForNet({ targetNet: 5_000_000_000, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount' && /너무 커요/.test(e.message));
+  assert.throws(() => E.annualForNet({ targetNet: 5_000_000_000, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount' && /^목표 실수령액이 너무 커요\. 연봉 10,000,000,000원 안에서 찾을 수 있어요\.$/.test(e.message));
+  // 범위 안내의 금액도 세 자리 쉼표 + 원
+  assert.throws(() => E.annualForNet({ targetNet: 3_000_000, step: 0, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && /^찾는 단위는 1원~1,000,000원 사이로 넣어 주세요\.$/.test(e.message));
   assert.throws(() => E.annualForNet({ targetNet: -1, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount');
   assert.throws(() => E.annualForNet({ targetNet: 3_000_000, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
 });
@@ -546,7 +549,7 @@ test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연�
   assert.match(v.summary, new RegExp(`^필요한 연봉 ${V.comma(r.annual)}원`));
   // 만 원 단위로 넣은 듯한 목표는 막는다
   assert.throws(() => V.buildView('salary', { ...base, basis: 'net', amount: 300 }, R, tables),
-    (e) => e instanceof E.InputError && e.field === 'amount' && /300만\s원이면 3,000,000원이에요/.test(e.message));
+    (e) => e instanceof E.InputError && e.field === 'amount' && /10,000원 단위로 넣었다면 3,000,000원이에요/.test(e.message));
   // 퇴직금 포함으로 찾으면 13으로 나눈 월급을 쓴다
   const vs = V.buildView('salary', { ...base, basis: 'net', amount: 3_000_000, severanceIncluded: true }, R, tables);
   assert.equal(vs.net.amount, E.annualForNet({ ...base, targetNet: 3_000_000, severanceIncluded: true }, R, tables).annual);

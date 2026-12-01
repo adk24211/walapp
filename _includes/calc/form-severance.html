@@ -14,18 +14,18 @@
     <label class="flabel" for="f-wage">월 임금<small>세전, 최근 3개월 평균</small></label>
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage"><b data-live="monthlyWage">{{ d.monthlyWage | manwon }}</b> 기본급과 매달 받는 수당을 더한 금액이에요</p>
+      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요</p>
     </div>
   </div>
   <details class="more">
   <summary>상여금, 연차수당<small>받은 적 없으면 그대로 두세요</small></summary>
   <div class="frow">
-    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0</small></label>
+    <label class="flabel" for="f-bonus">연간 상여금<small>없으면 0원</small></label>
     <div class="fcell"><div class="money"><input id="f-bonus" name="bonusAnnual" inputmode="numeric" autocomplete="off" value="{{ d.bonusAnnual | comma }}" aria-describedby="h-bonus" data-money data-optional><span>원</span></div>
     <p class="hint" id="h-bonus">퇴직 전 1년 동안 받은 상여금 합계예요</p></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0</small></label>
+    <label class="flabel" for="f-leavepay">연차수당<small>없으면 0원</small></label>
     <div class="fcell"><div class="money"><input id="f-leavepay" name="leavePayAnnual" inputmode="numeric" autocomplete="off" value="{{ d.leavePayAnnual | comma }}" aria-describedby="h-leavepay" data-money data-optional><span>원</span></div>
     <p class="hint" id="h-leavepay">퇴직 전 1년 동안 받은 연차수당(전년도 미사용분)이에요</p></div>
   </div>

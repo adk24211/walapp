@@ -11,7 +11,7 @@
 1. 사이트 이름은 영문 **Walapp**. 화면·제목·JSON-LD·og:site_name·푸터·소개/약관/처리방침 문장·복사 텍스트·인쇄 꼬리말에서 '월앱' 을 모두 Walapp 으로 바꾼다.
 2. 로고는 **예전 왈라비 그림**(위 파일). 파비콘도 예전 `favicon.ico`. 192px PNG·apple-touch-icon(180px)·OG 이미지(1200×630)는 이 로고로 새로 만든다.
 3. 디자인 방향은 이 시안: 로고의 선(진녹색 #173A2F, 세이지 채움)에서 출발한 손그림 스케치북. 결과표 위로 **로고 왈라비 머리가 빼꼼**, 결과 금액에 연필 동그라미와 흙빛 연필 메모 한 줄, 실수령액표의 '내 줄' 형광펜, 흔들리는 펜 선. 따뜻한 종이색 바탕.
-4. **모든 금액은 세 자리 쉼표 + 원**(3,000,000원, −148,810원). 2026-12-01 사장님 결정('금액에 세자리 콤마 형식 적용하고 끝에 원자 붙여줘')으로 표 칸에도 원을 붙이고 '(원)' 머리를 뺐다. '293만 5,813원' 은 같은 금액의 정확한 표기 곁의 읽기 도움으로만 쓴다(`docs/CALCULATORS.md` 의 '금액 표기'). 연도·날짜는 쉼표 없이(2026, 2026.11.30). 표 숫자는 tabular-nums.
+4. **모든 금액은 세 자리 쉼표 + 원**(3,000,000원, −148,810원). 2026-12-01 사장님 결정('금액에 세자리 콤마 형식 적용하고 끝에 원자 붙여줘')으로 표 칸에도 원을 붙이고 '(원)' 머리를 뺐다. '293만 5,813원' 같은 만·억 표기는 쓰지 않는다 — 정확한 표기 곁의 읽기 도움으로도(사장님: '모든 화면의 금액 데이터에 적용', `docs/CALCULATORS.md` 의 '금액 표기'). 연도·날짜는 쉼표 없이(2026, 2026.11.30). 표 숫자는 tabular-nums.
 
 ## 시안 그대로 옮기되 반드시 고칠 것 (평가에서 나온 약점)
 
@@ -49,7 +49,7 @@
 
 ## 숫자 표기에서 고칠 곳 (진단 결과)
 
-> 2026-12-01 이후로는 금액마다 원을 붙이고 만 원 표기는 읽기 도움으로만 쓴다(위 '정해진 것' 4). 아래는 그 전 진단 기록이다.
+> 2026-12-01 이후로는 금액마다 원을 붙이고 만·억 표기는 쓰지 않는다(위 '정해진 것' 4). 아래는 그 전 진단 기록이다.
 
 - Scan method: every built page in /home/user/walapp/_site_check (16 HTML files incl. /404.html and both /support/jobs/* pages) was loaded in Chromium. I collected all text nodes (visible and hidden), meta/og/title, aria-label/title/alt/placeholder, input values and JSON-LD. For all 7 calculators I pressed 계산하기 with the defaults and 3–5 other inputs (e.g. 연봉 123,456,789원 with 가족 4명; 월급 3,500,000원; 연봉 12,000,000원 at 120%; 4대보험 12,345,678원 / 2027-01; 주휴 시급 12,345원 × 40시간 and 52시간; 최저임금 2027 with 내 월급 1,500,000원; 퇴직금 2010 입사 with 상여 6,000,000원; 연차 시급형 3일 × 4시간; 실업급여 55세 9,000,000원), and captured the 결과 복사 clipboard text. Result: no visible amount >= 1,000 anywhere lacks a thousands separator, and money inputs reformat while typing (123456789 → 123,456,789). Formatting goes through comma()/manwon() in assets/js/calc/views.mjs and the Liquid comma filter. The gaps below are inconsistencies, not missing commas.
 - /salary/ result sheet and step 7 of '내 숫자로 본 계산 과정' use a 천 원 unit that appears nowhere else: '간이세액표 3,120~3,140천 원 구간, 가족 1명' (slip 산출 근거) and '간이세액표 3,120~3,140천 원 구간 · 가족 1명 칸 = 84,620원' (step). Other inputs produce '간이세액표 800~805천 원 구간, 가족 1명, 120%' (연봉 1,200만 원), '간이세액표 3,300~3,320천 원 구간' (월급 350만 원) and '간이세액표 월급여 10,000천 원 초과 계산식, 가족 4명, 자녀 2명' (연봉 123,456,789원). Suggest '312만~314만 원 구간' or '3,120,000~3,140,000원 구간', and '월급여 1,000만 원 초과'.

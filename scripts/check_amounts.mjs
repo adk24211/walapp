@@ -5,19 +5,22 @@
  * 다른 곳에 '3,333,333'(원 없음)이나 '4,000만 원'(정확한 금액 없음)이 남기 쉽고, 눈으로는 다 못 찾는다.
  *
  * 빌드한 쪽마다 실제 브라우저로 열어(390px·1280px, 접힌 칸은 펼쳐서) 보이는 글자를 읽고, 계산기는 기본값과
- * 공유 주소로 넣은 다른 값으로 계산한 결과와 '결과 복사' 글까지 읽는다. 아래 중 하나라도 있으면 실패한다.
+ * 공유 주소로 넣은 다른 값으로 계산한 결과와 '결과 복사' 글, 잘못 넣었을 때의 오류 문구까지 읽는다.
+ * 아래 중 하나라도 있으면 실패한다.
  *
  *  ① 쉼표 없는 네 자리 이상 숫자 — 40000000, 4000만. 연도(2026년)·날짜(2026.3.1)·판례 번호(2007다90760)·
  *     법령 번호(제21473호)·전화번호(1350, 1833-6972)·주소창 글자는 금액이 아니라 뺀다.
  *  ② 쉼표가 든 숫자 뒤에 '원' 이 없다 — 3,333,333 · (410,000~6,590,000). 금액이 아닌 단위
  *     (명·인·일·시간·%·년·월·호·건·개·세·주·회·곳·구간 …)가 붙은 수는 괜찮다.
- *  ③ 만·억 표기만 있고 정확한 금액이 곁에 없다 — '연봉 4,000만 원'. '293만 5,813원' 같은 읽기 도움은
- *     같은 덩어리(결과 상자·입력칸 줄·같은 문장이나 표 줄) 안에 '2,935,813원' 이 있을 때만 쓴다.
+ *  ③ 만·억 표기 — '연봉 4,000만 원', '293만 5,813원', '100억 원'. 정확한 금액(2,935,813원)이 곁에 있어도
+ *     실패한다 — 사장님 요청이 '모든 화면의 금액 데이터' 라 읽기 도움으로 붙이는 것도 쓰지 않는다.
  *  ④ 숫자 없이 '천 원'·'만 원'·'억 원' 으로 쓴 금액 — '천 원 미만' 은 '1,000원 미만' 으로.
  *  ⑤ 머리에 '(원)' — 칸마다 원을 붙이므로 '금액(원)' 같은 단위 머리를 두지 않는다.
  *  ⑥ 표 칸·계산 과정·결과 줄에 숫자만 덩그러니 — '0', '500'. 단위를 붙인다.
  *  ⑦ 금액 입력칸이 쉼표로 바뀌지 않거나(1234567 → 1,234,567) 뒤에 '원' 이 없다.
  *  ⑧ title·meta description·aria-label·title·placeholder 에도 ①~④.
+ *  ⑨ 오류 문구에도 ①~④ — 계산하기를 누르면 나오는 '연봉 … 안에서 찾을 수 있어요' 같은 글. 오류가 안 나오면 그것도 실패
+ *     (검사할 글이 없어 조용히 넘어가지 않게).
  *
  * 이 검사를 만든 날(2026-12-01), 금액에 원을 붙이기 전 빌드(615e9f32a)에서는 3,573건(45곳)이 걸렸다.
  *
@@ -85,70 +88,60 @@ function textProblems(raw) {
   return out;
 }
 
-// ── 만·억 표기(③) — 같은 덩어리 안에 정확한 금액이 있어야 한다 ────────────────
+// ── 만·억 표기(③) — 쓰지 않는다. 정확한 금액이 곁에 있어도 실패한다 ────────────────
 // '293만 5,813원', '4,000만 원', '1억 원', '3천만 원', '41만~659만 원'
-const MAN_SRC = String.raw`(?<![\d,.])(\d[\d,]*[\s ]?(?:억|천만|만|천)(?:[\s ]?\d[\d,]*[\s ]?(?:천만|만|천))*(?:[\s ]?\d[\d,]*)?)(?:[\s ]?~[\s ]?(\d[\d,]*[\s ]?(?:억|천만|만|천)(?:[\s ]?\d[\d,]*[\s ]?(?:천만|만|천))*(?:[\s ]?\d[\d,]*)?))?[\s ]?원`;
+const MAN_SRC = String.raw`(?<![\d,.])(\d[\d,]*[\s\u00A0]?(?:억|천만|만|천)(?:[\s\u00A0]?\d[\d,]*[\s\u00A0]?(?:천만|만|천))*(?:[\s\u00A0]?\d[\d,]*)?)(?:[\s\u00A0]?~[\s\u00A0]?(\d[\d,]*[\s\u00A0]?(?:억|천만|만|천)(?:[\s\u00A0]?\d[\d,]*[\s\u00A0]?(?:천만|만|천))*(?:[\s\u00A0]?\d[\d,]*)?))?[\s\u00A0]?원`;
 function manValue(u) {
   let v = 0;
-  for (const [, n, unit] of u.replace(/[\s ]/g, '').matchAll(/(\d[\d,]*)(억|천만|만|천)?/g)) {
+  for (const [, n, unit] of u.replace(/[\s\u00A0]/g, '').matchAll(/(\d[\d,]*)(억|천만|만|천)?/g)) {
     v += Number(n.replace(/,/g, '')) * ({ 억: 1e8, 천만: 1e7, 만: 1e4, 천: 1e3 }[unit] || 1);
   }
   return v;
 }
 const exact = (v) => `${v.toLocaleString('en-US')}원`;
-/** 글 하나(복사 글·title 등) 안에서 ③ */
+/** 글 하나(복사 글·title·오류 문구 등) 안에서 ③ */
 function manProblemsIn(str) {
-  const s = str.replace(/ /g, ' ');
-  const flat = s.replace(/\s+/g, ' ');
+  const s = str.replace(/\u00A0/g, ' ');
   const out = [];
   for (const x of s.matchAll(new RegExp(MAN_SRC, 'g'))) {
-    const need = [x[1], x[2]].filter(Boolean).map((u) => exact(manValue(u)));
-    if (!need.every((e) => flat.includes(e))) out.push(['③ 만·억 표기만 있음', `${x[0].trim()} (정확한 ${need.join(', ')} 없음)`]);
+    const want = [x[1], x[2]].filter(Boolean).map((u) => exact(manValue(u)));
+    out.push(['③ 만·억 표기', `${x[0].trim()} (${want.join('~')} 로)`]);
   }
   return out;
 }
 
-// 브라우저 안에서 ③: 만·억 표기마다 위로 올라가며 덩어리 경계 전까지 정확한 금액(입력칸 값 + 원 포함)을 찾는다.
-function pageManProblems([src, stopSel, rootSel]) {
+// 브라우저 안에서 ③: 글자를 가진 덩어리(블록)마다 만·억 표기를 찾아 그 덩어리 글과 함께 알린다.
+function pageManProblems([src, rootSel]) {
   const re = new RegExp(src, 'g');
   const fmt = (v) => `${v.toLocaleString('en-US')}원`;
   const value = (u) => {
     let v = 0;
-    for (const [, n, unit] of u.replace(/[\s ]/g, '').matchAll(/(\d[\d,]*)(억|천만|만|천)?/g)) v += Number(n.replace(/,/g, '')) * ({ 억: 1e8, 천만: 1e7, 만: 1e4, 천: 1e3 }[unit] || 1);
+    for (const [, n, unit] of u.replace(/[\s\u00A0]/g, '').matchAll(/(\d[\d,]*)(억|천만|만|천)?/g)) v += Number(n.replace(/,/g, '')) * ({ 억: 1e8, 천만: 1e7, 만: 1e4, 천: 1e3 }[unit] || 1);
     return v;
   };
-  // innerText 는 flex 칸 사이에 띄어쓰기를 넣는다(큰 결과 '2,935,813<small>원</small>' → '2,935,813 원'). 글자 그대로인 textContent 도 본다.
-  const textOf = (el) => (el.innerText + ' ' + el.textContent + ' ' + [...el.querySelectorAll('input')].filter((i) => i.value).map((i) => `${i.value}${i.nextElementSibling?.textContent?.trim() || ''}`).join(' ')).replace(/[\s ]+/g, ' ');
   const out = [];
   const seen = new Set();
   const roots = rootSel ? [...document.querySelectorAll(rootSel)] : [document.body];
   for (const root of roots) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-  for (let el = walker.nextNode(); el; el = walker.nextNode()) {
-    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|svg)$/i.test(el.tagName)) continue;
-    // 글자를 직접 가진 요소에서만 찾는다(같은 글을 조상마다 되풀이하지 않게). 인라인 자식은 innerText 로 함께 읽는다.
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && /\d/.test(n.textContent));
-    if (!own || !el.getClientRects().length) continue;
-    const disp = getComputedStyle(el).display;
-    let block = el;
-    if (disp.startsWith('inline')) { while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement; }
-    if (seen.has(block)) continue;
-    seen.add(block);
-    const text = block.innerText.replace(/ /g, ' ');
-    for (const x of text.matchAll(re)) {
-      const need = [x[1], x[2]].filter(Boolean).map((u) => fmt(value(u)));
-      let ok = false;
-      for (let a = block; a && !a.matches(stopSel); a = a.parentElement) {
-        const t = textOf(a);
-        if (need.every((e) => t.includes(e))) { ok = true; break; }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    for (let el = walker.nextNode(); el; el = walker.nextNode()) {
+      if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|svg)$/i.test(el.tagName)) continue;
+      // 글자를 직접 가진 요소에서만 찾는다(같은 글을 조상마다 되풀이하지 않게). 인라인 자식은 innerText 로 함께 읽는다.
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && /\d/.test(n.textContent));
+      if (!own || !el.getClientRects().length) continue;
+      let block = el;
+      if (getComputedStyle(el).display.startsWith('inline')) { while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement; }
+      if (seen.has(block)) continue;
+      seen.add(block);
+      const text = block.innerText.replace(/\u00A0/g, ' ');
+      for (const x of text.matchAll(re)) {
+        const want = [x[1], x[2]].filter(Boolean).map((u) => fmt(value(u)));
+        out.push(`③ 만·억 표기: ${x[0].trim()} (${want.join('~')} 로) — “${text.replace(/\s+/g, ' ').trim().slice(0, 90)}”`);
       }
-      if (!ok) out.push(`③ 만·억 표기만 있음: ${x[0].trim()} (정확한 ${need.join(', ')} 없음) — “${text.replace(/\s+/g, ' ').trim().slice(0, 90)}”`);
     }
-  }
   }
   return out;
 }
-const STOP = 'body, main, section, article, aside, header, footer, nav, form, table, ul, ol, dl, .prose, .slip, .work, .lower';
 
 // ⑥ 숫자만 있는 칸
 function pageBareCells() {
@@ -194,6 +187,18 @@ const SCENARIOS = [
   '/unemployment/#age=30&insuredYears=1&monthlyWage=1500000',
 ];
 
+// ⑨ 잘못 넣은 값 — 계산하기를 누르면 그 칸의 오류 문구가 나와야 하고, 그 글에도 금액 규칙을 본다
+const ERROR_SCENARIOS = [
+  '/salary/#basis=net&amount=2000000000',     // 목표 실수령액이 너무 큼 — 연봉 10,000,000,000원 안에서
+  '/salary/#basis=year&amount=4000',          // 만 원 단위로 넣은 듯한 금액 — 10,000원 단위로 넣었다면 40,000,000원
+  '/salary/#basis=net&amount=300',
+  '/insurance/#pay=300',
+  '/weekly-holiday-pay/#hourly=10',           // 시급 — 예: 10,320원
+  '/severance/#monthlyWage=300',
+  '/annual-leave/#wageType=monthly&wage=300',
+  '/unemployment/#monthlyWage=300',
+];
+
 const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 const found = new Map();   // 쪽 → Set(문제)
@@ -231,7 +236,7 @@ for (const url of pages) {
     }));
     add(where, textProblems(got.text));
     add(`${url} (title·meta·aria)`, [...textProblems(got.meta), ...got.meta.split('\n').flatMap(manProblemsIn)]);
-    add(where, await page.evaluate(pageManProblems, [MAN_SRC, STOP, null]));
+    add(where, await page.evaluate(pageManProblems, [MAN_SRC, null]));
     add(where, (await page.evaluate(pageBareCells)).map((p) => `⑥ 숫자만 있는 칸: ${p}`));
     if (width === 1280) {
       const copied = await readCopy(page);
@@ -260,10 +265,21 @@ for (const url of SCENARIOS) {
   const where = `${url}`;
   const got = await page.evaluate(() => [...document.querySelectorAll('#calc-work, [data-slot="steps"]')].map((e) => e.innerText).join('\n'));
   add(where, textProblems(got));
-  add(where, await page.evaluate(pageManProblems, [MAN_SRC, STOP, '#calc-work, [data-slot="steps"]']));
+  add(where, await page.evaluate(pageManProblems, [MAN_SRC, '#calc-work, [data-slot="steps"]']));
   add(where, (await page.evaluate(pageBareCells)).map((p) => `⑥ 숫자만 있는 칸: ${p}`));
   const copied = await readCopy(page);
   if (copied) add(`${url} (결과 복사)`, [...textProblems(copied), ...manProblemsIn(copied.replace(/https?:\/\/\S+/g, ''))]);
+  await ctx.close();
+}
+
+for (const url of ERROR_SCENARIOS) {
+  const { ctx, page } = await open(url, 390);
+  const where = `${url} (오류 문구)`;
+  await page.click('#calc-form button[type="submit"]');
+  await page.waitForTimeout(250);
+  const err = await page.evaluate(() => [...document.querySelectorAll('[data-slot="error"], [role="alert"]')].map((e) => e.innerText.trim()).filter(Boolean).join('\n'));
+  if (!err) add(where, ['⑨ 계산하기를 눌렀는데 오류 문구가 없음 — 검사할 글이 없다']);
+  else add(where, [...textProblems(err), ...manProblemsIn(err)]);
   await ctx.close();
 }
 
@@ -277,4 +293,4 @@ for (const [where, set] of found) {
 }
 // process.exit 는 파이프로 보낸 출력을 다 쓰기 전에 끝낼 수 있어 exitCode 로 알린다
 if (n) { console.log(`\n금액 표기 문제 ${n}건(${found.size}곳)`); process.exitCode = 1; }
-else console.log(`금액 표기 이상 없음 ✓ (${pages.length}쪽 × 2폭, 다른 입력 ${SCENARIOS.length}개, 결과 복사 포함)`);
+else console.log(`금액 표기 이상 없음 ✓ (${pages.length}쪽 × 2폭, 다른 입력 ${SCENARIOS.length}개, 결과 복사 포함, 오류 문구 ${ERROR_SCENARIOS.length}개)`);

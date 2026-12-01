@@ -12,30 +12,16 @@
 import * as E from './engine.mjs';
 
 // ── 숫자 표기 ────────────────────────────────────────────────────────────
-// 규칙: 화면의 모든 금액은 세 자리 쉼표 + 원 — 3,333,333원, −148,810원(won·signedWon). 표·결과·계산 과정·글·복사 글 모두.
-// '293만 5,813원'(manwon)은 같은 금액의 정확한 표기 곁에서만 읽기 도움으로 쓴다(큰 결과 아래 한 줄, 입력칸 아래).
-// 만·억 사이는 줄이 바뀌지 않는 공백(U+00A0)이라 한 금액이 두 줄로 갈라지지 않는다.
+// 규칙: 화면의 모든 금액은 세 자리 쉼표 + 원 — 3,333,333원, −148,810원(won·signedWon). 표·결과·계산 과정·글·복사 글·
+// 입력칸 아래 안내·오류 문구 모두. '293만 5,813원' 같은 만·억 표기는 쓰지 않는다 — 읽기 도움으로 곁에 붙이는 것도
+// (사장님 요청 2026-12-01: '모든 화면의 금액 데이터에 적용').
 // scripts/check_amounts.mjs 가 빌드한 화면에서 이 규칙을 검사한다.
-const NBSP = ' ';
 export const comma = (n) => Math.trunc(n).toLocaleString('en-US');
 const MINUS = '−';   // 빼기 기호(U+2212) — 하이픈보다 숫자 폭에 맞고 낭독기가 '마이너스' 로 읽는다
 /** 금액: 3333333 → "3,333,333원", -148810 → "−148,810원" (_plugins/number_filters.rb 의 won 과 같다) */
 export const won = (n) => `${n < 0 ? MINUS : ''}${comma(Math.abs(n))}원`;
 /** 늘거나 준 금액: 10450 → "+10,450원", -6380 → "−6,380원", 0 → "0원" (_plugins/signed_filter.rb 의 signed_won 과 같다) */
 export const signedWon = (n) => (n > 0 ? `+${won(n)}` : won(n));
-/** 읽기 도움: 2935813 → "293만 5,813원", 200000 → "20만 원" (_plugins/number_filters.rb 의 manwon 과 같다) */
-export function manwon(n) {
-  n = Math.trunc(Number(n) || 0);
-  const sign = n < 0 ? '-' : '';
-  n = Math.abs(n);
-  const eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), rest = n % 1e4;
-  if (!eok && !man) return `${sign}${comma(rest)}원`;
-  const parts = [];
-  if (eok) parts.push(`${comma(eok)}억`);
-  if (man) parts.push(`${comma(man)}만`);
-  if (rest) return sign + parts.join(NBSP) + NBSP + `${comma(rest)}원`;
-  return sign + parts.join(NBSP) + NBSP + '원';
-}
 /** 백만분율 → "4.75%" */
 export const pct = (ppm) => `${+(ppm / 10_000).toFixed(4)}%`;
 /** num/den 을 소수 셋째 자리까지(버림) — 정수 연산이라 28,199.997 같은 값이 그대로 나온다 */
@@ -106,10 +92,11 @@ const DISCLAIM = '참고용 계산이에요. 실제 급여명세서나 증빙이
  *  있을 수 있는 칸(비과세 등)에는 쓰지 않는다. 기준은 입력 칸 이름별로 부르는 쪽이 정한다. */
 function needPlausible(v, min, field, hourlyEx = null) {
   if (v == null || !(v < min)) return;
-  // 시급은 만 원 단위로 넣는 사람이 없다 — '10만 원이면 100,000' 같은 말 대신 원 단위 예를 보인다
+  // 시급은 만 원 단위로 넣는 사람이 없다 — '10,000원 단위로 넣었다면' 같은 말 대신 원 단위 예를 보인다
   if (hourlyEx) throw new E.InputError(v > 0 ? `시급은 원 단위로 넣어 주세요. 예: ${won(hourlyEx)}` : '시급을 넣어 주세요.', field);
+  // '4000' → '10,000원 단위로 넣었다면 40,000,000원이에요.' 만·억 표기('4,000만 원') 없이 원 단위 금액만 보인다
   const asWon = v * 10_000;
-  const hint = v > 0 && asWon >= min ? ` ${manwon(asWon)}이면 ${won(asWon)}이에요.` : '';
+  const hint = v > 0 && asWon >= min ? ` 10,000원 단위로 넣었다면 ${won(asWon)}이에요.` : '';
   throw new E.InputError(v > 0 ? `금액을 원 단위로 넣었는지 확인해 주세요.${hint}` : '금액을 넣어 주세요.', field);
 }
 
@@ -164,7 +151,7 @@ function salaryFromNet(inp, R, tables) {
       ...(sev ? [['연봉', '퇴직금 포함(÷ 13)']] : []),
     ],
     net: { label: '필요한 연봉', amount: r.annual, unit: '원',
-      sub: `${manwon(r.annual)}이에요. 월 실수령액이 ${won(T)} 이상이 되는 가장 적은 연봉이에요(${stepWon} 단위). 월 급여로는 ${won(p.gross)}이에요.`,
+      sub: `월 실수령액이 ${won(T)} 이상이 되는 가장 적은 연봉이에요(${stepWon} 단위). 월 급여로는 ${won(p.gross)}이에요.`,
       check: `검산: 연봉 ${won(r.annual)}이면 ${won(p.net)} ≥ ${won(T)}` },
     after: r.dip
       ? `연봉이 이보다 많아도 매달 덜 남는 곳이 있어요. 연봉 ${won(r.dip.annual)}이면 ${won(r.dip.net)}이에요. 간이세액표 칸이 바뀌는 곳에서는 소득세가 월급이 오른 것보다 더 늘기 때문이에요. 매달 떼는 소득세만 그렇고, 1년 세금은 연말정산에서 실제 총급여로 다시 계산하므로 연봉이 많은 쪽이 손해는 아니에요.`
@@ -254,7 +241,7 @@ function salaryView(p, inp, R) {
       ] },
     ],
     net: { label: '월 실수령액', amount: p.net, unit: '원',
-      sub: `${manwon(p.net)}이에요. 1년이면 약 ${won(Math.round(p.annualNet / 10000) * 10000)}이에요.`,
+      sub: `1년이면 약 ${won(Math.round(p.annualNet / 10000) * 10000)}이에요.`,
       check: `검산: ${won(p.gross)} − ${won(p.deductions)} = ${won(p.net)}` },
     after: (sev ? `연봉의 13분의 1인 ${won(Math.floor(inp.amount / 13))}은 퇴직금 몫이라 매달 받지 않아요. ` : '')
       + `월급의 ${share}%가 공제돼요. 1년이면 ${won(p.deductions * 12)}이에요.`,
@@ -408,7 +395,7 @@ function minimum(inp, R) {
     notes.push(`상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 ${inp.weeklyHours}시간 전부가 소정근로시간이에요. 이때 최소 월급은 ${won(all)}(${m.hoursAll}시간)이에요.${mine}`);
   }
   const net = m.monthlyPay == null
-    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `${manwon(m.minimumMonthly)}이에요. 1주 ${w}시간 기준이에요.`, check: `${won(m.hourly)} × ${m.hours}시간` }
+    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `1주 ${w}시간 기준이에요.`, check: `${won(m.hourly)} × ${m.hours}시간` }
     : m.ok
       ? { label: '최저임금 이상', amount: m.monthlyPay - m.minimumMonthly, unit: '원 더', sub: `최소 월급 ${won(m.minimumMonthly)}보다 많아요`, check: `시간당 ${won(m.perHour)} ≥ ${won(m.hourly)}` }
       : { label: '최저임금 미만', amount: m.shortfall, unit: '원 부족', sub: `최소 월급 ${won(m.minimumMonthly)}보다 적어요`, check: `시간당 ${won(m.perHour)} < ${won(m.hourly)}`, warn: true };
@@ -463,7 +450,7 @@ function severance(inp) {
       ] },
     ],
     net: { label: s.eligible ? '퇴직금' : '퇴직금 없음', amount: s.amount, unit: '원',
-      sub: s.eligible ? `${manwon(s.amount)}이에요. 세금 빼기 전 금액이에요.` : '계속근로 1년이 되면 생겨요',
+      sub: s.eligible ? '세금 빼기 전 금액이에요.' : '계속근로 1년이 되면 생겨요',
       check: s.eligible ? `1년치(30일분) ${won(s.yearPay)}` : '', warn: !s.eligible },
     after: s.eligible ? '회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.' : '같은 회사에서 1년을 채우면 퇴직금이 생겨요.',
     summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일` : '계속근로 1년 미만이라 퇴직금이 없어요',

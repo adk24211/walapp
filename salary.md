@@ -212,7 +212,7 @@ limits:
 
 ## 자주 묻는 것 {#faq}
 
-### 연봉 40,000,000원(4,000만 원)이면 한 달에 얼마 받아요?
+### 연봉 40,000,000원이면 한 달에 얼마 받아요?
 {{ ex.label }} 요율로 비과세 식대 {{ ex.meal_nontaxable | won }}, 가족 1명이면 월 {{ ex.salary.basic.net | won }}이에요. 4대보험으로 {{ ex.salary.basic.pension | plus: ex.salary.basic.health | plus: ex.salary.basic.ltc | plus: ex.salary.basic.employment | won }}, 세금으로 {{ ex.salary.basic.incomeTax | plus: ex.salary.basic.localTax | won }}이 빠져요.
 
 ### 급여명세서와 몇십 원이 달라요

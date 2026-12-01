@@ -5,6 +5,8 @@
  *   메리골드 = 형광펜(볼 곳)      흙빛(clay) = 연필 메모와 동그라미
  * 글꼴: Jua(제목·라벨·버튼, 로고처럼 끝이 둥글다) + Gowun Dodum(본문) + Nunito(큰 숫자). 세 가지뿐이다.
  *   제목은 Jua 하나로 쓴다(숫자도 Jua) — 한 단어 안에서 두 글꼴이 섞이지 않게. Nunito 는 숫자만 있는 자리에만.
+ *   Nunito 에는 한글이 없어 금액 끝의 '원'(명세서·계산 과정 금액)은 --f-num 두 번째인 Gowun Dodum 으로 그린다 —
+ *   시스템 글꼴로 떨어지지 않게. 본문이 이미 받는 글자라 더 받는 것은 없다.
  *   연필 메모(.hand-note·검산 줄·여백 메모)는 손글씨 글꼴(Gaegu)을 쓰다가 읽기 어렵다는 말에 뺐다(2026-12-01).
  *   지금은 본문 글꼴 보통 굵기·보통 크기에 흙빛과 손그림 화살표만 남겨, 스케치 느낌은 색과 선이 맡고 글자는 그냥 읽힌다.
  * 디자인 메모: docs/design/wallaby-sketchbook/DESIGN.md
@@ -40,7 +42,7 @@
 
   --f-text:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-head:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --f-num:"Nunito","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-num:"Nunito","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 
   --wobble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 14'%3E%3Cpath d='M0 7 C 50 5.4, 92 8.6, 150 7.2 S 248 5, 302 7.4 S 418 9.2, 470 6.6 S 556 6, 600 7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
   --squiggle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 14 2.5, 24 8.5, 38 5.2 S 64 2.8, 78 5.6 S 92 6.8, 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -631,6 +633,11 @@ b,strong{font-weight:700}
   .pair{grid-template-columns:minmax(0,1fr)}
   /* 세 칸짜리 선택(연봉·월급·실수령액)이 320px 에서 '실수령 / 액' 으로 갈라지지 않게 */
   .seg span{padding:6px 3px;font-size:16px}
+}
+/* 320~340px: 첫 화면 말풍선이 140~150px 뿐이라 '40,000,000원이면'(19px 에서 150px)이 '원이 / 면' 으로 갈라진다.
+   한 어절이 한 줄에 들어가게 글자를 줄인다 — 345px 부터는 위 clamp 그대로 */
+@media (max-width: 340px){
+  .bubble h1{font-size:17px}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */

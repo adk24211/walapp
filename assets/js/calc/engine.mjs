@@ -30,7 +30,9 @@ function needWon(v, name, field, { max = 10_000_000_000 } = {}) {
   return v;
 }
 function needInt(v, name, field, lo, hi, unit = '') {
-  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${josa(name, '은', '는')} ${lo}${unit}~${hi}${unit} 사이로 넣어 주세요.`, field);
+  // 경계값도 세 자리 쉼표로 — 1원~1,000,000원(화면의 금액 표기와 같게)
+  const f = (n) => `${n.toLocaleString('en-US')}${unit}`;
+  if (!Number.isInteger(v) || v < lo || v > hi) throw new InputError(`${josa(name, '은', '는')} ${f(lo)}~${f(hi)} 사이로 넣어 주세요.`, field);
   return v;
 }
 
@@ -225,7 +227,7 @@ export function annualForNet({ targetNet, step = 10_000, scan = 100, severanceIn
   const at = (annual) => netPay({ annual, severanceIncluded, nonTaxable, family, children, ratio, ym, companySize }, R, tables);
   const firstWith = (monthlyGross) => {   // 연봉 ÷ div(원 미만 버림)가 monthlyGross 이상인 가장 적은 step 단위 연봉
     const a = Math.ceil((div * monthlyGross) / step) * step;
-    if (a > MAX) throw new InputError('목표 실수령액이 너무 커요. 연봉 100억 원 안에서 찾을 수 있어요.', 'amount');
+    if (a > MAX) throw new InputError(`목표 실수령액이 너무 커요. 연봉 ${MAX.toLocaleString('en-US')}원 안에서 찾을 수 있어요.`, 'amount');
     return a;
   };
   let annual = firstWith(target);

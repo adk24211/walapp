@@ -232,7 +232,7 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       return { err: document.querySelector('[data-slot="error"]').textContent, invalid: document.querySelector('#f-amount').getAttribute('aria-invalid'),
         top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight };
     });
-    if (!/4,000만\s원이면 40,000,000원이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
+    if (!/10,000원 단위로 넣었다면 40,000,000원이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
     else if (r.top < 0 || r.bottom > r.h) fail(`연봉 4000: 오류가 난 칸이 화면 밖(${r.top}~${r.bottom})`);
     else console.log(`  ✓ 연봉 4000 → "${r.err}"`);
     await pg.close();
