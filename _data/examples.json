@@ -30,6 +30,8 @@
   "ltc_ppm": 9448,
   "health_premium_floor": 20160,
   "health_premium_ceiling": 9183480,
+  "health_employee_floor": 10080,
+  "health_employee_ceiling": 4591740,
   "health_pay_floor": 280528,
   "health_pay_ceiling": 127725731,
   "ltc_of_health_pct": 13.14,
@@ -769,6 +771,7 @@
    "avgDaily": 97826.08,
    "eligible": true,
    "amount": 8812388,
+   "ordinaryAlt": null,
    "years": 3,
    "restDays": 0,
    "yearPay": 2934782
@@ -817,6 +820,7 @@
    "avgDaily": 127777.77,
    "eligible": true,
    "amount": 19177168,
+   "ordinaryAlt": null,
    "years": 5,
    "restDays": 0,
    "yearPay": 3833333
@@ -904,6 +908,13 @@
    "hourly": 14354.066985645934,
    "dailyOrdinary": 114832,
    "leavePay": 688992,
+   "ordinaryHours": {
+    "num": 209,
+    "den": 1,
+    "official": true,
+    "hours": 209,
+    "lawHours": 208.57
+   },
    "nextGrant": "2027-03-02",
    "nextDays": 16,
    "nextHours": 128,
@@ -1007,6 +1018,7 @@
     }
    ],
    "monthlyWage": 3000000,
+   "wagesFromMonthly": null,
    "avgDaily": 97826,
    "ordinaryMonthly": 3000000,
    "ordinaryDaily": 114832,
@@ -1028,6 +1040,7 @@
    "minimumHourly": 10320,
    "minimumAssumed": false,
    "hoursForFloor": 8,
+   "enteredHours": 8,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1071,6 +1084,7 @@
     }
    ],
    "monthlyWage": 3000000,
+   "wagesFromMonthly": null,
    "avgDaily": 97826,
    "ordinaryMonthly": 2400000,
    "ordinaryDaily": 91866,
@@ -1092,6 +1106,7 @@
    "minimumHourly": 10320,
    "minimumAssumed": false,
    "hoursForFloor": 8,
+   "enteredHours": 8,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1135,6 +1150,7 @@
     }
    ],
    "monthlyWage": 6000000,
+   "wagesFromMonthly": null,
    "avgDaily": 195652,
    "ordinaryMonthly": 6000000,
    "ordinaryDaily": 229665,
@@ -1156,6 +1172,7 @@
    "minimumHourly": 10320,
    "minimumAssumed": false,
    "hoursForFloor": 8,
+   "enteredHours": 8,
    "older": true,
    "insuredIndex": 4,
    "insuredLabel": "10년 이상",
@@ -1199,6 +1216,7 @@
     }
    ],
    "monthlyWage": 1100000,
+   "wagesFromMonthly": null,
    "avgDaily": 35869,
    "ordinaryMonthly": 1100000,
    "ordinaryDaily": 42191,
@@ -1220,6 +1238,7 @@
    "minimumHourly": 10320,
    "minimumAssumed": false,
    "hoursForFloor": 4,
+   "enteredHours": 4,
    "older": false,
    "insuredIndex": 1,
    "insuredLabel": "1년 이상 3년 미만",

@@ -74,6 +74,13 @@ const SCENARIOS = {
     set: { leaveDate: '2026-05-27', age: '40', insuredYears: '7', monthlyWage: '3,500,000', allFixed: false, ordinaryMonthly: '2,600,000', dailyHours: '7' },
     input: { leaveDate: '2026-05-27', age: 40, disabled: false, insuredYears: 7, monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, dailyHours: 7 },
     bad: { ordinaryMonthly: '' } },
+  // 3개월 임금 총액만 넣고 월 임금 칸은 기본값(3,000,000원) 그대로, '모두 고정급' 체크 그대로 — 1일 통상임금은 월 임금 칸에서 오므로
+  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes)
+  unemploymentWages3m: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '6,000,000', dailyHours: '8' },
+    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 },
+    notes: [/‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/, /많이 달라요/],
+    bad: { monthlyWage: '' } },
   // 3개월 임금 총액 직접 넣기(접어 둔 칸)
   severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
     input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
@@ -147,6 +154,11 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     if (unit !== view.net.unit) fail(`${vp.name}: 단위 '${unit}' ≠ 엔진 '${view.net.unit}'`);
     const err = await page.$eval('[data-slot="error"]', (e) => e.textContent);
     if (err) fail(`${vp.name}: 정상 입력인데 오류 문구 "${err}"`);
+    // 결과 아래 알림(notes)에 꼭 나와야 하는 문장
+    if (sc.notes) {
+      const notesText = norm(await page.$eval('[data-slot="notes"]', (e) => e.textContent));
+      for (const re of sc.notes) if (!re.test(notesText)) fail(`${vp.name}: 결과 알림에 ${re} 가 없습니다`);
+    }
 
     // ⑤ 모바일: 답이 버튼 바로 아래
     if (vp.name === '모바일') {

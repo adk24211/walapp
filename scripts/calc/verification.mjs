@@ -371,7 +371,7 @@ function buildWithholding(R) {
 export function runLawCase(c, R) {
   switch (c.calc) {
     case 'severance': return E.severance(c.input);
-    case 'leave': return E.annualLeave(c.input);
+    case 'leave': return E.annualLeave(c.input, R);
     case 'weekly': return E.weeklyHolidayPay(c.input);
     case 'minimum': return E.minimumWageMonthly(c.input, R);
     case 'unemployment': return E.unemployment(c.input, R);

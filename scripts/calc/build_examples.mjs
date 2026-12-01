@@ -57,6 +57,8 @@ const now = {
   health_ppm: h.rate_ppm, health_employee_ppm: h.rate_ppm / 2, ltc_ppm: h.ltc_ppm,
   // 건강보험료 하한·상한(고시의 보험료 금액, 근로자·회사 합계)과 거기서 거꾸로 계산한 보수월액 경계(참고용)
   health_premium_floor: h.premium_floor, health_premium_ceiling: h.premium_ceiling,
+  // 근로자 몫의 하한·상한 — 엔진처럼 절반에서 10원 미만 버림(고시 금액이 10원의 홀수 배면 ÷ 2 가 5원 단위가 된다)
+  health_employee_floor: E.floor10(Math.floor(h.premium_floor / 2)), health_employee_ceiling: E.floor10(Math.floor(h.premium_ceiling / 2)),
   health_pay_floor: E.healthPayBounds(h).floor, health_pay_ceiling: E.healthPayBounds(h).ceiling,
   ltc_of_health_pct: Math.round(h.ltc_ppm / h.rate_ppm * 10000) / 100, // 13.14 (%)
   employment_employee_ppm: em.employee_ppm,
@@ -258,7 +260,7 @@ const out = {
   severance: sevEx,
   leave: {
     schedule: E.annualLeave({ startDate: `${year - 1}-01-02`, asOfDate: today }).schedule,
-    example: E.annualLeave({ startDate: `${year - 3}-03-02`, asOfDate: `${year}-03-02`, used: 10, monthlyOrdinary: 3_000_000 }),
+    example: E.annualLeave({ startDate: `${year - 3}-03-02`, asOfDate: `${year}-03-02`, used: 10, monthlyOrdinary: 3_000_000 }, R),
   },
   unemployment: {
     ...unEx,

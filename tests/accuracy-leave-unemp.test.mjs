@@ -72,7 +72,7 @@ test('실업급여 기본 예시 — 월 3,000,000원 전부 고정급이면 통
   assert.equal(base.amount, '114,832원');
   assert.match(base.why, /통상임금이 더 커서 통상임금으로 계산했어요/);
   const ord = v.steps.find((s) => s.name === '1일 통상임금');
-  assert.match(ord.calc, /월 통상임금 3,000,000원 × 8시간 ÷ 209시간 → 원 미만 버림/);
+  assert.match(ord.calc, /월 통상임금 3,000,000원 × 8시간 ÷ 209시간 = 114,832\.535원 → 원 미만 버림/);
   // 장부에 두 값이 모두 보인다
   const rows = v.groups.flatMap((g) => g.rows).map((r) => r.label);
   for (const label of ['1일 평균임금', '1일 통상임금', '기초일액']) assert.ok(rows.includes(label), label);
@@ -125,7 +125,7 @@ test('실업급여 페이지 — 기초일액 규칙과 일용근로자 제외�
   assert.match(md, /일용근로자/);
   const form = text('_includes/calc/form-unemployment.html');
   assert.match(form, /name="allFixed"[^>]*checked/);
-  assert.match(form, /월 임금이 모두 매달 고정으로 받는 돈이에요\(상여금·연장수당 없음\)/);
+  assert.match(form, /월 임금이 모두 매달 고정으로 받는 돈이에요\(상여금·연차수당·연장수당 없음\)/);
   assert.match(form, /name="ordinaryMonthly"/);
   assert.match(form, /name="wages3m"/);
 });
@@ -336,10 +336,10 @@ test('실업급여 — 이직일은 고용관계가 끝나는 날(연차 소진 
   const inp = { leaveDate: '2026-11-30', age: 65, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 };
   assert.match(V.buildView('unemployment', inp, R, tables).notes.join(' '), /65세 이후에 새로 입사했다면 실업급여 대상이 아니에요/);
   assert.doesNotMatch(V.buildView('unemployment', { ...inp, age: 64 }, R, tables).notes.join(' '), /65세/);
-  // 하루 시간이 소수면 고용센터가 정수로 올려 계산할 수 있다고 알린다(원문 미확인이라 계산은 넣은 시간 그대로)
+  // 하루 시간이 소수면 하한은 올린 정수 시간으로(급여기초임금일액 산정규정 제3조 — accuracy-review.test.mjs 가 금액을 본다)
   const odd = V.buildView('unemployment', { ...inp, age: 40, dailyHours: 7.5 }, R, tables);
-  assert.equal(E.unemployment({ ...inp, age: 40, dailyHours: 7.5 }, R).floor, Math.floor(10_320 * 80 * 750 / 10_000));
-  assert.match(odd.notes.join(' '), /소수점 이하를 올려/);
+  assert.equal(E.unemployment({ ...inp, age: 40, dailyHours: 7.5 }, R).floor, 10_320 * 80 * 8 / 100);
+  assert.match(odd.steps.find((s) => s.name === '하한액').why, /소수점 이하는 올려/);
   assert.match(V.buildView('unemployment', inp, R, tables).steps.find((s) => s.name === '기초일액의 60%').why, /고용센터 산정과 1원 정도 다를 수 있어요/);
 });
 

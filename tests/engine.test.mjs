@@ -204,7 +204,7 @@ test('주휴수당은 정수로 계산한다 — 4.6 × 10,320 이 47,471 이 �
   assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 28 }).weekly, 57_792);
   assert.equal(E.weeklyHolidayPay({ hourly: 10_700, weeklyHours: 28 }).weekly, 59_920);
   assert.equal(E.weeklyHolidayPay({ hourly: 10_320, weeklyHours: 22.75 }).weekly, Math.floor(10_320 * 455 / 100));
-  assert.equal(E.monthlyHours(40).hours, 209);
+  assert.equal(E.monthlyStandardHours(40, R).hours, 209);
 });
 
 test('퇴직금 — 끝에서 한 번만 원 미만을 버리고(1일 평균임금은 보여 주기용), 1년은 달력으로', () => {
@@ -237,9 +237,9 @@ test('연차 — 주 15시간 미만은 없고, 단시간근로자는 시간으�
 
 // ── 감사(2026-11-30)가 찾은 것 ─────────────────────────────────────────────
 test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로라 최저임금·연차수당 시급에서 뺀다', () => {
-  assert.equal(E.monthlyHours(48).hours, 209);
-  assert.equal(E.monthlyHours(45).hours, 209);
-  assert.equal(E.monthlyHours(40).hours, 209);
+  assert.equal(E.monthlyStandardHours(48, R).hours, 209);
+  assert.equal(E.monthlyStandardHours(45, R).hours, 209);
+  assert.equal(E.monthlyStandardHours(40, R).hours, 209);
   const m = E.minimumWageMonthly({ year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R);
   assert.equal(m.hours, 209);
   assert.equal(m.minimumMonthly, 2_156_880);
@@ -255,7 +255,7 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).hoursAll, undefined);
   assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 52 }, R).hoursAll, 260.71);
   // 주 6일 × 8시간도 월 통상임금 ÷ 209시간
-  const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 });
+  const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 }, R);
   assert.equal(six.leavePay, 1_837_312);
   // 화면: 40시간으로 계산하고, 뺀 8시간을 알린다
   const v = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_156_880 }, R, tables);
@@ -349,7 +349,7 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   assert.match(v.summary, /^지금 연차 77시간\(12\.83일\)/);
   // 나누어떨어지면 올림 문구를 붙이지 않는다
   const even = V.buildView('leave', { ...inp, startDate: '2025-03-02', dailyHours: 8, daysPerWeek: 3 }, R, tables);
-  assert.match(even.steps.find((s) => s.name === '지금 연차').why, /= 72시간$/);
+  assert.match(even.steps.find((s) => s.name === '지금 연차').why, /= 72시간이에요\.$/);
   // 통상근로자는 그대로 일수
   const full = V.buildView('leave', { ...inp, dailyHours: 8, daysPerWeek: 5 }, R, tables);
   assert.equal(full.net.amount, 16); assert.equal(full.net.unit, '일');
