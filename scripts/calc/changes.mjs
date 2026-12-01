@@ -132,9 +132,10 @@ function uiFloorOn(R, day) {
   return E.unemployment({ leaveDate: day, age: 35, insuredYears: 4, monthlyWage: 1_000_000 }, R).floor;
 }
 
-/** 하한을 계산할 때 세는 하루 소정근로시간의 끝 — 엔진이 자르는 값(하루 24시간을 넣어 본다) */
+/** 하한을 계산할 때 세는 하루 소정근로시간의 끝 — 엔진이 자르는 값(하한액 계산용 시간에 24시간을 넣어 본다.
+ *  하루 소정근로시간 칸은 상시 5명 이상 사업장이면 8시간을 넘게 넣을 수 없다) */
 function maxFloorHours(R, day) {
-  return E.unemployment({ leaveDate: day, age: 35, insuredYears: 4, monthlyWage: 1_000_000, dailyHours: 24 }, R).hoursForFloor;
+  return E.unemployment({ leaveDate: day, age: 35, insuredYears: 4, monthlyWage: 1_000_000, floorHours: 24 }, R).hoursForFloor;
 }
 
 function minWageRows(R, Y, today) {

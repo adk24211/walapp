@@ -206,19 +206,21 @@ test('구직급여 1일 통상임금 — 주 근무일수로 월 기준시간을
   assert.ok(st.calc.includes('((32 + 6.4)시간 × 365 ÷ 7 ÷ 12)'), st.calc);
   assert.match(st.why, /주 4일/);
   assert.equal(Object.fromEntries(v.fields)['근무'], '주 4일, 하루 8시간');
-  // 주 6일 × 6.67시간 = 40.02시간 → 소정 40시간·주휴 8시간 → 209시간
+  // 주 6일 × 6.67시간(= 40 ÷ 6 을 반올림) → 1주 40시간, 하루 40 ÷ 6시간, 주휴도 하루치(정확성 재검증 7 — 고용노동부 상담: 월~토 6시간 40분이면
+  // 주휴 6시간 40분) → 2,400,000 × (40/6) ÷ ((40 + 40/6) × 365 ÷ 84) = 2,400,000 × 12 ÷ 365(예전 6.67 ÷ 209)
   const six = E.unemployment({ ...inp, ordinaryMonthly: 2_400_000, daysPerWeek: 6, dailyHours: 6.67 }, R);
-  assert.equal(six.ordinaryDaily, Number(2_400_000n * 667n / (209n * 100n)));
+  assert.equal(six.ordinaryDaily, Number(2_400_000n * 12n / 365n));
   // 기본은 주 5일(바뀌지 않는다): 3,000,000 × 8 ÷ 209 = 114,832원
   assert.equal(E.unemployment({ ...inp, ordinaryMonthly: 3_000_000, daysPerWeek: undefined }, R).ordinaryDaily, 114_832);
   assert.throws(() => E.unemployment({ ...inp, ordinaryMonthly: 2_400_000, daysPerWeek: 7 }, R), (e) => e.field === 'daysPerWeek');
-  // 하루 8시간을 넘게 넣으면 1일 통상임금은 8시간까지라고 그 줄에 적는다
-  const long = V.buildView('unemployment', { ...inp, daysPerWeek: 5, dailyHours: 10 }, R, tables);
-  assert.match(long.steps.find((s) => s.name === '1일 통상임금').why, /8시간까지/);
+  // 하루 8시간을 넘게 넣으면 상시 5명 이상은 그 칸에서 막고(정확성 재검증 7), 5명 미만이면 한도가 없다고 그 줄에 적는다
+  assert.throws(() => V.buildView('unemployment', { ...inp, daysPerWeek: 5, dailyHours: 10 }, R, tables), (e) => e.field === 'dailyHours' && /8시간/.test(e.message));
+  const long = V.buildView('unemployment', { ...inp, daysPerWeek: 5, dailyHours: 10, under5: true }, R, tables);
+  assert.match(long.steps.find((s) => s.name === '1일 통상임금').why, /5명 미만/);
   // 입력 안내·페이지
   const form = text('_includes/calc/form-unemployment.html');
   assert.match(form, /name="daysPerWeek"/);
-  assert.match(form, /넣은 시간 그대로\(8시간까지\)/);
+  assert.match(form, /상시 5명 이상 사업장은 하루 8시간·1주 40시간까지/);
   assert.match(form, /aria-controls="row-ordinary"/);
   assert.doesNotMatch(text('unemployment.md').split('---')[1], /주 5일이 아닌 근무의 1일 통상임금/);
 });

@@ -370,7 +370,7 @@ function buildWithholding(R) {
 // ── 법 계산식 예시 ───────────────────────────────────────────────────────
 export function runLawCase(c, R) {
   switch (c.calc) {
-    case 'severance': return E.severance(c.input);
+    case 'severance': return E.severance(c.input, R);
     case 'leave': return E.annualLeave(c.input, R);
     case 'weekly': return E.weeklyHolidayPay(c.input);
     case 'minimum': return E.minimumWageMonthly(c.input, R);
@@ -391,7 +391,9 @@ const dot = (s) => s.split('-').map((x, i) => (i ? String(+x) : x)).join('.');
 function inputText(c) {
   const i = c.input;
   switch (c.calc) {
-    case 'severance': return `${dot(i.startDate)} 입사, ${dot(i.lastWorkDate)}까지 근무`;
+    case 'severance': return `${dot(i.startDate)} 입사, ${dot(i.lastWorkDate)}까지 근무, 월 ${won(i.monthlyWage)}`
+      + (i.ordinaryMonthly != null ? (i.ordinaryMonthly === i.monthlyWage ? '(모두 고정급)' : `, 월 통상임금 ${won(i.ordinaryMonthly)}`) : '')
+      + (i.daysPerWeek != null ? `, 주 ${i.daysPerWeek}일 하루 ${i.dailyHours}시간` : '');
     case 'leave': return `${dot(i.startDate)} 입사, ${dot(i.asOfDate)} 기준${i.dailyHours ? `, 하루 ${i.dailyHours}시간씩 주 ${i.daysPerWeek}일` : ''}`;
     case 'weekly': return `시급 ${won(i.hourly)}, 주 ${i.weeklyHours}시간`;
     case 'minimum': return `${i.year}년, 주 ${i.weeklyHours}시간`;
@@ -417,6 +419,10 @@ function valuesText(keys, v) {
       case 'rule': out.push(RULE_TEXT[v[k]] || v[k]); break;
       case 'daily': out.push(`하루 ${won(v[k])}`); break;
       case 'ordinaryDaily': out.push(`1일 통상임금 ${won(v[k])}`); break;
+      case 'amount': out.push(`퇴직금 ${won(v[k])}`); break;
+      case 'baseFrom': out.push(v[k] === 'ordinary' ? '1일 통상임금 기준' : v[k] === 'average' ? '1일 평균임금 기준' : '두 금액이 같음'); break;
+      case 'periodDays': out.push(`평균임금 기간 ${v[k]}일`); break;
+      case 'wages3m': out.push(`3개월 임금 ${won(v[k])}`); break;
       default: throw new Error(`law-cases.json: 화면에 적는 법을 모르는 값 ${k}`);
     }
   }

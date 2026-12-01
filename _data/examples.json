@@ -776,16 +776,46 @@
    "dailyHours": 8,
    "daysPerWeek": 5,
    "weeklyHours": 40,
+   "under5": false,
+   "snapped": false,
    "ordinary": {
     "monthly": 3000000,
     "hours": 209,
     "official": true,
-    "hoursNum": 209,
-    "hoursDen": 1,
+    "basis": {
+     "under5": false,
+     "snapped": false,
+     "fullTime": true,
+     "partTime": false,
+     "fullTimeDays": null,
+     "holiday8": false,
+     "day": {
+      "n": "8",
+      "d": "1"
+     },
+     "hol": {
+      "n": "8",
+      "d": "1"
+     },
+     "week": {
+      "n": "40",
+      "d": "1"
+     },
+     "ratio": {
+      "n": "8",
+      "d": "209"
+     },
+     "dayHours": 8,
+     "holidayHours": 8,
+     "weeklyHours": 40,
+     "hours": {
+      "hours": 209,
+      "official": true,
+      "num": 209,
+      "den": 1
+     }
+    },
     "dayHours": 8,
-    "day500": 4000,
-    "weekC": 4000,
-    "dC": 800,
     "partTime": false,
     "dailyCents": 11483253,
     "daily": 114832.53,
@@ -848,16 +878,46 @@
    "dailyHours": 8,
    "daysPerWeek": 5,
    "weeklyHours": 40,
+   "under5": false,
+   "snapped": false,
    "ordinary": {
     "monthly": 3500000,
     "hours": 209,
     "official": true,
-    "hoursNum": 209,
-    "hoursDen": 1,
+    "basis": {
+     "under5": false,
+     "snapped": false,
+     "fullTime": true,
+     "partTime": false,
+     "fullTimeDays": null,
+     "holiday8": false,
+     "day": {
+      "n": "8",
+      "d": "1"
+     },
+     "hol": {
+      "n": "8",
+      "d": "1"
+     },
+     "week": {
+      "n": "40",
+      "d": "1"
+     },
+     "ratio": {
+      "n": "8",
+      "d": "209"
+     },
+     "dayHours": 8,
+     "holidayHours": 8,
+     "weeklyHours": 40,
+     "hours": {
+      "hours": 209,
+      "official": true,
+      "num": 209,
+      "den": 1
+     }
+    },
     "dayHours": 8,
-    "day500": 4000,
-    "weekC": 4000,
-    "dC": 800,
     "partTime": false,
     "dailyCents": 13397129,
     "daily": 133971.29,
@@ -1069,25 +1129,43 @@
    "ordinaryMonthly": 3000000,
    "ordinaryDaily": 114832,
    "ordinaryHours": {
-    "num": 209,
-    "den": 1,
-    "official": true,
     "hours": 209,
-    "lawHours": 208.57
+    "official": true,
+    "num": 209,
+    "den": 1
    },
    "ordinaryDailyHours": 8,
    "ordinaryBasis": {
-    "dC": 800,
-    "weekC": 4000,
+    "under5": false,
+    "snapped": false,
+    "fullTime": true,
     "partTime": false,
-    "day500": 4000,
+    "fullTimeDays": null,
+    "holiday8": false,
+    "day": {
+     "n": "8",
+     "d": "1"
+    },
+    "hol": {
+     "n": "8",
+     "d": "1"
+    },
+    "week": {
+     "n": "40",
+     "d": "1"
+    },
+    "ratio": {
+     "n": "8",
+     "d": "209"
+    },
     "dayHours": 8,
+    "holidayHours": 8,
+    "weeklyHours": 40,
     "hours": {
-     "num": 209,
-     "den": 1,
-     "official": true,
      "hours": 209,
-     "lawHours": 208.57
+     "official": true,
+     "num": 209,
+     "den": 1
     }
    },
    "base": 114832,
@@ -1102,7 +1180,9 @@
    "hoursForFloor": 8,
    "enteredHours": 8,
    "daysPerWeek": 5,
-   "ordinaryWeekC": 4000,
+   "floorHours": null,
+   "floorSource": 8,
+   "under5": false,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1151,25 +1231,43 @@
    "ordinaryMonthly": 2400000,
    "ordinaryDaily": 91866,
    "ordinaryHours": {
-    "num": 209,
-    "den": 1,
-    "official": true,
     "hours": 209,
-    "lawHours": 208.57
+    "official": true,
+    "num": 209,
+    "den": 1
    },
    "ordinaryDailyHours": 8,
    "ordinaryBasis": {
-    "dC": 800,
-    "weekC": 4000,
+    "under5": false,
+    "snapped": false,
+    "fullTime": true,
     "partTime": false,
-    "day500": 4000,
+    "fullTimeDays": null,
+    "holiday8": false,
+    "day": {
+     "n": "8",
+     "d": "1"
+    },
+    "hol": {
+     "n": "8",
+     "d": "1"
+    },
+    "week": {
+     "n": "40",
+     "d": "1"
+    },
+    "ratio": {
+     "n": "8",
+     "d": "209"
+    },
     "dayHours": 8,
+    "holidayHours": 8,
+    "weeklyHours": 40,
     "hours": {
-     "num": 209,
-     "den": 1,
-     "official": true,
      "hours": 209,
-     "lawHours": 208.57
+     "official": true,
+     "num": 209,
+     "den": 1
     }
    },
    "base": 97826,
@@ -1184,7 +1282,9 @@
    "hoursForFloor": 8,
    "enteredHours": 8,
    "daysPerWeek": 5,
-   "ordinaryWeekC": 4000,
+   "floorHours": null,
+   "floorSource": 8,
+   "under5": false,
    "older": false,
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
@@ -1233,25 +1333,43 @@
    "ordinaryMonthly": 6000000,
    "ordinaryDaily": 229665,
    "ordinaryHours": {
-    "num": 209,
-    "den": 1,
-    "official": true,
     "hours": 209,
-    "lawHours": 208.57
+    "official": true,
+    "num": 209,
+    "den": 1
    },
    "ordinaryDailyHours": 8,
    "ordinaryBasis": {
-    "dC": 800,
-    "weekC": 4000,
+    "under5": false,
+    "snapped": false,
+    "fullTime": true,
     "partTime": false,
-    "day500": 4000,
+    "fullTimeDays": null,
+    "holiday8": false,
+    "day": {
+     "n": "8",
+     "d": "1"
+    },
+    "hol": {
+     "n": "8",
+     "d": "1"
+    },
+    "week": {
+     "n": "40",
+     "d": "1"
+    },
+    "ratio": {
+     "n": "8",
+     "d": "209"
+    },
     "dayHours": 8,
+    "holidayHours": 8,
+    "weeklyHours": 40,
     "hours": {
-     "num": 209,
-     "den": 1,
-     "official": true,
      "hours": 209,
-     "lawHours": 208.57
+     "official": true,
+     "num": 209,
+     "den": 1
     }
    },
    "base": 229665,
@@ -1266,7 +1384,9 @@
    "hoursForFloor": 8,
    "enteredHours": 8,
    "daysPerWeek": 5,
-   "ordinaryWeekC": 4000,
+   "floorHours": null,
+   "floorSource": 8,
+   "under5": false,
    "older": true,
    "insuredIndex": 4,
    "insuredLabel": "10년 이상",
@@ -1315,25 +1435,43 @@
    "ordinaryMonthly": 1100000,
    "ordinaryDaily": 42191,
    "ordinaryHours": {
-    "num": 876000,
-    "den": 8400,
-    "official": false,
     "hours": 104.29,
-    "lawHours": 104.29
+    "official": false,
+    "num": 730,
+    "den": 7
    },
    "ordinaryDailyHours": 4,
    "ordinaryBasis": {
-    "dC": 400,
-    "weekC": 2000,
+    "under5": false,
+    "snapped": false,
+    "fullTime": false,
     "partTime": true,
-    "day500": 2000,
+    "fullTimeDays": 5,
+    "holiday8": false,
+    "day": {
+     "n": "4",
+     "d": "1"
+    },
+    "hol": {
+     "n": "4",
+     "d": "1"
+    },
+    "week": {
+     "n": "20",
+     "d": "1"
+    },
+    "ratio": {
+     "n": "14",
+     "d": "365"
+    },
     "dayHours": 4,
+    "holidayHours": 4,
+    "weeklyHours": 20,
     "hours": {
-     "num": 876000,
-     "den": 8400,
-     "official": false,
      "hours": 104.29,
-     "lawHours": 104.29
+     "official": false,
+     "num": 730,
+     "den": 7
     }
    },
    "base": 42191,
@@ -1348,7 +1486,9 @@
    "hoursForFloor": 4,
    "enteredHours": 4,
    "daysPerWeek": 5,
-   "ordinaryWeekC": 2000,
+   "floorHours": null,
+   "floorSource": 4,
+   "under5": false,
    "older": false,
    "insuredIndex": 1,
    "insuredLabel": "1년 이상 3년 미만",

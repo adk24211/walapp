@@ -44,6 +44,13 @@ function init(root) {
     if (d === '') return el.hasAttribute('data-optional') ? null : NaN;
     return Number(d);
   };
+  // 비워도 되는 숫자 칸(실업급여 '하한액 계산용 1일 소정근로시간'): 비우면 null, 숫자가 아니면 NaN(아래 일반 검사가 그 칸에서 알린다)
+  const optNum = (name) => {
+    const el = form.elements[name];
+    if (!el) return null;
+    const v = String(el.value).replace(',', '.').trim();
+    return v === '' ? null : Number(v);
+  };
   const numVal = (name) => {
     const el = form.elements[name];
     if (!el) return undefined;
@@ -175,7 +182,8 @@ function init(root) {
         return { startDate: form.elements.startDate.value, lastWorkDate: form.elements.lastWorkDate.value,
           monthlyWage: moneyVal('monthlyWage'), allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'),
           wages3m: moneyVal('wages3m') ?? null, bonusAnnual: moneyVal('bonusAnnual') ?? 0, leavePayAnnual: moneyVal('leavePayAnnual') ?? 0,
-          dailyHours: form.elements.dailyHours ? numVal('dailyHours') : 8, daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
+          dailyHours: form.elements.dailyHours ? numVal('dailyHours') : 8, daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5,
+          under5: form.elements.under5 ? form.elements.under5.checked : false };
       }
       case 'leave': {
         const wage = moneyVal('wage');
@@ -190,7 +198,8 @@ function init(root) {
         return { leaveDate: form.elements.leaveDate.value, age: numVal('age'), disabled: form.elements.disabled.checked,
           insuredYears: Number(form.elements.insuredYears.value), monthlyWage: moneyVal('monthlyWage'),
           allFixed, ordinaryMonthly: allFixed ? null : moneyVal('ordinaryMonthly'), wages3m: moneyVal('wages3m') ?? null, dailyHours: numVal('dailyHours'),
-          daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5 };
+          daysPerWeek: form.elements.daysPerWeek ? numVal('daysPerWeek') : 5,
+          floorHours: optNum('floorHours'), under5: form.elements.under5 ? form.elements.under5.checked : false };
       }
     }
   }
@@ -276,7 +285,8 @@ function init(root) {
       const cell = input.closest('.fcell');
       if (cell) {
         const p = document.createElement('p');
-        p.className = 'field-err'; p.id = `err-${name}`; p.textContent = msg;
+        // 긴 안내(3개월 총액 불일치 등)는 칸 아래에 짧은 문장(e.short)만, 전체 문장은 계산하기 버튼 위 오류 자리에 둔다
+        p.className = 'field-err'; p.id = `err-${name}`; p.textContent = e.short || msg;
         const box = input.closest('.money, .field, .stepper, .seg') || input;
         box.after(p);
         input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));

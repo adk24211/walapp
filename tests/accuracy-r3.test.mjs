@@ -32,20 +32,22 @@ const W3 = 3_000_000n * 29n / 30n + 3_000_000n * 2n + 3_000_000n / 31n;
 const PERIOD = 91n;
 const avgAmount = (total3) => total3 * 30n * SERVICE / (PERIOD * 365n);
 
-test('퇴직금 — 주 6일·주 40시간이면 1일 통상임금은 하루 6.67시간으로(× 8 ÷ 209 가 아니다)', () => {
+test('퇴직금 — 주 6일·주 40시간이면 1일 통상임금은 하루 6시간 40분으로(× 8 ÷ 209 가 아니다)', () => {
   assert.equal(SERVICE, 1_097n);
   assert.equal(W3, 8_996_774n);
-  // 1일 통상임금 = 3,000,000 ÷ 209 × 6.67(하루 시간은 백분의 일 시간까지) = 95,741.62원
-  const ordCents = 3_000_000n * 667n * 100n / (209n * 100n);
-  assert.equal(cents(ordCents), '95,741.62원');
-  // 1일 평균임금 98,865.64원이 더 크다: 3,000,000 × 6.67 ÷ 209 < W3 ÷ 91 ⇔ 3,000,000 × 667 × 91 < 209 × 100 × W3
-  assert.ok(3_000_000n * 667n * PERIOD < 209n * 100n * W3);
+  // 정확성 재검증 7: 6.67시간은 40 ÷ 6 을 반올림한 값이라 하루 40/6시간, 주휴도 하루치(고용노동부 상담: 월~토 6시간 40분이면
+  // 주휴 6시간 40분) → 1일 통상임금 = 3,000,000 × (40/6) ÷ ((40 + 40/6) × 365 ÷ 84) = 3,000,000 × 12 ÷ 365 = 98,630.13원
+  // (재검증 6 은 6.67 ÷ 209 = 95,741.62원 — 주휴 8시간과 하루 6.67시간을 섞은, 어느 해석보다 낮은 값이었다)
+  const ordCents = 3_000_000n * 12n * 100n / 365n;
+  assert.equal(cents(ordCents), '98,630.13원');
+  // 1일 평균임금 98,865.64원이 더 크다
+  assert.ok(3_000_000n * 12n * PERIOD < 365n * W3);
   const want = Number(avgAmount(W3));
   assert.equal(want, 8_914_160);
   for (const h of [6.67, 40 / 6]) {
     const v = V.buildView('severance', { ...DEF, daysPerWeek: 6, dailyHours: h }, R, tables);
     assert.equal(v.net.amount, want, String(h));                 // 예전(주 40시간 = 하루 8시간으로 봄) 10,353,804원
-    assert.equal(v.steps.find((s) => s.name === '1일 통상임금').amount, '95,741.62원');
+    assert.equal(v.steps.find((s) => s.name === '1일 통상임금').amount, '98,630.13원');
     assert.equal(v.steps.find((s) => s.name === '퇴직금 계산에 쓰는 하루 임금').amount, '1일 평균임금');
     assert.equal(Object.fromEntries(v.fields)['근무'], `주 6일, 하루 ${+h.toFixed(6)}시간`);
   }
@@ -119,13 +121,14 @@ test('퇴직금 — 1주 소정근로시간이 15시간 미만이면 퇴직금�
   assert.equal(V.defaults('2026-12-01', R).severance.dailyHours, 8);
 });
 
-test('실업급여 — 1주 40시간을 넘게 넣으면 40시간까지만 소정근로시간이라고(상시 5명 이상 사업장 기준) 까닭을 적는다', () => {
-  const v = V.buildView('unemployment', { leaveDate: '2026-11-30', age: 40, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true,
-    ordinaryMonthly: null, wages3m: null, daysPerWeek: 6, dailyHours: 7 }, R, tables);
-  const st = v.steps.find((s) => s.name === '1일 통상임금');
-  assert.match(st.why, /1주 42시간/);
-  assert.match(st.why, /40시간까지/);
-  assert.match(st.why, /5명 이상/);
+test('실업급여 — 1주 40시간을 넘게 넣으면 상시 5명 이상은 그 칸에서 막고, 5명 미만이면 한도가 없다고 적는다', () => {
+  // 정확성 재검증 7: 재검증 6 은 40시간까지로 잘라 계산하고 까닭만 적었다(연장수당이 든 월 임금을 209시간으로 나눠 1일 통상임금이 부풀었다)
+  const inp = { leaveDate: '2026-11-30', age: 40, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true,
+    ordinaryMonthly: null, wages3m: null, daysPerWeek: 6, dailyHours: 7 };
+  assert.throws(() => V.buildView('unemployment', inp, R, tables), (e) => e instanceof E.InputError && e.field === 'dailyHours' && /1주 42시간/.test(e.message) && /5명 미만/.test(e.message));
+  const st = V.buildView('unemployment', { ...inp, under5: true }, R, tables).steps.find((s) => s.name === '1일 통상임금');
+  assert.match(st.why, /1주 소정근로시간이 42시간/);
+  assert.match(st.why, /5명 미만/);
   assert.match(text('unemployment.md').split(/^---$/m)[1], /5명 미만/);
 });
 

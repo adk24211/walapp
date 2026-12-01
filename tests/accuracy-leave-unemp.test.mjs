@@ -108,10 +108,13 @@ test('실업급여 1일 통상임금 — 주 5일로 보고 월 기준시간은 
   const mw = E.minimumWageMonthly({ year: 2026, weeklyHours: 20 }, R);
   assert.equal(u.ordinaryHours.num * mw.hoursDen, mw.hoursNum * u.ordinaryHours.den);   // 두 계산기의 월 환산 시간이 같다
   assert.equal(u.ordinaryHours.hours, 104.29);
-  // 8시간이 넘게 넣어도 1일 소정근로시간은 8시간(근로기준법 제50조) → 209시간
-  const long = E.unemployment({ leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 10 }, R);
-  assert.equal(long.ordinaryDaily, 114_832);
-  assert.equal(long.ordinaryHours.hours, 209);
+  // 하루 8시간을 넘게 넣으면: 상시 5명 이상은 연장근로가 섞인 것이라 그 칸에서 막는다(근로기준법 제50조, 정확성 재검증 7 — 예전에는
+  // 8시간·209시간으로 잘라 114,832원). 5명 미만이면 정한 시간이 모두 소정근로시간: 5일 × 10시간, 주휴 10시간 →
+  // 3,000,000 × 10 ÷ ((50 + 10) × 365 ÷ 84) = 3,000,000 × 14 ÷ 365
+  const longIn = { leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 10 };
+  assert.throws(() => E.unemployment(longIn, R), (e) => e instanceof E.InputError && e.field === 'dailyHours');
+  const long = E.unemployment({ ...longIn, under5: true }, R);
+  assert.equal(long.ordinaryDaily, Number(3_000_000n * 14n / 365n));
   // 백분의 일 시간으로 0이 되는 값은 그 칸에서 막는다(기준시간 0으로 나누지 않게)
   assert.throws(() => E.unemployment({ leaveDate: '2026-11-30', age: 35, insuredYears: 4, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000, dailyHours: 0.004 }, R),
     (e) => e instanceof E.InputError && e.field === 'dailyHours');

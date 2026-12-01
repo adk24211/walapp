@@ -49,12 +49,24 @@
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수<small>1일 통상임금 계산용</small></label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
-    <p class="hint" id="h-dpw">1주 소정근로시간(주 근무일수 × 하루 소정근로시간, 40시간까지)으로 월 통상임금을 시간급으로 바꿔요</p></div>
+    <p class="hint" id="h-dpw">1주 소정근로시간(주 근무일수 × 하루 소정근로시간)으로 월 통상임금을 시간급으로 바꿔요</p></div>
   </div>
   <div class="frow">
     <label class="flabel" for="f-daily">하루 소정근로시간</label>
     <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="{{ d.dailyHours }}" aria-describedby="h-daily" required><span>시간</span></div>
-    <p class="hint" id="h-daily">근로계약서에 하루 시간을 적었으면 그 시간이에요(주 4일·하루 8시간이면 8). 주 시간만 적었으면 (주 소정근로시간 + 유급 주휴시간) ÷ 48 × 8, 월 시간만 적었으면 (월 소정근로시간 + 유급휴일 시간) ÷ 209 × 8이에요(고용보험법 시행규칙 제91조의2). 하한액은 이 시간의 소수점 이하는 올려 정수 시간으로, 8시간까지 계산해요(급여기초임금일액 산정규정). 1일 통상임금은 넣은 시간 그대로(8시간까지) 계산하고, 1주 40시간보다 짧게 일하면 하루 시간을 1주 시간 ÷ 5로 봐요(근로기준법 시행령 별표 2)</p></div>
+    <p class="hint" id="h-daily">근로계약서에 정한 하루 시간이에요(쉬는 시간·연장근로는 빼요). 주 6일·주 40시간이면 6.67이에요. 상시 5명 이상 사업장은 하루 8시간·1주 40시간까지예요(근로기준법 제50조). 하한액도 이 시간으로 계산해요(소수점 이하는 올려 정수 시간, 8시간까지). 계약서에 주·월 시간만 적혀 있으면 아래 ‘하한액 계산용 1일 소정근로시간’도 넣어 주세요</p>
+    {%- comment -%} 퇴직금과 같은 체크 상자 — 하루 8시간·1주 40시간 한도 없이 정한 시간을 모두 소정근로시간으로 본다 {%- endcomment %}
+    <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음)</label></div>
   </div>
+  {%- comment -%} 구직급여 하한의 하루 시간은 고용보험법 시행규칙 제91조의2라 1일 통상임금의 하루 시간과 다를 수 있다(주 단위 계약은
+    (주 소정 + 유급휴일) ÷ 48 × 8). 비우면 하루 소정근로시간과 같다. 계약서에 하루 시간이 적힌 대부분은 쓰지 않아 접어 둔다(.opt) {%- endcomment %}
+  <details class="more opt">
+  <summary>하한액 계산용 시간 따로 넣기<small>계약서에 주·월 시간만 적혀 있으면</small></summary>
+  <div class="frow">
+    <label class="flabel" for="f-floorh">하한액 계산용 1일 소정근로시간<small>비우면 위 하루 시간</small></label>
+    <div class="fcell"><div class="field short"><input id="f-floorh" name="floorHours" inputmode="decimal" value="" aria-describedby="h-floorh" data-optional><span>시간</span></div>
+    <p class="hint" id="h-floorh">구직급여 하한액에 쓰는 하루 시간이에요(고용보험법 시행규칙 제91조의2). 계약서에 주 시간만 적혀 있으면 (주 소정근로시간 + 유급 주휴시간) ÷ 48 × 8, 월 시간만 적혀 있으면 (월 소정근로시간 + 유급휴일 시간) ÷ 209 × 8이에요. 예를 들어 ‘주 16시간’이면 (16 + 3.2) ÷ 48 × 8 = 3.2예요. 이직확인서의 1일 소정근로시간과 같아요. 하루 시간이 적혀 있으면 비워 두세요</p></div>
+  </div>
+  </details>
   {% include calc/form-foot.html %}
 </form>

@@ -30,7 +30,11 @@ test('구직급여 하한 — 하루 시간이 소수면 올려 정수 시간으
   assert.equal(at(4.01).floor, 8_256 * 5);
   assert.equal(at(4).floor, 8_256 * 4);        // 정수는 그대로
   assert.equal(at(0.5).floor, 8_256 * 1);
-  assert.equal(at(10).floor, 8_256 * 8);       // 8시간을 넘으면 8시간
+  // 8시간을 넘으면 8시간 — 정확성 재검증 7부터 하루 소정근로시간 칸은 상시 5명 이상이면 8시간을 넘게 넣을 수 없어서(근로기준법 제50조)
+  // 하한액 계산용 시간 칸과 5명 미만 체크로 확인한다
+  assert.equal(E.unemployment({ ...UN, floorHours: 10 }, R).floor, 8_256 * 8);
+  assert.equal(E.unemployment({ ...UN, dailyHours: 10, under5: true }, R).floor, 8_256 * 8);
+  assert.throws(() => at(10), (e) => e instanceof E.InputError && e.field === 'dailyHours');
   assert.equal(at(7.5).hoursForFloor, 8);
   assert.equal(at(6.4).hoursForFloor, 7);
   // 2027년 이직(최저임금 10,700원): 7.5시간 → 8시간 → 68,480원(상한보다 높아 하한을 준다)
