@@ -97,7 +97,7 @@
 <dl class="rates">
 <div><dt><span class="rate">96</span>4대보험 모의계산 결과</dt><dd>금액 864개를 맞대 856개가 원 단위까지 같아요. 나머지 8개는 고시를 따라 일부러 10원 다르게 계산한 칸이에요.<cite>4대사회보험 정보연계센터, 2026년 10월 요율</cite></dd></div>
 <div><dt><span class="rate">646</span>간이세액표 구간</dt><dd>원문 PDF를 다시 읽어 8,398칸 중 8,398칸이 같아요.<cite>소득세법 시행령 별표 2</cite></dd></div>
-<div><dt><span class="rate">12</span>법 계산식 예시</dt><dd>법조문과 판례대로 손으로 푼 답과 12건이 같아요. 그중 1건은 아직 발표 전인 값으로 푼 답이에요.<cite>퇴직금, 연차, 주휴수당, 최저임금, 실업급여</cite></dd></div>
+<div><dt><span class="rate">18</span>법 계산식 예시</dt><dd>법조문·판례·고용노동부 해석대로 손으로 푼 답과 18건이 같아요. 그중 1건은 아직 발표 전인 값으로 푼 답이에요.<cite>퇴직금, 연차, 주휴수당, 최저임금, 실업급여</cite></dd></div>
 </dl>
 
 <h2 id="what">무엇을 무엇과 대조하나요</h2>
@@ -107,7 +107,7 @@
 <ul>
   <li><strong>4대보험</strong>은 4대사회보험 정보연계센터 모의계산이 낸 결과 96건과 맞대요.</li>
   <li><strong>소득세</strong>는 법제처에 올라온 소득세법 시행령 별표 2 근로소득 간이세액표 원문 PDF와 맞대요.</li>
-  <li><strong>퇴직금, 연차, 주휴수당, 최저임금 월급, 실업급여</strong>는 기계로 받아 둔 공식 결과가 없어서, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답 12건과 맞대요.</li>
+  <li><strong>퇴직금, 연차, 주휴수당, 최저임금 월급, 실업급여</strong>는 기계로 받아 둔 공식 결과가 없어서, 판단이 갈리기 쉬운 경우를 골라 법조문·판례·고용노동부 해석대로 손으로 푼 답 18건과 맞대요.</li>
 </ul>
 
 <p>대조하지 않는 것도 있어요. 산재보험은 업종마다 요율이 달라 계산하지 않고, 두루누리 사회보험료 지원과 연말정산, 퇴직소득세도 계산기에 들어 있지 않아서 대조할 답이 없어요.</p>
@@ -216,18 +216,24 @@
 
 <p>표에서 세액을 찾는 방법도 검사에 들어 있어요. 월급여는 1,000원 단위로 보고 ‘이상~미만’ 구간을 찾아요. 원천징수 비율로 80%나 120%를 고르면 표 금액에 그 비율을 곱해 10원 미만을 버리고, 지방소득세는 소득세의 10%를 구해 다시 10원 미만을 버려요. 자녀 세액공제를 빼서 음수가 되면 0원이에요. 이렇게 구한 소득세가 1,000원 미만이면 걷지 않고(소득세법 제86조 소액부징수) 지방소득세도 0원이에요. 월급여가 10,000,000원을 1원이라도 넘으면 표 아래 계산식으로 구하는데, 넘는 금액은 원 단위 그대로 넣어요.</p>
 
-<h2 id="law">법 계산식 예시 12건</h2>
+<h2 id="law">법 계산식 예시 18건</h2>
 
-<p>공식 모의계산 결과를 기계로 받아 둔 자료가 없는 계산은, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답을 <a href="https://github.com/adk24211/walapp/blob/main/tests/fixtures/law-cases.json">고정 자료 파일</a>에 적어 두고 Walapp 계산기가 같은 답을 내는지 봐요. 최저임금 월급은 고용노동부가 발표한 금액을 답으로 썼어요. 아직 발표되지 않은 값으로 푼 답에는 ‘발표 전’을 달았어요. 그 값이 정해지면 답이 바뀔 수 있어서 다시 풀어요.</p>
+<p>공식 모의계산 결과를 기계로 받아 둔 자료가 없는 계산은, 판단이 갈리기 쉬운 경우를 골라 법조문·판례·고용노동부 해석대로 손으로 푼 답을 <a href="https://github.com/adk24211/walapp/blob/main/tests/fixtures/law-cases.json">고정 자료 파일</a>에 적어 두고 Walapp 계산기가 같은 답을 내는지 봐요. 최저임금 월급은 고용노동부가 발표한 금액을 답으로 썼어요. 아직 발표되지 않은 값으로 푼 답에는 ‘발표 전’을 달았어요. 그 값이 정해지면 답이 바뀔 수 있어서 다시 풀어요.</p>
 
 <div class="table-wrap" role="region" aria-label="법 계산식 예시 대조표" tabindex="0">
 <table class="num-table case-table stack verify-law">
 <thead><tr><th scope="col">계산기</th><th scope="col" class="txt">무엇을 보나</th><th scope="col" class="txt">넣은 값</th><th scope="col" class="txt">손으로 푼 답</th><th scope="col" class="txt">Walapp</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.30까지 근무</td><td class="txt" data-k="손으로 푼 답">재직 365일, 퇴직금 없음</td><td class="txt" data-k="Walapp">재직 365일, 퇴직금 없음</td></tr>
-<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.31까지 근무</td><td class="txt" data-k="손으로 푼 답">재직 366일, 퇴직금 있음</td><td class="txt" data-k="Walapp">재직 366일, 퇴직금 있음</td></tr>
-<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일)에 입사하면 다음 해에는 2월 말일까지 일해야 1년이에요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.27까지 근무</td><td class="txt" data-k="손으로 푼 답">퇴직금 없음</td><td class="txt" data-k="Walapp">퇴직금 없음</td></tr>
-<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일) 입사자가 다음 해 2월 말일까지 일하면 1년이 차서 퇴직금이 생겨요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.28까지 근무</td><td class="txt" data-k="손으로 푼 답">퇴직금 있음, 1년 0일 근무</td><td class="txt" data-k="Walapp">퇴직금 있음, 1년 0일 근무</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤년이 낀 해는 날수가 아니라 달력으로 1년을 세요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.30까지 근무, 월 3,000,000원</td><td class="txt" data-k="손으로 푼 답">재직 365일, 퇴직금 없음</td><td class="txt" data-k="Walapp">재직 365일, 퇴직금 없음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">하루 더 일해 달력으로 1년을 채우면 퇴직금이 생겨요<small>근로자퇴직급여 보장법 제4조, 민법 제160조</small></td><td class="txt" data-k="넣은 값">2024.1.1 입사, 2024.12.31까지 근무, 월 3,000,000원</td><td class="txt" data-k="손으로 푼 답">재직 366일, 퇴직금 있음</td><td class="txt" data-k="Walapp">재직 366일, 퇴직금 있음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일)에 입사하면 다음 해에는 2월 말일까지 일해야 1년이에요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.27까지 근무, 월 3,000,000원</td><td class="txt" data-k="손으로 푼 답">퇴직금 없음</td><td class="txt" data-k="Walapp">퇴직금 없음</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일) 입사자가 다음 해 2월 말일까지 일하면 1년이 차서 퇴직금이 생겨요<small>민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.28까지 근무, 월 3,000,000원</td><td class="txt" data-k="손으로 푼 답">퇴직금 있음, 1년 0일 근무</td><td class="txt" data-k="Walapp">퇴직금 있음, 1년 0일 근무</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">월급이 모두 고정급이면 1일 통상임금이 1일 평균임금보다 많아 통상임금으로 퇴직금을 계산해요<small>근로기준법 제2조 제2항, 시행령 제6조, 근로자퇴직급여 보장법 제8조</small></td><td class="txt" data-k="넣은 값">2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간</td><td class="txt" data-k="손으로 푼 답">1일 통상임금 기준, 퇴직금 10,344,366원</td><td class="txt" data-k="Walapp">1일 통상임금 기준, 퇴직금 10,344,366원</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">주 6일 근무자는 1일 소정근로시간과 주휴시간을 모두 1주 소정근로시간을 6일로 나눈 하루치로 봐요(고용노동부 상담 사례). 주휴를 8시간으로 보는 곳도 있는데, 그러면 1일 통상임금이 적어 평균임금으로 계산해요<small>근로기준법 시행령 제6조, 고용노동부 상담 사례(월~토 근무의 주휴시간)·근로기준과-4615(2005.9.7), 근로기준법 제2조 제2항</small></td><td class="txt" data-k="넣은 값">2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 6일 하루 6.67시간</td><td class="txt" data-k="손으로 푼 답">1일 통상임금 기준, 퇴직금 8,884,818원; 주휴 8시간(월 209시간)으로 보면 1일 평균임금 기준, 퇴직금 8,812,388원</td><td class="txt" data-k="Walapp">1일 통상임금 기준, 퇴직금 8,884,818원; 주휴 8시간(월 209시간)으로 보면 1일 평균임금 기준, 퇴직금 8,812,388원</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">1주 40시간보다 짧게 일하는 단시간근로자의 1일 소정근로시간은 4주 소정근로시간을 통상 근로자의 4주 소정근로일수로 나눈 시간이에요<small>근로기준법 시행령 별표 2 제2호, 시행령 제6조, 근로기준법 제2조 제2항</small></td><td class="txt" data-k="넣은 값">2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원(모두 고정급), 주 4일 하루 8시간</td><td class="txt" data-k="손으로 푼 답">1일 통상임금 기준, 퇴직금 10,365,622원</td><td class="txt" data-k="Walapp">1일 통상임금 기준, 퇴직금 10,365,622원</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">달 중간에 퇴직하면 평균임금 기간의 첫 달과 마지막 달 임금을 그 달에 든 날수로 나눠 넣어요. 월급이 모두 고정급이면 1일 통상임금이 더 커서 퇴직금은 통상임금으로 계산해요<small>근로기준법 제2조 제1항 제6호·제2항, 근로자퇴직급여 보장법 제8조</small></td><td class="txt" data-k="넣은 값">2023.5.28 입사, 2026.5.27까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간</td><td class="txt" data-k="손으로 푼 답">평균임금 기간 89일, 3개월 임금 8,720,045원, 평균임금 기준 퇴직금 8,826,076원, 1일 통상임금 기준, 퇴직금 10,344,366원</td><td class="txt" data-k="Walapp">평균임금 기간 89일, 3개월 임금 8,720,045원, 평균임금 기준 퇴직금 8,826,076원, 1일 통상임금 기준, 퇴직금 10,344,366원</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">상시 5명 미만 사업장은 2010년 12월부터 2012년 12월까지 일한 기간을 50%로 세고, 그 전 기간은 빼요<small>근로자퇴직급여 보장법 부칙(상시 4명 이하 사업 적용 특례), 근로기준법 제2조 제2항</small></td><td class="txt" data-k="넣은 값">2011.3.2 입사, 2026.11.30까지 근무, 월 3,000,000원(모두 고정급), 주 5일 하루 8시간, 상시 5명 미만 사업장</td><td class="txt" data-k="손으로 푼 답">1일 통상임금 기준, 퇴직금 51,131,939원</td><td class="txt" data-k="Walapp">1일 통상임금 기준, 퇴직금 51,131,939원</td></tr>
+<tr><th scope="row"><a href="/walapp/severance/">퇴직금</a></th><td class="txt" data-k="무엇을 보나">1주 소정근로시간이 15시간 미만이면 1년 넘게 일해도 퇴직금이 없어요<small>근로자퇴직급여 보장법 제4조 제1항 단서</small></td><td class="txt" data-k="넣은 값">2023.1.1 입사, 2025.12.31까지 근무, 월 3,000,000원, 주 2일 하루 7시간</td><td class="txt" data-k="손으로 푼 답">퇴직금 없음</td><td class="txt" data-k="Walapp">퇴직금 없음</td></tr>
 <tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">1년 계약을 딱 채우고 그만두면 15일은 생기지 않고, 한 달 개근마다 생긴 연차까지만 있어요<small>근로기준법 제60조, 대법원 2021다227100</small></td><td class="txt" data-k="넣은 값">2025.3.2 입사, 2026.3.1 기준</td><td class="txt" data-k="손으로 푼 답">연차 11일</td><td class="txt" data-k="Walapp">연차 11일</td></tr>
 <tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">윤일(2월 29일) 입사자의 연차는 평년에는 2월 말일 다음 날에 생겨요<small>근로기준법 제60조, 민법 제160조 제3항</small></td><td class="txt" data-k="넣은 값">2024.2.29 입사, 2025.2.28 기준</td><td class="txt" data-k="손으로 푼 답">2025.3.1에 새 연차</td><td class="txt" data-k="Walapp">2025.3.1에 새 연차</td></tr>
 <tr><th scope="row"><a href="/walapp/annual-leave/">연차</a></th><td class="txt" data-k="무엇을 보나">단시간근로자 연차는 시간으로 비례하고 1시간 미만은 1시간으로 쳐요<small>근로기준법 시행령 별표 2</small></td><td class="txt" data-k="넣은 값">2023.3.2 입사, 2026.11.30 기준, 하루 6시간씩 주 4일</td><td class="txt" data-k="손으로 푼 답">연차 77시간</td><td class="txt" data-k="Walapp">연차 77시간</td></tr>
@@ -269,7 +275,7 @@
     <section class="sec quiet" id="log" aria-labelledby="h-log">
       <h2 class="sec-h" id="h-log">변경 이력</h2>
       <ol class="log" reversed>
-        <li><time datetime="2026-12-01">2026.12.1</time><span>건강보험 상한 구간(월 130,000,000원) 8칸을 고시의 보험료 상한을 따라 일부러 다르게 계산한 칸으로 따로 적음(모의계산 4,591,730원, Walapp 4,591,740원). 간이세액표 설명에 소액부징수(1,000원 미만은 걷지 않음)와 월급여 10,000,000원 초과 계산식을 더함</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>건강보험 상한 구간(월 130,000,000원) 8칸을 고시의 보험료 상한을 따라 일부러 다르게 계산한 칸으로 따로 적음(모의계산 4,591,730원, Walapp 4,591,740원). 간이세액표 설명에 소액부징수(1,000원 미만은 걷지 않음)와 월급여 10,000,000원 초과 계산식을 더함. 퇴직금 법 계산식 예시에 통상임금으로 계산하는 경우, 주 6일(주휴를 8시간으로 보는 다른 해석의 금액도 함께), 단시간, 달 중간 퇴직(평균임금 기준과 통상임금 기준 두 금액), 상시 5명 미만 사업장의 2012년 이전 근무분, 주 15시간 미만 경우를 더함</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>검산 기록 공개: 4대보험 모의계산, 간이세액표 원문, 법 계산식 예시와 대조한 결과</span></li>
       </ol>
     </section>
