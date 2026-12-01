@@ -170,7 +170,7 @@ test('주휴수당·최저임금 — 주휴 8시간·209시간은 주 5일 기�
   assert.match(mn, /209시간은 주 5일/);
   // 월 환산 시간 = (40 + 40/6) × 365 ÷ 84 = 202.777…
   assert.match(mn, /202\.78시간/);
-  assert.match(text('weekly-holiday-pay.md'), /주 5일 근무 기준이에요[^\n]*6시간 40분/);
+  assert.match(text('weekly-holiday-pay.md'), /주 5일 × 8시간 일하는 것을 기준으로[^\n]*6시간 40분/);
   assert.match(text('minimum-wage.md'), /주 5일[^\n]*기준이에요[^\n]*6시간 40분/);
 });
 

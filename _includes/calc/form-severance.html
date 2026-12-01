@@ -37,8 +37,8 @@
     <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="{{ d.dailyHours | default: 8 }}" aria-describedby="h-daily" required><span>시간</span></div>
     <p class="hint" id="h-daily">근로계약서에 정한 하루 시간이에요(쉬는 시간·연장근로는 빼요). 주 6일·주 40시간이면 6.67(6시간 40분)이에요. 상시 5명 이상 사업장은 하루 8시간·1주 40시간까지예요(근로기준법 제50조)</p>
     {%- comment -%} 체크하면 하루 8시간·1주 40시간 한도 없이 정한 시간을 모두 소정근로시간으로 본다(근로기준법 제50조가 적용되지 않는다, 시행령 별표 1).
-      퇴직금은 2010.12.1~2012.12.31 근무분을 50%, 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙) {%- endcomment %}
-    <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음, 2012년까지 일한 기간은 퇴직금 50%)</label></div>
+      퇴직금은 2010.12.1~2012.12.31 근무분을 50%(법이 정한 최소), 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙) {%- endcomment %}
+    <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음, 퇴직금은 2010.12~2012.12 근무분 50%·그 전 제외)</label></div>
   </div>
   {%- comment -%} 회사가 일할한 실제 금액을 아는 사람만 쓰는 칸 — 넓은 화면에서도 접어 둔다(details.more.opt 는 app.mjs 가 자동으로 펼치지 않는다) {%- endcomment %}
   <details class="more opt">

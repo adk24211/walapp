@@ -31,7 +31,7 @@ changelog:
 <dl class="rates">
 <div><dt><span class="rate">{{ I.cases }}</span>4대보험 모의계산 결과</dt><dd>금액 {{ I.compared | comma }}개를 맞대 {{ I.matched | comma }}개가 원 단위까지 같아요.{% if I.intentional_fields > 0 %} 나머지 {{ I.intentional_fields }}개는 고시를 따라 일부러 10원 다르게 계산한 칸이에요.{% endif %}<cite>4대사회보험 정보연계센터, {{ I.month | kym }} 요율</cite></dd></div>
 <div><dt><span class="rate">{{ W.rows }}</span>간이세액표 구간</dt><dd>원문 PDF를 다시 읽어 {{ W.cells_compared | comma }}칸 중 {{ W.cells_matched | comma }}칸이 같아요.<cite>소득세법 시행령 별표 2</cite></dd></div>
-<div><dt><span class="rate">{{ V.law.total }}</span>법 계산식 예시</dt><dd>법조문과 판례대로 손으로 푼 답과 {{ V.law.matched }}건이 같아요.{% if V.law.provisional > 0 %} 그중 {{ V.law.provisional }}건은 아직 발표 전인 값으로 푼 답이에요.{% endif %}<cite>퇴직금, 연차, 주휴수당, 최저임금, 실업급여</cite></dd></div>
+<div><dt><span class="rate">{{ V.law.total }}</span>법 계산식 예시</dt><dd>법조문·판례·고용노동부 해석대로 손으로 푼 답과 {{ V.law.matched }}건이 같아요.{% if V.law.provisional > 0 %} 그중 {{ V.law.provisional }}건은 아직 발표 전인 값으로 푼 답이에요.{% endif %}<cite>퇴직금, 연차, 주휴수당, 최저임금, 실업급여</cite></dd></div>
 </dl>
 
 ## 무엇을 무엇과 대조하나요 {#what}
@@ -40,7 +40,7 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 - **4대보험**은 4대사회보험 정보연계센터 모의계산이 낸 결과 {{ I.cases }}건과 맞대요.
 - **소득세**는 법제처에 올라온 소득세법 시행령 별표 2 근로소득 간이세액표 원문 PDF와 맞대요.
-- **퇴직금, 연차, 주휴수당, 최저임금 월급, 실업급여**는 기계로 받아 둔 공식 결과가 없어서, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답 {{ V.law.total }}건과 맞대요.
+- **퇴직금, 연차, 주휴수당, 최저임금 월급, 실업급여**는 기계로 받아 둔 공식 결과가 없어서, 판단이 갈리기 쉬운 경우를 골라 법조문·판례·고용노동부 해석대로 손으로 푼 답 {{ V.law.total }}건과 맞대요.
 
 대조하지 않는 것도 있어요. 산재보험은 업종마다 요율이 달라 계산하지 않고, 두루누리 사회보험료 지원과 연말정산, 퇴직소득세도 계산기에 들어 있지 않아서 대조할 답이 없어요.
 
@@ -156,7 +156,7 @@ Walapp 계산기는 [계산 기준과 출처]({{ '/rates/' | relative_url }})에
 
 ## 법 계산식 예시 {{ V.law.total }}건 {#law}
 
-공식 모의계산 결과를 기계로 받아 둔 자료가 없는 계산은, 판단이 갈리기 쉬운 경우를 골라 법조문과 판례대로 손으로 푼 답을 [고정 자료 파일]({{ repo }}{{ V.law.file }})에 적어 두고 Walapp 계산기가 같은 답을 내는지 봐요. 최저임금 월급은 고용노동부가 발표한 금액을 답으로 썼어요.{% if V.law.provisional > 0 %} 아직 발표되지 않은 값으로 푼 답에는 ‘발표 전’을 달았어요. 그 값이 정해지면 답이 바뀔 수 있어서 다시 풀어요.{% endif %}
+공식 모의계산 결과를 기계로 받아 둔 자료가 없는 계산은, 판단이 갈리기 쉬운 경우를 골라 법조문·판례·고용노동부 해석대로 손으로 푼 답을 [고정 자료 파일]({{ repo }}{{ V.law.file }})에 적어 두고 Walapp 계산기가 같은 답을 내는지 봐요. 최저임금 월급은 고용노동부가 발표한 금액을 답으로 썼어요.{% if V.law.provisional > 0 %} 아직 발표되지 않은 값으로 푼 답에는 ‘발표 전’을 달았어요. 그 값이 정해지면 답이 바뀔 수 있어서 다시 풀어요.{% endif %}
 
 <div class="table-wrap" role="region" aria-label="법 계산식 예시 대조표" tabindex="0">
 <table class="num-table case-table stack verify-law">

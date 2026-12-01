@@ -509,8 +509,13 @@ function minimum(inp, R) {
   }
   // 209시간은 주 5일 × 8시간(주휴 8시간) 기준이다. 월~토 하루 6시간 40분(주 6일)이면 고용노동부 상담 사례는 주휴를 6시간 40분으로
   // 봐서 월 환산 시간이 (40 + 40/6) × 365 ÷ 84 ≈ 202.78시간이다(근로기준과-4615 도 약 203시간으로 본다고 알려져 있다 — 검색 요약 수준)
+  // 그 해석의 최소 월급 = 시급 × (40 + 40/6) × 365 ÷ 84 = 시급 × 12,775 ÷ 63, 원 미만 올림(주 40시간이 아닌 경우와 같은 처리).
+  // 209시간 기준으로는 미만인데 이 기준으로는 이상인 월급(시급 10,320원이면 2,092,667원~2,156,879원)은 판정이 갈린다고 적는다
   if (m.official && !m.over40) {
-    notes.push(`${m.hours}시간은 주 5일 × 8시간(주휴 8시간) 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6)시간 × 365 ÷ 7 ÷ 12 ≈ ${Math.round((40 + 40 / 6) * 365 / 84 * 100) / 100}시간이에요.`);
+    const sixNum = m.hourly * 12_775;
+    const six = Math.floor(sixNum / 63) + (sixNum % 63 ? 1 : 0);
+    const sixJudge = m.monthlyPay == null || m.ok ? '' : m.monthlyPay >= six ? ' 이 기준이면 내 월급은 최저임금 이상이에요.' : ` 이 기준으로도 내 월급이 ${won(six - m.monthlyPay)} 모자라요.`;
+    notes.push(`${m.hours}시간은 주 5일 × 8시간(주휴 8시간) 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6)시간 × 365 ÷ 7 ÷ 12 ≈ ${Math.round((40 + 40 / 6) * 365 / 84 * 100) / 100}시간이에요. 그러면 최소 월급은 ${won(six)}이에요(원 미만 올림).${sixJudge}`);
   }
   if (m.over40) {
     notes.push(`40시간을 넘는 ${m.over40}시간은 연장근로라 최저임금 비교에서 뺐어요(상시 5명 이상 사업장). 그 시간 임금은 따로 받아야 해요.`);
@@ -661,9 +666,10 @@ function ordinaryDayText(b, entered, daysPerWeek) {
     const C = b.fullTimeDays;
     if (b.under5) {
       // 5명 미만: 통상 근로자의 1주 40시간·주 C일은 이 계산기의 가정이다(주 5일 미만·하루 8시간 초과면 다른 해석의 금액을 알림으로)
-      why = `${work}예요. 1주 소정근로시간이 ${W}시간이에요.${NO_COMPARATOR} 이 계산기는 같은 사업장 통상 근로자가 1주 40시간, 주 ${C}일 일한다고 봐요.`
+      // 하루 8시간 한도가 없다는 말은 1주 시간을 말할 때 먼저 한다 — 별표 2 의 1일 소정근로시간(7.992시간)을 말한 뒤에
+      // '정한 시간이 모두 소정근로시간' 이라고 하면 서로 어긋나 보인다
+      why = `${work}예요.${overLimit ? ` 하루 8시간 한도가 없어 넣은 하루 ${entered}시간이 모두 소정근로시간이라, 1주 소정근로시간이 ${W}시간이에요.` : ` 1주 소정근로시간이 ${W}시간이에요.`}${NO_COMPARATOR} 이 계산기는 같은 사업장 통상 근로자가 1주 40시간, 주 ${C}일 일한다고 봐요.`
         + ` 그러면 이 사람은 그보다 짧게 일하는 단시간근로자라, 1일 소정근로시간은 4주 소정근로시간을 그 기간 통상 근로자의 총 소정근로일수로 나눈 ${W} ÷ ${C} = ${dayT}시간이에요(근로기준법 시행령 별표 2).`;
-      if (overLimit) why += ' 하루 8시간 한도도 적용되지 않아 정한 시간이 모두 소정근로시간이에요.';
     } else {
       why = `${work}예요. 1주 소정근로시간이 ${W}시간으로 통상 근로자(주 40시간)보다 짧은 단시간근로자라서, 1일 소정근로시간은 4주 소정근로시간을 그 기간 통상 근로자의 총 소정근로일수로 나눈 시간이에요(근로기준법 시행령 별표 2).`
         + ` 같은 사업장 통상 근로자가 주 ${C}일 일한다고 보고 ${W} ÷ ${C} = ${dayT}시간으로 계산해요.`;
@@ -693,12 +699,12 @@ function ordinaryAlternatives(b, daysPerWeek, rerun, dailyText, amountOf, mainAm
   const longDay = b.under5 && daysPerWeek < 5 && b.weeklyHours / daysPerWeek > 8;
   if (longDay && b.partTime) {
     const x = rerun({ fullTimeDays: daysPerWeek });
-    out.push(`상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아요. 같은 사업장 통상 근로자도 주 ${daysPerWeek}일, 1주 ${qText(b.week)}시간 이하로 일한다면 이 사람은 단시간근로자가 아니라 1일 소정근로시간이 넣은 하루 ${qText(x.basis.day)}시간이에요. 그러면 ${result(x)}`
+    out.push(`상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아요. 같은 사업장 통상 근로자도 주 ${daysPerWeek}일, 1주 ${qText(b.week)}시간 이하로 일한다면 이 사람은 단시간근로자가 아니어서 1일 소정근로시간이 넣은 하루 ${qText(x.basis.day)}시간 그대로예요. 그러면 ${result(x)}`
       + ' 이 계산기는 통상 근로자가 1주 40시간, 주 5일 일한다고 봤어요.');
   }
   if (longDay && b.fullTime) {
     const x = rerun({ assumePartTime: true });
-    out.push(`상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아요. 같은 사업장 통상 근로자가 주 5일, 이 사람보다 1주 소정근로시간이 길게 일한다면 이 사람은 단시간근로자라 1일 소정근로시간이 ${qText(b.week)} ÷ 5 = ${qText(x.basis.day)}시간이에요(근로기준법 시행령 별표 2). 그러면 ${result(x)}`
+    out.push(`상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아요. 같은 사업장 통상 근로자가 주 5일 일하고 1주 소정근로시간이 이 사람보다 길다면 이 사람은 단시간근로자라 1일 소정근로시간이 ${qText(b.week)} ÷ 5 = ${qText(x.basis.day)}시간이에요(근로기준법 시행령 별표 2). 그러면 ${result(x)}`
       + ' 이 계산기는 1주 40시간 이상이면 통상 근로자로 봤어요.');
   }
   if (b.fullTime && b.holidayHours !== 0 && !b.holiday8 && b.holidayHours !== 8) {
@@ -739,12 +745,15 @@ function severance(inp, R) {
   const countTxt = `${comma(Math.floor(s.countedDays2 / 2))}${s.countedDays2 % 2 ? '.5' : ''}`;
   const SMALL_LAW = '근로자퇴직급여 보장법 부칙';
   const lateFrom = s.under5 && s.countFrom !== s.start;   // 2010.12.1 전 입사 — 계속근로기간을 2010.12.1부터 셌다
+  // 2010.12.1 전에 그만뒀으면(퇴직일 ≤ 2010.12.1) '1년 미만' 이 아니라 퇴직금 제도가 적용되기 전이라 퇴직금이 없다
+  const preSmall = lateFrom && s.retire <= s.countFrom;
   const SMALL_TENURE = '상시 5명 미만 사업장은 2010년 12월 1일부터 퇴직금 제도가 적용돼서, 그 전에 입사했으면 계속근로기간을 2010년 12월 1일부터 세요';
+  const PRE_SMALL = '2010년 12월 1일 전에 그만둬서 퇴직금이 없어요. 상시 5명 미만 사업장은 2010년 12월 1일부터 퇴직금 제도가 적용됐어요';
   // 4주 평균 1주 소정근로시간 15시간 미만 — 근로자퇴직급여 보장법 제4조 제1항 단서(넣은 주 근무일수 × 하루 시간으로 본다)
   const H15 = '1주 소정근로시간이 15시간 미만이라 퇴직금이 없어요';
   // 지금은 15시간 미만이어도, 4주 평균 15시간 이상이던 기간은 계속근로기간에 든다(고용노동부 근로기준정책과-4361, 2015.9.10)
   const EARLIER15 = '예전에 주 15시간 이상 일한 기간이 1년 이상이면 그 기간의 퇴직금은 받을 수 있어요(4주 평균 1주 15시간 이상인 기간을 계속근로기간으로 쳐요).';
-  const noReason = !s.eligibleTenure ? NOT_YET : s.under15 ? H15 : '';
+  const noReason = preSmall ? '2010.12.1 전 퇴직(상시 5명 미만 사업장)' : !s.eligibleTenure ? NOT_YET : s.under15 ? H15 : '';
   // 근거 문장 — 결과·알림·복사 글이 같은 말을 쓴다
   const LAW = '평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 해요(근로기준법 제2조 제2항). 고용노동부(근로기준정책과-579, 2023.2.22)와 법제처(법령해석 26-0209, 2026.5.26)도 퇴직금을 이렇게 계산한다고 봐요.';
   const ordDaily = ratioText(oN, oD);
@@ -753,18 +762,24 @@ function severance(inp, R) {
   const avgExact = ratioText(BigInt(s.total3) * 30n * D2, BigInt(s.periodDays) * 730n);
   const steps = [
     { name: '퇴직일', amount: dateLabel(s.retire), tag: '법', calc: `마지막 근무일 ${dateLabel(s.lastWork)}의 다음 날` },
+    // 2010.12.1 전 입사자는 2010.12.1부터 센 1년이 까닭이라 그 말을 먼저 한다(달력으로 몇 년을 일했어도)
     { name: '재직일수', amount: `${comma(s.serviceDays)}일`, tag: '식', calc: `${dateLabel(s.start)}~${dateLabel(s.lastWork)} (달력으로 ${tenure})`,
-      why: s.eligibleTenure ? '' : `계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).${lateFrom ? ` ${SMALL_TENURE}(${SMALL_LAW}).` : ''}` },
+      why: s.eligibleTenure ? '' : preSmall ? `${PRE_SMALL}(${SMALL_LAW}).`
+        : lateFrom ? `${SMALL_TENURE}(${SMALL_LAW}). 그렇게 세면 계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).`
+          : '계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).' },
   ];
   if (s.eligible && sm) {
-    // '2013.1.1~2026.12.1 5,083일 + 2011.3.2~2012.12.31 671일 × 50%' (2010.11.30 이전 근무분은 뺀다)
+    // '2013.1.1~2026.12.1 5,083일 + 2011.3.2~2012.12.31 671일 × 50%' (2010.11.30 이전 근무분은 뺀다). 하루뿐인 구간은 날짜 하나로
+    const range = (a, b) => (a === b ? dateLabel(a) : `${dateLabel(a)}~${dateLabel(b)}`);
     const parts = [
-      ...(sm.fullDays ? [`2013.1.1~${dateLabel(s.lastWork)} ${comma(sm.fullDays)}일`] : []),
-      ...(sm.halfDays ? [`${dateLabel(s.countFrom)}~${s.retire > '2013-01-01' ? '2012.12.31' : dateLabel(s.lastWork)} ${comma(sm.halfDays)}일 × 50%`] : []),
+      ...(sm.fullDays ? [`${range('2013-01-01', s.lastWork)} ${comma(sm.fullDays)}일`] : []),
+      ...(sm.halfDays ? [`${range(s.countFrom, s.retire > '2013-01-01' ? '2012-12-31' : s.lastWork)} ${comma(sm.halfDays)}일 × 50%`] : []),
     ];
-    steps.push({ name: '퇴직금에 세는 날수', amount: `${countTxt}일`, tag: '법',
+    // 넣은 날짜로 센 날수라 '식'(법령이 정한 값이 아니다). 부칙은 2010.12.1~2012.12.31 기간의 수준을 '100분의 50 이상' 으로 정해
+    // (법률 제10967호 부칙 제8조 제2항 — 검색 요약으로 확인) 50%는 법이 정한 최소다
+    steps.push({ name: '퇴직금에 세는 날수', amount: `${countTxt}일`, tag: '식',
       calc: parts.join(' + ') + (sm.excludedDays ? `, 2010.11.30 이전 ${comma(sm.excludedDays)}일은 빼요` : ''),
-      why: `상시 5명 미만 사업장은 2010년 12월 1일부터 퇴직금 제도가 적용됐고, 2012년 12월 31일까지 일한 기간은 퇴직금의 50%만 쳐요. 그 전 기간은 대상이 아니에요(${SMALL_LAW}). 그동안 상시 5명 이상이던 기간이 있으면 그 기간은 100%예요.` });
+      why: `상시 5명 미만 사업장은 2010년 12월 1일부터 퇴직금 제도가 적용됐어요. 2010년 12월 1일부터 2012년 12월 31일까지 일한 기간은 법정 퇴직금의 50% 이상, 2013년 1월 1일부터는 100%를 줘야 해서 이 계산기는 그 기간을 법이 정한 최소인 50%로 쳐요. 2010년 11월 30일까지 일한 기간은 대상이 아니에요(${SMALL_LAW}). 그동안 상시 5명 이상이던 기간이 있으면 그 기간은 100%예요.` });
   }
   if (s.eligible) {
     const extra = (s.bonus3 ? ` + 상여금 3/12 ${won(s.bonus3)}` : '') + (s.leave3 ? ` + 연차수당 3/12 ${won(s.leave3)}` : '');
@@ -791,7 +806,9 @@ function severance(inp, R) {
     steps.push({ name: '퇴직금', amount: won(0), tag: '식', total: true, calc: `주 ${s.daysPerWeek}일 × 하루 ${s.dailyHours}시간 = 1주 ${s.weeklyHours}시간`,
       why: `1주 소정근로시간이 15시간 미만이라 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조 제1항 단서). 법은 4주 평균으로 봐요. ${EARLIER15}` });
   } else {
-    steps.push({ name: '퇴직금', amount: won(0), tag: '법', total: true, calc: lateFrom ? '2010.12.1부터 1년 미만' : '1년 미만 근무', why: `${NOT_YET}.` });
+    steps.push({ name: '퇴직금', amount: won(0), tag: '법', total: true,
+      calc: preSmall ? '2010.12.1 전 퇴직(상시 5명 미만 사업장)' : lateFrom ? '2010.12.1부터 1년 미만' : '1년 미만 근무',
+      why: preSmall ? '퇴직금이 없어 평균임금은 계산하지 않았어요. 일한 동안 상시 5명 이상이던 사업장이었다면 체크를 풀고 계산하세요.' : `${NOT_YET}.` });
   }
   // 알림: 통상임금으로 계산했으면 평균임금 기준 금액과 반대 판결을 함께(회사가 평균임금으로 계산했을 때 차이를 알 수 있게)
   const altNote = s.eligible && useOrd
@@ -809,7 +826,7 @@ function severance(inp, R) {
   }, (x) => `${centsText(x.ordinary.dailyCents)}원`, (x) => x.amount, s.amount, '퇴직금은') : [];
   // 상시 5명 미만 사업장 특례로 줄인 경우: 전 기간 100%면 얼마인지(그동안 5명 이상이던 기간이 있으면 그 기간은 100%)
   const smallOld = s.eligible && sm && sm.amountFull !== s.amount
-    ? `상시 5명 미만 사업장이라 2010년 12월부터 2012년 12월까지 일한 기간은 50%로, 그 전 기간은 빼고 계산했어요(${SMALL_LAW}). 일한 동안 상시 5명 이상이던 기간이 있으면 그 기간은 100%라 더 많아요. 전 기간을 100%로 세면 ${won(sm.amountFull)}이에요.` : '';
+    ? `상시 5명 미만 사업장이라 2010년 12월부터 2012년 12월까지 일한 기간은 법이 정한 최소인 50%로${sm.excludedDays ? ', 그 전 기간은 빼고' : ''} 계산했어요(${SMALL_LAW}). 일한 동안 상시 5명 이상이던 기간이 있으면 그 기간은 100%라 더 많아요. 전 기간을 100%로 세면 ${won(sm.amountFull)}이에요.` : '';
   const notes = s.eligible ? [
     ...(hoursNote ? [hoursNote] : []),
     ...fixedSourceNotes(fx.allFixed, s, fx.ordinaryMonthly, '1일 통상임금'),
@@ -835,7 +852,8 @@ function severance(inp, R) {
         { label: '퇴직금에 쓰는 하루 임금', basis: `둘 중 큰 금액(${useOrd ? '통상임금' : '평균임금'})`, amount: null, text: `${useOrd ? ordTxt : avg}원`, kind: 'sum' },
       ] },
       { name: '퇴직금', rows: [
-        { label: '퇴직금(세전)', basis: `하루 임금 × 30 × ${countTxt}일 ÷ 365${sm ? '(2012년까지 50%)' : ''}`, amount: s.amount, kind: 'sum' },
+        // 2010.12.1 전 입사자는 그 전 기간을 뺐다고 함께 적는다('2012년까지 50%' 만 쓰면 2005~2010년도 50%로 읽힌다)
+        { label: '퇴직금(세전)', basis: `하루 임금 × 30 × ${countTxt}일 ÷ 365${!sm ? '' : sm.excludedDays ? '(2010.12~2012.12 50%, 그 전 제외)' : '(2012년까지 50%)'}`, amount: s.amount, kind: 'sum' },
       ] },
     ] : [
       { name: '퇴직금', rows: [
@@ -843,14 +861,20 @@ function severance(inp, R) {
       ] },
     ],
     net: { label: s.eligible ? '퇴직금' : '퇴직금 없음', amount: s.amount, unit: '원',
-      sub: s.eligible ? `세금 빼기 전 금액이에요.${useOrd ? ' 1일 통상임금으로 계산했어요.' : ''}${sm ? ' 상시 5명 미만 사업장이라 2012년까지 일한 기간은 50%로 계산했어요.' : ''}`
-        : s.eligibleTenure ? '4주 평균 1주 15시간 이상 일하면 생겨요' : '계속근로 1년이 되면 생겨요',
+      sub: s.eligible ? `세금 빼기 전 금액이에요.${useOrd ? ' 1일 통상임금으로 계산했어요.' : ''}${!sm ? ''
+        : sm.excludedDays ? ' 상시 5명 미만 사업장이라 2010년 11월까지 일한 기간은 빼고, 2010년 12월부터 2012년까지는 50%로 계산했어요.'
+          : ' 상시 5명 미만 사업장이라 2012년까지 일한 기간은 50%로 계산했어요.'}`
+        : s.eligibleTenure ? '4주 평균 1주 15시간 이상 일하면 생겨요'
+          : preSmall ? '2010년 12월 1일 전에 그만둬 퇴직금 제도가 적용되지 않았어요'
+            : lateFrom ? '2010년 12월 1일부터 센 계속근로가 1년이 되면 생겨요' : '계속근로 1년이 되면 생겨요',
       check: s.eligible ? `1년 치(30일분) ${won(s.yearPay)}` : '', warn: !s.eligible },
     after: s.eligible ? '회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.'
       : s.eligibleTenure ? `4주 평균 1주 소정근로시간이 15시간 이상이면 퇴직금이 생겨요. ${EARLIER15}`
-        : `같은 회사에서 1년을 채우면 퇴직금이 생겨요.${lateFrom ? ` ${SMALL_TENURE}.` : ''}`,
+        : preSmall ? `${PRE_SMALL}(${SMALL_LAW}). 일한 동안 상시 5명 이상이던 사업장이었다면 체크를 풀고 계산하세요.`
+          : lateFrom ? `${SMALL_TENURE}. 그날부터 같은 회사에서 1년을 채우면 퇴직금이 생겨요.` : '같은 회사에서 1년을 채우면 퇴직금이 생겨요.',
     summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일`
-      : s.eligibleTenure ? `${H15}.` : lateFrom ? `2010년 12월 1일부터 센 계속근로가 1년 미만이라 퇴직금이 없어요. ${NOT_YET}` : `계속근로 1년 미만이라 퇴직금이 없어요. ${NOT_YET}`,
+      : s.eligibleTenure ? `${H15}.` : preSmall ? `${PRE_SMALL}.`
+        : lateFrom ? '2010년 12월 1일부터 센 계속근로가 1년 미만이라 퇴직금이 없어요. 평균임금은 계산하지 않았어요' : `계속근로 1년 미만이라 퇴직금이 없어요. ${NOT_YET}`,
     notes,
     steps,
     // 복사 글: 한 줄에 괄호를 겹치지 않는다. 통상임금으로 계산했으면 근거를 마지막 줄에
@@ -861,7 +885,8 @@ function severance(inp, R) {
           + (sm ? `\n상시 5명 미만 사업장: 2010.12.1~2012.12.31 근무분 50%, 그 전 근무분 제외, 퇴직금에 세는 날수 ${countTxt}일${sm.amountFull !== s.amount ? `, 전 기간 100%면 ${won(sm.amountFull)}` : ''} · 근로자퇴직급여 보장법 부칙` : '')
           + (useOrd ? '\n근거: 근로기준법 제2조 제2항, 고용노동부 근로기준정책과-579, 법제처 법령해석 26-0209' : '')
         : s.eligibleTenure ? `${H15}(근로자퇴직급여 보장법 제4조 제1항 단서).`
-          : lateFrom ? `2010.12.1부터 센 계속근로가 1년 미만이라 퇴직금이 없어요(상시 5명 미만 사업장, ${SMALL_LAW})` : `계속근로 1년 미만이라 퇴직금이 없어요(${NOT_YET})`),
+          : preSmall ? `2010.12.1 전에 그만둬 퇴직금이 없어요(상시 5명 미만 사업장은 2010.12.1부터 적용, ${SMALL_LAW})`
+            : lateFrom ? `2010.12.1부터 센 계속근로가 1년 미만이라 퇴직금이 없어요(상시 5명 미만 사업장, ${SMALL_LAW})` : `계속근로 1년 미만이라 퇴직금이 없어요(${NOT_YET})`),
   };
 }
 
