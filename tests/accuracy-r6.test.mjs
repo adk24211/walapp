@@ -70,12 +70,20 @@ test('5명 미만 — 2010.12.1 전에 그만뒀으면 퇴직금 제도가 적�
   const pre = V.buildView('severance', { ...DEF, startDate: '2005-01-03', lastWorkDate: '2009-11-30', under5: true }, R, tables);
   assert.equal(pre.net.amount, 0);
   for (const [k, s] of [['sub', pre.net.sub], ['summary', pre.summary], ['after', pre.after], ['copy', pre.copy]]) {
-    assert.match(s, /2010(년 12월 1일|\.12\.1) 전에 그만둬/, `${k}: ${s}`);
+    assert.match(s, /2010(년 11월 30일|\.11\.30)까지만 일하고 그만둬/, `${k}: ${s}`);
+    assert.doesNotMatch(s, /12월 1일 전에 그만둬|12\.1 전에 그만둬/, `${k}: ${s}`);
     assert.doesNotMatch(s, /1년을 채우면|1년이 되면|1년 미만/, `${k}: ${s}`);
   }
   assert.doesNotMatch(step(pre, '재직일수').why, /계속근로 1년이 되지 않아/);
   assert.doesNotMatch(step(pre, '퇴직금').why + step(pre, '퇴직금').calc, /1년 미만/);
   assert.doesNotMatch(sevRow(pre).basis, /1년 미만/);
+  // 마지막 근무일 2010.11.30 → 퇴직일 2010.12.1. '퇴직일 2010.12.1' 과 '12월 1일 전에 그만둬' 가 한 화면에 같이 나오면 안 된다
+  const edge = V.buildView('severance', { ...DEF, startDate: '2005-01-03', lastWorkDate: '2010-11-30', under5: true }, R, tables);
+  assert.equal(edge.net.amount, 0);
+  for (const s of [edge.net.sub, edge.summary, edge.after, edge.copy, step(edge, '퇴직금').calc, step(edge, '퇴직금').why]) {
+    assert.doesNotMatch(s, /12월 1일 전에 그만둬|12\.1 전에 그만둬|12\.1 전 퇴직/, s);
+  }
+  assert.match(step(edge, '퇴직금').calc, /2010\.11\.30까지 근무/);
   // 2009.1.1~2011.6.30: 2010.12.1부터 7개월이라 0원. 맨 위 한 줄과 계산 과정이 2010.12.1부터 센 1년을 먼저 말한다
   const late = V.buildView('severance', { ...DEF, startDate: '2009-01-01', lastWorkDate: '2011-06-30', under5: true }, R, tables);
   assert.equal(late.net.amount, 0);
