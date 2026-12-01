@@ -34,7 +34,9 @@ test('검산 기록 — 대조한 것이 모두 같다(4대보험·간이세액�
   const ins = stored.insurance;
   assert.equal(ins.cases, fx.results.length);
   assert.equal(ins.cases_matched, ins.cases, '모의계산과 다른 경우가 있음');
-  assert.equal(ins.matched, ins.compared);
+  // 모의계산과 같은 칸 + 고시를 따라 일부러 다른 칸(고정 자료의 intentional) = 대조한 칸 전부
+  assert.equal(ins.matched + ins.intentional_fields, ins.compared);
+  assert.equal(ins.intentional_fields, fx.results.reduce((n, r) => n + Object.keys(r.intentional || {}).length, 0));
   assert.equal(ins.compared, fx.results.length * VF.INSURE_FIELDS.length);
   assert.equal(ins.diff_total, 0);
   assert.equal(ins.rows.reduce((s, r) => s + r.cases, 0), ins.cases);

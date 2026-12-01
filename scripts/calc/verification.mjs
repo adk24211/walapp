@@ -47,7 +47,7 @@ export function engineAsFixture(a) {
  * 그렇게 바꿨을 때 모의계산과 몇 건이 달라지는지가 '이 96건이 그 규칙을 붙잡는가' 의 답이다.
  *   noThousand    국민연금: 월 보수의 천 원 미만을 버리지 않는다
  *   noPensionBand 국민연금: 기준소득월액 하한·상한을 적용하지 않는다
- *   noHealthBand  건강보험: 보수월액 하한·상한을 적용하지 않는다
+ *   noHealthBand  건강보험: 고시의 보험료 하한·상한을 적용하지 않는다
  *   halfRate      건강보험: 전체 보험료를 구해 반으로 나누지 않고 절반 요율을 바로 곱한다
  *   ltcPct        장기요양: 건강보험료 × (장기요양 요율 ÷ 건강보험 요율) 대신 반올림한 백분율(만분율)을 곱한다
  *   ltcOnPay      장기요양: 건강보험료가 아니라 보수월액에 장기요양 요율을 곱해 반으로 나눈다
@@ -65,13 +65,17 @@ export function insuranceVariant({ pay, ym, companySize = 'under150' }, R, o = {
   const p0 = o.noThousand ? pay : Math.floor(pay / 1000) * 1000;
   const pensionBase = o.noPensionBand ? p0 : clamp(p0, band.floor, band.ceiling);
   const pension = cut(E.mulPpm(pensionBase, rate.total_ppm / 2));
-  const healthBase = o.noHealthBand ? pay : clamp(pay, h.base_floor, h.base_ceiling);
+  // 건강보험: 전체 보험료를 고시의 보험료 하한·상한 사이로 자른 뒤 반(엔진 healthPremium 과 같은 순서)
+  const hBand = (x, lo, hi) => (o.noHealthBand ? x : clamp(x, lo, hi));
   const health = o.halfRate
-    ? cut(E.mulPpm(healthBase, h.rate_ppm / 2))
-    : cut(Math.floor(cut(E.mulPpm(healthBase, h.rate_ppm)) / 2));
+    ? hBand(cut(E.mulPpm(pay, h.rate_ppm / 2)), h.premium_floor / 2, h.premium_ceiling / 2)
+    : cut(Math.floor(hBand(cut(E.mulPpm(pay, h.rate_ppm)), h.premium_floor, h.premium_ceiling) / 2));
   let ltc;
   if (o.ltcPct) ltc = cut(Math.floor((health * ltcOfHealthBp(h)) / 10000));
-  else if (o.ltcOnPay) ltc = cut(Math.floor(E.mulPpm(healthBase, h.ltc_ppm) / 2));
+  else if (o.ltcOnPay) {
+    const hb = E.healthPayBounds(h);   // 보험료 상·하한에서 거꾸로 계산한 보수월액 경계로 자른 월 보수
+    ltc = cut(Math.floor(E.mulPpm(clamp(pay, hb.floor, hb.ceiling), h.ltc_ppm) / 2));
+  }
   else ltc = cut(Math.floor((health * h.ltc_ppm) / h.rate_ppm));
   const employment = cut(E.mulPpm(o.empThousand ? Math.floor(pay / 1000) * 1000 : pay, e.employee_ppm));
   const employer = o.combined
@@ -114,7 +118,7 @@ function rateWindow(R, ym) {
       '국민연금 기준소득월액 상·하한': `${b.floor}~${b.ceiling}`,
       '건강보험료율': h.rate_ppm,
       '장기요양보험료율': h.ltc_ppm,
-      '건강보험 보수월액 상·하한': `${h.base_floor}~${h.base_ceiling}`,
+      '건강보험료 상·하한': `${h.premium_floor}~${h.premium_ceiling}`,
       '고용보험료율': e.employee_ppm,
     };
   };
@@ -134,6 +138,9 @@ function buildInsurance(R, fx) {
   const band = E.pick(R.pension_band, ym), h = E.pick(R.health, ym), pr = E.pick(R.pension_rate, ym), em = E.pick(R.employment, ym);
   const codes = Object.keys(SIZE_BY_CODE);
   const walapp = new Map(fx.results.map((r) => [r, engineAsFixture(E.insurance({ monthlyPay: r.salAmt, ym, companySize: SIZE_BY_CODE[r.size] }, R))]));
+  // Walapp 이 맞춰야 하는 값: 모의계산 값, 다만 고정 자료에 '일부러 다름(intentional)' 으로 적은 칸은 거기 적은 Walapp 값
+  // (월 130,000,000원 건강보험 — 고시의 보험료 상한 9,183,480원 ÷ 2. 고정 자료의 intentional_about 에 까닭).
+  const expected = (r, f) => (r.intentional && f in r.intentional ? r.intentional[f] : r[f]);
 
   const pays = [...new Set(fx.results.map((r) => r.salAmt))].sort((a, b) => a - b);
   const rows = pays.map((pay) => {
@@ -148,16 +155,18 @@ function buildInsurance(R, fx) {
         if (c[a] !== c[b]) throw new Error(`모의계산 ${pay}원 ${c.size}: ${FIELD_LABEL[a]}와 ${FIELD_LABEL[b]}가 달라 표 모양을 바꿔야 해요`);
       }
     }
-    const mismatches = [];
+    const mismatches = [], intentional = [];
     let compared = 0, matched = 0, diff = 0;
     for (const c of cases) {
       const w = walapp.get(c);
       for (const f of INSURE_FIELDS) {
         compared++;
+        const one = { field: FIELD_LABEL[f], size: R.employer_stability_ppm[SIZE_BY_CODE[c.size]].label, official: c[f], walapp: w[f] };
         if (w[f] === c[f]) matched++;
+        else if (w[f] === expected(c, f)) intentional.push(one);   // 고시를 따라 일부러 다른 칸 — 숨기지 않고 따로 센다
         else {
-          diff += Math.abs(w[f] - c[f]);
-          mismatches.push({ field: FIELD_LABEL[f], size: R.employer_stability_ppm[SIZE_BY_CODE[c.size]].label, official: c[f], walapp: w[f] });
+          diff += Math.abs(w[f] - expected(c, f));
+          mismatches.push(one);
         }
       }
     }
@@ -168,13 +177,14 @@ function buildInsurance(R, fx) {
       pension_mark: p0 < band.floor ? 'floor' : p0 > band.ceiling ? 'ceiling' : pay !== p0 ? 'cut' : null,
       pension: first.npsWrkrAmt,
       health: first.nhiWrkrAmt,
-      health_mark: pay < h.base_floor ? 'floor' : pay > h.base_ceiling ? 'ceiling' : null,
+      health_mark: E.healthPremium(pay, h).clamped,
       ltc: first.nhiLngtCnvlWrkrAmt,
       employment: first.epiWrkrAmt,
       employer_employment: cases.map((c) => c.epiBizprAmt),
       cases: cases.length,
       compared, matched, diff,
       mismatches,
+      intentional,
     };
   });
 
@@ -183,18 +193,21 @@ function buildInsurance(R, fx) {
     const fields = new Set();
     for (const r of fx.results) {
       const alt = insuranceVariant({ pay: r.salAmt, ym, companySize: SIZE_BY_CODE[r.size] }, R, opt);
-      const bad = INSURE_FIELDS.filter((f) => alt[f] !== r[f]);
+      // '틀린다' 는 Walapp 이 맞춰야 하는 값(모의계산, 일부러 다른 칸은 고시 금액)과 다르다는 뜻
+      const bad = INSURE_FIELDS.filter((f) => alt[f] !== expected(r, f));
       if (!bad.length) continue;
       wrong++;
       bad.forEach((f) => fields.add(FIELD_LABEL[f]));
-      if (!example) {
-        example = { pay: r.salAmt, size: R.employer_stability_ppm[SIZE_BY_CODE[r.size]].label, field: FIELD_LABEL[bad[0]], official: r[bad[0]], alt: alt[bad[0]] };
+      const f0 = bad.find((f) => !(r.intentional && f in r.intentional));   // 첫 예는 모의계산 값과 맞대는 칸으로
+      if (!example && f0) {
+        example = { pay: r.salAmt, size: R.employer_stability_ppm[SIZE_BY_CODE[r.size]].label, field: FIELD_LABEL[f0], official: r[f0], alt: alt[f0] };
       }
     }
     return { key, wrong, fields: [...fields], example };
   });
 
   const compared = sum(rows.map((r) => r.compared)), matched = sum(rows.map((r) => r.matched));
+  const intentionalList = rows.flatMap((r) => r.intentional.map((d) => ({ pay: r.pay, ...d })));
   return {
     file: FIXTURE_4INSURE,
     endpoint: fx.source,
@@ -205,12 +218,20 @@ function buildInsurance(R, fx) {
     sizes: codes.map((c) => ({ code: c, key: SIZE_BY_CODE[c], label: R.employer_stability_ppm[SIZE_BY_CODE[c]].label, ppm: R.employer_stability_ppm[SIZE_BY_CODE[c]].ppm })),
     fields: INSURE_FIELDS.length,
     compared, matched,
-    cases_matched: fx.results.filter((r) => INSURE_FIELDS.every((f) => walapp.get(r)[f] === r[f])).length,
+    // 맞춰야 하는 값과 모두 같은 경우(일부러 다른 칸은 적어 둔 Walapp 값과 같으면 같다고 센다)
+    cases_matched: fx.results.filter((r) => INSURE_FIELDS.every((f) => walapp.get(r)[f] === expected(r, f))).length,
+    // 고시를 따라 모의계산과 일부러 다른 칸 — 칸 수, 경우 수, 목록과 까닭
+    intentional_fields: intentionalList.length,
+    intentional_cases: fx.results.filter((r) => r.intentional && Object.keys(r.intentional).some((f) => walapp.get(r)[f] !== r[f])).length,
+    intentional: intentionalList,
+    intentional_about: fx.intentional_about || null,
     diff_total: sum(rows.map((r) => r.diff)),
     min_pay: rows[0].pay, max_pay: rows[rows.length - 1].pay,
     rates: {
       pension_total_ppm: pr.total_ppm, pension_employee_ppm: pr.total_ppm / 2, pension_floor: band.floor, pension_ceiling: band.ceiling,
-      health_ppm: h.rate_ppm, health_employee_ppm: h.rate_ppm / 2, health_floor: h.base_floor, health_ceiling: h.base_ceiling,
+      health_ppm: h.rate_ppm, health_employee_ppm: h.rate_ppm / 2,
+      health_premium_floor: h.premium_floor, health_premium_ceiling: h.premium_ceiling,
+      health_pay_floor: E.healthPayBounds(h).floor, health_pay_ceiling: E.healthPayBounds(h).ceiling,
       ltc_ppm: h.ltc_ppm, ltc_of_health_ppm: ltcOfHealthBp(h) * 100, employment_ppm: em.employee_ppm,
     },
     ...rateWindow(R, ym),
@@ -466,6 +487,6 @@ export function buildVerification({ withPdf = true } = {}) {
     withholding,
     withholding_ratios: E.WITHHOLDING_RATIOS,
     law,
-    all_ok: insurance.matched === insurance.compared && whOk && law.matched === law.total,
+    all_ok: insurance.matched + insurance.intentional_fields === insurance.compared && insurance.diff_total === 0 && whOk && law.matched === law.total,
   };
 }

@@ -45,16 +45,17 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 <div class="table-wrap">
 <table class="num-table stack">
-<thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">보수월액 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
+<thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">건강보험료 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.health %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="보수월액 하한">{{ p.base_floor | won }}</td><td data-k="상한">{{ p.base_ceiling | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="건강보험료 하한">{{ p.premium_floor | won }}</td><td data-k="상한">{{ p.premium_ceiling | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
 
-2026년 보수월액 상한을 넘는 월급이면 고시가 정한 보험료 상한은 9,183,480원(근로자·회사 각 4,591,740원)이지만, 이 계산기는 4대사회보험 정보연계센터 모의계산 결과에 맞춰 근로자 몫을 4,591,730원으로 계산해요.
+{%- assign hmock = site.data.verification.insurance.intentional | first %}
+건강보험료 하한·상한은 고시가 정한 직장가입자 보수월액보험료(근로자·회사 합계)예요. 월 보수 × 요율로 구한 보험료를 이 사이로 맞춘 뒤 회사와 반씩 나눠서, {{ ex.label }} 근로자 몫은 {{ ex.now.health_premium_floor | divided_by: 2 | won }}~{{ ex.now.health_premium_ceiling | divided_by: 2 | won }}이에요. 월 보수로 따지면 {{ ex.now.health_pay_floor | won }} 이하이거나 {{ ex.now.health_pay_ceiling | won }} 이상일 때 여기에 걸리는데, 이 보수월액은 고시에 적힌 금액이 아니라 보험료 상·하한을 요율로 나눠 거꾸로 계산한 값이에요.{% if hmock %} 4대사회보험 정보연계센터 모의계산은 상한 구간의 근로자 몫을 {{ hmock.official | won }}으로 내지만, Walapp은 고시대로 {{ hmock.walapp | won }}으로 계산해요([검산 기록]({{ '/verification/#insurance' | relative_url }})).{% endif %}
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }}) · [4대보험]({{ '/insurance/' | relative_url }})
 

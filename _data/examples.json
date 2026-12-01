@@ -16,6 +16,10 @@
   "health_ppm": 71900,
   "health_employee_ppm": 35950,
   "ltc_ppm": 9448,
+  "health_premium_floor": 20160,
+  "health_premium_ceiling": 9183480,
+  "health_pay_floor": 280528,
+  "health_pay_ceiling": 127725731,
   "ltc_of_health_pct": 13.14,
   "employment_employee_ppm": 9000,
   "child_one": 20830,
@@ -245,7 +249,7 @@
   ],
   "next_ym": "2027-01",
   "next_provisional": [
-   "2027년 건강보험 보수월액 상·하한",
+   "2027년 건강보험료 상·하한",
    "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
   ],
   "family_300": [
@@ -367,7 +371,7 @@
    "other_ym": "2027-01",
    "other_is_next": true,
    "other_provisional": [
-    "2027년 건강보험 보수월액 상·하한",
+    "2027년 건강보험료 상·하한",
     "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
    ],
    "other_changes": [
@@ -595,6 +599,7 @@
   "by_hours": [
    {
     "eligible": false,
+    "holiday500": 0,
     "hours": 0,
     "weekly": 0,
     "monthly": 0,
@@ -603,6 +608,7 @@
    },
    {
     "eligible": true,
+    "holiday500": 1500,
     "hours": 3,
     "weekly": 30960,
     "monthly": 134528,
@@ -611,6 +617,7 @@
    },
    {
     "eligible": true,
+    "holiday500": 2000,
     "hours": 4,
     "weekly": 41280,
     "monthly": 179371,
@@ -619,6 +626,7 @@
    },
    {
     "eligible": true,
+    "holiday500": 2500,
     "hours": 5,
     "weekly": 51600,
     "monthly": 224214,
@@ -627,6 +635,7 @@
    },
    {
     "eligible": true,
+    "holiday500": 3000,
     "hours": 6,
     "weekly": 61920,
     "monthly": 269057,
@@ -635,6 +644,7 @@
    },
    {
     "eligible": true,
+    "holiday500": 4000,
     "hours": 8,
     "weekly": 82560,
     "monthly": 358742,
@@ -654,43 +664,49 @@
     "weeklyHours": 40,
     "holiday": 8,
     "hours": 209,
+    "official": true,
     "monthly": 2156880,
     "next_monthly": 2236300
    },
    {
     "weeklyHours": 35,
     "holiday": 7,
-    "hours": 183,
-    "monthly": 1888560,
-    "next_monthly": 1958100
+    "hours": 182.5,
+    "official": false,
+    "monthly": 1883400,
+    "next_monthly": 1952750
    },
    {
     "weeklyHours": 30,
     "holiday": 6,
-    "hours": 156,
-    "monthly": 1609920,
-    "next_monthly": 1669200
+    "hours": 156.43,
+    "official": false,
+    "monthly": 1614343,
+    "next_monthly": 1673786
    },
    {
     "weeklyHours": 25,
     "holiday": 5,
-    "hours": 130,
-    "monthly": 1341600,
-    "next_monthly": 1391000
+    "hours": 130.36,
+    "official": false,
+    "monthly": 1345286,
+    "next_monthly": 1394822
    },
    {
     "weeklyHours": 20,
     "holiday": 4,
-    "hours": 104,
-    "monthly": 1073280,
-    "next_monthly": 1112800
+    "hours": 104.29,
+    "official": false,
+    "monthly": 1076229,
+    "next_monthly": 1115858
    },
    {
     "weeklyHours": 15,
     "holiday": 3,
-    "hours": 78,
-    "monthly": 804960,
-    "next_monthly": 834600
+    "hours": 78.21,
+    "official": false,
+    "monthly": 807172,
+    "next_monthly": 836893
    }
   ]
  },

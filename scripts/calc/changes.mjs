@@ -108,8 +108,9 @@ const RATE_SPECS = [
     value: (p) => p?.ltc_ppm ?? null,
     extra: (prev, entry, row) => ({ from_of_health: prev ? pct2(prev.ltc_ppm, prev.rate_ppm) : null,
       to_of_health: row.to != null ? pct2(entry.ltc_ppm, entry.rate_ppm) : null }) },
-  { key: 'health_band', name: '건강보험 보수월액 상한과 하한', list: 'health', fields: ['base_floor', 'base_ceiling'], month: 1, kind: 'band', calc: '/insurance/',
-    value: (p) => (p ? { floor: p.base_floor, ceiling: p.base_ceiling } : null) },
+  // 고시가 정하는 것은 보수월액이 아니라 보험료(근로자·회사 합계)의 하한·상한이다(국민건강보험법 시행령 제32조)
+  { key: 'health_band', name: '건강보험료 하한과 상한', list: 'health', fields: ['premium_floor', 'premium_ceiling'], month: 1, kind: 'band', calc: '/insurance/',
+    value: (p) => (p ? { floor: p.premium_floor, ceiling: p.premium_ceiling } : null) },
   { key: 'employment_rate', name: '고용보험료율', list: 'employment', fields: ['employee_ppm'], month: 1, kind: 'ppm', calc: '/insurance/',
     value: (p) => p?.employee_ppm ?? null },
 ];
@@ -263,10 +264,11 @@ function minimumCompare(R, Y, today) {
     before_year: Y - 1, after_year: Y, before_hourly: before ? before.hourly : null, after_hourly: after ? after.hourly : null,
     after_decided: Boolean(after), deadline, deadline_passed: Boolean(deadline && today > deadline),
     rows: MIN_WAGE_HOURS.map((h) => {
-      const mh = E.monthlyHours(h);
-      const b = before ? E.minimumWageMonthly({ year: Y - 1, weeklyHours: h }, R).minimumMonthly : null;
+      // 월 환산 시간: 주 40시간은 고시의 209시간, 그 밖은 법 계산식 그대로(소수 둘째 자리까지 보이는 값) — 최저임금 계산기와 같다
+      const mh = E.minimumWageMonthly({ year: Y - 1, weeklyHours: h }, R);
+      const b = before ? mh.minimumMonthly : null;
       const a = after ? E.minimumWageMonthly({ year: Y, weeklyHours: h }, R).minimumMonthly : null;
-      return { weeklyHours: h, holiday: mh.holiday, hours: mh.hours, before: b, after: a, diff: a != null && b != null ? a - b : null };
+      return { weeklyHours: h, holiday: mh.holiday, hours: mh.hours, official: mh.official, before: b, after: a, diff: a != null && b != null ? a - b : null };
     }),
   };
 }
@@ -340,16 +342,22 @@ function calendar(R, today) {
   return out.sort((a, b) => a.month - b.month);
 }
 
-/** 건강보험료 상한(근로자 몫) — 보수월액 상한을 엔진에 넣은 값.
+/** 건강보험료 상·하한 — 고시의 보험료 금액(근로자·회사 합계)과 근로자 몫.
+ *  근로자 몫은 상한 구간의 월 보수를 엔진에 넣어 얻는다(보험료 상한 ÷ 2 — 2026년 4,591,740원). 보수월액 경계(pay_floor·pay_ceiling)는
+ *  보험료 상·하한에서 거꾸로 계산한 값이라 화면에서는 참고로만 쓴다.
  *  provisional 이면 그 기간의 상·하한이 아직 발표 전이라 직전 값을 이어 쓰는 중이고,
  *  announced_from 은 지금 쓰는 상·하한이 실제로 고시된 기간의 시작 달이다. */
 function healthCap(R, ym) {
   const h = E.pick(R.health, ym);
-  const bandPending = (p) => (p.pending || []).some((x) => x.fields.includes('base_ceiling') || x.fields.includes('base_floor'));
+  const bandPending = (p) => (p.pending || []).some((x) => x.fields.includes('premium_ceiling') || x.fields.includes('premium_floor'));
   const announced = R.health.filter((p) => p.from <= ym && !bandPending(p)).sort((a, b) => a.from.localeCompare(b.from)).pop() || h;
-  const i = E.insurance({ monthlyPay: h.base_ceiling, ym }, R);
-  return { ym, from: h.from, announced_from: announced.from, base_ceiling: h.base_ceiling, base_floor: h.base_floor,
-    employee: i.health.employee, ltc: i.ltc.employee, provisional: bandPending(h) };
+  const bounds = E.healthPayBounds(h);
+  const top = E.insurance({ monthlyPay: bounds.ceiling, ym }, R);
+  const bottom = E.insurance({ monthlyPay: bounds.floor, ym }, R);
+  return { ym, from: h.from, announced_from: announced.from,
+    premium_floor: h.premium_floor, premium_ceiling: h.premium_ceiling,
+    employee: top.health.employee, employee_floor: bottom.health.employee, ltc: top.ltc.employee,
+    pay_floor: bounds.floor, pay_ceiling: bounds.ceiling, provisional: bandPending(h) };
 }
 
 /** 빌드한 날에 보여 주는 해: 1~6월이면 올해, 7~12월이면 내년 */

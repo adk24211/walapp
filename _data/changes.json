@@ -44,7 +44,7 @@
    "effective": "2027-01-01",
    "from": 71900,
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -66,7 +66,7 @@
    "effective": "2027-01-01",
    "from": 9448,
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -83,17 +83,17 @@
   },
   {
    "key": "health_band",
-   "name": "건강보험 보수월액 상한과 하한",
+   "name": "건강보험료 하한과 상한",
    "kind": "band",
    "calc": "/insurance/",
    "month": 1,
    "effective": "2027-01-01",
    "from": {
-    "floor": 280528,
-    "ceiling": 127725730
+    "floor": 20160,
+    "ceiling": 9183480
    },
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -102,7 +102,7 @@
    ],
    "status": "미발표",
    "to": null,
-   "pending_what": "2027년 건강보험 보수월액 상·하한",
+   "pending_what": "2027년 건강보험료 상·하한",
    "proposed_on": null,
    "proposed_by": null,
    "proposed_what": null,
@@ -332,7 +332,7 @@
      "effective": "2027-01-01",
      "from": 71900,
      "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
      "url": "https://www.nhis.or.kr",
      "checked": [
       "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -354,7 +354,7 @@
      "effective": "2027-01-01",
      "from": 9448,
      "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
      "url": "https://www.nhis.or.kr",
      "checked": [
       "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -553,17 +553,17 @@
    "items": [
     {
      "key": "health_band",
-     "name": "건강보험 보수월액 상한과 하한",
+     "name": "건강보험료 하한과 상한",
      "kind": "band",
      "calc": "/insurance/",
      "month": 1,
      "effective": "2027-01-01",
      "from": {
-      "floor": 280528,
-      "ceiling": 127725730
+      "floor": 20160,
+      "ceiling": 9183480
      },
      "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요.",
      "url": "https://www.nhis.or.kr",
      "checked": [
       "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
@@ -572,7 +572,7 @@
      ],
      "status": "미발표",
      "to": null,
-     "pending_what": "2027년 건강보험 보수월액 상·하한",
+     "pending_what": "2027년 건강보험료 상·하한",
      "proposed_on": null,
      "proposed_by": null,
      "proposed_what": null,
@@ -831,7 +831,7 @@
    ]
   },
   "undecided": [
-   "건강보험 보수월액 상한과 하한",
+   "건강보험료 하한과 상한",
    "고용보험료율"
   ]
  },
@@ -848,6 +848,7 @@
     "weeklyHours": 40,
     "holiday": 8,
     "hours": 209,
+    "official": true,
     "before": 2156880,
     "after": 2236300,
     "diff": 79420
@@ -855,42 +856,47 @@
    {
     "weeklyHours": 35,
     "holiday": 7,
-    "hours": 183,
-    "before": 1888560,
-    "after": 1958100,
-    "diff": 69540
+    "hours": 182.5,
+    "official": false,
+    "before": 1883400,
+    "after": 1952750,
+    "diff": 69350
    },
    {
     "weeklyHours": 30,
     "holiday": 6,
-    "hours": 156,
-    "before": 1609920,
-    "after": 1669200,
-    "diff": 59280
+    "hours": 156.43,
+    "official": false,
+    "before": 1614343,
+    "after": 1673786,
+    "diff": 59443
    },
    {
     "weeklyHours": 25,
     "holiday": 5,
-    "hours": 130,
-    "before": 1341600,
-    "after": 1391000,
-    "diff": 49400
+    "hours": 130.36,
+    "official": false,
+    "before": 1345286,
+    "after": 1394822,
+    "diff": 49536
    },
    {
     "weeklyHours": 20,
     "holiday": 4,
-    "hours": 104,
-    "before": 1073280,
-    "after": 1112800,
-    "diff": 39520
+    "hours": 104.29,
+    "official": false,
+    "before": 1076229,
+    "after": 1115858,
+    "diff": 39629
    },
    {
     "weeklyHours": 15,
     "holiday": 3,
-    "hours": 78,
-    "before": 804960,
-    "after": 834600,
-    "diff": 29640
+    "hours": 78.21,
+    "official": false,
+    "before": 807172,
+    "after": 836893,
+    "diff": 29721
    }
   ]
  },
@@ -1038,20 +1044,26 @@
    "ym": "2026-12",
    "from": "2026-01",
    "announced_from": "2026-01",
-   "base_ceiling": 127725730,
-   "base_floor": 280528,
-   "employee": 4591730,
+   "premium_floor": 20160,
+   "premium_ceiling": 9183480,
+   "employee": 4591740,
+   "employee_floor": 10080,
    "ltc": 603370,
+   "pay_floor": 280528,
+   "pay_ceiling": 127725731,
    "provisional": false
   },
   "after": {
    "ym": "2027-01",
    "from": "2027-01",
    "announced_from": "2026-01",
-   "base_ceiling": 127725730,
-   "base_floor": 280528,
-   "employee": 4591730,
+   "premium_floor": 20160,
+   "premium_ceiling": 9183480,
+   "employee": 4591740,
+   "employee_floor": 10080,
    "ltc": 638240,
+   "pay_floor": 280528,
+   "pay_ceiling": 127725731,
    "provisional": true
   }
  },

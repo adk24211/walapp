@@ -36,7 +36,7 @@
 {%- when "pension_rate" -%}{% if done and i.same == false %}근로자 몫은 {{ i.from | divided_by: 2 | ppm_pct }}에서 {{ i.to | divided_by: 2 | ppm_pct }}가 {% if past %}됐어요{% else %}돼요{% endif %}. 회사도 같은 만큼 내요. {% endif %}
 {%- when "health_rate" -%}{% if done %}근로자와 회사가 {{ i.to | divided_by: 2 | ppm_pct }}씩 내요. {% endif %}
 {%- when "ltc_rate" -%}{% if done and i.same == false %}건강보험료에 곱하는 비율로는 {{ i.from_of_health }}%에서 {{ i.to_of_health }}%예요. 그래서 건강보험료가 그대로여도 장기요양보험료는 {% if past %}올랐어요{% else %}올라요{% endif %}. {% endif %}
-{%- when "health_band" -%}건강보험료를 매기는 월 보수(보수월액)의 하한과 상한이에요. 
+{%- when "health_band" -%}고시가 정한 직장가입자 건강보험료(근로자·회사 합계)의 하한과 상한이에요. 근로자는 그 절반을 내요. 
 {%- when "employment_rate" -%}위 값은 근로자 몫이고, 회사도 같은 요율로 내요. {% if i.proposed %}정부안대로 바뀌면 각자 {{ i.from | ppm_pct }}에서 {{ i.proposed | ppm_pct }}가 돼요. {% endif %}
 {%- when "min_wage" -%}{% if done %}주 40시간(월 {{ i.monthly_hours }}시간)으로 일하면 월 {{ i.from | times: i.monthly_hours | won }}에서 {{ i.to | times: i.monthly_hours | won }}이 {% if past %}됐어요{% else %}돼요{% endif %}. {% endif %}
 {%- when "ui_floor" -%}이직한 날의 최저임금 × {{ i.ratio_pct }}% × 하루 소정근로시간(최대 {{ i.max_hours }}시간)이라 최저임금을 따라 바뀌어요. 하루 {{ i.max_hours }}시간 일한 사람 기준이고, {{ i.effective | kdate }} 이후에 그만두면 새 하한을 받아요.

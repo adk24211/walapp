@@ -17,7 +17,7 @@
   long: 4대보험
   desc: 국민연금, 건강보험, 장기요양보험, 고용보험의 근로자 몫과 회사 몫
   basis: 4대보험 요율 고시
-  check: 4대사회보험 정보연계센터 모의계산 결과 {모의계산 건수}건(korea-payroll 공개 기록)과 1원 단위까지 대조
+  check: 4대사회보험 정보연계센터 모의계산 결과 {모의계산 건수}건(korea-payroll 공개 기록)과 1원 단위까지 대조, 건강보험 상한 구간은 고시 금액을 따름
 - key: weekly
   url: /weekly-holiday-pay/
   short: 주휴수당

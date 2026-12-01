@@ -53,6 +53,9 @@ const now = {
   pension_total_ppm: pr.total_ppm, pension_employee_ppm: pr.total_ppm / 2, pension_floor: pb.floor, pension_ceiling: pb.ceiling,
   pension_band_from: pb.from,
   health_ppm: h.rate_ppm, health_employee_ppm: h.rate_ppm / 2, ltc_ppm: h.ltc_ppm,
+  // 건강보험료 하한·상한(고시의 보험료 금액, 근로자·회사 합계)과 거기서 거꾸로 계산한 보수월액 경계(참고용)
+  health_premium_floor: h.premium_floor, health_premium_ceiling: h.premium_ceiling,
+  health_pay_floor: E.healthPayBounds(h).floor, health_pay_ceiling: E.healthPayBounds(h).ceiling,
   ltc_of_health_pct: Math.round(h.ltc_ppm / h.rate_ppm * 10000) / 100, // 13.14 (%)
   employment_employee_ppm: em.employee_ppm,
   child_one: cc.one, child_two: cc.two, child_extra: cc.per_extra,
@@ -237,12 +240,12 @@ const out = {
   },
   minimum: {
     year, hourly: mw.hourly, next_year: year + 1, next_hourly: mwNext.hourly, next_assumed: mwNext.assumed,
-    by_hours: [40, 35, 30, 25, 20, 15].map((h) => ({
-      weeklyHours: h,
-      ...E.monthlyHours(h),
-      monthly: E.minimumWageMonthly({ year, weeklyHours: h }, R).minimumMonthly,
-      next_monthly: E.minimumWageMonthly({ year: year + 1, weeklyHours: h }, R).minimumMonthly,
-    })),
+    // 월 환산 시간: 주 40시간은 고시의 209시간, 그 밖은 법 계산식 그대로(소수 둘째 자리까지 보이는 값) — 계산기와 같은 엔진
+    by_hours: [40, 35, 30, 25, 20, 15].map((h) => {
+      const m = E.minimumWageMonthly({ year, weeklyHours: h }, R);
+      return { weeklyHours: h, holiday: m.holiday, hours: m.hours, official: m.official,
+        monthly: m.minimumMonthly, next_monthly: E.minimumWageMonthly({ year: year + 1, weeklyHours: h }, R).minimumMonthly };
+    }),
   },
   severance: {
     three_years: sev3, five_years: sev5,

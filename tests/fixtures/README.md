@@ -42,13 +42,21 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+**일부러 다른 칸(`intentional`)** — 2026-12-01 정확성 재검증에서 월 130,000,000원 4건(회사 규모 A~D)의 건강보험 근로자·회사
+(`nhiWrkrAmt`·`nhiBizprAmt`)에 `intentional: { nhiWrkrAmt: 4591740, nhiBizprAmt: 4591740 }` 을 달았다. 모의계산 값(4,591,730원)은
+지우지 않고 그대로 둔다. 보건복지부고시 제2025-222호가 정한 보수월액보험료 상한 9,183,480원을 근로자·회사가 반씩 내면 4,591,740원이고
+(국민건강보험법 제76조), Walapp 은 고시를 따른다. 까닭은 파일 머리의 `intentional_about` 에 적었다. 검사(`tests/engine.test.mjs`,
+`tests/accuracy-salary.test.mjs`)와 검산 기록은 이 칸을 적어 둔 Walapp 값과 맞대고, 일부러 다른 칸으로 따로 센다.
+그 밖의 칸이 모의계산과 다르면 여전히 실패한다. 칸을 더 적을 때는 고시·법령 근거가 있어야 하고 `intentional_about` 도 고친다.
+
 새 요율로 바꿀 때는 모의계산에서 직접 받은 결과로 새 파일을 만들고, 받은 날과 방법을 이 문서에 적는다.
 
 /verification/(검산 기록)이 이 96건을 표로 그대로 싣는다(`scripts/calc/build_verification.mjs`).
 
-## rates-2026-11-30.json
+## rates-2026-12-01.json
 
-2026-11-30 의 `_data/rates.json` 을 얼린 사본. `tests/changes.test.mjs` 가 /changes/ 의 상태(확정·추진 중·미발표·적용)와
+2026-12-01 의 `_data/rates.json` 을 얼린 사본. 건강보험 상·하한을 보수월액(`base_floor`·`base_ceiling`)에서 고시의 보험료 금액
+(`premium_floor`·`premium_ceiling`)으로 바꾸면서 2026-11-30 사본(`rates-2026-11-30.json`)을 이것으로 바꿨다. 다른 값은 그날 사본과 같다. `tests/changes.test.mjs` 가 /changes/ 의 상태(확정·추진 중·미발표·적용)와
 연봉별 차이, 변경 이력을 2026.11·2027.1·2027.8 빌드로 볼 때 쓴다. 매일 루틴이 rates.json 에 새 발표(예: 2027년 건강보험
 상·하한)를 넣어도 이 검사가 깨져 배포를 막지 않게 하려는 것이다. 지금 rates.json 은 같은 테스트 파일의 불변 검사(근거·확인 자료,
 provisional 과 pending 의 짝)로 따로 본다. 고치지 않는다. 상태 규칙을 바꿀 때만 새 날짜로 새 사본을 만들고 이 문서에 적는다.

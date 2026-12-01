@@ -1,7 +1,8 @@
 // 계산 엔진 검사 — node --test tests/
 //
 // 기대값은 엔진이 아니라 바깥에서 왔다:
-//  · 4대보험: 4대사회보험 정보연계센터 모의계산 결과 96건(tests/fixtures)
+//  · 4대보험: 4대사회보험 정보연계센터 모의계산 결과 96건(tests/fixtures). 월 130,000,000원 4건의 건강보험은
+//    고시의 보험료 상한(9,183,480원 ÷ 2 = 4,591,740원)을 따라 모의계산(4,591,730원)과 일부러 다르다 — 고정 자료의 intentional
 //  · 간이세액: 소득세법 시행령 [별표 2] 원문의 행 값과 표 아래 계산식
 //  · 최저임금 월급: 고용노동부 발표값(2026년 2,156,880원 · 2027년 2,236,300원)
 //  · 나머지는 법조문의 계산식을 손으로 푼 값
@@ -19,17 +20,18 @@ const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.
 const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
 const tables = { withholding_2026_03: T };
 
-test('4대보험 — 정보연계센터 모의계산 96건과 원 단위까지 같다', () => {
+test('4대보험 — 정보연계센터 모의계산 96건과 원 단위까지 같다(고시를 따라 일부러 다른 칸은 적어 둔 값과)', () => {
   const fx = JSON.parse(fs.readFileSync(new URL(`../${FIXTURE_4INSURE}`, import.meta.url)));
   const size = SIZE_BY_CODE;
   for (const r of fx.results) {
     const a = E.insurance({ monthlyPay: r.salAmt, ym: fx.month, companySize: size[r.size] }, R);
     const ctx = `${r.salAmt}원 ${r.size}`;
+    const want = (f) => (r.intentional && f in r.intentional ? r.intentional[f] : r[f]);
     assert.equal(a.pension.base, r.npsSalAmt, `국민연금 기준소득월액 ${ctx}`);
     assert.equal(a.pension.employee, r.npsWrkrAmt, `국민연금 근로자 ${ctx}`);
     assert.equal(a.pension.employer, r.npsBizprAmt, `국민연금 사업주 ${ctx}`);
-    assert.equal(a.health.employee, r.nhiWrkrAmt, `건강보험 근로자 ${ctx}`);
-    assert.equal(a.health.employer, r.nhiBizprAmt, `건강보험 사업주 ${ctx}`);
+    assert.equal(a.health.employee, want('nhiWrkrAmt'), `건강보험 근로자 ${ctx}`);
+    assert.equal(a.health.employer, want('nhiBizprAmt'), `건강보험 사업주 ${ctx}`);
     assert.equal(a.ltc.employee, r.nhiLngtCnvlWrkrAmt, `장기요양 근로자 ${ctx}`);
     assert.equal(a.ltc.employer, r.nhiLngtCnvlBizprAmt, `장기요양 사업주 ${ctx}`);
     assert.equal(a.employment.employee, r.epiWrkrAmt, `고용보험 근로자 ${ctx}`);
@@ -244,11 +246,13 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.equal(m.counted, 40);
   assert.equal(m.over40, 8);
   assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 30 }, R).over40, 0);
-  // 5명 미만 사업장은 40시간 제한이 없다 — 정한 48시간 전부로 243시간, 2,507,760원도 함께 낸다
-  assert.equal(m.hoursAll, 243);
-  assert.equal(m.minimumMonthlyAll, 2_507_760);
+  // 5명 미만 사업장은 40시간 제한이 없다 — 정한 48시간 전부로 함께 낸다. 주 40시간이 아니라 고시의 209시간이 아니고
+  // 법 계산식 그대로: (48 + 8) × 365 ÷ 7 ÷ 12 = 243.33시간, 10,320원 × 243.33… = 2,511,200원(2026-12-01 정확성 재검증 전에는
+  // 243시간으로 반올림해 2,507,760원이었다)
+  assert.equal(m.hoursAll, 243.33);
+  assert.equal(m.minimumMonthlyAll, 2_511_200);
   assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 40 }, R).hoursAll, undefined);
-  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 52 }, R).hoursAll, 261);
+  assert.equal(E.minimumWageMonthly({ year: 2026, weeklyHours: 52 }, R).hoursAll, 260.71);
   // 주 6일 × 8시간도 월 통상임금 ÷ 209시간
   const six = E.annualLeave({ startDate: '2023-03-02', asOfDate: '2026-11-30', dailyHours: 8, daysPerWeek: 6, monthlyOrdinary: 3_000_000 });
   assert.equal(six.leavePay, 1_837_312);
@@ -260,10 +264,10 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.deepEqual(v.fields.find((f) => f[0] === '1주 소정근로시간'), ['1주 소정근로시간', '40시간']);
   assert.equal(v.subtitle, '2026년 · 1주 48시간 중 소정근로 40시간');
   assert.doesNotMatch(v.copy, /소정근로시간 40시간 \+ 연장/);
-  // 5명 미만 가게: 주 6일 × 8시간에 220만 원이면 243시간 기준으로는 307,760원 모자란다고 알린다
+  // 5명 미만 가게: 주 6일 × 8시간에 220만 원이면 243.33시간 기준으로는 311,200원 모자란다고 알린다
   const small = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_200_000 }, R, tables);
-  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 이때 최소 월급은 2,507,760원\(243시간\)이에요\. 이 기준이면 내 월급이 307,760원 모자라요\./);
-  assert.match(small.copy, /상시 5명 미만 사업장이면 243시간 → 최소 월급 2,507,760원/);
+  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 이때 최소 월급은 2,511,200원\(243\.33시간\)이에요\. 이 기준이면 내 월급이 311,200원 모자라요\./);
+  assert.match(small.copy, /상시 5명 미만 사업장이면 243\.33시간 → 최소 월급 2,511,200원/);
   assert.match(V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_600_000 }, R, tables).notes[1], /이 기준으로도 최저임금 이상이에요/);
   const mh = v.steps.find((s) => s.name === '월 환산 시간');
   assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
