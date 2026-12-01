@@ -251,8 +251,8 @@ b,strong{font-weight:700}
 .ledger .minus td.basis{padding-left:18px}
 .ledger .minus th::before{content:"";position:absolute;left:3px;top:2px;width:9px;height:11px;border-left:2px solid var(--sage-line);border-bottom:2px solid var(--sage-line);border-bottom-left-radius:6px}
 .ledger .minus td.n{color:var(--muted)}
-.ledger tr.sum{position:relative;border-top:0;padding-top:16px}
-.ledger tr.sum::before{content:"";position:absolute;left:-4px;right:-4px;top:-4px;height:12px;background:var(--ink);-webkit-mask:var(--wobble) 0 50% / 600px 12px repeat-x;mask:var(--wobble) 0 50% / 600px 12px repeat-x}
+/* 합계 줄은 손그림 구불선 대신 반듯한 선으로 — 숫자 표는 깔끔하게 읽혀야 한다(2026-12-01 사장님 요청) */
+.ledger tr.sum{border-top:2px solid var(--rule-strong);padding-top:12px}
 .ledger tr.sum th{font-family:var(--f-head);color:var(--ink)}
 .ledger tr.sum td.n{font-weight:900;font-size:21px}
 .net-check{margin-top:18px;font-family:var(--f-text);font-weight:400;font-size:17px;line-height:1.6;color:var(--clay);font-variant-numeric:tabular-nums}
@@ -295,8 +295,7 @@ b,strong{font-weight:700}
 .s-calc{margin-top:4px;font-size:15.5px;line-height:1.6;font-variant-numeric:tabular-nums}
 .s-src{color:var(--muted)}
 .s-why{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.6}
-.calc-steps .total{position:relative;border-top:0;padding-top:20px}
-.calc-steps .total::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:var(--ink);-webkit-mask:var(--wobble) 0 50% / 600px 12px repeat-x;mask:var(--wobble) 0 50% / 600px 12px repeat-x}
+.calc-steps .total{border-top:2px solid var(--rule-strong);padding-top:16px}
 .calc-steps .total .s-name{font-size:21px}
 .calc-steps .total .s-amt{font-size:21px;font-weight:900;background:linear-gradient(transparent 55%,var(--hl-mark) 55%,var(--hl-mark) 92%,transparent 92%);padding:0 3px}
 
