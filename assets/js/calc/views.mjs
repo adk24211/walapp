@@ -26,7 +26,8 @@ export const signedWon = (n) => (n > 0 ? `+${won(n)}` : won(n));
 export const pct = (ppm) => `${+(ppm / 10_000).toFixed(4)}%`;
 /** num/den 을 소수 셋째 자리까지(버림) — 정수 연산이라 28,199.997 같은 값이 그대로 나온다 */
 export function ratioText(num, den) {
-  const n = BigInt(Math.round(num)), d = BigInt(Math.round(den));
+  const big = (x) => (typeof x === 'bigint' ? x : BigInt(Math.round(x)));   // 퇴직금 분자처럼 2^53 을 넘는 값은 BigInt 로 받는다
+  const n = big(num), d = big(den);
   const ip = n / d, rem = n % d;
   const frac = (rem * 1000n / d).toString().padStart(3, '0').replace(/0+$/, '');
   return comma(Number(ip)) + (frac ? '.' + frac : '');
@@ -39,6 +40,24 @@ const ymLabel = (ym) => `${+ym.slice(0, 4)}년 ${+ym.slice(5, 7)}월`;
 /** 날짜 점 표기: 2026-03-01 → 2026.3.1 (_plugins/number_filters.rb 의 dotdate 와 같다) */
 const dateLabel = (d) => d.split('-').map((x, i) => (i ? String(+x) : x)).join('.');
 const hoursText = (h) => `${+(+h).toFixed(2)}시간`;
+/** 주휴시간처럼 백분의 일 시간 ÷ 5 로 나오는 시간 — 소수 셋째 자리까지(끝의 0은 뗀다): 3.066시간. 보이는 시간 × 시급이 결과와 맞게 */
+const hours3 = (h) => `${+(+h).toFixed(3)}시간`;
+/** 건강보험 전체 보험료(근로자·회사 합계) — 고시의 하한·상한으로 맞췄으면 그렇다고 */
+const healthTotalText = (h) => (h.clamped === 'ceiling' ? `보험료 상한 ${won(h.premium_ceiling)}`
+  : h.clamped === 'floor' ? `보험료 하한 ${won(h.premium_floor)}` : won(h.total));
+const healthBandMark = (h) => (h.clamped === 'ceiling' ? ', 보험료 상한' : h.clamped === 'floor' ? ', 보험료 하한' : '');
+// 근로자 몫 범위는 엔진(insurance)처럼 절반에서 10원 미만을 버린 값 — 고시 금액이 10원의 홀수 배여도 계산기가 내는 금액과 같게
+const healthBandWhy = (h) => `전체 보험료(근로자·회사 합계)는 고시가 정한 하한 ${won(h.premium_floor)}~상한 ${won(h.premium_ceiling)} 사이로 맞춰요. 그래서 근로자 몫은 ${won(E.floor10(h.premium_floor / 2))}~${won(E.floor10(h.premium_ceiling / 2))}이에요.`;
+/** 별표 2 의 월급여 10,000,000원 초과 계산식 비율: 343,000ppm → "98% × 35%", 420,000ppm → "42%" (원문이 쓰는 모양 그대로) */
+const taxRateText = (ppm) => (ppm % 10_000 === 0 ? `${ppm / 10_000}%` : ppm % 9_800 === 0 ? `98% × ${ppm / 9_800}%` : pct(ppm));
+/** 월급여 10,000,000원 초과 소득세 식을 펼친다 — 표 끝 줄(10,000천원) 세액 + 정해진 금액 + (월급여 − 기준) × 비율 = 끝수 버리기 전 값(→ 10원 미만 버림) */
+function taxFormulaText(pay, tax) {
+  const f = tax.formula, over = pay - f.over;
+  const exact = ratioText((tax.at10000 + f.base) * 1_000_000 + over * f.rate_ppm, 1_000_000);
+  // 별표 2 는 이 줄을 '10,000천원' 이라 부르지만 화면의 금액은 모두 원 단위로 적는다(10,000,000원)
+  return `표 끝 줄(${won(10_000_000)}) ${won(tax.at10000)} + ${won(f.base)} + (${won(pay)} − ${won(f.over)}) × ${taxRateText(f.rate_ppm)} = ${exact}원`
+    + (exact !== comma(tax.tableAmount) ? ` → 10원 미만 버림 ${won(tax.tableAmount)}` : '');
+}
 /** 금액 범위: 410000, 6590000 → "410,000원~6,590,000원" */
 export const wonRange = (a, b) => `${won(a)}~${won(b)}`;
 const josa = E.josa;
@@ -54,9 +73,10 @@ export function defaults(today, R) {
     insurance: { pay: 3_000_000, companySize: 'under150', ym: E.ymOf(today) },
     weekly: { hourly: mw, weeklyHours: 20, year },
     minimum: { year, weeklyHours: 40, monthlyPay: null },
-    severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 },
+    severance: { startDate: `${year - 3}-${md === '02-29' ? '02-28' : md}`, lastWorkDate: today, monthlyWage: 3_000_000, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0 },
     leave: { startDate: `${year - 3}-03-02`, asOfDate: today, used: 0, wageType: 'monthly', wage: 3_000_000, dailyHours: 8, daysPerWeek: 5 },
-    unemployment: { leaveDate: today, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 },
+    // allFixed: '월 임금이 모두 매달 고정으로 받는 돈이에요' 체크(기본) — 월 통상임금 = 월 임금
+    unemployment: { leaveDate: today, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8 },
   };
 }
 
@@ -70,19 +90,47 @@ export function ymChoices(today) {
 }
 
 /** 이 달 계산에 쓴 값 가운데 발표 전(provisional)인 것을 자료에서 찾아 알린다 — 문구를 박아 두지 않는다 */
+// 정한 값이지만 효력이 생기는 단계(decided[].stage, 예: '시행령 개정·공포 전')가 남은 항목의 이름 — /changes/ 가 '공포 전' 으로
+// 보이는 값을 계산기 결과와 복사 글에서도 확정된 값처럼 보이지 않게
+const DECIDED_FIELD_LABEL = { 'health.rate_ppm': '건강보험료율', 'health.ltc_ppm': '장기요양보험료율', 'pension_rate.total_ppm': '국민연금 보험료율',
+  'employment.employee_ppm': '고용보험료율', 'unemployment.daily_cap': '구직급여 상한액', 'pension_band.floor': '국민연금 기준소득월액 하한', 'pension_band.ceiling': '국민연금 기준소득월액 상한' };
 export function provisionalItems(R, ym, keys) {
   const out = [];
   for (const k of keys) {
     const p = E.pick(R[k] || [], ym);
     if (p && p.provisional) out.push(p.provisional_what || p.basis);
+    for (const d of (p && p.decided) || []) {
+      if (d.stage) out.push(`${p.from.slice(0, 4)}년 ${(d.fields || []).map((f) => DECIDED_FIELD_LABEL[`${k}.${f}`] || f).join('·')}(${d.stage})`);
+    }
   }
   return [...new Set(out)];
 }
-function rateNotes(R, ym, keys) {
-  if (E.isStale(R, ym)) return [`${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`];
+/** 발표 전 값·확인하지 못한 달 알림. note 는 결과 화면의 문장, copy 는 '결과 복사' 끝에 붙는 줄이다 —
+ *  화면에는 '아직 정해지지 않은 값' 이 보이는데 복사한 글에는 빠지면, 정해지지 않은 금액이 확정된 금액처럼 퍼진다. */
+function rateNotice(R, ym, keys) {
+  if (E.isStale(R, ym)) {
+    return { note: `${ymLabel(ym)}의 요율은 아직 확인하지 못했어요. 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.`,
+      copy: `${ymLabel(ym)}의 요율은 아직 확인하지 못해 마지막으로 확인한 값(${ymLabel(R.supported_until)}까지)으로 계산했어요.` };
+  }
   const items = provisionalItems(R, ym, keys);
-  if (!items.length) return [];
-  return [`아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`];
+  if (!items.length) return null;
+  return { note: `아직 정해지지 않은 값이 있어요: ${items.join(', ')}. 지금 값으로 계산했고, 정해지면 바로 바꿀게요.`,
+    copy: `아직 정해지지 않은 값: ${items.join(', ')}. 지금 값으로 계산했어요.` };
+}
+function rateNotes(R, ym, keys) {
+  const n = rateNotice(R, ym, keys);
+  return n ? [n.note] : [];
+}
+function rateCopy(R, ym, keys) {
+  const n = rateNotice(R, ym, keys);
+  return n ? [n.copy] : [];
+}
+const INS_KEYS = ['pension_rate', 'pension_band', 'health', 'employment'];
+/** 그해 최저임금이 자료에 아직 없어 직전 해 금액으로 계산했을 때의 알림(최저임금·실업급여 하한) */
+function mwAssumedText(year, hourly, R) {
+  const from = E.minimumWage(R, year).year;
+  return { note: `${year}년 최저임금이 아직 정해지지 않아 ${from}년 금액(${won(hourly)})으로 계산했어요.`,
+    copy: `${year}년 최저임금은 아직 정해지지 않아 ${from}년 금액(${won(hourly)})으로 계산했어요.` };
 }
 
 const DISCLAIM = '참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.';
@@ -167,7 +215,6 @@ function salaryView(p, inp, R) {
   const { ins, tax } = p;
   const sev = Boolean(inp.severanceIncluded), div = sev ? 13 : 12;
   const pens = ins.pension, h = ins.health;
-  const hTotal = E.floor10(Math.floor(h.base * h.rate_ppm / 1e6));
   const insSum = ins.totalEmployee;
   const taxSum = tax.incomeTax + tax.localTax;
   const bracket = tax.bracket
@@ -196,20 +243,25 @@ function salaryView(p, inp, R) {
     { name: '국민연금', amount: won(pens.employee), tag: '식',
       calc: `${won(pens.base)} × ${pct(pens.total_ppm / 2)} = ${ppmText(pens.base, pens.total_ppm / 2)}원 → 10원 미만 버림`, why: pensWhy },
     { name: '건강보험', amount: won(h.employee), tag: '식',
-      calc: `${won(h.base)} × ${pct(h.rate_ppm)} = ${ppmText(h.base, h.rate_ppm)}원 → ${won(hTotal)}의 절반 → 10원 미만 버림`,
-      why: '전체 보험료를 먼저 구해 끝수를 버린 뒤 회사와 반씩 나눠요.' + (h.clamped ? ' 보수월액이 상·하한 밖이라 그 금액으로 맞췄어요.' : '') },
+      calc: `${won(p.taxable)} × ${pct(h.rate_ppm)} = ${ppmText(p.taxable, h.rate_ppm)}원 → ${healthTotalText(h)}의 절반 → 10원 미만 버림`,
+      why: '전체 보험료를 먼저 구해 끝수를 버린 뒤 회사와 반씩 나눠요.' + (h.clamped ? ` ${healthBandWhy(h)}` : '') },
     { name: '장기요양보험', amount: won(ins.ltc.employee), tag: '식',
       calc: `${won(h.employee)} × (${pct(ins.ltc.ltc_ppm)} ÷ ${pct(ins.ltc.rate_ppm)}) = ${ratioText(h.employee * ins.ltc.ltc_ppm, ins.ltc.rate_ppm)}원 → 10원 미만 버림`,
       why: `월급이 아니라 방금 구한 건강보험료에 곱해요. 두 요율을 나눈 값은 약 ${ltcPct}%인데, 반올림한 ${ltcPct}%를 곱하면 끝자리가 다를 수 있어요.` },
     { name: '고용보험', amount: won(ins.employment.employee), tag: '식',
       calc: `${won(p.taxable)} × ${pct(ins.employment.employee_ppm)} = ${ppmText(p.taxable, ins.employment.employee_ppm)}원 → 10원 미만 버림` },
-    { name: '소득세', amount: won(tax.incomeTax), tag: '표',
-      calc: `간이세액표 ${bracket}, 가족 ${inp.family}명 칸 = ${won(tax.tableAmount)}`
+    { name: '소득세', amount: won(tax.incomeTax), tag: tax.formula ? '식' : '표',
+      calc: (tax.formula ? `간이세액표 아래 계산식, 가족 ${inp.family}명: ${taxFormulaText(p.taxable, tax)}` : `간이세액표 ${bracket}, 가족 ${inp.family}명 칸 = ${won(tax.tableAmount)}`)
         + (tax.childCredit ? ` − 자녀 ${inp.children}명 ${won(tax.childCredit)}` : '')
-        + (tax.ratio !== 100 ? ` → ${tax.ratio}%` : ''),
-      why: '소득세는 식으로 계산하지 않고 소득세법 시행령 별표 2의 간이세액표에서 그대로 읽어요.' + (tax.ratio !== 100 ? ' 비율을 바꾼 뒤 10원 미만을 버려요.' : '') },
+        + (tax.ratio !== 100 ? ` → ${tax.ratio}%` : '')
+        + (tax.smallExempt ? ` = ${won(tax.beforeExempt)} → 1,000원 미만이라 걷지 않아요` : ''),
+      why: (tax.formula
+        ? `월급여가 ${won(10_000_000)}을 1원이라도 넘으면 간이세액표에 칸이 없어서, 소득세법 시행령 별표 2의 표 아래 계산식으로 구해요. 표 끝 줄(${won(10_000_000)})의 세액에 넘는 금액의 정해진 비율을 더하고 10원 미만을 버려요.`
+        : '소득세는 식으로 계산하지 않고 소득세법 시행령 별표 2의 간이세액표에서 그대로 읽어요.')
+        + (tax.ratio !== 100 ? ' 비율을 바꾼 뒤 10원 미만을 버려요.' : '')
+        + (tax.smallExempt ? ' 이렇게 구한 소득세가 1,000원 미만이면 걷지 않아요(소득세법 제86조 소액부징수). 그래서 지방소득세도 0원이에요.' : '') },
     { name: '지방소득세', amount: won(tax.localTax), tag: '식',
-      calc: `${won(tax.incomeTax)} × ${R.income_tax.local_tax_ratio_pct}% → 10원 미만 버림` },
+      calc: tax.smallExempt ? '소득세를 걷지 않아 0원' : `${won(tax.incomeTax)} × ${R.income_tax.local_tax_ratio_pct}% → 10원 미만 버림` },
     { name: '월 실수령액', amount: won(p.net), tag: '식', total: true,
       calc: `${won(p.gross)} − 공제 합계 ${won(p.deductions)}` },
   ];
@@ -232,10 +284,10 @@ function salaryView(p, inp, R) {
       ] },
       { name: '빠지는 돈', rows: [
         { label: '국민연금', basis: `${pct(pens.total_ppm / 2)}, 기준소득월액 ${won(pens.base)}`, amount: pens.employee },
-        { label: '건강보험', basis: pct(h.rate_ppm / 2), amount: h.employee },
+        { label: '건강보험', basis: pct(h.rate_ppm / 2) + healthBandMark(h), amount: h.employee },
         { label: '장기요양보험', basis: ltcBasis, amount: ins.ltc.employee },
         { label: '고용보험', basis: pct(ins.employment.employee_ppm), amount: ins.employment.employee },
-        { label: '소득세', basis: `간이세액표 ${bracket}, 가족 ${inp.family}명${tax.childCredit ? `, 자녀 ${inp.children}명` : ''}${tax.ratio !== 100 ? `, ${tax.ratio}%` : ''}`, amount: tax.incomeTax },
+        { label: '소득세', basis: `간이세액표 ${bracket}, 가족 ${inp.family}명${tax.childCredit ? `, 자녀 ${inp.children}명` : ''}${tax.ratio !== 100 ? `, ${tax.ratio}%` : ''}${tax.smallExempt ? ', 1,000원 미만이라 걷지 않음' : ''}`, amount: tax.incomeTax },
         { label: '지방소득세', basis: `소득세의 ${R.income_tax.local_tax_ratio_pct}%`, amount: tax.localTax },
         { label: '빠지는 돈 합계', basis: `4대보험 ${won(insSum)}, 세금 ${won(taxSum)}`, amount: p.deductions, kind: 'sum' },
       ] },
@@ -246,7 +298,8 @@ function salaryView(p, inp, R) {
     after: (sev ? `연봉의 13분의 1인 ${won(Math.floor(inp.amount / 13))}은 퇴직금 몫이라 매달 받지 않아요. ` : '')
       + `월급의 ${share}%가 공제돼요. 1년이면 ${won(p.deductions * 12)}이에요.`,
     summary: `월 실수령액 ${won(p.net)}, 공제 합계 ${won(p.deductions)}`,
-    notes: rateNotes(R, inp.ym, ['pension_rate', 'pension_band', 'health', 'employment']),
+    notes: rateNotes(R, inp.ym, INS_KEYS),
+    provisionalCopy: rateCopy(R, inp.ym, INS_KEYS),
     steps,
     copy: `[Walapp 연봉 실수령액, ${ymLabel(inp.ym)} 요율, 참고용]\n${inp.basis === 'year' ? '연봉' : '월급'} ${won(inp.amount)}${sev ? '(퇴직금 포함, ÷ 13)' : ''} · 비과세 ${won(p.nonTaxable)} · 가족 ${inp.family}명 · 자녀 ${inp.children}명\n국민연금 ${won(pens.employee)} / 건강 ${won(h.employee)} / 장기요양 ${won(ins.ltc.employee)} / 고용 ${won(ins.employment.employee)} / 소득세 ${won(tax.incomeTax)} / 지방세 ${won(tax.localTax)}\n월 실수령액 ${won(p.net)}`,
   };
@@ -264,8 +317,8 @@ function insurance(inp, R) {
       calc: `${won(i.pension.base)} × ${pct(i.pension.total_ppm / 2)} = ${ppmText(i.pension.base, i.pension.total_ppm / 2)}원 → 10원 미만 버림`,
       why: `기준소득월액은 월 보수에서 1,000원 미만을 버리고 ${wonRange(i.pension.floor, i.pension.ceiling)} 사이로 맞춘 금액이에요. 회사도 같은 금액을 내요.` },
     { name: '건강보험', amount: won(i.health.employee), tag: '식',
-      calc: `${won(i.health.base)} × ${pct(i.health.rate_ppm)} = ${ppmText(i.health.base, i.health.rate_ppm)}원 → 10원 미만 버림 → 절반 → 10원 미만 버림`,
-      why: '회사도 같은 금액을 내요.' },
+      calc: `${won(inp.pay)} × ${pct(i.health.rate_ppm)} = ${ppmText(inp.pay, i.health.rate_ppm)}원 → ${i.health.clamped ? healthTotalText(i.health) : '10원 미만 버림'} → 절반 → 10원 미만 버림`,
+      why: '회사도 같은 금액을 내요.' + (i.health.clamped ? ` ${healthBandWhy(i.health)}` : '') },
     { name: '장기요양보험', amount: won(i.ltc.employee), tag: '식',
       calc: `${won(i.health.employee)} × (${pct(i.ltc.ltc_ppm)} ÷ ${pct(i.ltc.rate_ppm)}) = ${ratioText(i.health.employee * i.ltc.ltc_ppm, i.ltc.rate_ppm)}원 → 10원 미만 버림` },
     { name: '고용보험(근로자)', amount: won(i.employment.employee), tag: '식',
@@ -285,14 +338,14 @@ function insurance(inp, R) {
     groups: [
       { name: '근로자 부담', rows: [
         { label: '국민연금', basis: pct(i.pension.total_ppm / 2), amount: i.pension.employee },
-        { label: '건강보험', basis: pct(i.health.rate_ppm / 2), amount: i.health.employee },
+        { label: '건강보험', basis: pct(i.health.rate_ppm / 2) + healthBandMark(i.health), amount: i.health.employee },
         { label: '장기요양보험', basis: ltcBasis, amount: i.ltc.employee },
         { label: '고용보험', basis: pct(i.employment.employee_ppm), amount: i.employment.employee },
         { label: '근로자 합계', basis: '월급에서 빠지는 금액', amount: i.totalEmployee, kind: 'sum' },
       ] },
       { name: '회사 부담', rows: [
         { label: '국민연금', basis: pct(i.pension.total_ppm / 2), amount: i.pension.employer },
-        { label: '건강보험', basis: pct(i.health.rate_ppm / 2), amount: i.health.employer },
+        { label: '건강보험', basis: pct(i.health.rate_ppm / 2) + healthBandMark(i.health), amount: i.health.employer },
         { label: '장기요양보험', basis: '근로자와 같은 금액', amount: i.ltc.employer },
         { label: '고용보험', basis: `${pct(i.employment.employee_ppm)} + ${pct(i.employment.stability_ppm)}`, amount: i.employment.employer },
         { label: '회사 합계', basis: '산재보험 제외', amount: i.totalEmployer, kind: 'sum' },
@@ -301,9 +354,11 @@ function insurance(inp, R) {
     net: { label: '근로자 월 부담', amount: i.totalEmployee, unit: '원',
       sub: `회사도 ${won(i.totalEmployer)}을 내요. 둘을 합치면 ${won(i.totalEmployee + i.totalEmployer)}이에요.`,
       check: `월 보수의 ${Math.round(i.totalEmployee / Math.max(1, inp.pay) * 1000) / 10}%` },
-    after: `회사 입장의 한 달 인건비는 월 보수 ${won(inp.pay)}에 ${won(i.totalEmployer)}과 산재보험료를 더한 금액이에요.`,
+    // 회사가 쓰는 돈 전체가 아니다 — 퇴직급여 적립분(근로자퇴직급여 보장법 제8조, 약 1/12)·비과세 수당·산재보험료는 들어 있지 않다
+    after: `4대보험만 보면 회사는 월 보수 ${won(inp.pay)}에 더해 ${won(i.totalEmployer)}을 내요(산재보험료는 따로). 회사가 쓰는 돈 전체를 잡을 때는 퇴직급여 적립분(1년 이상 일하면 한 달 임금의 약 12분의 1)과 비과세 수당도 더해야 해요.`,
     summary: `근로자 4대보험 월 ${won(i.totalEmployee)}, 회사 부담 ${won(i.totalEmployer)}`,
-    notes: rateNotes(R, inp.ym, ['pension_rate', 'pension_band', 'health', 'employment']),
+    notes: rateNotes(R, inp.ym, INS_KEYS),
+    provisionalCopy: rateCopy(R, inp.ym, INS_KEYS),
     steps,
     copy: `[Walapp 4대보험, ${ymLabel(inp.ym)} 요율, 참고용]\n월 보수 ${won(inp.pay)} · ${i.employment.sizeLabel}\n근로자: 국민연금 ${won(i.pension.employee)} / 건강 ${won(i.health.employee)} / 장기요양 ${won(i.ltc.employee)} / 고용 ${won(i.employment.employee)} = ${won(i.totalEmployee)}\n회사: ${won(i.totalEmployer)}(산재 제외)`,
   };
@@ -316,35 +371,54 @@ function weekly(inp, R) {
   needPlausible(inp.hourly, 1_000, 'hourly', mw.hourly);
   const w = E.weeklyHolidayPay({ hourly: inp.hourly, weeklyHours: inp.weeklyHours });
   const notes = inp.hourly < mw.hourly ? [`입력한 시급이 ${mw.year}년 최저임금 ${won(mw.hourly)}보다 적어요. 최저임금 위반일 수 있어요.`] : [];
-  const basePay = Math.floor(inp.hourly * Math.round(inp.weeklyHours * 100) / 100);
-  const capped = Math.min(inp.weeklyHours, 40);
+  // 40시간까지가 소정근로(근로기준법 제50조, 상시 5명 이상). 넘는 시간은 연장근로라 주급 합계에 1배로 넣지 않고 따로 적는다
+  // — 최저임금 계산기와 같은 처리. 금액은 모두 '원 × 백분의 일 시간' 정수에서 한 번만 버린다.
+  const C = Math.round(inp.weeklyHours * 100);
+  const countedC = Math.min(C, 4000), overC = C - countedC, over = overC > 0;
+  const overH = overC / 100;
+  const basePay = Math.floor(inp.hourly * countedC / 100);
+  const capped = countedC / 100;
+  const hol = hours3(w.hours);
+  const raw = w.holiday500 * inp.hourly;   // 주휴수당 × 500 — 보이는 주휴시간(소수 셋째 자리까지) × 시급과 같다
   const steps = w.eligible ? [
-    { name: '주휴시간', amount: hoursText(w.hours), tag: '식',
-      calc: `${capped}시간 ÷ 40 × 8${inp.weeklyHours > 40 ? ' (40시간을 넘으면 8시간에서 멈춰요)' : ''}` },
-    { name: '1주 주휴수당', amount: won(w.weekly), tag: '식', calc: `${hoursText(w.hours)} × 시급 ${won(inp.hourly)} → 원 미만 버림` },
+    { name: '주휴시간', amount: hol, tag: '식',
+      calc: `${capped}시간 ÷ 40 × 8${over ? ' (40시간을 넘으면 8시간에서 멈춰요)' : ''}` },
+    { name: '1주 주휴수당', amount: won(w.weekly), tag: '식', calc: `${hol} × 시급 ${won(inp.hourly)} = ${ratioText(raw, 500)}원${raw % 500 ? ' → 원 미만 버림' : ''}` },
     { name: '한 달 어림값', amount: won(w.monthly), tag: '식', calc: `${won(w.weekly)} × 365 ÷ 7 ÷ 12 → 원 미만 버림`, total: true },
   ] : [
     { name: '주휴수당', amount: '0원', tag: '법', total: true,
       calc: `1주 소정근로시간 ${inp.weeklyHours}시간 < 15시간`,
       why: '근로기준법 제18조 제3항에 따라 4주 평균 1주 소정근로시간이 15시간 미만이면 주휴일 규정이 적용되지 않아요.' },
   ];
+  const groups = [
+    { name: '계산', rows: [
+      { label: '주휴시간', basis: w.eligible ? `${capped} ÷ 40 × 8` : '15시간 미만', amount: null, text: hol },
+      { label: '1주 주휴수당', basis: '주휴시간 × 시급', amount: w.weekly },
+      { label: '한 달(4.345주)', basis: '1주 × 365 ÷ 7 ÷ 12', amount: w.monthly },
+      { label: '주급 합계', basis: over ? '40시간분 + 주휴수당' : '일한 시간 + 주휴수당', amount: basePay + w.weekly, kind: 'sum' },
+    ] },
+  ];
+  if (over) {
+    // 연장근로 가산: 상시 5명 이상은 통상임금의 50% 이상을 더 준다(근로기준법 제56조 제1항). 5명 미만은 가산 없음(시행령 별표 1)
+    const ot15 = Math.floor(inp.hourly * overC * 3 / 200), ot10 = Math.floor(inp.hourly * overC / 100);
+    groups.push({ name: `40시간을 넘는 ${overH}시간`, rows: [
+      { label: '상시 5명 이상 사업장 주급', basis: `주급 합계 + 연장근로 ${overH}시간 × 시급 × 1.5`, amount: basePay + w.weekly + ot15 },
+      { label: '상시 5명 미만 사업장 주급', basis: `주급 합계 + ${overH}시간 × 시급(가산 없음, 주휴 8시간 기준)`, amount: basePay + w.weekly + ot10 },
+    ] });
+    // 5명 미만 사업장은 제50조(1일 8시간)가 적용되지 않아(시행령 별표 1) 1일 소정근로시간이 8시간을 넘을 수 있고, 주휴수당은
+    // 그 하루치 소정근로시간만큼이다 — 위 줄은 주휴 8시간으로 계산했다고 밝힌다
+    notes.push(`40시간을 넘는 ${overH}시간은 상시 5명 이상 사업장이면 소정근로가 아니라 연장근로라, 시급의 50%를 더 얹어 받아야 해요(근로기준법 제56조). 주급 합계에는 40시간분만 넣고, 넘는 시간을 넣은 주급은 따로 적었어요. 상시 5명 미만 사업장은 가산이 없어 넘는 시간도 시급 그대로예요. 다만 5명 미만 사업장에서 하루 소정근로시간이 8시간을 넘으면 주휴수당도 그 하루치만큼이라, 주휴 8시간으로 계산한 위 금액보다 많을 수 있어요.`);
+  }
   return {
     key: 'weekly',
     caption: `시급 ${won(inp.hourly)}, 1주 ${inp.weeklyHours}시간으로 계산했어요.`,
     title: '주휴수당 계산 결과', subtitle: '그 주 소정근로일을 모두 출근한 경우', note: DISCLAIM, colHead: '시간·금액',
-    fields: [['시급', won(inp.hourly)], ['1주 소정근로시간', `${inp.weeklyHours}시간`], ['일한 시간의 주급', won(basePay)], ['주 15시간 이상', w.eligible ? '해당' : '해당 없음']],
-    groups: [
-      { name: '계산', rows: [
-        { label: '주휴시간', basis: w.eligible ? `${capped} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(w.hours) },
-        { label: '1주 주휴수당', basis: '주휴시간 × 시급', amount: w.weekly },
-        { label: '한 달(4.345주)', basis: '1주 × 365 ÷ 7 ÷ 12', amount: w.monthly },
-        { label: '주급 합계', basis: '일한 시간 + 주휴수당', amount: basePay + w.weekly, kind: 'sum' },
-      ] },
-    ],
+    fields: [['시급', won(inp.hourly)], ['1주 소정근로시간', `${inp.weeklyHours}시간`], [over ? '40시간분 주급' : '일한 시간의 주급', won(basePay)], ['주 15시간 이상', w.eligible ? '해당' : '해당 없음']],
+    groups,
     net: { label: '1주 주휴수당', amount: w.weekly, unit: '원',
       sub: w.eligible ? `한 달이면 약 ${won(w.monthly)}` : '주 15시간 미만이라 주휴수당이 없어요',
-      check: w.eligible ? `${hoursText(w.hours)} × ${won(inp.hourly)}` : '' },
-    after: w.eligible ? `주휴수당까지 넣어 계산한 실제 시급은 약 ${won(Math.floor((basePay + w.weekly) / inp.weeklyHours))}이에요.` : '주 15시간이 되면 주휴수당이 생겨요.',
+      check: w.eligible ? `${hol} × ${won(inp.hourly)}` : '' },
+    after: w.eligible ? `주휴수당까지 넣어 계산한 실제 시급은 약 ${won(Math.floor((basePay + w.weekly) * 100 / countedC))}이에요.${over ? ' 40시간 기준이에요.' : ''}` : '주 15시간이 되면 주휴수당이 생겨요.',
     summary: `1주 주휴수당 ${won(w.weekly)}, 한 달 약 ${won(w.monthly)}`,
     notes,
     steps,
@@ -359,35 +433,51 @@ function minimum(inp, R) {
   const w = m.counted;
   // 연장 시간은 소정근로시간이 아니라서 '소정근로시간 40시간 + 연장 8시간' 처럼 쓰지 않는다
   const hoursLabel = m.over40 ? `1주 ${inp.weeklyHours}시간 중 소정근로 ${w}시간` : `1주 소정근로시간 ${w}시간`;
-  const exactCenti = (Math.round(w * 100) + Math.round(m.holiday * 100)) * 365 / 84;   // ×100
+  const hol = +m.holiday.toFixed(3);                          // 주휴시간은 소수 셋째 자리까지 정확하다(백분의 일 시간 ÷ 5)
+  const sumTxt = `(${w} + ${hol})시간`;
+  const lawTxt = `${sumTxt} × 365 ÷ 7 ÷ 12`;                 // 월 환산 시간의 법 계산식(최저임금법 시행령 제5조)
+  const hoursTxt = `${m.hours}시간`;                          // 209시간, 104.29시간(소수 둘째 자리)
+  // 주 40시간: 고시의 209시간. 그 밖: 법 계산식 그대로(끝수를 자르지 않고 계산에 넣고, 화면에는 소수 둘째 자리까지)
+  const minCalc = m.official
+    ? `${won(m.hourly)} × ${hoursTxt}`
+    : `${won(m.hourly)} × ${lawTxt} = ${ratioText(m.hourly * m.hoursNum, m.hoursDen)}원${(m.hourly * m.hoursNum) % m.hoursDen ? ' → 원 미만 올림' : ''}`;
+  const officialWhy = `법 계산식대로면 ${m.lawHours}시간이지만, 최저임금 고시와 고용노동부는 주 40시간의 월 환산 시간을 ${hoursTxt}으로 정해 알려요. 그래서 주 40시간은 ${hoursTxt}으로 계산해요.`;
   const rows = [
     { label: '시급', basis: `${inp.year}년 최저임금${m.assumed ? '(결정 전, 직전 값)' : ''}`, amount: m.hourly },
-    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${w} ÷ 40 × 8` : '15시간 미만', amount: null, text: hoursText(m.holiday) },
-    { label: '월 환산 시간', basis: `(${w} + ${+m.holiday.toFixed(2)}) × 365 ÷ 7 ÷ 12`, amount: null, text: `${m.hours}시간` },
-    { label: '최소 월급', basis: `시급 × ${m.hours}시간`, amount: m.minimumMonthly, kind: 'sum' },
+    { label: '주휴시간', basis: inp.weeklyHours >= 15 ? `${w} ÷ 40 × 8` : '15시간 미만', amount: null, text: `${hol}시간` },
+    { label: '월 환산 시간', basis: m.official ? `주 40시간 고시 기준(법 계산식 ${m.lawHours}시간)` : `(${w} + ${hol}) × 365 ÷ 7 ÷ 12`, amount: null, text: hoursTxt },
+    { label: '최소 월급', basis: m.official ? `시급 × ${hoursTxt}` : '시급 × 월 환산 시간, 원 미만 올림', amount: m.minimumMonthly, kind: 'sum' },
   ];
   const groups = [{ name: '최저임금', rows }];
   if (m.monthlyPay != null) {
     groups.push({ name: '내 월급', rows: [
       { label: '최저임금에 들어가는 월급', basis: '입력값', amount: m.monthlyPay },
-      { label: '시간당 환산', basis: `월급 ÷ ${m.hours}시간`, amount: m.perHour },
+      { label: '시간당 환산', basis: m.official ? `월급 ÷ ${hoursTxt}` : '월급 ÷ 월 환산 시간', amount: m.perHour },
       { label: m.ok ? '최저임금보다 많은 금액' : '모자라는 금액', basis: '최소 월급과 비교', amount: m.ok ? m.monthlyPay - m.minimumMonthly : m.shortfall, kind: 'sum' },
     ] });
   }
+  const over40Why = m.over40 ? `1주 ${inp.weeklyHours}시간 가운데 40시간까지만 소정근로시간이에요(근로기준법 제50조, 상시 5명 이상 사업장). ` : '';
   const steps = [
-    { name: '주휴시간', amount: hoursText(m.holiday), tag: '법', calc: inp.weeklyHours >= 15 ? `${w}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
-    { name: '월 환산 시간', amount: `${m.hours}시간`, tag: '식', calc: `(${w} + ${+m.holiday.toFixed(2)})시간 × 365 ÷ 7 ÷ 12 = ${(exactCenti / 100).toFixed(2)} → 반올림`,
-      why: m.over40 ? `1주 ${inp.weeklyHours}시간 가운데 40시간까지만 소정근로시간이에요(근로기준법 제50조, 상시 5명 이상 사업장).` : '' },
-    { name: '최소 월급', amount: won(m.minimumMonthly), tag: '식', calc: `${won(m.hourly)} × ${m.hours}시간`, total: m.monthlyPay == null },
+    { name: '주휴시간', amount: `${hol}시간`, tag: '법', calc: inp.weeklyHours >= 15 ? `${w}시간 ÷ 40 × 8` : '1주 15시간 미만이면 주휴시간이 없어요' },
+    { name: '월 환산 시간', amount: hoursTxt, tag: '식',
+      calc: m.official ? `${lawTxt} = ${m.lawHours} → 고시의 ${hoursTxt}` : `${lawTxt} ≈ ${hoursTxt}`,
+      why: over40Why + (m.official ? officialWhy : '최저임금법 시행령 제5조의 계산식 그대로 써요. 끝수를 자르지 않고 계산에 넣고, 화면에는 소수 둘째 자리까지 보여요.') },
+    { name: '최소 월급', amount: won(m.minimumMonthly), tag: '식', calc: minCalc, total: m.monthlyPay == null,
+      why: m.official ? '' : '1원이라도 적으면 시간당 최저임금에 못 미쳐서 원 미만은 올려요.' },
   ];
   if (m.monthlyPay != null) {
-    steps.push({ name: '내 월급의 시간당 환산', amount: won(m.perHour), tag: '식', calc: `${won(m.monthlyPay)} ÷ ${m.hours}시간 → 원 미만 버림` });
+    steps.push({ name: '내 월급의 시간당 환산', amount: won(m.perHour), tag: '식',
+      calc: m.official ? `${won(m.monthlyPay)} ÷ ${hoursTxt} → 원 미만 버림` : `${won(m.monthlyPay)} ÷ (${lawTxt}) = ${ratioText(m.monthlyPay * m.hoursDen, m.hoursNum)}원 → 원 미만 버림` });
     steps.push({ name: m.ok ? '판정: 최저임금 이상' : '판정: 최저임금 미만', amount: m.ok ? '이상' : `−${won(m.shortfall)}`, tag: '법', total: true,
       calc: m.ok ? `${won(m.monthlyPay)} ≥ ${won(m.minimumMonthly)}` : `${won(m.monthlyPay)} < ${won(m.minimumMonthly)}`,
       why: '기본급·고정수당·매달 주는 상여금과 현금 복리후생비만 넣어야 해요. 연장·야간·휴일수당은 빼요.' });
   }
   // 40시간을 넘게 정했으면: 5명 이상 사업장 기준(40시간까지)으로 계산하고, 5명 미만 사업장 기준(정한 시간 전부)도 알린다
   const notes = [];
+  // 주 40시간인데 월급이 법 계산식(208.57시간) 최소 월급 이상, 고시의 209시간 최소 월급 미만 — '미만' 판정은 209시간 관행 때문이라고 밝힌다
+  if (m.official && m.monthlyPay != null && !m.ok && m.monthlyPay >= m.lawMinimumMonthly) {
+    notes.push(`법 계산식(${m.lawHours}시간)으로는 최소 월급이 ${won(m.lawMinimumMonthly)}이라 내 월급이 그보다 많아요. 하지만 최저임금 고시와 고용노동부는 주 40시간의 월 환산 시간을 ${m.hours}시간으로 보고 판단해서, 이 계산도 ${m.hours}시간 기준으로 미만이라고 했어요.`);
+  }
   if (m.over40) {
     notes.push(`40시간을 넘는 ${m.over40}시간은 연장근로라 최저임금 비교에서 뺐어요(상시 5명 이상 사업장). 그 시간 임금은 따로 받아야 해요.`);
     const all = m.minimumMonthlyAll;
@@ -395,7 +485,7 @@ function minimum(inp, R) {
     notes.push(`상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 ${inp.weeklyHours}시간 전부가 소정근로시간이에요. 이때 최소 월급은 ${won(all)}(${m.hoursAll}시간)이에요.${mine}`);
   }
   const net = m.monthlyPay == null
-    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `1주 ${w}시간 기준이에요.`, check: `${won(m.hourly)} × ${m.hours}시간` }
+    ? { label: `${inp.year}년 최소 월급`, amount: m.minimumMonthly, unit: '원', sub: `1주 ${w}시간 기준이에요.`, check: m.official ? `${won(m.hourly)} × ${hoursTxt}` : `${won(m.hourly)} × ${lawTxt}` }
     : m.ok
       ? { label: '최저임금 이상', amount: m.monthlyPay - m.minimumMonthly, unit: '원 더', sub: `최소 월급 ${won(m.minimumMonthly)}보다 많아요`, check: `시간당 ${won(m.perHour)} ≥ ${won(m.hourly)}` }
       : { label: '최저임금 미만', amount: m.shortfall, unit: '원 부족', sub: `최소 월급 ${won(m.minimumMonthly)}보다 적어요`, check: `시간당 ${won(m.perHour)} < ${won(m.hourly)}`, warn: true };
@@ -403,60 +493,101 @@ function minimum(inp, R) {
     key: 'minimum',
     caption: `${inp.year}년 최저임금 시급 ${won(m.hourly)}${m.assumed ? '(결정 전)' : ''}으로 계산했어요.`,
     title: '최저임금 계산 결과', subtitle: `${inp.year}년 · ${hoursLabel}`, note: DISCLAIM, colHead: '시간·금액',
-    fields: [['적용 연도', `${inp.year}년`], ['시급', `${won(m.hourly)}`], ['1주 소정근로시간', `${w}시간`], ['월 환산 시간', `${m.hours}시간`]],
+    fields: [['적용 연도', `${inp.year}년`], ['시급', `${won(m.hourly)}`], ['1주 소정근로시간', `${w}시간`], ['월 환산 시간', hoursTxt]],
     groups, net,
     after: m.assumed ? `${inp.year}년 최저임금은 아직 결정 전이라 직전 해 금액으로 계산했어요.` : `${inp.year}년 1월 1일부터 12월 31일까지 적용되는 금액이에요.`,
     summary: m.monthlyPay == null ? `${inp.year}년 최소 월급 ${won(m.minimumMonthly)}` : (m.ok ? `최저임금 이상, ${won(m.monthlyPay - m.minimumMonthly)} 더 많아요` : `최저임금보다 ${won(m.shortfall)} 적어요`),
     notes,
     steps,
-    copy: `[Walapp 최저임금, ${inp.year}년, 참고용]\n시급 ${won(m.hourly)} · ${m.over40 ? hoursLabel : `1주 ${w}시간`} → 월 ${m.hours}시간\n최소 월급 ${won(m.minimumMonthly)}`
+    provisionalCopy: m.assumed ? [mwAssumedText(inp.year, m.hourly, R).copy] : [],
+    copy: `[Walapp 최저임금, ${inp.year}년, 참고용]\n시급 ${won(m.hourly)} · ${m.over40 ? hoursLabel : `1주 ${w}시간`} → 월 ${hoursTxt}\n최소 월급 ${won(m.minimumMonthly)}`
       + (m.monthlyPay != null ? `\n내 월급 ${won(m.monthlyPay)} → ${m.ok ? '최저임금 이상' : `${won(m.shortfall)} 부족`}` : '')
       + (m.over40 ? `\n상시 5명 미만 사업장이면 ${m.hoursAll}시간 → 최소 월급 ${won(m.minimumMonthlyAll)}` : ''),
   };
 }
 
 // ── 퇴직금 ───────────────────────────────────────────────────────────────
-function severance(inp) {
+/** 평균임금 3개월 임금의 달별 구간 → '9.2~9.30 3,000,000원 × 29/30일 = 2,900,000원 + 10월 3,000,000원 + …' */
+function segmentsText(segs, monthly) {
+  const md = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+  return segs.map((g) => (g.full
+    ? `${+g.from.slice(5, 7)}월 ${won(g.amount)}`
+    : `${g.from === g.to ? md(g.from) : `${md(g.from)}~${md(g.to)}`} ${won(monthly)} × ${g.days}/${g.monthDays}일 = ${won(g.amount)}`)).join(' + ');
+}
+/** 3개월 임금 줄(퇴직금·실업급여 같은 모양) */
+function wagesStep(x) {
+  if (x.wagesSource === 'input') return { name: '3개월 임금', amount: won(x.wages3m), tag: '식', calc: `직접 넣은 3개월 임금 총액 ${won(x.wages3m)}` };
+  const partial = x.segments.some((g) => !g.full);
+  return { name: '3개월 임금', amount: won(x.wages3m), tag: '식',
+    calc: partial ? `${segmentsText(x.segments, x.monthlyWage)} = ${won(x.wages3m)}` : `월 임금 ${won(x.monthlyWage)} × 3개월(${x.segments.map((g) => `${+g.from.slice(5, 7)}월`).join('·')})`,
+    why: partial ? '평균임금 기간이 달 중간에 시작하거나 끝나서, 그 달 임금은 날수로 나눠 넣었어요(월 임금 × 그 달에 든 날 ÷ 그 달 날수, 원 미만 버림). 회사가 다르게 계산했다면 3개월 임금 총액 칸에 실제로 받은 금액을 넣으세요.' : '' };
+}
+const ROUNDING_NOTE = '끝수 처리 방식에 따라 몇 원 다를 수 있어요.';
+function severance(inp, R) {
   if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
-  const s = E.severance(inp);
+  else needPlausible(inp.wages3m, 300_000, 'wages3m');
+  const s = E.severance(inp, R);
+  // 1일 통상임금이 더 클 때(월급이 모두 고정급이면 흔하다): 결과는 평균임금 그대로, 통상임금 기준 금액을 알림으로(엔진 주석의 근거)
+  const alt = s.ordinaryAlt;
+  const altNote = alt ? `월 임금 ${won(alt.monthly)}이 모두 기본급·고정수당이고 주 40시간(하루 8시간) 일했다면, 1일 통상임금은 ${won(alt.monthly)} × 8 ÷ ${alt.hours} = ${ratioText(alt.monthly * 8, alt.hours)}원으로 1일 평균임금 ${centsText(s.avgDailyCents)}원보다 많아요. `
+    + `고용노동부 행정해석(근로기준정책과-579, 2023.2.22)은 이럴 때 통상임금으로 계산해야 한다고 보고, 그러면 퇴직금은 ${won(alt.monthly)} × 8 ÷ ${alt.hours} × 30일 × ${comma(s.serviceDays)}일 ÷ 365 = ${won(alt.amount)}(원 미만 버림)이에요. `
+    + '다만 평균임금이 평소 임금을 제대로 반영하면 단순히 통상임금이 더 많다는 이유만으로는 통상임금을 쓸 수 없다는 판결(대구지방법원 2024나318050)도 있어서, 위 결과는 평균임금으로 계산했어요.' : '';
   const tenure = s.years ? `${s.years}년 ${s.restDays}일` : `${s.restDays}일`;
   const avg = centsText(s.avgDailyCents);
+  const NOT_YET = '1년 미만이라 평균임금은 계산하지 않았어요';
   const steps = [
     { name: '퇴직일', amount: dateLabel(s.retire), tag: '법', calc: `마지막 근무일 ${dateLabel(s.lastWork)}의 다음 날` },
     { name: '재직일수', amount: `${comma(s.serviceDays)}일`, tag: '식', calc: `${dateLabel(s.start)}~${dateLabel(s.lastWork)} (달력으로 ${tenure})`,
       why: s.eligible ? '' : '계속근로 1년이 되지 않아 퇴직금이 생기지 않아요(근로자퇴직급여 보장법 제4조).' },
-    { name: '평균임금 기간', amount: `${s.periodDays}일`, tag: '법', calc: `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)} (퇴직일 전 3개월)` },
-    { name: '3개월 임금 총액', amount: won(s.total3), tag: '식',
-      calc: `임금 ${won(s.wages3m)}` + (s.bonus3 ? ` + 상여금 3/12 ${won(s.bonus3)}` : '') + (s.leave3 ? ` + 연차수당 3/12 ${won(s.leave3)}` : '') },
-    { name: '1일 평균임금', amount: `${avg}원`, tag: '식', calc: `${won(s.total3)} ÷ ${s.periodDays}일 → 소수 둘째 자리까지` },
-    { name: '퇴직금', amount: won(s.amount), tag: '식', total: true,
-      calc: s.eligible ? `${avg}원 × 30일 × ${comma(s.serviceDays)}일 ÷ 365 → 원 미만 버림` : '1년 미만 근무',
-      why: s.eligible ? '세금을 빼기 전 금액이에요. 1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해야 하는데, 이 계산기는 그 비교는 하지 않아요.' : '' },
   ];
+  if (s.eligible) {
+    const extra = (s.bonus3 ? ` + 상여금 3/12 ${won(s.bonus3)}` : '') + (s.leave3 ? ` + 연차수당 3/12 ${won(s.leave3)}` : '');
+    steps.push(
+      { name: '평균임금 기간', amount: `${s.periodDays}일`, tag: '법', calc: `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)} (퇴직일 전 3개월)` },
+      wagesStep(s),
+      ...(extra ? [{ name: '3개월 임금 총액', amount: won(s.total3), tag: '식', calc: `임금 ${won(s.wages3m)}${extra}` }] : []),
+      { name: '1일 평균임금', amount: `${avg}원`, tag: '식', calc: `${won(s.total3)} ÷ ${s.periodDays}일 → 소수 둘째 자리까지(버림)`,
+        why: '보여 주기만 하는 값이에요. 퇴직금은 버리지 않은 값으로 계산해요.' },
+      { name: '퇴직금', amount: won(s.amount), tag: '식', total: true,
+        calc: `${won(s.total3)} × 30일 × ${comma(s.serviceDays)}일 ÷ (${s.periodDays}일 × 365) = ${ratioText(BigInt(s.total3) * 30n * BigInt(s.serviceDays), BigInt(s.periodDays) * 365n)}원 → 원 미만 버림`,
+        why: `세금을 빼기 전 금액이에요. 1일 평균임금을 미리 버리지 않고 끝에서 한 번만 원 미만을 버렸어요. ${ROUNDING_NOTE}`
+          + (alt ? ' 1일 통상임금이 더 많아서, 통상임금으로 계산하면 얼마인지 결과 아래에 함께 적었어요.' : '') },
+    );
+  } else {
+    steps.push({ name: '퇴직금', amount: won(0), tag: '법', total: true, calc: '1년 미만 근무', why: `${NOT_YET}.` });
+  }
   return {
     key: 'severance',
     caption: `퇴직일 ${dateLabel(s.retire)} 기준, 세금 빼기 전 금액이에요.`,
     title: '퇴직금 계산 결과', subtitle: `재직 ${tenure}, 세금 빼기 전`, note: DISCLAIM,
-    fields: [['입사일', dateLabel(s.start)], ['퇴직일', dateLabel(s.retire)], ['재직일수', `${comma(s.serviceDays)}일`], ['평균임금 기간', `${s.periodDays}일`]],
-    groups: [
+    fields: [['입사일', dateLabel(s.start)], ['퇴직일', dateLabel(s.retire)], ['재직일수', `${comma(s.serviceDays)}일`],
+      ...(s.eligible ? [['평균임금 기간', `${s.periodDays}일`]] : [])],
+    groups: s.eligible ? [
       { name: '평균임금', rows: [
-        { label: '3개월 임금', basis: `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)}`, amount: s.wages3m },
+        { label: '3개월 임금', basis: s.wagesSource === 'input' ? '직접 넣은 금액' : `${dateLabel(s.periodStart)}~${dateLabel(s.periodEnd)}`, amount: s.wages3m },
         { label: '상여금 3/12', basis: '연간 상여금 × 3 ÷ 12', amount: s.bonus3 },
         { label: '연차수당 3/12', basis: '연간 연차수당 × 3 ÷ 12', amount: s.leave3 },
         { label: '1일 평균임금', basis: `${won(s.total3)} ÷ ${s.periodDays}일`, amount: null, text: `${avg}원`, kind: 'sum' },
       ] },
       { name: '퇴직금', rows: [
-        { label: '퇴직금(세전)', basis: s.eligible ? `평균임금 × 30 × ${comma(s.serviceDays)}일 ÷ 365` : '1년 미만 근무', amount: s.amount, kind: 'sum' },
+        { label: '퇴직금(세전)', basis: `3개월 임금 총액 ÷ ${s.periodDays}일 × 30 × ${comma(s.serviceDays)}일 ÷ 365`, amount: s.amount, kind: 'sum' },
+      ] },
+    ] : [
+      { name: '퇴직금', rows: [
+        { label: '퇴직금(세전)', basis: NOT_YET, amount: 0, kind: 'sum' },
       ] },
     ],
     net: { label: s.eligible ? '퇴직금' : '퇴직금 없음', amount: s.amount, unit: '원',
       sub: s.eligible ? '세금 빼기 전 금액이에요.' : '계속근로 1년이 되면 생겨요',
       check: s.eligible ? `1년치(30일분) ${won(s.yearPay)}` : '', warn: !s.eligible },
     after: s.eligible ? '회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.' : '같은 회사에서 1년을 채우면 퇴직금이 생겨요.',
-    summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일` : '계속근로 1년 미만이라 퇴직금이 없어요',
-    notes: [],
+    summary: s.eligible ? `퇴직금 ${won(s.amount)}(세전), 재직 ${comma(s.serviceDays)}일` : `계속근로 1년 미만이라 퇴직금이 없어요. ${NOT_YET}`,
+    // 입력에 근로시간이 없다 — 4주 평균 주 15시간 미만이면 퇴직금이 없다(근로자퇴직급여 보장법 제4조 제1항 단서)
+    notes: s.eligible ? ['4주 평균 1주 소정근로시간이 15시간 이상이라고 보고 계산했어요. 그보다 적게 일했다면 퇴직금이 없어요(근로자퇴직급여 보장법 제4조 제1항).', ...(altNote ? [altNote] : [])] : [],
     steps,
-    copy: `[Walapp 퇴직금, 참고용]\n${dateLabel(s.start)} 입사 · ${dateLabel(s.lastWork)} 마지막 근무(재직 ${comma(s.serviceDays)}일)\n3개월 임금 ${won(s.total3)} ÷ ${s.periodDays}일 = 1일 ${avg}원\n퇴직금(세전) ${won(s.amount)}`,
+    copy: `[Walapp 퇴직금, 참고용]\n${dateLabel(s.start)} 입사 · ${dateLabel(s.lastWork)} 마지막 근무(재직 ${comma(s.serviceDays)}일)\n`
+      + (s.eligible ? `3개월 임금 ${won(s.total3)} ÷ ${s.periodDays}일 = 1일 ${avg}원\n퇴직금(세전) ${won(s.amount)}` : `계속근로 1년 미만이라 퇴직금이 없어요(${NOT_YET})`)
+      + (alt ? `\n월 임금이 모두 고정급(주 40시간)이면 1일 통상임금 기준 ${won(alt.amount)}(고용노동부 행정해석, 판결은 엇갈려요)` : ''),
   };
 }
 
@@ -470,7 +601,7 @@ function leave(inp, R) {
     startDate: inp.startDate, asOfDate: inp.asOfDate, used: inp.used, dailyHours: inp.dailyHours, daysPerWeek: inp.daysPerWeek ?? 5,
     hourly: wageType === 'hourly' ? inp.wage : null,
     monthlyOrdinary: wageType === 'monthly' ? inp.wage : null,
-  });
+  }, R);
   const span = `${a.years ? `${a.years}년 ` : ''}${a.months % 12}개월`;
   const days = (d) => `${+(+d).toFixed(2)}일`;
   const ruleTxt = a.kind === 'none'
@@ -482,8 +613,13 @@ function leave(inp, R) {
   // ÷ 40 × 8 = ÷ 5 = 일수 × (백분의 일 시간) ÷ 500. 소수 셋째 자리까지 생길 수 있어 정수로 정확히 보인다
   // (toFixed(2) 로 자르면 1일 × 20.01 ÷ 5 = 4.002 가 4 가 되어 '4시간 → 올려서 5시간' 처럼 보였다).
   const rawNum = a.base * Math.round(a.weeklyHours * 100);
+  // 입사 첫해는 한 달 개근마다 1일씩 따로 생긴다. 엔진은 지금까지 생긴 날수를 합쳐 한 번만 1시간 미만을 올린다(별표 2 를
+  // 누적 일수에 적용). 달마다 생기는 1일에 따로 올려야 하는지는 고용노동부 자료로 확인하지 못해, 그렇게 세면 얼마인지 함께 보인다.
+  const perMonthH = Math.ceil(Math.round(a.weeklyHours * 100) / 500);
+  const monthlyEach = pt && a.kind === 'monthly' && perMonthH * a.base !== a.totalHours
+    ? ` 지금까지 생긴 ${a.base}일을 합쳐 한 번 올렸어요. 달마다 1시간 단위로 올려 세면 ${perMonthH * a.base}시간이에요(${a.base}개월 × ${perMonthH}시간). 회사 규정이나 고용노동부 해석에 따라 다를 수 있어요.` : '';
   const ptTxt = pt ? `주 ${a.weeklyHours}시간 근무라 시간으로 비례해요: ${a.base}일 × ${a.weeklyHours} ÷ 40 × 8시간 = ${ratioText(rawNum, 500)}시간`
-    + (rawNum % 500 ? ` → 1시간 미만 끝수는 1시간으로 쳐서 ${a.totalHours}시간` : '') : '';
+    + (rawNum % 500 ? ` → 1시간 미만 끝수는 1시간으로 쳐서 ${a.totalHours}시간` : '') + '이에요.' + monthlyEach : '';
   // 남은 시간 — 하루 시간이 7.33처럼 홀수 백분의 일이고 반차를 쓰면 60.005시간처럼 셋째 자리가 생긴다
   const leftH = (h) => `${ratioText(Math.round(h * 1000), 1000)}시간`;
   const curTxt = pt ? `${hoursText(a.totalHours)}(${days(a.current)})` : days(a.current);
@@ -495,16 +631,37 @@ function leave(inp, R) {
     { name: '남은 연차', amount: pt ? leftH(a.unusedHours) : days(a.unused), tag: '식',
       calc: pt ? `${hoursText(a.totalHours)} − 쓴 ${a.used}일 × ${a.dailyHours}시간` : `${days(a.current)} − 쓴 연차 ${a.used}일` },
   ];
+  // 월 통상임금 → 시간당 통상임금: 월 통상임금 산정 기준시간(근로기준법 시행령 제6조 제2항 제4호). 주 40시간 이상은 209시간,
+  // 단시간근로자는 (1주 소정 + 주휴) × 365 ÷ 7 ÷ 12 를 반올림하지 않고 그대로 — 실업급여·최저임금 계산기와 같은 값(엔진 ordinaryHours).
+  // 식에도 반올림한 시간(104.29) 대신 식을 그대로 적어, 손으로 다시 하면 같은 답이 나오게 한다.
+  const oh = a.ordinaryHours;
+  const ohC = Math.min(Math.round(a.weeklyHours * 100), 4000);
+  const ohExpr = !oh ? '' : oh.official ? `${oh.hours}시간` : `((${ohC / 100} + ${a.weeklyHours >= 15 ? +(ohC / 500).toFixed(3) : 0})시간 × 365 ÷ 7 ÷ 12)`;
+  const u2 = BigInt(Math.round(a.unusedHours * 200));     // 남은 시간 × 200 (반차로 0.005시간이 남을 수 있다)
+  const cut = (x, n) => (x !== comma(n) ? ' → 원 미만 버림' : '');
   if (a.dailyOrdinary != null && a.kind !== 'none') {
-    const mh = E.monthlyHours(a.weeklyHours).hours;
-    steps.push({ name: a.partTime ? '시간당 통상임금' : '1일 통상임금', amount: a.partTime ? `${won(Math.floor(a.hourly))}` : won(a.dailyOrdinary), tag: '식',
-      calc: wageType === 'monthly'
-        ? `월 통상임금 ${won(inp.wage)} ÷ ${mh}시간${a.partTime ? '' : ` × ${a.dailyHours}시간`} → 원 미만 버림`
-        : `시급 ${won(inp.wage)}${a.partTime ? '' : ` × ${a.dailyHours}시간`}` });
-    steps.push({ name: '연차수당', amount: won(a.leavePay), tag: '식', total: true,
-      calc: a.partTime ? `시간당 통상임금 × 남은 ${leftH(a.unusedHours)} → 원 미만 버림`
-        : `${won(a.dailyOrdinary)} × ${days(a.unused)}${a.leavePay !== a.dailyOrdinary * a.unused ? ' → 원 미만 버림' : ''}`,
-      why: '회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.' });
+    const om = wageType === 'monthly' ? BigInt(inp.wage) : null;
+    // 시간당 통상임금(분자 ÷ 분모) — 월급이면 월 × 분모 ÷ 분자, 시급이면 그대로
+    const [hn, hd] = om != null ? [om * BigInt(oh.den), BigInt(oh.num)] : [BigInt(inp.wage), 1n];
+    if (a.partTime) {
+      const hx = ratioText(hn, hd);
+      steps.push({ name: '시간당 통상임금', amount: won(Math.floor(a.hourly)), tag: '식',
+        calc: om != null ? `월 통상임금 ${won(inp.wage)} ÷ ${ohExpr} = ${hx}원${cut(hx, Math.floor(a.hourly))}` : `시급 ${won(inp.wage)}`,
+        why: om != null ? '연차수당은 원 미만을 버리기 전 시간당 통상임금으로 계산해요.' : '' });
+      const px = ratioText(hn * u2, hd * 200n);
+      steps.push({ name: '연차수당', amount: won(a.leavePay), tag: '식', total: true,
+        calc: om != null ? `월 통상임금 ${won(inp.wage)} × 남은 ${leftH(a.unusedHours)} ÷ ${ohExpr} = ${px}원${cut(px, a.leavePay)}`
+          : `시급 ${won(inp.wage)} × 남은 ${leftH(a.unusedHours)} = ${px}원${cut(px, a.leavePay)}`,
+        why: '회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.' });
+    } else {
+      const dx = ratioText(hn * BigInt(Math.round(a.dailyHours * 100)), hd * 100n);
+      steps.push({ name: '1일 통상임금', amount: won(a.dailyOrdinary), tag: '식',
+        calc: om != null ? `월 통상임금 ${won(inp.wage)} ÷ ${ohExpr} × ${a.dailyHours}시간 = ${dx}원${cut(dx, a.dailyOrdinary)}`
+          : `시급 ${won(inp.wage)} × ${a.dailyHours}시간${cut(dx, a.dailyOrdinary)}` });
+      steps.push({ name: '연차수당', amount: won(a.leavePay), tag: '식', total: true,
+        calc: `${won(a.dailyOrdinary)} × ${days(a.unused)}${a.leavePay !== a.dailyOrdinary * a.unused ? ' → 원 미만 버림' : ''}`,
+        why: '회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.' });
+    }
   }
   // 다음에 생기는 연차 — 단시간근로자는 통상근로자 일수가 아니라 비례한 시간으로
   const nextTxt = pt ? `${hoursText(a.nextHours)}(하루 ${a.dailyHours}시간으로 ${days(a.nextHours / a.dailyHours)})` : `${a.nextDays}일`;
@@ -524,8 +681,8 @@ function leave(inp, R) {
       ] },
       ...(a.leavePay != null && a.kind !== 'none' ? [{ name: '연차수당', rows: [
         a.partTime
-          ? { label: '시간당 통상임금', basis: wageType === 'monthly' ? `월 ${won(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간` : '시급', amount: Math.floor(a.hourly) }
-          : { label: '1일 통상임금', basis: wageType === 'monthly' ? `월 ${won(inp.wage)} ÷ ${E.monthlyHours(a.weeklyHours).hours}시간 × ${a.dailyHours}시간` : `시급 × ${a.dailyHours}시간`, amount: a.dailyOrdinary },
+          ? { label: '시간당 통상임금', basis: wageType === 'monthly' ? `월 ${won(inp.wage)} ÷ ${ohExpr}` : '시급', amount: Math.floor(a.hourly) }
+          : { label: '1일 통상임금', basis: wageType === 'monthly' ? `월 ${won(inp.wage)} ÷ ${ohExpr} × ${a.dailyHours}시간` : `시급 × ${a.dailyHours}시간`, amount: a.dailyOrdinary },
         { label: '연차수당', basis: a.partTime ? `× 남은 ${leftH(a.unusedHours)}` : `× 남은 ${days(a.unused)}`, amount: a.leavePay, kind: 'sum' },
       ] }] : []),
     ],
@@ -545,29 +702,102 @@ function leave(inp, R) {
 export const RULE_LABEL = { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한(상한보다 높음)' };
 function unemployment(inp, R) {
   if (inp.wages3m == null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
-  const u = E.unemployment(inp, R);
-  const ruleTxt = { raw: '평균임금의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
+  else needPlausible(inp.wages3m, 300_000, 'wages3m');
+  // 체크 상자 '월 임금이 모두 매달 고정으로 받는 돈이에요'(기본 체크)면 월 통상임금 = 월 임금. 풀면 월 통상임금을 꼭 넣는다
+  const allFixed = inp.allFixed !== false;
+  if (!allFixed) {
+    if (inp.ordinaryMonthly == null || Number.isNaN(inp.ordinaryMonthly)) {
+      const e = new E.InputError('월 통상임금을 넣어 주세요. 기본급과 매달 고정으로 받는 수당을 더한 금액이에요.', 'ordinaryMonthly');
+      e.empty = true;
+      throw e;
+    }
+    needPlausible(inp.ordinaryMonthly, 100_000, 'ordinaryMonthly');
+  }
+  // 체크 그대로면 3개월 임금 총액을 넣어도 1일 통상임금은 월 임금 칸에서 온다 — 그 칸이 비면 통상임금 칸이 아니라 월 임금 칸에서 막는다
+  if (allFixed && (inp.monthlyWage == null || Number.isNaN(inp.monthlyWage))) {
+    const e = new E.InputError('월 임금을 넣어 주세요. ‘월 임금이 모두 매달 고정으로 받는 돈이에요’를 체크하면 이 금액을 월 통상임금으로 써서 1일 통상임금을 계산해요. 월급에 고정급이 아닌 돈이 섞였다면 체크를 풀고 월 통상임금을 넣으세요.', 'monthlyWage');
+    e.empty = true;
+    throw e;
+  }
+  if (allFixed && inp.wages3m != null) needPlausible(inp.monthlyWage, 100_000, 'monthlyWage');
+  const ordinaryMonthly = allFixed ? inp.monthlyWage : inp.ordinaryMonthly;
+  const u = E.unemployment({ ...inp, ordinaryMonthly }, R);
+  // 3개월 임금 총액을 직접 넣었는데 체크 그대로: 통상임금의 출처(월 임금 칸)를 밝히고, 그 칸으로 센 3개월 임금이 넣은 총액과
+  // 10% 넘게 다르면 경고한다(월 임금 칸이 기본값 그대로일 때 통상임금이 실제 월급과 동떨어져 상한까지 오를 수 있다)
+  const srcNotes = [];
+  if (allFixed && u.wagesSource === 'input') {
+    srcNotes.push(`1일 통상임금은 ‘월 임금’ 칸의 ${won(u.ordinaryMonthly)}을 월 통상임금으로 보고 계산했어요(‘월 임금이 모두 매달 고정으로 받는 돈이에요’ 체크). 3개월 임금 총액은 1일 평균임금에만 써요.`);
+    if (u.wagesFromMonthly != null && Math.abs(u.wages3m - u.wagesFromMonthly) * 10 > u.wagesFromMonthly) {
+      srcNotes.push(`월 임금 ${won(u.ordinaryMonthly)}으로 센 3개월 임금(${won(u.wagesFromMonthly)})이 직접 넣은 3개월 임금 총액(${won(u.wages3m)})과 많이 달라요. 월 임금 칸이 실제 월급과 맞는지 확인하세요. 월급에 고정급이 아닌 돈이 섞였다면 체크를 풀고 월 통상임금을 넣으세요.`);
+    }
+  }
+  const ruleTxt = { raw: '기초일액의 60% 그대로', floor: '하한 적용', cap: '상한 적용', 'floor-over-cap': '하한 적용(하한이 상한보다 높아요)' }[u.rule];
+  const baseWhy = { ordinary: '통상임금이 더 커서 통상임금으로 계산했어요(고용보험법 제45조 제2항).',
+    average: '평균임금이 더 커서 평균임금으로 계산했어요.', same: '두 금액이 같아요.' }[u.baseFrom];
+  const oh = u.ordinaryHours;
+  // 월 기준시간: 하루 8시간이면 209시간, 그 밖은 (주 소정 + 주휴) × 365 ÷ 7 ÷ 12(최저임금 계산기와 같은 식, 화면은 소수 둘째 자리)
+  const ohText = oh ? `${oh.hours}시간` : '';
+  // 식에는 반올림한 기준시간(104.29시간) 대신 계산식을 그대로 넣는다 — 손으로 다시 하면 같은 답이 나오게(최저임금 계산기와 같은 방식)
+  const ordW = oh ? +(u.ordinaryDailyHours * 5).toFixed(2) : 0;
+  const ordHol = oh && ordW >= 15 ? +u.ordinaryDailyHours.toFixed(2) : 0;
+  const ohExpr = oh && !oh.official ? `((${ordW} + ${ordHol})시간 × 365 ÷ 7 ÷ 12)` : ohText;
+  const ordExact = oh ? ratioText(BigInt(u.ordinaryMonthly) * BigInt(Math.round(u.ordinaryDailyHours * 100)) * BigInt(oh.den), 100n * BigInt(oh.num)) : '';
+  const ordWhy = oh && !oh.official
+    ? `주 5일 근무로 보고 월 통상임금을 시간급으로 바꿔요(근로기준법 시행령 제6조). 월 기준시간은 (주 ${ordW}시간 + 주휴 ${ordHol}시간) × 365 ÷ 7 ÷ 12 ≈ ${ohText}이고, 끝수를 자르지 않고 계산에 넣어요.`
+    : '주 5일, 하루 8시간 근무로 보고 월 통상임금을 월 209시간으로 나눠 시간급으로 바꿔요(근로기준법 시행령 제6조).';
+  // 하한의 시간: 소수면 올려 정수로, 8시간까지(급여기초임금일액 산정규정 제3조). 넣은 시간과 다르면 둘 다 보인다
+  const floorRounded = u.enteredHours !== u.hoursForFloor;
+  const floorHoursTxt = floorRounded ? `${u.enteredHours}시간 → ${u.hoursForFloor}시간` : `${u.hoursForFloor}시간`;
+  const floorWhy = !floorRounded ? ''
+    : u.enteredHours > 8 ? `하루 소정근로시간은 8시간까지만 쳐요(${u.enteredHours}시간 → 8시간).`
+      : `하루 소정근로시간 ${u.enteredHours}시간 → ${u.hoursForFloor}시간: 소수점 이하는 올려 정수 시간으로 계산해요(급여기초임금일액 산정규정 제3조).`;
   const steps = [
     { name: '평균임금 기간', amount: `${u.periodDays}일`, tag: '법', calc: `${dateLabel(u.periodStart)}~${dateLabel(u.periodEnd)} (이직일 이전 3개월)` },
+    wagesStep(u),
     { name: '1일 평균임금', amount: won(u.avgDaily), tag: '식', calc: `${won(u.wages3m)} ÷ ${u.periodDays}일 → 원 미만 버림` },
-    { name: '평균임금의 60%', amount: won(u.raw), tag: '식', calc: `${won(u.avgDaily)} × 60% → 원 미만 버림` },
-    { name: '하한액', amount: won(u.floor), tag: '법', calc: `최저임금 ${won(u.minimumHourly)} × 80% × ${u.hoursForFloor}시간` },
+    ...(u.ordinaryDaily != null ? [
+      { name: '1일 통상임금', amount: won(u.ordinaryDaily), tag: '식',
+        calc: `월 통상임금 ${won(u.ordinaryMonthly)} × ${u.ordinaryDailyHours}시간 ÷ ${ohExpr} = ${ordExact}원${ordExact !== comma(u.ordinaryDaily) ? ' → 원 미만 버림' : ''}`, why: ordWhy },
+      { name: '기초일액', amount: won(u.base), tag: '법',
+        calc: `1일 평균임금 ${won(u.avgDaily)}과 1일 통상임금 ${won(u.ordinaryDaily)} 중 큰 금액`, why: baseWhy },
+    ] : []),
+    { name: '기초일액의 60%', amount: won(u.raw), tag: '식', calc: `${won(u.base)} × 60% → 원 미만 버림`,
+      why: '원 미만을 버리는 순서에 따라 고용센터 산정과 1원 정도 다를 수 있어요.' },
+    { name: '하한액', amount: won(u.floor), tag: '법', calc: `최저임금 ${won(u.minimumHourly)} × 80% × ${u.hoursForFloor}시간`, why: floorWhy },
     { name: '상한액', amount: won(u.cap), tag: '법', calc: `${u.ym.slice(0, 4)}년 이직자 기준${u.provisional ? '(발표 전, 직전 값)' : ''}` },
     { name: '하루 구직급여', amount: won(u.daily), tag: '식', calc: ruleTxt },
     { name: '받는 날수', amount: `${u.days}일`, tag: '표', calc: `${u.older ? '50세 이상·장애인' : '50세 미만'}, 고용보험 ${u.insuredLabel}` },
     { name: '총액', amount: won(u.total), tag: '식', total: true, calc: `${won(u.daily)} × ${u.days}일`,
       why: '처음 7일은 대기 기간이라 지급되지 않지만, 받는 날수는 줄지 않아요.' },
   ];
+  const notes = [
+    ...srcNotes,
+    // 고용보험법 제10조 제2항: 65세 이후에 새로 고용된 사람에게는 실업급여(제4장)를 적용하지 않는다. 입사 시점을 묻지 않으므로 계산은 막지 않는다
+    ...(inp.age >= 65 ? ['65세 이후에 새로 입사했다면 실업급여 대상이 아니에요(고용보험법 제10조 제2항). 65세 전부터 같은 회사에서 고용보험을 유지하며 계속 일했다면 받을 수 있어요.'] : []),
+    // 고용보험법 개정(법률 제21473호, 2026.3.17 공포, 구직급여 부분은 2028.1.1 시행): 2028년부터 이직하는 사람은
+    // 이직 전 1년간 보수로 계산한다. 이 계산기는 아직 지금 방식(이직 전 3개월 평균임금)만 안다.
+    ...(u.ym >= '2028-01' ? ['2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요(고용보험법 2026.3.17 개정). 이 결과는 지금 방식(이직 전 3개월 평균임금)으로 계산한 참고값이에요.'] : []),
+    ...rateNotes(R, u.ym, ['unemployment']),
+    // 이직한 해의 최저임금이 자료에 아직 없으면 하한을 직전 해 최저임금으로 계산했다(결과의 '하한액' 줄만으로는 알 수 없다)
+    ...(u.minimumAssumed ? [mwAssumedText(+u.ym.slice(0, 4), u.minimumHourly, R).note] : []),
+  ];
+  const provisionalCopy = [...rateCopy(R, u.ym, ['unemployment']), ...(u.minimumAssumed ? [mwAssumedText(+u.ym.slice(0, 4), u.minimumHourly, R).copy] : [])];
+  const baseLabel = u.baseFrom === 'ordinary' ? '통상임금' : '평균임금';
   return {
     key: 'unemployment',
     caption: `${dateLabel(u.leave)} 이직, ${u.ym.slice(0, 4)}년 기준으로 계산했어요.`,
-    title: '구직급여 계산 결과', subtitle: `마지막 근무일 ${dateLabel(u.leave)}, 예상액`, note: DISCLAIM, colHead: '일수·금액',
-    fields: [['이직일', dateLabel(u.leave)], ['나이', `${inp.age}세${inp.disabled ? ', 장애인' : ''}`], ['고용보험', u.insuredLabel], ['하루 소정근로', `${inp.dailyHours}시간`]],
+    title: '구직급여 계산 결과', subtitle: `이직일 ${dateLabel(u.leave)}, 예상액`, note: DISCLAIM, colHead: '일수·금액',
+    fields: [['이직일', dateLabel(u.leave)], ['나이', `${inp.age}세${inp.disabled ? ', 장애인' : ''}`], ['고용보험', u.insuredLabel],
+      ['월 통상임금', allFixed ? `월 임금과 같음(${won(u.ordinaryMonthly)})` : won(u.ordinaryMonthly)], ['하루 소정근로', `${inp.dailyHours}시간`]],
     groups: [
       { name: '하루 금액', rows: [
         { label: '1일 평균임금', basis: `${won(u.wages3m)} ÷ ${u.periodDays}일`, amount: u.avgDaily },
-        { label: '60%', basis: '평균임금 × 60%', amount: u.raw },
-        { label: '하한', basis: `최저임금 × 80% × ${u.hoursForFloor}시간`, amount: u.floor },
+        ...(u.ordinaryDaily != null ? [
+          { label: '1일 통상임금', basis: `월 ${won(u.ordinaryMonthly)} × ${u.ordinaryDailyHours}시간 ÷ ${ohExpr}`, amount: u.ordinaryDaily },
+          { label: '기초일액', basis: `둘 중 큰 금액(${baseLabel})`, amount: u.base },
+        ] : []),
+        { label: '60%', basis: '기초일액 × 60%', amount: u.raw },
+        { label: '하한', basis: `최저임금 × 80% × ${floorHoursTxt}`, amount: u.floor },
         { label: '상한', basis: `${u.ym.slice(0, 4)}년 이직자`, amount: u.cap },
         { label: '하루 구직급여', basis: ruleTxt, amount: u.daily, kind: 'sum' },
       ] },
@@ -581,14 +811,11 @@ function unemployment(inp, R) {
       check: ruleTxt },
     after: '이직 다음 날부터 12개월 안에 다 받아야 해요. 늦게 신청하면 남은 날수를 못 받을 수 있어요.',
     summary: `하루 ${won(u.daily)}, ${u.days}일, 총 ${won(u.total)}`,
-    notes: [
-      // 고용보험법 개정(법률 제21473호, 2026.3.17 공포, 구직급여 부분은 2028.1.1 시행): 2028년부터 이직하는 사람은
-      // 이직 전 1년간 보수로 계산한다. 이 계산기는 아직 지금 방식(이직 전 3개월 평균임금)만 안다.
-      ...(u.ym >= '2028-01' ? ['2028년 1월 1일 이후 이직하면 구직급여를 이직 전 1년간 받은 보수로 계산하도록 법이 바뀌어요(고용보험법 2026.3.17 개정). 이 결과는 지금 방식(이직 전 3개월 평균임금)으로 계산한 참고값이에요.'] : []),
-      ...rateNotes(R, u.ym, ['unemployment']),
-    ],
+    notes,
     steps,
-    copy: `[Walapp 실업급여, 참고용]\n${dateLabel(u.leave)} 이직 · ${inp.age}세 · 고용보험 ${u.insuredLabel}\n하루 ${won(u.daily)}(${ruleTxt}) × ${u.days}일 = ${won(u.total)}`,
+    provisionalCopy,
+    copy: `[Walapp 실업급여, 참고용]\n${dateLabel(u.leave)} 이직 · ${inp.age}세 · 고용보험 ${u.insuredLabel}\n`
+      + `기초일액 ${won(u.base)}(1일 ${baseLabel}) · 하루 ${won(u.daily)}(${ruleTxt}) × ${u.days}일 = ${won(u.total)}`,
   };
 }
 
@@ -596,5 +823,8 @@ export const BUILDERS = { salary, insurance, weekly, minimum, severance, leave, 
 export function buildView(key, input, R, tables) {
   const b = BUILDERS[key];
   if (!b) throw new Error(`알 수 없는 계산기: ${key}`);
-  return b(input, R, tables);
+  const v = b(input, R, tables);
+  // 발표 전 값으로 계산했으면 '결과 복사' 글에도 그렇다고 적는다(화면의 notes 와 같은 사실). 까닭이 둘이어도 한 줄로
+  if (v.provisionalCopy && v.provisionalCopy.length) v.copy += `\n예상 금액이에요. ${v.provisionalCopy.join(' ')}`;
+  return v;
 }

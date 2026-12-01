@@ -82,6 +82,14 @@
    "expect": { "hours": 209, "minimumMonthly": 2236300 }
   },
   {
+   "id": "unemployment-ordinary-wage",
+   "calc": "unemployment",
+   "what": "1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 구직급여를 계산해요",
+   "basis": "고용보험법 제45조 제2항, 근로기준법 시행령 제6조, 고용보험법 시행령 제68조",
+   "input": { "leaveDate": "2026-11-30", "age": 35, "insuredYears": 4, "monthlyWage": 3000000, "ordinaryMonthly": 3000000 },
+   "expect": { "ordinaryDaily": 114832, "rule": "cap", "daily": 68100 }
+  },
+  {
    "id": "unemployment-floor-over-cap",
    "calc": "unemployment",
    "what": "구직급여 하한이 상한보다 크면 하한을 줘요",

@@ -35,8 +35,69 @@
   ],
   "fields": 9,
   "compared": 864,
-  "matched": 864,
+  "matched": 856,
   "cases_matched": 96,
+  "intentional_fields": 8,
+  "intentional_cases": 4,
+  "intentional": [
+   {
+    "pay": 130000000,
+    "field": "건강보험 근로자",
+    "size": "150인 미만",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 회사",
+    "size": "150인 미만",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 근로자",
+    "size": "150인 이상 우선지원대상기업",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 회사",
+    "size": "150인 이상 우선지원대상기업",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 근로자",
+    "size": "150인 이상 1,000인 미만",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 회사",
+    "size": "150인 이상 1,000인 미만",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 근로자",
+    "size": "1,000인 이상·국가·지방자치단체",
+    "official": 4591730,
+    "walapp": 4591740
+   },
+   {
+    "pay": 130000000,
+    "field": "건강보험 회사",
+    "size": "1,000인 이상·국가·지방자치단체",
+    "official": 4591730,
+    "walapp": 4591740
+   }
+  ],
+  "intentional_about": "intentional 이 있는 행은 Walapp 이 모의계산과 일부러 다르게 계산하는 칸과 그 Walapp 값이다(모의계산 값은 지우지 않고 그대로 둔다). 월 130,000,000원의 건강보험: 보건복지부고시 제2025-222호('월별 건강보험료액의 상한과 하한에 관한 고시')는 직장가입자 보수월액보험료 상한을 9,183,480원으로 정했고 근로자·사업주가 절반씩 내므로(국민건강보험법 제76조) 각 4,591,740원이다. 모의계산은 보수월액 127,725,730원 × 7.19% = 9,183,479.98원을 10원 미만 버려 9,183,470원 → 각 4,591,730원을 냈다. 고시를 따른다(2026-12-01 정확성 재검증). 장기요양은 두 방식 모두 603,370원이라 같다.",
   "diff_total": 0,
   "min_pay": 100000,
   "max_pay": 130000000,
@@ -47,8 +108,10 @@
    "pension_ceiling": 6590000,
    "health_ppm": 71900,
    "health_employee_ppm": 35950,
-   "health_floor": 280528,
-   "health_ceiling": 127725730,
+   "health_premium_floor": 20160,
+   "health_premium_ceiling": 9183480,
+   "health_pay_floor": 280528,
+   "health_pay_ceiling": 127725731,
    "ltc_ppm": 9448,
    "ltc_of_health_ppm": 131400,
    "employment_ppm": 9000
@@ -80,7 +143,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 280000,
@@ -101,7 +165,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 300000,
@@ -122,7 +187,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 409999,
@@ -143,7 +209,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 410000,
@@ -164,7 +231,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 999999,
@@ -185,7 +253,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 1234567,
@@ -206,7 +275,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 2000000,
@@ -227,7 +297,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 2061123,
@@ -248,7 +319,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 2156880,
@@ -269,7 +341,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 2500000,
@@ -290,7 +363,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 3000000,
@@ -311,7 +385,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 3333333,
@@ -332,7 +407,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 4567891,
@@ -353,7 +429,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 5000000,
@@ -374,7 +451,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 6370000,
@@ -395,7 +473,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 6589999,
@@ -416,7 +495,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 6590000,
@@ -437,7 +517,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 6599999,
@@ -458,7 +539,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 7000000,
@@ -479,7 +561,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 9876543,
@@ -500,7 +583,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 10000000,
@@ -521,7 +605,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 12345678,
@@ -542,7 +627,8 @@
     "compared": 36,
     "matched": 36,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": []
    },
    {
     "pay": 130000000,
@@ -561,9 +647,59 @@
     ],
     "cases": 4,
     "compared": 36,
-    "matched": 36,
+    "matched": 28,
     "diff": 0,
-    "mismatches": []
+    "mismatches": [],
+    "intentional": [
+     {
+      "field": "건강보험 근로자",
+      "size": "150인 미만",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 회사",
+      "size": "150인 미만",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 근로자",
+      "size": "150인 이상 우선지원대상기업",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 회사",
+      "size": "150인 이상 우선지원대상기업",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 근로자",
+      "size": "150인 이상 1,000인 미만",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 회사",
+      "size": "150인 이상 1,000인 미만",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 근로자",
+      "size": "1,000인 이상·국가·지방자치단체",
+      "official": 4591730,
+      "walapp": 4591740
+     },
+     {
+      "field": "건강보험 회사",
+      "size": "1,000인 이상·국가·지방자치단체",
+      "official": 4591730,
+      "walapp": 4591740
+     }
+    ]
    }
   ],
   "rules": [
@@ -972,8 +1108,8 @@
  ],
  "law": {
   "file": "tests/fixtures/law-cases.json",
-  "total": 11,
-  "matched": 11,
+  "total": 12,
+  "matched": 12,
   "provisional": 1,
   "cases": [
    {
@@ -1194,6 +1330,32 @@
     "input_text": "2027년, 주 40시간",
     "expect_text": "209시간, 월 2,236,300원",
     "walapp_text": "209시간, 월 2,236,300원",
+    "same": true,
+    "provisional": false,
+    "provisional_note": null
+   },
+   {
+    "id": "unemployment-ordinary-wage",
+    "calc": "unemployment",
+    "calc_label": "실업급여",
+    "url": "/unemployment/",
+    "what": "1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 구직급여를 계산해요",
+    "basis": "고용보험법 제45조 제2항, 근로기준법 시행령 제6조, 고용보험법 시행령 제68조",
+    "input": {
+     "leaveDate": "2026-11-30",
+     "age": 35,
+     "insuredYears": 4,
+     "monthlyWage": 3000000,
+     "ordinaryMonthly": 3000000
+    },
+    "expect": {
+     "ordinaryDaily": 114832,
+     "rule": "cap",
+     "daily": 68100
+    },
+    "input_text": "2026.11.30 이직, 월 3,000,000원(모두 고정급)",
+    "expect_text": "1일 통상임금 114,832원, 상한, 하루 68,100원",
+    "walapp_text": "1일 통상임금 114,832원, 상한, 하루 68,100원",
     "same": true,
     "provisional": false,
     "provisional_note": null

@@ -24,16 +24,18 @@
    "effective": "2027-01-01",
    "from": 95000,
    "backed": true,
-   "basis": "국민연금법 제88조 (2027년 10%)",
+   "basis": "국민연금법 부칙 제4조(법률 제20903호, 2025.4.2 공포), 2027년 10%",
    "url": "https://www.law.go.kr/법령/국민연금법",
    "checked": [
+    "https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511",
     "https://biz.sbs.co.kr/amp/article/20000321964"
    ],
    "status": "확정",
    "to": 100000,
    "same": false,
-   "decided_on": "2025-03-20",
-   "decided_by": "국민연금법 개정"
+   "decided_on": "2025-04-02",
+   "decided_by": "국민연금법 개정 공포, 법률 제20903호",
+   "decided_stage": null
   },
   {
    "key": "health_rate",
@@ -44,18 +46,21 @@
    "effective": "2027-01-01",
    "from": 71900,
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
     "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-    "https://www.etnews.com/20260908000271?m=1"
+    "https://www.etnews.com/20260908000271?m=1",
+    "https://segye.com/newsView/20260726501049",
+    "https://economist.co.kr/article/view/ecn202607260008"
    ],
    "status": "확정",
    "to": 71900,
    "same": true,
    "decided_on": "2026-09-08",
-   "decided_by": "건강보험정책심의위원회"
+   "decided_by": "건강보험정책심의위원회",
+   "decided_stage": null
   },
   {
    "key": "ltc_rate",
@@ -66,46 +71,52 @@
    "effective": "2027-01-01",
    "from": 9448,
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
     "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-    "https://www.etnews.com/20260908000271?m=1"
+    "https://www.etnews.com/20260908000271?m=1",
+    "https://segye.com/newsView/20260726501049",
+    "https://economist.co.kr/article/view/ecn202607260008"
    ],
    "status": "확정",
    "to": 9994,
    "same": false,
    "decided_on": "2026-10-30",
-   "decided_by": "장기요양위원회",
+   "decided_by": "장기요양위원회 의결",
+   "decided_stage": "노인장기요양보험법 시행령 제4조 개정·공포 전",
    "from_of_health": "13.14",
    "to_of_health": "13.90"
   },
   {
    "key": "health_band",
-   "name": "건강보험 보수월액 상한과 하한",
+   "name": "건강보험료 하한과 상한",
    "kind": "band",
    "calc": "/insurance/",
    "month": 1,
    "effective": "2027-01-01",
    "from": {
-    "floor": 280528,
-    "ceiling": 127725730
+    "floor": 20160,
+    "ceiling": 9183480
    },
    "backed": true,
-   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+   "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
    "url": "https://www.nhis.or.kr",
    "checked": [
     "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
     "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-    "https://www.etnews.com/20260908000271?m=1"
+    "https://www.etnews.com/20260908000271?m=1",
+    "https://segye.com/newsView/20260726501049",
+    "https://economist.co.kr/article/view/ecn202607260008"
    ],
-   "status": "미발표",
+   "status": "추진 중",
    "to": null,
-   "pending_what": "2027년 건강보험 보수월액 상·하한",
-   "proposed_on": null,
-   "proposed_by": null,
-   "proposed_what": null,
+   "pending_what": "2027년 건강보험료 상·하한",
+   "proposed_on": "2026-07-23",
+   "proposed_by": "보건복지부 건강보험료 부과체계 개편안",
+   "proposed_what": "직장가입자 건강보험료 하한을 최저임금에 맞춰 올리는 안(2027~2028년에는 오르는 몫의 절반만, 2029년부터 전부)",
+   "also_unannounced": true,
    "proposed": null
   },
   {
@@ -128,6 +139,7 @@
    "proposed_on": "2026-09-01",
    "proposed_by": "고용보험위원회 개편안",
    "proposed_what": "실업급여 보험료율을 근로자와 회사 모두 올리는 안",
+   "also_unannounced": false,
    "proposed": 10000
   },
   {
@@ -139,17 +151,19 @@
    "effective": "2027-01-01",
    "from": 10320,
    "backed": true,
-   "basis": "최저임금위원회 의결(2026.7.14), 고용노동부 고시",
+   "basis": "최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
    "url": "https://www.minimumwage.go.kr",
    "checked": [
+    "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659",
+    "https://www.segye.com/newsView/20260805506126",
     "https://www.newsis.com/view/NISX20260715_0003709468",
     "https://www.mt.co.kr/article/2026071500171498067"
    ],
    "status": "확정",
    "to": 10700,
    "same": false,
-   "decided_on": "2026-07-14",
-   "decided_by": "최저임금위원회 의결",
+   "decided_on": "2026-08-05",
+   "decided_by": "고용노동부 결정·고시",
    "monthly_hours": 209
   },
   {
@@ -163,16 +177,18 @@
    "from": 66048,
    "ratio_pct": 80,
    "max_hours": 8,
-   "basis": "고용보험법 제46조(최저구직급여일액), 최저임금위원회 의결(2026.7.14), 고용노동부 고시",
+   "basis": "고용보험법 제46조(최저구직급여일액), 최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
    "url": "https://www.law.go.kr/법령/고용보험법",
    "checked": [
+    "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659",
+    "https://www.segye.com/newsView/20260805506126",
     "https://www.newsis.com/view/NISX20260715_0003709468",
     "https://www.mt.co.kr/article/2026071500171498067"
    ],
    "status": "확정",
    "to": 68480,
-   "decided_on": "2026-07-14",
-   "decided_by": "최저임금위원회 의결"
+   "decided_on": "2026-08-05",
+   "decided_by": "고용노동부 결정·고시"
   },
   {
    "key": "ui_cap",
@@ -183,7 +199,7 @@
    "effective": "2027-01-01",
    "from": 68100,
    "backed": true,
-   "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요. 상한을 하한의 103%로 바꾸는 개편안이 추진 중이라 달라질 수 있어요.",
+   "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요(고용보험법 제46조 제2항). 상한을 그해 하한의 103%로 정하는 안과 구직급여를 주 6일 기준으로 주는 안이 담긴 정부 개편안(2026.9.1)이 추진 중이라 달라질 수 있어요.",
    "url": "https://www.law.go.kr/법령/고용보험법",
    "checked": [
     "https://www.etnews.com/20260901000131?m=1",
@@ -195,6 +211,7 @@
    "proposed_on": "2026-09-01",
    "proposed_by": "고용보험위원회 개편안",
    "proposed_what": "구직급여 상한을 그해 하한의 103%로 정하는 안",
+   "also_unannounced": false,
    "proposed": null,
    "floor_over_cap": true,
    "floor_now": 68480,
@@ -287,7 +304,7 @@
    "effective": null,
    "date": null,
    "status": "추진 중",
-   "what": "보건복지부가 직장가입자 보수월액보험료 상한을 '2년 전 평균 보험료의 30배'에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 보건복지부는 확정된 내용이 없다고 했고, 시행 시기도 정해지지 않았어요.",
+   "what": "보건복지부가 직장가입자 보수월액보험료 상한을 ‘2년 전 평균 보험료의 30배’에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 같은 개편안에 하한을 최저임금에 맞춰 올리는 안도 들어 있어요(2027~2028년에는 오르는 몫의 절반만 적용하자는 안). 보건복지부는 확정된 내용이 없다고 했고, 상한 쪽은 시행 시기도 정해지지 않았어요.",
    "on": "2026-07-23",
    "decided_on": null,
    "overdue": false,
@@ -296,6 +313,26 @@
    "checked": [
     "https://segye.com/newsView/20260726501049",
     "https://www.newsis.com/view/NISX20260727_0003724834"
+   ]
+  },
+  {
+   "key": "ui_six_day",
+   "name": "구직급여를 주 7일이 아니라 주 6일 기준으로 지급",
+   "kind": "milestone",
+   "calc": "/unemployment/",
+   "backed": true,
+   "effective": null,
+   "date": null,
+   "status": "추진 중",
+   "what": "고용보험위원회가 심의한 제도개편 방안(2026.9.1)은 구직급여를 무급휴일을 뺀 주 6일분씩 주는 안이에요. 하루 금액과 받는 날수 합계(120~270일)는 그대로라 총액은 같고, 한 달에 받는 돈은 줄고 받는 기간은 길어져요. 고용보험법을 고쳐야 하는데 아직 국회를 통과하지 않아 시행 시기도 정해지지 않았어요.",
+   "on": "2026-09-01",
+   "decided_on": null,
+   "overdue": false,
+   "basis": "고용보험 제도개편 방안(2026.9.1 고용보험위원회 심의)",
+   "url": "https://www.law.go.kr/법령/고용보험법",
+   "checked": [
+    "https://view.asiae.co.kr/article/2026090108545127905",
+    "https://www.hankyung.com/article/2026090174651"
    ]
   }
  ],
@@ -312,16 +349,18 @@
      "effective": "2027-01-01",
      "from": 95000,
      "backed": true,
-     "basis": "국민연금법 제88조 (2027년 10%)",
+     "basis": "국민연금법 부칙 제4조(법률 제20903호, 2025.4.2 공포), 2027년 10%",
      "url": "https://www.law.go.kr/법령/국민연금법",
      "checked": [
+      "https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511",
       "https://biz.sbs.co.kr/amp/article/20000321964"
      ],
      "status": "확정",
      "to": 100000,
      "same": false,
-     "decided_on": "2025-03-20",
-     "decided_by": "국민연금법 개정"
+     "decided_on": "2025-04-02",
+     "decided_by": "국민연금법 개정 공포, 법률 제20903호",
+     "decided_stage": null
     },
     {
      "key": "health_rate",
@@ -332,18 +371,21 @@
      "effective": "2027-01-01",
      "from": 71900,
      "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
      "url": "https://www.nhis.or.kr",
      "checked": [
       "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
       "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-      "https://www.etnews.com/20260908000271?m=1"
+      "https://www.etnews.com/20260908000271?m=1",
+      "https://segye.com/newsView/20260726501049",
+      "https://economist.co.kr/article/view/ecn202607260008"
      ],
      "status": "확정",
      "to": 71900,
      "same": true,
      "decided_on": "2026-09-08",
-     "decided_by": "건강보험정책심의위원회"
+     "decided_by": "건강보험정책심의위원회",
+     "decided_stage": null
     },
     {
      "key": "ltc_rate",
@@ -354,18 +396,21 @@
      "effective": "2027-01-01",
      "from": 9448,
      "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
      "url": "https://www.nhis.or.kr",
      "checked": [
       "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
       "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-      "https://www.etnews.com/20260908000271?m=1"
+      "https://www.etnews.com/20260908000271?m=1",
+      "https://segye.com/newsView/20260726501049",
+      "https://economist.co.kr/article/view/ecn202607260008"
      ],
      "status": "확정",
      "to": 9994,
      "same": false,
      "decided_on": "2026-10-30",
-     "decided_by": "장기요양위원회",
+     "decided_by": "장기요양위원회 의결",
+     "decided_stage": "노인장기요양보험법 시행령 제4조 개정·공포 전",
      "from_of_health": "13.14",
      "to_of_health": "13.90"
     },
@@ -378,17 +423,19 @@
      "effective": "2027-01-01",
      "from": 10320,
      "backed": true,
-     "basis": "최저임금위원회 의결(2026.7.14), 고용노동부 고시",
+     "basis": "최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
      "url": "https://www.minimumwage.go.kr",
      "checked": [
+      "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659",
+      "https://www.segye.com/newsView/20260805506126",
       "https://www.newsis.com/view/NISX20260715_0003709468",
       "https://www.mt.co.kr/article/2026071500171498067"
      ],
      "status": "확정",
      "to": 10700,
      "same": false,
-     "decided_on": "2026-07-14",
-     "decided_by": "최저임금위원회 의결",
+     "decided_on": "2026-08-05",
+     "decided_by": "고용노동부 결정·고시",
      "monthly_hours": 209
     },
     {
@@ -402,16 +449,18 @@
      "from": 66048,
      "ratio_pct": 80,
      "max_hours": 8,
-     "basis": "고용보험법 제46조(최저구직급여일액), 최저임금위원회 의결(2026.7.14), 고용노동부 고시",
+     "basis": "고용보험법 제46조(최저구직급여일액), 최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
      "url": "https://www.law.go.kr/법령/고용보험법",
      "checked": [
+      "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659",
+      "https://www.segye.com/newsView/20260805506126",
       "https://www.newsis.com/view/NISX20260715_0003709468",
       "https://www.mt.co.kr/article/2026071500171498067"
      ],
      "status": "확정",
      "to": 68480,
-     "decided_on": "2026-07-14",
-     "decided_by": "최저임금위원회 의결"
+     "decided_on": "2026-08-05",
+     "decided_by": "고용노동부 결정·고시"
     },
     {
      "key": "employment_coverage",
@@ -458,6 +507,36 @@
    "status": "추진 중",
    "items": [
     {
+     "key": "health_band",
+     "name": "건강보험료 하한과 상한",
+     "kind": "band",
+     "calc": "/insurance/",
+     "month": 1,
+     "effective": "2027-01-01",
+     "from": {
+      "floor": 20160,
+      "ceiling": 9183480
+     },
+     "backed": true,
+     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
+     "url": "https://www.nhis.or.kr",
+     "checked": [
+      "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
+      "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
+      "https://www.etnews.com/20260908000271?m=1",
+      "https://segye.com/newsView/20260726501049",
+      "https://economist.co.kr/article/view/ecn202607260008"
+     ],
+     "status": "추진 중",
+     "to": null,
+     "pending_what": "2027년 건강보험료 상·하한",
+     "proposed_on": "2026-07-23",
+     "proposed_by": "보건복지부 건강보험료 부과체계 개편안",
+     "proposed_what": "직장가입자 건강보험료 하한을 최저임금에 맞춰 올리는 안(2027~2028년에는 오르는 몫의 절반만, 2029년부터 전부)",
+     "also_unannounced": true,
+     "proposed": null
+    },
+    {
      "key": "employment_rate",
      "name": "고용보험료율",
      "kind": "ppm",
@@ -477,6 +556,7 @@
      "proposed_on": "2026-09-01",
      "proposed_by": "고용보험위원회 개편안",
      "proposed_what": "실업급여 보험료율을 근로자와 회사 모두 올리는 안",
+     "also_unannounced": false,
      "proposed": 10000
     },
     {
@@ -488,7 +568,7 @@
      "effective": "2027-01-01",
      "from": 68100,
      "backed": true,
-     "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요. 상한을 하한의 103%로 바꾸는 개편안이 추진 중이라 달라질 수 있어요.",
+     "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요(고용보험법 제46조 제2항). 상한을 그해 하한의 103%로 정하는 안과 구직급여를 주 6일 기준으로 주는 안이 담긴 정부 개편안(2026.9.1)이 추진 중이라 달라질 수 있어요.",
      "url": "https://www.law.go.kr/법령/고용보험법",
      "checked": [
       "https://www.etnews.com/20260901000131?m=1",
@@ -500,6 +580,7 @@
      "proposed_on": "2026-09-01",
      "proposed_by": "고용보험위원회 개편안",
      "proposed_what": "구직급여 상한을 그해 하한의 103%로 정하는 안",
+     "also_unannounced": false,
      "proposed": null,
      "floor_over_cap": true,
      "floor_now": 68480,
@@ -535,7 +616,7 @@
      "effective": null,
      "date": null,
      "status": "추진 중",
-     "what": "보건복지부가 직장가입자 보수월액보험료 상한을 '2년 전 평균 보험료의 30배'에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 보건복지부는 확정된 내용이 없다고 했고, 시행 시기도 정해지지 않았어요.",
+     "what": "보건복지부가 직장가입자 보수월액보험료 상한을 ‘2년 전 평균 보험료의 30배’에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 같은 개편안에 하한을 최저임금에 맞춰 올리는 안도 들어 있어요(2027~2028년에는 오르는 몫의 절반만 적용하자는 안). 보건복지부는 확정된 내용이 없다고 했고, 상한 쪽은 시행 시기도 정해지지 않았어요.",
      "on": "2026-07-23",
      "decided_on": null,
      "overdue": false,
@@ -545,39 +626,32 @@
       "https://segye.com/newsView/20260726501049",
       "https://www.newsis.com/view/NISX20260727_0003724834"
      ]
+    },
+    {
+     "key": "ui_six_day",
+     "name": "구직급여를 주 7일이 아니라 주 6일 기준으로 지급",
+     "kind": "milestone",
+     "calc": "/unemployment/",
+     "backed": true,
+     "effective": null,
+     "date": null,
+     "status": "추진 중",
+     "what": "고용보험위원회가 심의한 제도개편 방안(2026.9.1)은 구직급여를 무급휴일을 뺀 주 6일분씩 주는 안이에요. 하루 금액과 받는 날수 합계(120~270일)는 그대로라 총액은 같고, 한 달에 받는 돈은 줄고 받는 기간은 길어져요. 고용보험법을 고쳐야 하는데 아직 국회를 통과하지 않아 시행 시기도 정해지지 않았어요.",
+     "on": "2026-09-01",
+     "decided_on": null,
+     "overdue": false,
+     "basis": "고용보험 제도개편 방안(2026.9.1 고용보험위원회 심의)",
+     "url": "https://www.law.go.kr/법령/고용보험법",
+     "checked": [
+      "https://view.asiae.co.kr/article/2026090108545127905",
+      "https://www.hankyung.com/article/2026090174651"
+     ]
     }
    ]
   },
   {
    "status": "미발표",
    "items": [
-    {
-     "key": "health_band",
-     "name": "건강보험 보수월액 상한과 하한",
-     "kind": "band",
-     "calc": "/insurance/",
-     "month": 1,
-     "effective": "2027-01-01",
-     "from": {
-      "floor": 280528,
-      "ceiling": 127725730
-     },
-     "backed": true,
-     "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
-     "url": "https://www.nhis.or.kr",
-     "checked": [
-      "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
-      "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-      "https://www.etnews.com/20260908000271?m=1"
-     ],
-     "status": "미발표",
-     "to": null,
-     "pending_what": "2027년 건강보험 보수월액 상·하한",
-     "proposed_on": null,
-     "proposed_by": null,
-     "proposed_what": null,
-     "proposed": null
-    },
     {
      "key": "pension_band",
      "name": "국민연금 기준소득월액 상한과 하한",
@@ -602,8 +676,8 @@
  "counts": {
   "적용": 0,
   "확정": 7,
-  "추진 중": 4,
-  "미발표": 2
+  "추진 중": 6,
+  "미발표": 1
  },
  "next": null,
  "salary": {
@@ -831,7 +905,7 @@
    ]
   },
   "undecided": [
-   "건강보험 보수월액 상한과 하한",
+   "건강보험료 하한과 상한",
    "고용보험료율"
   ]
  },
@@ -848,6 +922,7 @@
     "weeklyHours": 40,
     "holiday": 8,
     "hours": 209,
+    "official": true,
     "before": 2156880,
     "after": 2236300,
     "diff": 79420
@@ -855,42 +930,47 @@
    {
     "weeklyHours": 35,
     "holiday": 7,
-    "hours": 183,
-    "before": 1888560,
-    "after": 1958100,
-    "diff": 69540
+    "hours": 182.5,
+    "official": false,
+    "before": 1883400,
+    "after": 1952750,
+    "diff": 69350
    },
    {
     "weeklyHours": 30,
     "holiday": 6,
-    "hours": 156,
-    "before": 1609920,
-    "after": 1669200,
-    "diff": 59280
+    "hours": 156.43,
+    "official": false,
+    "before": 1614343,
+    "after": 1673786,
+    "diff": 59443
    },
    {
     "weeklyHours": 25,
     "holiday": 5,
-    "hours": 130,
-    "before": 1341600,
-    "after": 1391000,
-    "diff": 49400
+    "hours": 130.36,
+    "official": false,
+    "before": 1345286,
+    "after": 1394822,
+    "diff": 49536
    },
    {
     "weeklyHours": 20,
     "holiday": 4,
-    "hours": 104,
-    "before": 1073280,
-    "after": 1112800,
-    "diff": 39520
+    "hours": 104.29,
+    "official": false,
+    "before": 1076229,
+    "after": 1115858,
+    "diff": 39629
    },
    {
     "weeklyHours": 15,
     "holiday": 3,
-    "hours": 78,
-    "before": 804960,
-    "after": 834600,
-    "diff": 29640
+    "hours": 78.21,
+    "official": false,
+    "before": 807172,
+    "after": 836893,
+    "diff": 29721
    }
   ]
  },
@@ -904,14 +984,17 @@
     "age": 35,
     "insuredYears": 4,
     "before": {
-     "daily": 66048,
+     "daily": 68100,
      "floor": 66048,
      "cap": 68100,
-     "rule": "floor",
+     "rule": "cap",
      "days": 180,
-     "total": 11888640,
+     "total": 12258000,
      "provisional": false,
-     "hours": 8
+     "hours": 8,
+     "base": 114832,
+     "base_from": "ordinary",
+     "raw": 68899
     },
     "after": {
      "daily": 68480,
@@ -921,10 +1004,13 @@
      "days": 180,
      "total": 12326400,
      "provisional": true,
-     "hours": 8
+     "hours": 8,
+     "base": 114832,
+     "base_from": "ordinary",
+     "raw": 68899
     },
-    "diff_daily": 2432,
-    "diff_total": 437760
+    "diff_daily": 380,
+    "diff_total": 68400
    },
    {
     "key": "high",
@@ -939,7 +1025,10 @@
      "days": 180,
      "total": 12258000,
      "provisional": false,
-     "hours": 8
+     "hours": 8,
+     "base": 229665,
+     "base_from": "ordinary",
+     "raw": 137799
     },
     "after": {
      "daily": 68480,
@@ -949,7 +1038,10 @@
      "days": 180,
      "total": 12326400,
      "provisional": true,
-     "hours": 8
+     "hours": 8,
+     "base": 229665,
+     "base_from": "ordinary",
+     "raw": 137799
     },
     "diff_daily": 380,
     "diff_total": 68400
@@ -960,7 +1052,7 @@
  "calendar": [
   {
    "key": "new_year",
-   "basis": "국민연금법 제88조, 국민건강보험법 시행령 제44조, 고용보험료징수법 시행령 제12조, 최저임금법 제10조",
+   "basis": "국민연금법 부칙 제4조(법률 제20903호), 국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조, 고용보험료징수법 시행령 제12조, 최저임금법 제10조",
    "url": "https://www.law.go.kr/법령/최저임금법",
    "month": 1,
    "day": 1,
@@ -1028,8 +1120,8 @@
    "last": {
     "year": 2027,
     "hourly": 10700,
-    "on": "2026-07-14",
-    "by": "최저임금위원회 의결"
+    "on": "2026-08-05",
+    "by": "고용노동부 결정·고시"
    }
   }
  ],
@@ -1038,20 +1130,26 @@
    "ym": "2026-12",
    "from": "2026-01",
    "announced_from": "2026-01",
-   "base_ceiling": 127725730,
-   "base_floor": 280528,
-   "employee": 4591730,
+   "premium_floor": 20160,
+   "premium_ceiling": 9183480,
+   "employee": 4591740,
+   "employee_floor": 10080,
    "ltc": 603370,
+   "pay_floor": 280528,
+   "pay_ceiling": 127725731,
    "provisional": false
   },
   "after": {
    "ym": "2027-01",
    "from": "2027-01",
    "announced_from": "2026-01",
-   "base_ceiling": 127725730,
-   "base_floor": 280528,
-   "employee": 4591730,
+   "premium_floor": 20160,
+   "premium_ceiling": 9183480,
+   "employee": 4591740,
+   "employee_floor": 10080,
    "ltc": 638240,
+   "pay_floor": 280528,
+   "pay_ceiling": 127725731,
    "provisional": true
   }
  },

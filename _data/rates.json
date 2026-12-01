@@ -1,5 +1,5 @@
 {
-  "_about": "계산기가 쓰는 모든 요율·기준 금액. 화면의 표·예시 문장과 계산기 JS 가 이 파일 하나를 같이 읽는다 — 그래서 글과 계산이 어긋날 수 없다. 값을 바꿀 때는 basis(근거)와 checked(확인한 자료)를 함께 고칠 것. 기간은 from(YYYY-MM)부터 다음 항목 전까지 적용된다. provisional=true 는 아직 공식 발표 전이라 직전 값을 그대로 쓰고 있다는 뜻이고, 화면에 그렇게 표시된다. /changes/ 페이지용: decided 는 그 값을 언제 누가 정했는지(fields 별), pending 은 provisional 일 때 아직 남은 값과 그 상태('추진 중' 은 정부안·개정안이 나온 것, '미발표' 는 아무것도 나오지 않은 것)와 정부안 값(proposed)이다. milestones 는 요율이 아닌 일정(법 시행·개편안), pay_calendar 는 해마다 돌아오는 날이다. 문구는 이 자료로 만든다.",
+  "_about": "계산기가 쓰는 모든 요율·기준 금액. 화면의 표·예시 문장과 계산기 JS 가 이 파일 하나를 같이 읽는다 — 그래서 글과 계산이 어긋날 수 없다. 건강보험(health)의 premium_floor·premium_ceiling 은 고시('월별 건강보험료액의 상한과 하한에 관한 고시')가 정한 직장가입자 보수월액보험료의 하한·상한(근로자·회사 합계)이다. 보수월액 경계는 고시에 없는 값이라 적지 않고, 엔진이 이 금액에서 거꾸로 계산한다(engine.mjs healthPayBounds). 값을 바꿀 때는 basis(근거)와 checked(확인한 자료)를 함께 고칠 것. 기간은 from(YYYY-MM)부터 다음 항목 전까지 적용된다. provisional=true 는 아직 공식 발표 전이라 직전 값을 그대로 쓰고 있다는 뜻이고, 화면에 그렇게 표시된다. /changes/ 페이지용: decided 는 그 값을 언제 누가 정했는지(fields 별), pending 은 provisional 일 때 아직 남은 값과 그 상태('추진 중' 은 정부안·개정안이 나온 것, '미발표' 는 아무것도 나오지 않은 것)와 정부안 값(proposed)이다. milestones 는 요율이 아닌 일정(법 시행·개편안), pay_calendar 는 해마다 돌아오는 날이다. 문구는 이 자료로 만든다.",
   "checked_on": "2026-12-01",
   "supported_until": "2027-06",
   "pension_rate": [
@@ -12,18 +12,20 @@
     {
       "from": "2026-01",
       "total_ppm": 95000,
-      "basis": "국민연금법 제88조(2025.3.20 개정, 2026년 9.5%에서 매년 0.5%p씩 올라 2033년 13%)",
+      "basis": "국민연금법 부칙 제4조(법률 제20903호: 2025.3.20 국회 의결, 2025.4.2 공포, 2026.1.1 시행). 2026년 9.5%에서 해마다 0.5%p씩 올라 2032년 12.5%, 2033년부터 13%(제88조 제3항)",
       "url": "https://www.law.go.kr/법령/국민연금법",
       "checked": [
+        "https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511",
         "https://biz.sbs.co.kr/amp/article/20000321964"
       ]
     },
     {
       "from": "2027-01",
       "total_ppm": 100000,
-      "basis": "국민연금법 제88조 (2027년 10%)",
+      "basis": "국민연금법 부칙 제4조(법률 제20903호, 2025.4.2 공포), 2027년 10%",
       "url": "https://www.law.go.kr/법령/국민연금법",
       "checked": [
+        "https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511",
         "https://biz.sbs.co.kr/amp/article/20000321964"
       ],
       "decided": [
@@ -31,17 +33,18 @@
           "fields": [
             "total_ppm"
           ],
-          "on": "2025-03-20",
-          "by": "국민연금법 개정"
+          "on": "2025-04-02",
+          "by": "국민연금법 개정 공포, 법률 제20903호"
         }
       ]
     },
     {
       "from": "2028-01",
       "total_ppm": 105000,
-      "basis": "국민연금법 제88조 (2028년 10.5%)",
+      "basis": "국민연금법 부칙 제4조(법률 제20903호, 2025.4.2 공포), 2028년 10.5%",
       "url": "https://www.law.go.kr/법령/국민연금법",
       "checked": [
+        "https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511",
         "https://biz.sbs.co.kr/amp/article/20000321964"
       ],
       "decided": [
@@ -49,8 +52,8 @@
           "fields": [
             "total_ppm"
           ],
-          "on": "2025-03-20",
-          "by": "국민연금법 개정"
+          "on": "2025-04-02",
+          "by": "국민연금법 개정 공포, 법률 제20903호"
         }
       ]
     }
@@ -80,38 +83,47 @@
       "from": "2025-01",
       "rate_ppm": 70900,
       "ltc_ppm": 9182,
-      "base_floor": 279266,
-      "base_ceiling": 127056982,
-      "basis": "건강보험료율 7.09%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9182%(노인장기요양보험법 시행령 제4조)",
-      "url": "https://www.nhis.or.kr"
+      "premium_floor": 19780,
+      "premium_ceiling": 9008340,
+      "basis": "건강보험료율 7.09%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9182%(노인장기요양보험법 시행령 제4조). 직장가입자 보수월액보험료 하한 19,780원·상한 9,008,340원(보건복지부고시 제2024-289호, 2025.1.1 시행)",
+      "url": "https://www.nhis.or.kr",
+      "checked": [
+        "https://www.hankyung.com/article/202607142947Y",
+        "https://www.kukinews.com/article/view/kuk202601050035"
+      ]
     },
     {
       "from": "2026-01",
       "rate_ppm": 71900,
       "ltc_ppm": 9448,
-      "base_floor": 280528,
-      "base_ceiling": 127725730,
-      "basis": "건강보험료율 7.19%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9448%(노인장기요양보험법 시행령 제4조). 보수월액 하한 280,528원·상한 127,725,730원(보건복지부고시 제2025-222호: 보험료 하한 20,160원·상한 9,183,480원)",
+      "premium_floor": 20160,
+      "premium_ceiling": 9183480,
+      "basis": "건강보험료율 7.19%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9448%(노인장기요양보험법 시행령 제4조). 직장가입자 보수월액보험료 하한 20,160원·상한 9,183,480원(보건복지부고시 제2025-222호 '월별 건강보험료액의 상한과 하한에 관한 고시', 2026.1.1 시행). 근로자와 회사가 절반씩 내요(국민건강보험법 제76조)",
       "url": "https://www.nhis.or.kr",
       "checked": [
-        "https://www.korea.kr/news/policyNewsView.do?newsId=148971715"
+        "https://www.korea.kr/news/policyNewsView.do?newsId=148971715",
+        "https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=39",
+        "https://view.asiae.co.kr/article/2026010508155182719",
+        "https://kbthink.com/life/daily/2026-national-health-insurance.html"
       ]
     },
     {
       "from": "2027-01",
       "rate_ppm": 71900,
       "ltc_ppm": 9994,
-      "base_floor": 280528,
-      "base_ceiling": 127725730,
+      "premium_floor": 20160,
+      "premium_ceiling": 9183480,
       "provisional": true,
-      "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회). 2027년 보수월액 상·하한은 아직 발표 전이라 2026년 값으로 계산해요.",
+      "basis": "건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요.",
       "url": "https://www.nhis.or.kr",
       "checked": [
         "https://www.korea.kr/news/policyNewsView.do?newsId=148974757",
         "https://m.seoul.co.kr/news/newsView.php?id=20261030500322",
-        "https://www.etnews.com/20260908000271?m=1"
+        "https://www.etnews.com/20260908000271?m=1",
+        "https://segye.com/newsView/20260726501049",
+        "https://economist.co.kr/article/view/ecn202607260008"
       ],
-      "provisional_what": "2027년 건강보험 보수월액 상·하한",
+      "provisional_what": "2027년 건강보험료 상·하한",
       "decided": [
         {
           "fields": [
@@ -125,14 +137,23 @@
             "ltc_ppm"
           ],
           "on": "2026-10-30",
-          "by": "장기요양위원회"
+          "by": "장기요양위원회 의결",
+          "stage": "노인장기요양보험법 시행령 제4조 개정·공포 전"
         }
       ],
       "pending": [
         {
           "fields": [
-            "base_floor",
-            "base_ceiling"
+            "premium_floor"
+          ],
+          "status": "추진 중",
+          "on": "2026-07-23",
+          "by": "보건복지부 건강보험료 부과체계 개편안",
+          "what": "직장가입자 건강보험료 하한을 최저임금에 맞춰 올리는 안(2027~2028년에는 오르는 몫의 절반만, 2029년부터 전부)"
+        },
+        {
+          "fields": [
+            "premium_ceiling"
           ],
           "status": "미발표"
         }
@@ -194,21 +215,29 @@
     {
       "year": 2025,
       "hourly": 10030,
-      "basis": "고용노동부 고시 제2024-46호",
-      "url": "https://www.minimumwage.go.kr"
+      "basis": "고용노동부 고시(2025년 적용 최저임금, 2024.8.5 결정·고시)",
+      "url": "https://www.minimumwage.go.kr",
+      "checked": [
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=16902"
+      ]
     },
     {
       "year": 2026,
       "hourly": 10320,
-      "basis": "고용노동부 고시 (2026년 적용 최저임금)",
-      "url": "https://www.minimumwage.go.kr"
+      "basis": "고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시)",
+      "url": "https://www.minimumwage.go.kr",
+      "checked": [
+        "https://www.fnnews.com/news/202508050835520534"
+      ]
     },
     {
       "year": 2027,
       "hourly": 10700,
-      "basis": "최저임금위원회 의결(2026.7.14), 고용노동부 고시",
+      "basis": "최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
       "url": "https://www.minimumwage.go.kr",
       "checked": [
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659",
+        "https://www.segye.com/newsView/20260805506126",
         "https://www.newsis.com/view/NISX20260715_0003709468",
         "https://www.mt.co.kr/article/2026071500171498067"
       ],
@@ -217,8 +246,8 @@
           "fields": [
             "hourly"
           ],
-          "on": "2026-07-14",
-          "by": "최저임금위원회 의결"
+          "on": "2026-08-05",
+          "by": "고용노동부 결정·고시"
         }
       ]
     }
@@ -268,7 +297,7 @@
       "from": "2027-01",
       "daily_cap": 68100,
       "provisional": true,
-      "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요. 상한을 하한의 103%로 바꾸는 개편안이 추진 중이라 달라질 수 있어요.",
+      "basis": "2027년 상한액은 아직 발표 전이에요. 2027년 하한액(최저임금 10,700원 × 80% × 8시간 = 68,480원)이 지금 상한보다 높아서, 지금 규정대로면 하루 8시간 일한 사람은 하한액을 받아요(고용보험법 제46조 제2항). 상한을 그해 하한의 103%로 정하는 안과 구직급여를 주 6일 기준으로 주는 안이 담긴 정부 개편안(2026.9.1)이 추진 중이라 달라질 수 있어요.",
       "url": "https://www.law.go.kr/법령/고용보험법",
       "provisional_what": "2027년 구직급여 상한액",
       "checked": [
@@ -352,7 +381,7 @@
       "date": null,
       "status": "추진 중",
       "on": "2026-07-23",
-      "what": "보건복지부가 직장가입자 보수월액보험료 상한을 '2년 전 평균 보험료의 30배'에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 보건복지부는 확정된 내용이 없다고 했고, 시행 시기도 정해지지 않았어요.",
+      "what": "보건복지부가 직장가입자 보수월액보험료 상한을 ‘2년 전 평균 보험료의 30배’에서 40배로 올리는 안을 건강보험정책심의위원회 소위원회에 보고했어요. 같은 개편안에 하한을 최저임금에 맞춰 올리는 안도 들어 있어요(2027~2028년에는 오르는 몫의 절반만 적용하자는 안). 보건복지부는 확정된 내용이 없다고 했고, 상한 쪽은 시행 시기도 정해지지 않았어요.",
       "basis": "보건복지부 건강보험료 부과체계 개편안(2026.7.23 건강보험정책심의위원회 소위원회 보고)",
       "url": "https://www.mohw.go.kr",
       "checked": [
@@ -360,6 +389,21 @@
         "https://www.newsis.com/view/NISX20260727_0003724834"
       ],
       "calc": "/insurance/"
+    },
+    {
+      "key": "ui_six_day",
+      "title": "구직급여를 주 7일이 아니라 주 6일 기준으로 지급",
+      "date": null,
+      "status": "추진 중",
+      "on": "2026-09-01",
+      "what": "고용보험위원회가 심의한 제도개편 방안(2026.9.1)은 구직급여를 무급휴일을 뺀 주 6일분씩 주는 안이에요. 하루 금액과 받는 날수 합계(120~270일)는 그대로라 총액은 같고, 한 달에 받는 돈은 줄고 받는 기간은 길어져요. 고용보험법을 고쳐야 하는데 아직 국회를 통과하지 않아 시행 시기도 정해지지 않았어요.",
+      "basis": "고용보험 제도개편 방안(2026.9.1 고용보험위원회 심의)",
+      "url": "https://www.law.go.kr/법령/고용보험법",
+      "checked": [
+        "https://view.asiae.co.kr/article/2026090108545127905",
+        "https://www.hankyung.com/article/2026090174651"
+      ],
+      "calc": "/unemployment/"
     },
     {
       "key": "hourly_leave",
@@ -382,7 +426,7 @@
       "key": "new_year",
       "month": 1,
       "day": 1,
-      "basis": "국민연금법 제88조, 국민건강보험법 시행령 제44조, 고용보험료징수법 시행령 제12조, 최저임금법 제10조",
+      "basis": "국민연금법 부칙 제4조(법률 제20903호), 국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조, 고용보험료징수법 시행령 제12조, 최저임금법 제10조",
       "url": "https://www.law.go.kr/법령/최저임금법"
     },
     {

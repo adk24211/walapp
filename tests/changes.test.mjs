@@ -7,7 +7,8 @@
 //    무언가를 주장하므로 확인 자료가 반드시 있어야 한다.
 // 연봉별 차이의 기대값은 엔진이 아니라 손으로 푼 값이다(아래 주석).
 //
-// 상태·금액을 보는 검사는 2026-11-30 의 rates.json 을 얼린 사본(tests/fixtures/rates-2026-11-30.json)으로 돌린다.
+// 상태·금액을 보는 검사는 2026-12-01 의 rates.json 을 얼린 사본(tests/fixtures/rates-2026-12-01.json)으로 돌린다
+// (건강보험 상·하한을 고시의 보험료 금액 premium_floor·premium_ceiling 으로 바꾸면서 새로 얼렸다 — tests/fixtures/README.md).
 // 그래야 매일 루틴이 '건강보험 상·하한 발표' 같은 새 자료를 넣어도 이 검사가 깨져 배포를 막지 않는다.
 // 지금 rates.json(LIVE)에는 자료가 늘 지켜야 하는 것(근거·확인 자료, provisional 과 pending 의 짝)만 본다.
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildChanges, STATUS, PAGE_SINCE } from '../scripts/calc/changes.mjs';
 
-const R = JSON.parse(fs.readFileSync(new URL('./fixtures/rates-2026-11-30.json', import.meta.url)));
+const R = JSON.parse(fs.readFileSync(new URL('./fixtures/rates-2026-12-01.json', import.meta.url)));
 const LIVE = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
 const T = JSON.parse(fs.readFileSync(new URL('../_data/withholding_2026_03.json', import.meta.url)));
 const tables = { withholding_2026_03: T };
@@ -34,7 +35,8 @@ test('2026년 11월 빌드 — 2027년 1월을 예고하고, 항목마다 상태
   assert.equal(p.status, STATUS.decided);
   assert.equal(p.from, 95000); assert.equal(p.to, 100000);
   assert.equal(p.effective, '2027-01-01');
-  assert.equal(p.decided_on, '2025-03-20');
+  // 국민연금법 개정(법률 제20903호) 공포일. 2025.3.20 은 국회 의결일이다(2026-12-01 재검증에서 바로잡음)
+  assert.equal(p.decided_on, '2025-04-02');
 
   const h = item(C, 'health_rate');
   assert.equal(h.status, STATUS.decided);
@@ -47,11 +49,13 @@ test('2026년 11월 빌드 — 2027년 1월을 예고하고, 항목마다 상태
   assert.equal(l.decided_on, '2026-10-30');
   assert.equal(l.from_of_health, '13.14'); assert.equal(l.to_of_health, '13.90');
 
-  // 보수월액 상·하한은 2027-01 항목이 있지만 provisional — 아직 발표 전
+  // 건강보험료 상·하한(고시의 보험료 금액)은 2027-01 항목이 있지만 provisional. 고시는 아직이고, 하한을 최저임금에
+  // 연동하는 보건복지부 개편안(2026.7.23)이 나와 있어 '추진 중' 이다(정부안이 나온 것)
   const hb = item(C, 'health_band');
-  assert.equal(hb.status, STATUS.unknown);
+  assert.equal(hb.status, STATUS.pending);
+  assert.equal(hb.also_unannounced, true);
   assert.equal(hb.to, null);
-  assert.deepEqual(hb.from, { floor: 280528, ceiling: 127725730 });
+  assert.deepEqual(hb.from, { floor: 20160, ceiling: 9183480 });
 
   // 고용보험: 0.9% 그대로 계산하고, 1.0% 안이 추진 중
   const e = item(C, 'employment_rate');
@@ -63,7 +67,8 @@ test('2026년 11월 빌드 — 2027년 1월을 예고하고, 항목마다 상태
   const mw = item(C, 'min_wage');
   assert.equal(mw.status, STATUS.decided);
   assert.equal(mw.from, 10320); assert.equal(mw.to, 10700);
-  assert.equal(mw.decided_on, '2026-07-14');
+  // 최저임금법 제8조: 결정·고시는 고용노동부(2026.8.5). 7.14 는 최저임금위원회 의결일
+  assert.equal(mw.decided_on, '2026-08-05');
 
   // 구직급여 하한 = 최저임금 × 80% × 8시간 → 10,320원이면 66,048원, 10,700원이면 68,480원
   const uf = item(C, 'ui_floor');
@@ -140,8 +145,12 @@ test('최저임금·실업급여 — 그만두는 날이 해를 넘기면 하한
   assert.equal(u.before_day, '2026-12-31');
   assert.equal(u.after_day, '2027-01-01');
   const low = u.cases.find((c) => c.key === 'low');
-  assert.equal(low.before.daily, 66048); assert.equal(low.after.daily, 68480);
-  assert.equal(low.before.total, 66048 * 180); assert.equal(low.after.total, 68480 * 180);
+  // 월 3,000,000원을 모두 고정급으로 받던 사람: 1일 통상임금 114,832원(3,000,000 × 8 ÷ 209)이 평균임금보다 커서 기초일액이 되고
+  // (고용보험법 제45조 제2항), 60%가 상한을 넘는다 → 12.31 이직은 상한 68,100원. 2026-12-01 정확성 재검증 전에는 평균임금만 써서
+  // 하한 66,048원이었다(차이 437,760원 → 68,400원)
+  assert.equal(low.before.daily, 68100); assert.equal(low.before.rule, 'cap'); assert.equal(low.after.daily, 68480);
+  assert.equal(low.before.total, 68100 * 180); assert.equal(low.after.total, 68480 * 180);
+  assert.equal(low.diff_total, 68400);
   // 2027년 하한(68,480원)이 2026년 상한(68,100원)보다 높아 월급이 많던 사람도 하한을 받는다
   const high = u.cases.find((c) => c.key === 'high');
   assert.equal(high.before.daily, 68100);
@@ -158,7 +167,7 @@ test('2027년 1월 빌드 — 같은 주소가 바뀐 것을 말하고, 확정�
   assert.equal(item(C, 'min_wage').status, STATUS.applied);
   // 발표되지 않은 것은 날짜가 지나도 '적용' 이 되지 않는다
   assert.equal(item(C, 'employment_rate').status, STATUS.pending);
-  assert.equal(item(C, 'health_band').status, STATUS.unknown);
+  assert.equal(item(C, 'health_band').status, STATUS.pending);
   // 7월 것과 6월 10일 시행 법은 아직 적용 전
   assert.equal(item(C, 'pension_band').status, STATUS.unknown);
   assert.equal(item(C, 'hourly_leave').status, STATUS.decided);
@@ -171,7 +180,8 @@ test('2027년 1월 빌드 — 같은 주소가 바뀐 것을 말하고, 확정�
   assert.equal(hc.provisional, true);
   assert.equal(hc.from, '2027-01');
   assert.equal(hc.announced_from, '2026-01');
-  assert.equal(hc.base_ceiling, 127725730);
+  assert.equal(hc.premium_ceiling, 9183480);
+  assert.equal(hc.employee, 4591740);
   // 연봉별 차이는 같은 두 달을 비교한다
   assert.equal(C.salary.rows.find((r) => r.annual === 30_000_000).diff.net, -6380);
   // 다음 해(2028년)에 이미 정해진 것 — 국민연금 10.5%
@@ -191,9 +201,12 @@ test('2027년 8월 빌드 — 다음 해(2028년)로 넘어가고, 자료에 없
   const p = item(C, 'pension_rate');
   assert.equal(p.status, STATUS.decided);
   assert.equal(p.from, 100000); assert.equal(p.to, 105000);
-  for (const k of ['health_rate', 'ltc_rate', 'health_band', 'min_wage', 'ui_floor', 'pension_band']) {
+  for (const k of ['health_rate', 'ltc_rate', 'min_wage', 'ui_floor', 'pension_band']) {
     assert.equal(item(C, k).status, STATUS.unknown, k);
   }
+  // 건강보험료 하한 연동 안(2027~2028년 절반, 2029년 전액)은 2028년에도 추진 중이라고 이어 말한다
+  assert.equal(item(C, 'health_band').status, STATUS.pending);
+  assert.equal(item(C, 'health_band').carried, true);
   // 2028년 항목은 없지만 2027년 정부안이 자료에서 아직 추진 중이면 '미발표' 가 아니라 '추진 중' 이라고 이어 말한다
   assert.equal(item(C, 'employment_rate').status, STATUS.pending);
   assert.equal(item(C, 'employment_rate').carried, true);
@@ -203,7 +216,7 @@ test('2027년 8월 빌드 — 다음 해(2028년)로 넘어가고, 자료에 없
   assert.equal(C.minimum.after_decided, false);
   assert.equal(C.minimum.deadline, '2027-08-05');
   assert.equal(C.minimum.deadline_passed, false);
-  assert.deepEqual(C.salary.undecided, ['건강보험료율', '장기요양보험료율', '건강보험 보수월액 상한과 하한', '고용보험료율']);
+  assert.deepEqual(C.salary.undecided, ['건강보험료율', '장기요양보험료율', '건강보험료 하한과 상한', '고용보험료율']);
   // 고시 기한이 지났는데 자료에 아직 없으면 그렇다고 말할 수 있게
   const late = at('2027-08-20');
   assert.equal(late.minimum.deadline_passed, true);
@@ -247,7 +260,7 @@ test('rates.json — 발표 전 값(provisional)은 무엇이 남았는지(pendi
 
 const R_FIXTURE = R;
 function checkRates(R) {
-  const lists = { pension_rate: ['total_ppm'], pension_band: ['floor', 'ceiling'], health: ['rate_ppm', 'ltc_ppm', 'base_floor', 'base_ceiling'],
+  const lists = { pension_rate: ['total_ppm'], pension_band: ['floor', 'ceiling'], health: ['rate_ppm', 'ltc_ppm', 'premium_floor', 'premium_ceiling'],
     employment: ['employee_ppm'], unemployment: ['daily_cap'] };
   for (const [k, fields] of Object.entries(lists)) {
     for (const p of R[k]) {
@@ -311,8 +324,11 @@ test('건강보험료 상한 — 지금 계산에 쓰는 값이 언제 고시된
   assert.equal(hc.provisional, false);
   assert.equal(hc.from, '2026-01');
   assert.equal(hc.announced_from, '2026-01');
-  // 보수월액 상한 127,725,730원 × 7.19% ÷ 2 = 4,591,739.99 → 10원 미만 버림 4,591,730
-  assert.equal(hc.employee, 4591730);
+  // 고시(보건복지부고시 제2025-222호)의 보험료 상한 9,183,480원을 근로자·회사가 반씩 → 4,591,740원.
+  // (예전에는 보수월액 상한 127,725,730원 × 7.19% = 9,183,479.98 → 9,183,470원의 반 4,591,730원이라 10원 적었다)
+  assert.equal(hc.employee, 4591740);
+  assert.equal(hc.premium_ceiling, 9183480);
+  assert.equal(hc.employee_floor, 10080);
 });
 
 test('변경 이력 — 1월 1일·7월 1일에 넘어가는 것과, 값이 새로 정해진 날을 자료에서 만든다', () => {
@@ -341,12 +357,12 @@ test('변경 이력 — 1월 1일·7월 1일에 넘어가는 것과, 값이 새�
   const R2 = structuredClone(R);
   const h = R2.health.find((p) => p.from === '2027-01');
   delete h.pending; delete h.provisional; delete h.provisional_what;
-  h.base_floor = 290000; h.base_ceiling = 130000000;
-  h.decided.push({ fields: ['base_floor', 'base_ceiling'], on: '2026-12-20', by: '보건복지부 고시' });
+  h.premium_floor = 20800; h.premium_ceiling = 9500000;
+  h.decided.push({ fields: ['premium_floor', 'premium_ceiling'], on: '2026-12-20', by: '보건복지부 고시' });
   log = at('2026-12-21', R2).log;
   const dec = log.find((l) => l.date === '2026-12-20');
   assert.ok(dec, JSON.stringify(log));
-  assert.match(dec.text, /2027년 건강보험 보수월액 상한과 하한/);
+  assert.match(dec.text, /2027년 건강보험료 하한과 상한/);
   assert.match(dec.text, /보건복지부 고시/);
   assert.equal(dec.planned, undefined);
   // 공개 전에 정해진 값(장기요양 2026.10.30 등)은 줄을 만들지 않는다

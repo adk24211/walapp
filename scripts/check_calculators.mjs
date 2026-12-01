@@ -15,6 +15,7 @@
  *  ⑪ 연차: 반차(0.5일)를 받고, 스테퍼가 소수를 지키고, 스테퍼 이름이 겹치지 않는다
  *  ⑫ 실수령액: '실수령액으로 연봉 찾기' 의 큰 숫자·검산 줄 = 엔진, 퇴직금 포함 연봉(÷ 13) = 엔진,
  *     칸을 바꾸면 방금 결과로 금액을 옮기고(4,000만 원 → 그 실수령액 → 다시 4,000만 원), 공유 주소로 같은 결과
+ *  ⑬ 발표 전 값으로 계산한 달(실수령액·4대보험·실업급여): 화면의 '아직 정해지지 않은 값' 이 결과 복사 글에도 붙는다
  *
  *   bundle exec jekyll build -d _site_check && node scripts/check_calculators.mjs _site_check
  */
@@ -68,6 +69,22 @@ const SCENARIOS = {
     input: { startDate: '2023-06-01', asOfDate: '2026-03-15', used: 2, wageType: 'hourly', wage: 11_000, daysPerWeek: 4, dailyHours: 6 }, bad: { asOfDate: '2022-01-01' } },
   unemployment: { url: '/unemployment/', set: { leaveDate: '2026-10-31', age: '55', insuredYears: '12', monthlyWage: '2500000', dailyHours: '8' },
     input: { leaveDate: '2026-10-31', age: 55, disabled: false, insuredYears: 12, monthlyWage: 2_500_000, dailyHours: 8 }, bad: { age: '7' } },
+  // 체크 상자('월 임금이 모두 매달 고정으로 받는 돈이에요')를 풀면 월 통상임금 칸이 열린다 — 비우면 그 칸의 오류
+  unemploymentOrdinary: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-05-27', age: '40', insuredYears: '7', monthlyWage: '3,500,000', allFixed: false, ordinaryMonthly: '2,600,000', dailyHours: '7' },
+    input: { leaveDate: '2026-05-27', age: 40, disabled: false, insuredYears: 7, monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, dailyHours: 7 },
+    bad: { ordinaryMonthly: '' } },
+  // 3개월 임금 총액만 넣고 월 임금 칸은 기본값(3,000,000원) 그대로, '모두 고정급' 체크 그대로 — 1일 통상임금은 월 임금 칸에서 오므로
+  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes)
+  unemploymentWages3m: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '6,000,000', dailyHours: '8' },
+    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 },
+    notes: [/‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/, /많이 달라요/],
+    bad: { monthlyWage: '' } },
+  // 3개월 임금 총액 직접 넣기(접어 둔 칸)
+  severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
+    input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
+    bad: { wages3m: '9000' } },
 };
 
 const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
@@ -137,6 +154,11 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     if (unit !== view.net.unit) fail(`${vp.name}: 단위 '${unit}' ≠ 엔진 '${view.net.unit}'`);
     const err = await page.$eval('[data-slot="error"]', (e) => e.textContent);
     if (err) fail(`${vp.name}: 정상 입력인데 오류 문구 "${err}"`);
+    // 결과 아래 알림(notes)에 꼭 나와야 하는 문장
+    if (sc.notes) {
+      const notesText = norm(await page.$eval('[data-slot="notes"]', (e) => e.textContent));
+      for (const re of sc.notes) if (!re.test(notesText)) fail(`${vp.name}: 결과 알림에 ${re} 가 없습니다`);
+    }
 
     // ⑤ 모바일: 답이 버튼 바로 아래
     if (vp.name === '모바일') {
@@ -266,6 +288,54 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     else console.log(`  ✓ ${c.url} ${c.clear} 비움 — 받은 사람도 "${got.slice(0, 40)}"`);
     if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
     await recv.close();
+  }
+}
+
+// ⑧-2 새 칸도 공유 주소로 같은 답 — 실업급여 체크 해제(allFixed=0)·월 통상임금·3개월 임금 총액, 퇴직금 3개월 임금 총액
+{
+  console.log('▸ 실업급여·퇴직금 새 칸과 공유 주소');
+  const cases = [
+    { url: '/unemployment/', key: 'unemployment', uncheck: 'allFixed', fill: { ordinaryMonthly: '2600000', wages3m: '9100000' },
+      want: ['allFixed=0', 'ordinaryMonthly=2600000', 'wages3m=9100000'] },
+    { url: '/severance/', key: 'severance', fill: { wages3m: '8800000' }, want: ['wages3m=8800000'] },
+  ];
+  for (const c of cases) {
+    const before = failed;
+    const page = await open(c.url);
+    await page.evaluate(() => {
+      window.__copied = '';
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+    });
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
+    if (c.uncheck) {
+      await page.setChecked(`#calc-form [name="${c.uncheck}"]`, false);
+      const shown = await page.$eval('#calc-form [name="ordinaryMonthly"]', (e) => !e.closest('[hidden]'));
+      if (!shown) fail(`${c.url}: 체크를 풀었는데 월 통상임금 칸이 숨어 있습니다`);
+    }
+    for (const [k, v] of Object.entries(c.fill)) await page.fill(`#calc-form [name="${k}"]`, v);
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const err = await page.$eval('[data-slot="error"]', (e) => e.textContent);
+    if (err) fail(`${c.url}: 오류 문구 "${err}"`);
+    const sent = norm(await page.$eval('.slip .net', (e) => e.textContent));
+    await page.click('[data-act="copy"]');
+    await page.waitForTimeout(100);
+    const link = String(await page.evaluate(() => window.__copied)).trim().split('\n').pop();
+    await page.close();
+    for (const w of c.want) if (!link.includes(w)) fail(`${c.url}: 공유 주소에 ${w} 가 없습니다 — ${link}`);
+    const recv = await open(link.replace(base, ''));
+    const got = norm(await recv.$eval('.slip .net', (e) => e.textContent));
+    const st = await recv.evaluate(() => ({
+      checked: document.querySelector('#calc-form [name="allFixed"]')?.checked ?? null,
+      ordShown: document.querySelector('#calc-form [name="ordinaryMonthly"]') ? !document.querySelector('#calc-form [name="ordinaryMonthly"]').closest('[hidden]') : null,
+      w3open: document.querySelector('#calc-form [name="wages3m"]').closest('details').open,
+    }));
+    if (got !== sent) fail(`${c.url}: 보낸 결과 "${sent}" ≠ 받은 결과 "${got}"`);
+    if (c.uncheck && (st.checked !== false || st.ordShown !== true)) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}`);
+    if (!st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
+    if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
+    await recv.close();
+    if (failed === before) console.log(`  ✓ ${c.url} — 받은 사람도 "${got.slice(0, 40)}"`);
   }
 }
 
@@ -444,6 +514,55 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   }
   if (failed === before) console.log(`  ✓ 4,000만 원 → ${fwd.net.amount.toLocaleString()}원 → ${r.annual.toLocaleString()}원 · 퇴직금 포함 ${sev.net.amount.toLocaleString()}원 · 350만 원(퇴직금 포함) → ${r5.annual.toLocaleString()}원, 공유 주소 같음`);
 }
+// ⑬ 발표 전 값(provisional)으로 계산한 달 — 화면의 '아직 정해지지 않은 값' 문장이 '결과 복사' 글에도 붙는다.
+//    정해지지 않은 금액이 '2027년 1월 요율' 이라는 확정 표현으로만 복사되어 퍼지지 않게(2026-12-01 정확성 재검증).
+//    자료에서 그런 달을 찾아 브라우저 시계를 그달로 돌린다(실업급여는 그달에 이직한 날). 그런 달이 자료에 없으면 건너뛴다.
+{
+  console.log('▸ 발표 전 값으로 계산한 달의 결과 복사');
+  const before = failed;
+  const INS = ['pension_rate', 'pension_band', 'health', 'employment'];
+  const ymAdd = (ym, n) => { const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; return `${y + Math.floor(m / 12)}-${String(((m % 12) + 12) % 12 + 1).padStart(2, '0')}`; };
+  let provYm = null;
+  for (let ym = asOf.slice(0, 7); ym <= R.supported_until && !provYm; ym = ymAdd(ym, 1)) if (V.provisionalItems(R, ym, INS).length) provYm = ym;
+  const uProv = R.unemployment.find((p) => p.provisional);
+  const cases = [];
+  if (provYm) {
+    const base = { nonTaxable: R.income_tax.meal_nontaxable_monthly, family: 1, children: 0, ratio: 100, ym: provYm };
+    cases.push({ url: '/salary/#annual=40000000', clock: provYm, items: V.provisionalItems(R, provYm, INS),
+      want: V.buildView('salary', { basis: 'year', amount: 40_000_000, ...base }, R, tables).copy });
+    cases.push({ url: '/insurance/#pay=3000000', clock: provYm, items: V.provisionalItems(R, provYm, INS),
+      want: V.buildView('insurance', { pay: 3_000_000, companySize: 'under150', ym: provYm }, R, tables).copy });
+  }
+  if (uProv) {
+    const leaveDate = `${uProv.from}-15`;
+    cases.push({ url: `/unemployment/#leaveDate=${leaveDate}&age=35&insuredYears=4&monthlyWage=3000000&dailyHours=8`, clock: null,
+      items: V.provisionalItems(R, uProv.from, ['unemployment']),
+      want: V.buildView('unemployment', { leaveDate, age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, dailyHours: 8 }, R, tables).copy });
+  }
+  if (!cases.length) console.log('  · 자료에 발표 전 값이 없어 건너뜀');
+  for (const c of cases) {
+    const page = await open(c.url, undefined, async (p) => {
+      if (c.clock) await p.clock.setFixedTime(new Date(`${c.clock}-02T03:00:00Z`));
+      await p.addInitScript(() => {
+        window.__copied = '';
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
+      });
+    });
+    const notes = norm(await page.$eval('[data-slot="notes"]', (e) => e.textContent));
+    await page.click('[data-act="copy"]');
+    await page.waitForTimeout(100);
+    const copied = String(await page.evaluate(() => window.__copied));
+    const body = copied.trim().split('\n').slice(0, -1).join('\n');   // 마지막 줄은 공유 주소
+    const path0 = c.url.split('#')[0];
+    if (!/아직 정해지지 않은 값이 있어요/.test(notes)) fail(`${path0}: 화면에 발표 전 값 안내가 없습니다 — "${notes.slice(0, 80)}"`);
+    if (!c.items.every((it) => body.includes(it)) || !/예상 금액이에요\. 아직 정해지지 않은 값: /.test(body)) fail(`${path0}: 복사한 글에 발표 전 값 줄이 없습니다 — ${JSON.stringify(body)}`);
+    else if (body !== c.want) fail(`${path0}: 복사한 글이 엔진과 다릅니다\n    화면 ${JSON.stringify(body)}\n    엔진 ${JSON.stringify(c.want)}`);
+    if (page.jsErrors.length) fail(`${path0}: 자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
+    await page.close();
+  }
+  if (cases.length && failed === before) console.log(`  ✓ ${cases.map((c) => c.url.split('#')[0]).join(' · ')} — 복사한 글에도 '아직 정해지지 않은 값' 줄${provYm ? `(${provYm})` : ''}`);
+}
+
 await browser.close();
 server.close();
 if (failed) { console.log(`\n문제 ${failed}건`); process.exit(1); }

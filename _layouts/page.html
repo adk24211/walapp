@@ -13,7 +13,7 @@ layout: default
 {{ content }}
   </div>
   {%- comment -%} 변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include {%- endcomment -%}
-  {%- if page.changelog %}
+  {%- if page.changelog and page.inline_changelog != true %}
 {% include changelog.html %}
   {%- endif %}
 </main>

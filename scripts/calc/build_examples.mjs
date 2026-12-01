@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import * as E from '../../assets/js/calc/engine.mjs';
 import { won, wonRange } from '../../assets/js/calc/views.mjs';
+import { severanceExamples, unemploymentExamples, homeProvisional } from './examples.mjs';
 
 const root = new URL('../../', import.meta.url);
 const R = JSON.parse(fs.readFileSync(new URL('_data/rates.json', root)));
@@ -42,8 +43,9 @@ const ins300 = E.insurance({ monthlyPay: 3_000_000, ym, companySize: 'under150' 
 const mw = E.minimumWage(R, year);
 const mwNext = E.minimumWage(R, year + 1);
 
-const sev3 = E.severance({ startDate: `${year - 3}-01-02`, lastWorkDate: `${year - 1}-12-31`, monthlyWage: 3_000_000 });
-const sev5 = E.severance({ startDate: `${year - 5}-03-02`, lastWorkDate: `${year}-02-28`, monthlyWage: 3_500_000, bonusAnnual: 4_000_000 });
+// 퇴직금·실업급여 예시 입력은 scripts/calc/examples.mjs(검사가 2026~2034년 빌드를 모두 돌려 본다)
+const sevEx = severanceExamples(year);
+const unEx = unemploymentExamples(R, year, +ym.slice(5, 7));
 
 // 이 달에 적용되는 값 — 해설 문장이 이것만 읽는다(Liquid 에서 기간을 고르지 않도록).
 const pr = E.pick(R.pension_rate, ym), pb = E.pick(R.pension_band, ym), h = E.pick(R.health, ym);
@@ -53,6 +55,11 @@ const now = {
   pension_total_ppm: pr.total_ppm, pension_employee_ppm: pr.total_ppm / 2, pension_floor: pb.floor, pension_ceiling: pb.ceiling,
   pension_band_from: pb.from,
   health_ppm: h.rate_ppm, health_employee_ppm: h.rate_ppm / 2, ltc_ppm: h.ltc_ppm,
+  // 건강보험료 하한·상한(고시의 보험료 금액, 근로자·회사 합계)과 거기서 거꾸로 계산한 보수월액 경계(참고용)
+  health_premium_floor: h.premium_floor, health_premium_ceiling: h.premium_ceiling,
+  // 근로자 몫의 하한·상한 — 엔진처럼 절반에서 10원 미만 버림(고시 금액이 10원의 홀수 배면 ÷ 2 가 5원 단위가 된다)
+  health_employee_floor: E.floor10(Math.floor(h.premium_floor / 2)), health_employee_ceiling: E.floor10(Math.floor(h.premium_ceiling / 2)),
+  health_pay_floor: E.healthPayBounds(h).floor, health_pay_ceiling: E.healthPayBounds(h).ceiling,
   ltc_of_health_pct: Math.round(h.ltc_ppm / h.rate_ppm * 10000) / 100, // 13.14 (%)
   employment_employee_ppm: em.employee_ppm,
   child_one: cc.one, child_two: cc.two, child_extra: cc.per_extra,
@@ -78,8 +85,11 @@ const nextChanges = [];
       employee_diff_300: Math.floor(3_000_000 * (b.total_ppm - a.total_ppm) / 2 / 1e6), provisional: !!b.provisional }); }
   if (has(R.health, nextYm)) { const a = E.pick(R.health, ym), b = E.pick(R.health, nextYm);
     nextChanges.push({ key: 'health', label: '건강보험료율', from_ppm: a.rate_ppm, to_ppm: b.rate_ppm, same: a.rate_ppm === b.rate_ppm });
+    // 위원회 의결 뒤 시행령 공포 전처럼 효력이 생기는 단계가 남았으면(decided[].stage) 상자에도 그렇다고 적는다
+    const ltcDec = (b.decided || []).find((d) => d.fields.includes('ltc_ppm'));
     if (b.ltc_ppm !== a.ltc_ppm) nextChanges.push({ key: 'ltc', label: '장기요양보험료율', from_ppm: a.ltc_ppm, to_ppm: b.ltc_ppm, diff_ppm: b.ltc_ppm - a.ltc_ppm,
-      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2) }); }
+      to_of_health_pct: (Math.round(b.ltc_ppm / b.rate_ppm * 10000) / 100).toFixed(2),
+      decided_by: ltcDec?.by || null, stage: ltcDec?.stage || null }); }
   if (has(R.employment, nextYm)) { const a = E.pick(R.employment, ym), b = E.pick(R.employment, nextYm);
     // 정부안 값(pending.proposed)이 있으면 그 값을 함께 낸다 — 홈 상자가 '0.9% → 1.0%' 를 박아 두지 않게
     const pend = (b.pending || []).find((x) => x.fields.includes('employee_ppm'));
@@ -199,6 +209,8 @@ const out = {
   year,
   provisional: basic.provisional,
   stale: basic.stale,
+  // 홈의 큰 숫자·계산기 카드가 발표 전 값에 기대는지(카드마다) — 기대면 '(예상)' 과 /rates/ 링크를 붙인다
+  home_provisional: homeProvisional(R, tables, ym),
   meal_nontaxable: mealNT,
   now,
   salary: {
@@ -237,28 +249,22 @@ const out = {
   },
   minimum: {
     year, hourly: mw.hourly, next_year: year + 1, next_hourly: mwNext.hourly, next_assumed: mwNext.assumed,
-    by_hours: [40, 35, 30, 25, 20, 15].map((h) => ({
-      weeklyHours: h,
-      ...E.monthlyHours(h),
-      monthly: E.minimumWageMonthly({ year, weeklyHours: h }, R).minimumMonthly,
-      next_monthly: E.minimumWageMonthly({ year: year + 1, weeklyHours: h }, R).minimumMonthly,
-    })),
+    // 월 환산 시간: 주 40시간은 고시의 209시간, 그 밖은 법 계산식 그대로(소수 둘째 자리까지 보이는 값) — 계산기와 같은 엔진
+    by_hours: [40, 35, 30, 25, 20, 15].map((h) => {
+      const m = E.minimumWageMonthly({ year, weeklyHours: h }, R);
+      return { weeklyHours: h, holiday: m.holiday, hours: m.hours, official: m.official,
+        monthly: m.minimumMonthly, next_monthly: E.minimumWageMonthly({ year: year + 1, weeklyHours: h }, R).minimumMonthly };
+    }),
   },
-  severance: {
-    three_years: sev3, five_years: sev5,
-    // 같은 3개월 임금이라도 기간이 92일이었다면 — 퇴사 시기에 따라 얼마나 달라지는지 보여 주려고
-    five_if92: Math.floor(Math.floor(sev5.total3 * 100 / 92) * 30 * sev5.serviceDays / 36500),
-  },
+  // five_if92: 같은 3개월 임금이라도 기간이 92일이었다면 — 퇴사 시기에 따라 얼마나 달라지는지 보여 주려고
+  severance: sevEx,
   leave: {
     schedule: E.annualLeave({ startDate: `${year - 1}-01-02`, asOfDate: today }).schedule,
-    example: E.annualLeave({ startDate: `${year - 3}-03-02`, asOfDate: `${year}-03-02`, used: 10, monthlyOrdinary: 3_000_000 }),
+    example: E.annualLeave({ startDate: `${year - 3}-03-02`, asOfDate: `${year}-03-02`, used: 10, monthlyOrdinary: 3_000_000 }, R),
   },
   unemployment: {
-    low: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 35, insuredYears: 4, monthlyWage: 3_000_000 }, R),
-    high: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 52, insuredYears: 12, monthlyWage: 6_000_000 }, R),
-    part: E.unemployment({ leaveDate: `${year}-${ym.slice(5, 7)}-01`, age: 28, insuredYears: 2, monthlyWage: 1_100_000, dailyHours: 4 }, R),
+    ...unEx,
     days: R.unemployment_days,
-    leave_day: `${year}-${ym.slice(5, 7)}-01`,
     rule_labels: { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한' },
   },
 };

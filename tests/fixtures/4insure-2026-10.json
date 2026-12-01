@@ -3,6 +3,7 @@
  "fetched_at": "2026-10-28T06:38:34.747Z",
  "source": "https://www.4insure.or.kr/pbiz/ntcn/selectInscSmlCalcAjax.do",
  "month": "2026-10",
+ "intentional_about": "intentional 이 있는 행은 Walapp 이 모의계산과 일부러 다르게 계산하는 칸과 그 Walapp 값이다(모의계산 값은 지우지 않고 그대로 둔다). 월 130,000,000원의 건강보험: 보건복지부고시 제2025-222호('월별 건강보험료액의 상한과 하한에 관한 고시')는 직장가입자 보수월액보험료 상한을 9,183,480원으로 정했고 근로자·사업주가 절반씩 내므로(국민건강보험법 제76조) 각 4,591,740원이다. 모의계산은 보수월액 127,725,730원 × 7.19% = 9,183,479.98원을 10원 미만 버려 9,183,470원 → 각 4,591,730원을 냈다. 고시를 따른다(2026-12-01 정확성 재검증). 장기요양은 두 방식 모두 603,370원이라 같다.",
  "results": [
   {
    "salAmt": 100000,
@@ -314,7 +315,11 @@
    "nhiLngtCnvlWrkrAmt": 603370,
    "nhiLngtCnvlBizprAmt": 603370,
    "epiWrkrAmt": 1170000,
-   "epiBizprAmt": 1495000
+   "epiBizprAmt": 1495000,
+   "intentional": {
+    "nhiWrkrAmt": 4591740,
+    "nhiBizprAmt": 4591740
+   }
   },
   {
    "salAmt": 100000,
@@ -626,7 +631,11 @@
    "nhiLngtCnvlWrkrAmt": 603370,
    "nhiLngtCnvlBizprAmt": 603370,
    "epiWrkrAmt": 1170000,
-   "epiBizprAmt": 1755000
+   "epiBizprAmt": 1755000,
+   "intentional": {
+    "nhiWrkrAmt": 4591740,
+    "nhiBizprAmt": 4591740
+   }
   },
   {
    "salAmt": 100000,
@@ -938,7 +947,11 @@
    "nhiLngtCnvlWrkrAmt": 603370,
    "nhiLngtCnvlBizprAmt": 603370,
    "epiWrkrAmt": 1170000,
-   "epiBizprAmt": 2015000
+   "epiBizprAmt": 2015000,
+   "intentional": {
+    "nhiWrkrAmt": 4591740,
+    "nhiBizprAmt": 4591740
+   }
   },
   {
    "salAmt": 100000,
@@ -1250,7 +1263,11 @@
    "nhiLngtCnvlWrkrAmt": 603370,
    "nhiLngtCnvlBizprAmt": 603370,
    "epiWrkrAmt": 1170000,
-   "epiBizprAmt": 2275000
+   "epiBizprAmt": 2275000,
+   "intentional": {
+    "nhiWrkrAmt": 4591740,
+    "nhiBizprAmt": 4591740
+   }
   }
  ]
 }

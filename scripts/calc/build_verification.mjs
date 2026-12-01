@@ -16,7 +16,7 @@ const out = buildVerification({ withPdf: true });
 fs.writeFileSync(new URL('../../_data/verification.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
 
 const i = out.insurance;
-console.log(`_data/verification.json — 4대보험 모의계산 ${i.cases}건 중 ${i.cases_matched}건 일치(금액 ${i.matched}/${i.compared})`);
+console.log(`_data/verification.json — 4대보험 모의계산 ${i.cases}건 중 ${i.cases_matched}건 일치(금액 ${i.matched}/${i.compared}, 고시를 따라 일부러 다른 칸 ${i.intentional_fields}개)`);
 for (const w of out.withholding) {
   console.log(`  간이세액표 ${w.data}: 원문 ${w.cells_matched}/${w.cells_compared}칸, 엔진 조회 ${w.lookups_matched}/${w.lookups}, 계산식 ${w.formulas_matched}/${w.formulas}, 자녀 공제 ${w.child_credit_ok ? '같음' : '다름'}`);
 }
