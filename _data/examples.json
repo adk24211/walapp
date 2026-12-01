@@ -820,11 +820,15 @@
     "dailyCents": 11483253,
     "daily": 114832.53,
     "amount": 10344366,
+    "amountFull": 10344366,
     "yearPay": 3444976
    },
    "baseFrom": "ordinary",
    "amountAverage": 8812388,
    "amount": 10344366,
+   "countedDays2": 2192,
+   "countFrom": "2023-01-01",
+   "small": null,
    "years": 3,
    "restDays": 0,
    "yearPay": 3444976
@@ -922,11 +926,15 @@
     "dailyCents": 13397129,
     "daily": 133971.29,
     "amount": 20106705,
+    "amountFull": 20106705,
     "yearPay": 4019138
    },
    "baseFrom": "average",
    "amountAverage": 20844748,
    "amount": 20844748,
+   "countedDays2": 3652,
+   "countFrom": "2021-03-01",
+   "small": null,
    "years": 5,
    "restDays": 0,
    "yearPay": 4166666

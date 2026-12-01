@@ -393,7 +393,7 @@ function inputText(c) {
   switch (c.calc) {
     case 'severance': return `${dot(i.startDate)} 입사, ${dot(i.lastWorkDate)}까지 근무, 월 ${won(i.monthlyWage)}`
       + (i.ordinaryMonthly != null ? (i.ordinaryMonthly === i.monthlyWage ? '(모두 고정급)' : `, 월 통상임금 ${won(i.ordinaryMonthly)}`) : '')
-      + (i.daysPerWeek != null ? `, 주 ${i.daysPerWeek}일 하루 ${i.dailyHours}시간` : '');
+      + (i.daysPerWeek != null ? `, 주 ${i.daysPerWeek}일 하루 ${i.dailyHours}시간` : '') + (i.under5 ? ', 상시 5명 미만 사업장' : '');
     case 'leave': return `${dot(i.startDate)} 입사, ${dot(i.asOfDate)} 기준${i.dailyHours ? `, 하루 ${i.dailyHours}시간씩 주 ${i.daysPerWeek}일` : ''}`;
     case 'weekly': return `시급 ${won(i.hourly)}, 주 ${i.weeklyHours}시간`;
     case 'minimum': return `${i.year}년, 주 ${i.weeklyHours}시간`;
@@ -420,6 +420,7 @@ function valuesText(keys, v) {
       case 'daily': out.push(`하루 ${won(v[k])}`); break;
       case 'ordinaryDaily': out.push(`1일 통상임금 ${won(v[k])}`); break;
       case 'amount': out.push(`퇴직금 ${won(v[k])}`); break;
+      case 'amountAverage': out.push(`평균임금 기준 퇴직금 ${won(v[k])}`); break;
       case 'baseFrom': out.push(v[k] === 'ordinary' ? '1일 통상임금 기준' : v[k] === 'average' ? '1일 평균임금 기준' : '두 금액이 같음'); break;
       case 'periodDays': out.push(`평균임금 기간 ${v[k]}일`); break;
       case 'wages3m': out.push(`3개월 임금 ${won(v[k])}`); break;
@@ -448,11 +449,19 @@ function pendingNote(c, R, out) {
   return `${E.josa(what.join(', '), '이', '가')} 아직 발표 전이라 지금 규정대로 푼 답이에요. 정해지면 다시 풀어요.`;
 }
 
-function buildLaw(R, law) {
+export function buildLaw(R, law) {
   const cases = law.cases.map((c) => {
     const out = runLawCase(c, R);
     const keys = Object.keys(c.expect);
     const note = pendingNote(c, R, out);
+    // 같은 입력의 다른 해석(alt: 화면이 알림으로 보이는 금액) — 손으로 푼 답과 엔진을 함께 맞대고, 두 칸 끝에 '…으로 보면 …' 을 붙인다
+    const alt = c.alt ? (() => {
+      const o = runLawCase({ ...c, input: { ...c.input, ...c.alt.input } }, R);
+      const ak = Object.keys(c.alt.expect);
+      return { label: c.alt.label, same: ak.every((k) => o[k] === c.alt.expect[k]),
+        expect_text: valuesText(ak, c.alt.expect), walapp_text: valuesText(ak, o) };
+    })() : null;
+    const tail = (x) => (alt ? `; ${alt.label} ${x}` : '');
     return {
       id: c.id,
       calc: c.calc,
@@ -463,9 +472,9 @@ function buildLaw(R, law) {
       input: c.input,     // 다른 페이지가 값을 그대로 읽을 수 있게(/rates/ 의 최저임금 월 환산액 등)
       expect: c.expect,
       input_text: inputText(c),
-      expect_text: valuesText(keys, c.expect),
-      walapp_text: valuesText(keys, out),
-      same: keys.every((k) => out[k] === c.expect[k]),
+      expect_text: valuesText(keys, c.expect) + tail(alt && alt.expect_text),
+      walapp_text: valuesText(keys, out) + tail(alt && alt.walapp_text),
+      same: keys.every((k) => out[k] === c.expect[k]) && (!alt || alt.same),
       provisional: note !== null,
       provisional_note: note,
     };

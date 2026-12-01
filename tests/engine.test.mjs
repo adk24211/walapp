@@ -275,7 +275,10 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.match(V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_600_000 }, R, tables).notes[1], /이 기준으로도 최저임금 이상이에요/);
   const mh = v.steps.find((s) => s.name === '월 환산 시간');
   assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
-  assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
+  // 주 40시간은 알림 하나뿐: 209시간은 주 5일 기준이고 주 6일(하루 6시간 40분)이면 주휴가 6시간 40분이라는 것(정확성 재검증 8)
+  const n40 = V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes;
+  assert.equal(n40.length, 1);
+  assert.match(n40[0], /주 5일 × 8시간\(주휴 8시간\) 기준/);
 });
 
 test('2월 29일 입사자의 기념일은 평년에 3월 1일(민법 제160조)', () => {

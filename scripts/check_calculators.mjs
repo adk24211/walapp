@@ -103,6 +103,12 @@ const SCENARIOS = {
     set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', daysPerWeek: '6', dailyHours: '8', under5: true },
     input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 6, dailyHours: 8, under5: true },
     bad: { dailyHours: '0' } },
+  // 상시 5명 미만 사업장의 2012년 이전 근무분(정확성 재검증 8) — 2010.12.1~2012.12.31 은 50%, 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙)
+  severanceSmallOld: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2011-03-02', lastWorkDate: '2026-11-30', monthlyWage: '3,000,000', daysPerWeek: '5', dailyHours: '8', under5: true },
+    input: { startDate: '2011-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 5, dailyHours: 8, under5: true },
+    notes: [/전 기간을 100%로 세면/],
+    bad: { lastWorkDate: '2010-01-01' } },
   // 하한액 계산용 1일 소정근로시간(접어 둔 칸, 정확성 재검증 7) — 주 16시간 계약: 1일 통상임금은 16 ÷ 5 = 3.2시간, 하한은 (16 + 3.2) ÷ 48 × 8 → 4시간
   unemploymentFloor: { calc: 'unemployment', url: '/unemployment/',
     set: { leaveDate: '2026-12-31', age: '35', insuredYears: '4', monthlyWage: '2,502,857', daysPerWeek: '2', dailyHours: '8', floorHours: '3.2' },

@@ -1,5 +1,5 @@
 {
- "_about": "법조문의 계산식을 손으로 푼 답. tests/verification.test.mjs 가 엔진 결과와 맞대 보고, scripts/calc/build_verification.mjs 가 /verification/ 의 표로 옮긴다. expect 는 엔진이 아니라 법조문·고용노동부 발표값에서 왔다. 엔진이 이 값과 다르면 엔진을 고칠 것(이 파일을 엔진에 맞추지 말 것). what 은 화면에 그대로 나가는 문장이니 이 경우의 금액·날짜·시간은 적지 말 것(넣은 값과 답은 input·expect 에서 만든다). 윤일(2월 29일)·2월 말일 같은 달력의 사실과 법이 정한 기간·일수(1년, 15일, 1시간 미만은 1시간)는 적어도 된다. 한 줄씩 따로 읽히게 쓸 것(앞 줄을 가리키지 말 것). 답이 아직 발표 전인 값(rates.json 의 provisional)에 기대면 화면에 '발표 전' 이 저절로 붙는다. 2027년 실업급여 예시는 상한액이 정해지면 다시 풀 것.",
+ "_about": "법조문의 계산식을 손으로 푼 답. tests/verification.test.mjs 가 엔진 결과와 맞대 보고, scripts/calc/build_verification.mjs 가 /verification/ 의 표로 옮긴다. expect 는 엔진이 아니라 법조문·고용노동부 발표값에서 왔다. 엔진이 이 값과 다르면 엔진을 고칠 것(이 파일을 엔진에 맞추지 말 것). what 은 화면에 그대로 나가는 문장이니 이 경우의 금액·날짜·시간은 적지 말 것(넣은 값과 답은 input·expect 에서 만든다). 윤일(2월 29일)·2월 말일 같은 달력의 사실과 법이 정한 기간·일수(1년, 15일, 1시간 미만은 1시간)는 적어도 된다. 한 줄씩 따로 읽히게 쓸 것(앞 줄을 가리키지 말 것). 답이 아직 발표 전인 값(rates.json 의 provisional)에 기대면 화면에 '발표 전' 이 저절로 붙는다. 2027년 실업급여 예시는 상한액이 정해지면 다시 풀 것. alt 는 같은 입력을 다른 해석(input 에 더한 값)으로 푼 답이다 — 화면이 알림으로 함께 보이는 금액이라 그것도 손으로 풀어 맞댄다.",
  "cases": [
   {
    "id": "severance-leap-365",
@@ -44,10 +44,11 @@
   {
    "id": "severance-six-day",
    "calc": "severance",
-   "what": "주 6일 근무자는 1일 소정근로시간과 주휴시간이 모두 1주 소정근로시간을 6일로 나눈 하루치예요",
-   "basis": "근로기준법 시행령 제6조, 근로기준법 제55조·시행령 제30조, 근로기준법 제2조 제2항",
+   "what": "주 6일 근무자는 1일 소정근로시간과 주휴시간을 모두 1주 소정근로시간을 6일로 나눈 하루치로 봐요(고용노동부 상담 사례). 주휴를 8시간으로 보는 곳도 있는데, 그러면 1일 통상임금이 적어 평균임금으로 계산해요",
+   "basis": "근로기준법 시행령 제6조, 고용노동부 상담 사례(월~토 근무의 주휴시간)·근로기준과-4615(2005.9.7), 근로기준법 제2조 제2항",
    "input": { "startDate": "2023-01-01", "lastWorkDate": "2025-12-31", "monthlyWage": 3000000, "ordinaryMonthly": 3000000, "daysPerWeek": 6, "dailyHours": 6.67 },
-   "expect": { "baseFrom": "ordinary", "amount": 8884818 }
+   "expect": { "baseFrom": "ordinary", "amount": 8884818 },
+   "alt": { "label": "주휴 8시간(월 209시간)으로 보면", "input": { "holiday8": true }, "expect": { "baseFrom": "average", "amount": 8812388 } }
   },
   {
    "id": "severance-part-time",
@@ -60,10 +61,18 @@
   {
    "id": "severance-mid-month",
    "calc": "severance",
-   "what": "달 중간에 퇴직하면 평균임금 기간의 첫 달과 마지막 달 임금을 그 달에 든 날수로 나눠 넣어요(평균임금 기준 퇴직금)",
-   "basis": "근로기준법 제2조 제1항 제6호, 근로자퇴직급여 보장법 제8조",
-   "input": { "startDate": "2023-05-28", "lastWorkDate": "2026-05-27", "monthlyWage": 3000000 },
-   "expect": { "periodDays": 89, "wages3m": 8720045, "amount": 8826076 }
+   "what": "달 중간에 퇴직하면 평균임금 기간의 첫 달과 마지막 달 임금을 그 달에 든 날수로 나눠 넣어요. 월급이 모두 고정급이면 1일 통상임금이 더 커서 퇴직금은 통상임금으로 계산해요",
+   "basis": "근로기준법 제2조 제1항 제6호·제2항, 근로자퇴직급여 보장법 제8조",
+   "input": { "startDate": "2023-05-28", "lastWorkDate": "2026-05-27", "monthlyWage": 3000000, "ordinaryMonthly": 3000000, "daysPerWeek": 5, "dailyHours": 8 },
+   "expect": { "periodDays": 89, "wages3m": 8720045, "amountAverage": 8826076, "baseFrom": "ordinary", "amount": 10344366 }
+  },
+  {
+   "id": "severance-small-business",
+   "calc": "severance",
+   "what": "상시 5명 미만 사업장은 2010년 12월부터 2012년 12월까지 일한 기간을 50%로 세고, 그 전 기간은 빼요",
+   "basis": "근로자퇴직급여 보장법 부칙(상시 4명 이하 사업 적용 특례), 근로기준법 제2조 제2항",
+   "input": { "startDate": "2011-03-02", "lastWorkDate": "2026-11-30", "monthlyWage": 3000000, "ordinaryMonthly": 3000000, "daysPerWeek": 5, "dailyHours": 8, "under5": true },
+   "expect": { "baseFrom": "ordinary", "amount": 51131939 }
   },
   {
    "id": "severance-under-15h",
