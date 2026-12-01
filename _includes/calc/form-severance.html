@@ -13,17 +13,40 @@
   <div class="frow">
     <label class="flabel" for="f-wage">월 임금<small>세전, 퇴직 전 3개월 동안 매달</small></label>
     <div class="fcell">
-      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요. 퇴직일이 1일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
+      <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="{{ d.monthlyWage | comma }}" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
+      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요. 마지막 근무일이 말일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
+      {%- comment -%} 체크(기본)면 월 통상임금 = 월 임금. 풀면 아래 '월 통상임금' 칸이 열린다(app.mjs: data-hides, aria-expanded).
+        1일 통상임금(주 5일 × 8시간이면 월 × 8 ÷ 209)이 1일 평균임금보다 크면 통상임금으로 퇴직금을 계산한다(근로기준법 제2조 제2항) {%- endcomment %}
+      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}">월 임금이 모두 매달 고정으로 받는 돈이에요(연장·야간·휴일수당 없음)</label>
     </div>
+  </div>
+  <div class="frow" id="row-ordinary" data-hidden-by="ordinary"{% if d.allFixed %} hidden{% endif %}>
+    <label class="flabel" for="f-ordinary">월 통상임금<small>기본급 + 매달 고정 수당</small></label>
+    <div class="fcell"><div class="money"><input id="f-ordinary" name="ordinaryMonthly" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-ordinary" data-money data-optional><span>원</span></div>
+    <p class="hint" id="h-ordinary">기본급과 매달 고정으로 받는 수당이에요. 정기상여금이 있으면 1년 치의 1/12을 더하고, 연장·야간·휴일수당과 실적 성과급은 빼요. 1일 통상임금(주 5일·하루 8시간이면 월 통상임금 × 8 ÷ 209)이 1일 평균임금보다 많으면 통상임금으로 계산해요</p></div>
+  </div>
+  {%- comment -%} 근무 시간 — 1일 통상임금의 하루 시간·월 기준시간(실업급여와 같은 칸)과 퇴직금 대상(1주 15시간 이상) 판단에 쓴다.
+    상여금 details 바로 뒤의 펼치기 스크립트가 previousElementSibling 을 쓰므로 이 칸은 details 앞에 둔다 {%- endcomment %}
+  <div class="frow">
+    <label class="flabel" for="f-dpw">주 근무일수<small>퇴직금 대상·1일 통상임금 계산용</small></label>
+    <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
+    <p class="hint" id="h-dpw">1주 소정근로시간(주 근무일수 × 하루 소정근로시간)으로 월 통상임금을 시간급으로 바꿔요. 1주 15시간 미만이면 퇴직금이 없어요</p></div>
+  </div>
+  <div class="frow">
+    <label class="flabel" for="f-daily">하루 소정근로시간</label>
+    <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="{{ d.dailyHours | default: 8 }}" aria-describedby="h-daily" required><span>시간</span></div>
+    <p class="hint" id="h-daily">근로계약서에 정한 하루 시간이에요(쉬는 시간·연장근로는 빼요). 주 6일·주 40시간이면 6.67(6시간 40분)이에요. 상시 5명 이상 사업장은 하루 8시간·1주 40시간까지예요(근로기준법 제50조)</p>
+    {%- comment -%} 체크하면 하루 8시간·1주 40시간 한도 없이 정한 시간을 모두 소정근로시간으로 본다(근로기준법 제50조가 적용되지 않는다, 시행령 별표 1).
+      퇴직금은 2010.12.1~2012.12.31 근무분을 50%(법이 정한 최소), 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙) {%- endcomment %}
+    <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음, 퇴직금은 2010.12~2012.12 근무분 50%·그 전 제외)</label></div>
   </div>
   {%- comment -%} 회사가 일할한 실제 금액을 아는 사람만 쓰는 칸 — 넓은 화면에서도 접어 둔다(details.more.opt 는 app.mjs 가 자동으로 펼치지 않는다) {%- endcomment %}
   <details class="more opt">
   <summary>3개월 임금 총액 직접 넣기<small>실제로 받은 금액을 알면</small></summary>
   <div class="frow">
-    <label class="flabel" for="f-w3">3개월 임금 총액<small>비우면 월 임금으로 계산</small></label>
+    <label class="flabel" for="f-w3">3개월 임금 총액<small>1일 평균임금에만 써요</small></label>
     <div class="fcell"><div class="money"><input id="f-w3" name="wages3m" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-w3" data-money data-optional><span>원</span></div>
-    <p class="hint" id="h-w3">퇴직일 전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 아래 칸에 따로 넣어요</p></div>
+    <p class="hint" id="h-w3">퇴직일 전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 아래 칸에 따로 넣어요. 비우면 월 임금으로 계산해요. 이 금액은 1일 평균임금에만 써요. 1일 통상임금은 위 ‘월 임금’(체크를 풀면 ‘월 통상임금’)으로 계산하니 그 칸도 실제 월급으로 넣어 주세요</p></div>
   </div>
   </details>
   <details class="more">

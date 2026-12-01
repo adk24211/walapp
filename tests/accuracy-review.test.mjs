@@ -30,7 +30,11 @@ test('구직급여 하한 — 하루 시간이 소수면 올려 정수 시간으
   assert.equal(at(4.01).floor, 8_256 * 5);
   assert.equal(at(4).floor, 8_256 * 4);        // 정수는 그대로
   assert.equal(at(0.5).floor, 8_256 * 1);
-  assert.equal(at(10).floor, 8_256 * 8);       // 8시간을 넘으면 8시간
+  // 8시간을 넘으면 8시간 — 정확성 재검증 7부터 하루 소정근로시간 칸은 상시 5명 이상이면 8시간을 넘게 넣을 수 없어서(근로기준법 제50조)
+  // 하한액 계산용 시간 칸과 5명 미만 체크로 확인한다
+  assert.equal(E.unemployment({ ...UN, floorHours: 10 }, R).floor, 8_256 * 8);
+  assert.equal(E.unemployment({ ...UN, dailyHours: 10, under5: true }, R).floor, 8_256 * 8);
+  assert.throws(() => at(10), (e) => e instanceof E.InputError && e.field === 'dailyHours');
   assert.equal(at(7.5).hoursForFloor, 8);
   assert.equal(at(6.4).hoursForFloor, 7);
   // 2027년 이직(최저임금 10,700원): 7.5시간 → 8시간 → 68,480원(상한보다 높아 하한을 준다)
@@ -118,27 +122,25 @@ test('연차수당 — 월 통상임금을 시간급으로 바꿀 때 실업급�
 });
 
 // ── 1-4. 퇴직금: 1일 통상임금과의 비교(근로기준법 제2조 제2항) ────────────
-// 월급이 모두 고정급이면 1일 통상임금(월 × 8 ÷ 209)이 1일 평균임금(3개월 ÷ 89~92일)보다 늘 크다. 고용노동부 행정해석
-// (근로기준정책과-579, 2023.2.22)은 이때 통상임금으로 퇴직금을 계산한다고 보지만, 단순 비교만으로는 통상임금을 쓸 수 없다는
-// 판결(대구지방법원 2024나318050)이 있어 견해가 갈린다 — 계산기는 평균임금 결과를 그대로 두고, 통상임금 기준 금액을 함께 보인다.
-test('퇴직금 — 고정급이면 통상임금 기준 금액을 함께 보이고(결과는 평균임금 그대로), 페이지는 흔한 경우라고 말한다', () => {
+// 월급이 모두 고정급이면 1일 통상임금(월 × 8 ÷ 209)이 1일 평균임금(3개월 ÷ 89~92일)보다 늘 크다. 정확성 재검증 4에서는 결과를
+// 평균임금으로 두고 통상임금 기준 금액을 알림으로만 보였는데, 정확성 재검증 5(같은 날 오후)에서 법제처 법령해석 26-0209(2026.5.26)도
+// 고용노동부 행정해석(근로기준정책과-579)과 같이 통상임금으로 계산한다고 본 것을 확인해 결과를 둘 중 큰 금액으로 바꿨다
+// (tests/accuracy-r2.test.mjs). 반대 판결(대구지방법원 2024나318050)과 평균임금 기준 금액은 알림으로 남긴다.
+test('퇴직금 — 고정급이면 통상임금으로 계산하고, 평균임금 기준 금액과 반대 판결을 함께 보인다', () => {
   const inp = { startDate: '2023-12-01', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0 };
-  const s = E.severance(inp, R);
-  assert.equal(s.serviceDays, 1_096);
-  const alt = Number(3_000_000n * 8n * 30n * 1_096n / (209n * 365n));
-  assert.equal(s.ordinaryAlt.amount, alt);                          // 10,344,341원
-  assert.equal(s.amount, Number(BigInt(s.total3) * 30n * 1_096n / (BigInt(s.periodDays) * 365n)));   // 결과는 그대로 평균임금
   const v = V.buildView('severance', inp, R, tables);
-  assert.equal(v.net.amount, s.amount);
+  const ord = Number(3_000_000n * 8n * 30n * 1_096n / (209n * 365n));            // 10,344,341원
+  const avg = Number(9_000_000n * 30n * 1_096n / (91n * 365n));                    // 9.1~11.30(91일), 9,000,000원
+  assert.equal(v.net.amount, ord);
   const notes = v.notes.join(' ');
-  assert.match(notes, /3,000,000원 × 8 ÷ 209 = 114,832\.535원/);
-  assert.ok(notes.includes(`${alt.toLocaleString('en-US')}원`), notes);
+  assert.ok(notes.includes(`${avg.toLocaleString('en-US')}원`), notes);
   assert.match(notes, /근로기준정책과-579/);
   assert.match(notes, /2024나318050/);
-  assert.doesNotMatch(v.steps.find((st) => st.name === '퇴직금').why, /그 비교는 하지 않아요/);
-  // 상여금이 커서 평균임금이 더 크면 알리지 않는다: (9,000,000 + 3,000,000) ÷ 91 > 114,832
+  assert.match(v.steps.find((st) => st.name === '1일 통상임금').calc, /3,000,000원 × 8시간 ÷ 209시간 = 114,832\.535원/);
+  // 상여금이 커서 평균임금이 더 크면 평균임금 그대로, 반대 판결 알림도 없다: (9,000,000 + 3,000,000) ÷ 91 > 114,832
   const big = V.buildView('severance', { ...inp, bonusAnnual: 12_000_000 }, R, tables);
-  assert.doesNotMatch(big.notes.join(' '), /근로기준정책과-579/);
+  assert.equal(big.net.amount, Number(12_000_000n * 30n * 1_096n / (91n * 365n)));
+  assert.doesNotMatch(big.notes.join(' '), /2024나318050/);
   // 페이지: '최근 3개월 임금이 평소보다 적었다면' 같은 드문 경우로 적지 않는다
   const md = text('severance.md');
   assert.doesNotMatch(md, /최근 3개월 임금이 평소보다 적었다면/);
@@ -169,10 +171,10 @@ test('작은 것들 — 5명 미만 주휴 단서, 40시간 법 계산식 단서
   const why = low.steps.find((s) => s.name === '건강보험').why;
   assert.match(why, /근로자 몫은 16,100원~/);
   assert.equal(low.steps.find((s) => s.name === '건강보험').amount, '16,100원');
-  // 2027년 1월: 장기요양보험료율은 정했지만 시행령 공포 전 — 결과와 복사 글에 함께 적는다
+  // 2027년 1월: 장기요양보험료율은 정했지만 시행령 공포 전 — 결과와 복사 글에 함께 적는다(그 값으로 계산했다고: tests/accuracy-r2.test.mjs)
   const y27 = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, R, tables);
-  assert.match(y27.notes.join(' '), /2027년 장기요양보험료율\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
-  assert.match(y27.copy, /장기요양보험료율\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
+  assert.match(y27.notes.join(' '), /2027년 장기요양보험료율 0\.9994%는 정해진 값으로 계산했어요\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
+  assert.match(y27.copy, /장기요양보험료율 0\.9994%는 정해진 값으로 계산했어요\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
   assert.doesNotMatch(V.buildView('insurance', { pay: 3_000_000, ym: '2026-12', companySize: 'under150' }, R, tables).notes.join(' '), /장기요양/);
   // 연차: 입사 첫해 단시간근로자 설명이 한 문장으로 이어 붙지 않는다
   const lv = V.buildView('leave', { startDate: '2026-04-02', asOfDate: '2026-11-02', used: 0, wageType: 'none', wage: 0, dailyHours: 8, daysPerWeek: 3 }, R, tables);
@@ -186,11 +188,16 @@ test('구직급여 — 3개월 총액을 넣어도 통상임금은 월 임금 �
   const inp = { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 };
   const u = E.unemployment({ ...inp, ordinaryMonthly: 3_000_000 }, R);
   assert.equal(u.wagesFromMonthly, 2_900_000 + 3_000_000 + 3_000_000 + Math.floor(3_000_000 / 31));
-  const v = V.buildView('unemployment', inp, R, tables);
+  // 넣은 총액이 10% 넘게 적으면(6,000,000원 < 8,996,774원 × 0.9) 계산하지 않고 월 임금 칸에서 막는다(정확성 재검증 6)
+  assert.throws(() => V.buildView('unemployment', inp, R, tables),
+    (e) => e instanceof E.InputError && e.field === 'monthlyWage' && /8,996,774원/.test(e.message) && /6,000,000원/.test(e.message));
+  // 10% 넘게 많으면 계산하고 알린다(통상임금이 부풀지 않는다)
+  const v = V.buildView('unemployment', { ...inp, wages3m: 12_000_000 }, R, tables);
   const notes = v.notes.join(' ');
   assert.match(notes, /‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/);
   assert.match(notes, /8,996,774원/);
-  assert.match(notes, /6,000,000원/);
+  assert.match(notes, /12,000,000원/);
+  assert.match(notes, /많이 달라요/);
   assert.equal(v.fields.find((f) => f[0] === '월 통상임금')[1], '월 임금과 같음(3,000,000원)');
   // 월 임금이 3개월 총액과 맞으면(2,000,000원 → 5,997,849원, 차이 0.04%) 출처만 알리고 경고는 없다
   const ok = V.buildView('unemployment', { ...inp, monthlyWage: 2_000_000 }, R, tables).notes.join(' ');

@@ -12,11 +12,17 @@ const pad = (n) => String(n).padStart(2, '0');
  * 5년 예는 '2월이 낀 3개월은 짧다' 를 보이려고 그해 2월 말일까지 일한다 — 윤년(2028·2032)이면 2월 29일.
  * 예전에는 2월 28일로 박아 두어 윤년 빌드에 퇴직일이 2월 29일, 기간이 92일이 되어 '92일이었다면과 0원 차이' 라고 말했다.
  * 두 예 모두 퇴직일이 1일이라 3개월이 다 든 달이다(일할 없음).
+ *
+ * 계산기의 기본(‘월 임금이 모두 매달 고정으로 받는 돈이에요’ 체크)과 같게 월 통상임금 = 월 임금으로 넘긴다 — 홈 카드와 페이지
+ * 예시가 같은 값을 넣은 계산기 결과와 같게. 3년 예는 1일 통상임금이 더 커서 통상임금 기준(근로기준법 제2조 제2항),
+ * 5년 예는 실적 성과급(통상임금이 아닌 상여금)이 커서 평균임금이 더 큰 사람이다: (10,500,000 + 2,000,000) ÷ 90~91일
+ * > 3,500,000 × 8 ÷ 209 = 133,971원. 그래서 5년 예는 평균임금 기간 날수에 따라 퇴직금이 달라지는 예로 남는다.
+ * (2026-12-01 오전까지 5년 예의 상여금은 4,000,000원이었다 — 통상임금 기준으로 바뀌면 기간 날수 이야기가 맞지 않는다.)
  */
-export function severanceExamples(year) {
-  const three = E.severance({ startDate: `${year - 3}-01-01`, lastWorkDate: `${year - 1}-12-31`, monthlyWage: 3_000_000 });
-  const five = E.severance({ startDate: `${year - 5}-03-01`, lastWorkDate: `${year}-02-${lastDayOf(year, 2)}`, monthlyWage: 3_500_000, bonusAnnual: 4_000_000 });
-  // 같은 3개월 임금이라도 기간이 92일이었다면 — 엔진과 같은 끝수 처리(끝에서 한 번 버림)
+export function severanceExamples(year, R) {
+  const three = E.severance({ startDate: `${year - 3}-01-01`, lastWorkDate: `${year - 1}-12-31`, monthlyWage: 3_000_000, ordinaryMonthly: 3_000_000 }, R);
+  const five = E.severance({ startDate: `${year - 5}-03-01`, lastWorkDate: `${year}-02-${lastDayOf(year, 2)}`, monthlyWage: 3_500_000, ordinaryMonthly: 3_500_000, bonusAnnual: 8_000_000 }, R);
+  // 같은 3개월 임금이라도 기간이 92일이었다면 — 엔진과 같은 끝수 처리(끝에서 한 번 버림). 92일이어도 평균임금이 더 크다
   const five_if92 = Number(BigInt(five.total3) * 30n * BigInt(five.serviceDays) / (92n * 365n));
   return { three_years: three, five_years: five, five_if92 };
 }

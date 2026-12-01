@@ -75,12 +75,45 @@ const SCENARIOS = {
     input: { leaveDate: '2026-05-27', age: 40, disabled: false, insuredYears: 7, monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, dailyHours: 7 },
     bad: { ordinaryMonthly: '' } },
   // 3개월 임금 총액만 넣고 월 임금 칸은 기본값(3,000,000원) 그대로, '모두 고정급' 체크 그대로 — 1일 통상임금은 월 임금 칸에서 오므로
-  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes)
+  // 화면이 그 출처와 '3개월 총액과 많이 달라요' 를 알려야 한다(notes). 총액이 10% 넘게 적으면 계산하지 않는다(아래 ⑧-4)
   unemploymentWages3m: { calc: 'unemployment', url: '/unemployment/',
-    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '6,000,000', dailyHours: '8' },
-    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 6_000_000, dailyHours: 8 },
+    set: { leaveDate: '2026-12-01', age: '35', insuredYears: '4', wages3m: '12,000,000', dailyHours: '8' },
+    input: { leaveDate: '2026-12-01', age: 35, disabled: false, insuredYears: 4, monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: 12_000_000, dailyHours: 8 },
     notes: [/‘월 임금’ 칸의 3,000,000원을 월 통상임금으로 보고/, /많이 달라요/],
     bad: { monthlyWage: '' } },
+  // 퇴직금도 같은 체크 상자 — 풀고 월 통상임금을 적게 넣으면 평균임금으로, 비우면 그 칸의 오류(2026-12-01 정확성 재검증 5)
+  severanceOrdinary: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,500,000', allFixed: false, ordinaryMonthly: '2,600,000' },
+    input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_500_000, allFixed: false, ordinaryMonthly: 2_600_000, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0 },
+    bad: { ordinaryMonthly: '' } },
+  // 실업급여 주 근무일수 — 주 4일 × 8시간이면 월 기준시간이 (32 + 6.4) × 365 ÷ 84(1일 통상임금이 주 5일보다 크다)
+  unemploymentDays: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-11-30', age: '35', insuredYears: '4', monthlyWage: '2,400,000', daysPerWeek: '4', dailyHours: '8' },
+    input: { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 2_400_000, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 4 },
+    bad: { daysPerWeek: '9' } },
+  // 퇴직금 근무 시간(정확성 재검증 6·7) — 주 6일·하루 6.67시간이면 1일 통상임금이 하루 40/6시간·주휴 하루치 기준이라 평균임금이 더 크다.
+  // 잘못된 값: 상시 5명 이상인데 하루 9시간(근로기준법 제50조) — 하루 시간 칸에서 막는다(정확성 재검증 7)
+  severanceDays: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', daysPerWeek: '6', dailyHours: '6.67' },
+    input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 6, dailyHours: 6.67 },
+    notes: [/주휴시간을 하루치 대신 8시간으로/],
+    bad: { dailyHours: '9' } },
+  // 상시 5명 미만 체크(정확성 재검증 7) — 주 6일 × 8시간을 자르지 않고 (48 + 8)시간으로
+  severanceUnder5: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', daysPerWeek: '6', dailyHours: '8', under5: true },
+    input: { startDate: '2021-03-02', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 6, dailyHours: 8, under5: true },
+    bad: { dailyHours: '0' } },
+  // 상시 5명 미만 사업장의 2012년 이전 근무분(정확성 재검증 8) — 2010.12.1~2012.12.31 은 50%, 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙)
+  severanceSmallOld: { calc: 'severance', url: '/severance/',
+    set: { startDate: '2011-03-02', lastWorkDate: '2026-11-30', monthlyWage: '3,000,000', daysPerWeek: '5', dailyHours: '8', under5: true },
+    input: { startDate: '2011-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, allFixed: true, ordinaryMonthly: null, wages3m: null, bonusAnnual: 0, leavePayAnnual: 0, daysPerWeek: 5, dailyHours: 8, under5: true },
+    notes: [/전 기간을 100%로 세면/],
+    bad: { lastWorkDate: '2010-01-01' } },
+  // 하한액 계산용 1일 소정근로시간(접어 둔 칸, 정확성 재검증 7) — 주 16시간 계약: 1일 통상임금은 16 ÷ 5 = 3.2시간, 하한은 (16 + 3.2) ÷ 48 × 8 → 4시간
+  unemploymentFloor: { calc: 'unemployment', url: '/unemployment/',
+    set: { leaveDate: '2026-12-31', age: '35', insuredYears: '4', monthlyWage: '2,502,857', daysPerWeek: '2', dailyHours: '8', floorHours: '3.2' },
+    input: { leaveDate: '2026-12-31', age: 35, disabled: false, insuredYears: 4, monthlyWage: 2_502_857, allFixed: true, ordinaryMonthly: null, wages3m: null, dailyHours: 8, daysPerWeek: 2, floorHours: 3.2 },
+    bad: { floorHours: '30' } },
   // 3개월 임금 총액 직접 넣기(접어 둔 칸)
   severanceWages3m: { calc: 'severance', url: '/severance/', set: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: '3,000,000', wages3m: '8,800,000' },
     input: { startDate: '2019-04-15', lastWorkDate: '2026-05-27', monthlyWage: 3_000_000, wages3m: 8_800_000, bonusAnnual: 0, leavePayAnnual: 0 },
@@ -298,6 +331,13 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     { url: '/unemployment/', key: 'unemployment', uncheck: 'allFixed', fill: { ordinaryMonthly: '2600000', wages3m: '9100000' },
       want: ['allFixed=0', 'ordinaryMonthly=2600000', 'wages3m=9100000'] },
     { url: '/severance/', key: 'severance', fill: { wages3m: '8800000' }, want: ['wages3m=8800000'] },
+    { url: '/severance/', key: 'severance', uncheck: 'allFixed', fill: { ordinaryMonthly: '2400000', wages3m: '8800000', monthlyWage: '' },
+      want: ['allFixed=0', 'ordinaryMonthly=2400000', 'wages3m=8800000', 'monthlyWage=&'] },
+    { url: '/unemployment/', key: 'unemployment', fill: { daysPerWeek: '4' }, want: ['daysPerWeek=4'] },
+    { url: '/severance/', key: 'severance', fill: { daysPerWeek: '6', dailyHours: '6.67' }, want: ['daysPerWeek=6', 'dailyHours=6.67'] },
+    // 정확성 재검증 7: 상시 5명 미만 체크와 하한액 계산용 시간(접어 둔 칸)도 공유 주소로 같은 답, 받은 쪽에서 그 칸이 펼쳐진다
+    { url: '/unemployment/', key: 'unemployment', check: 'under5', fill: { daysPerWeek: '6', dailyHours: '8', floorHours: '7.5' }, want: ['under5=1', 'floorHours=7.5'] },
+    { url: '/severance/', key: 'severance', check: 'under5', fill: { daysPerWeek: '6', dailyHours: '9' }, want: ['under5=1', 'dailyHours=9'] },
   ];
   for (const c of cases) {
     const before = failed;
@@ -308,10 +348,16 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     });
     await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
     if (c.uncheck) {
+      const aria0 = await page.$eval(`#calc-form [name="${c.uncheck}"]`, (e) => e.getAttribute('aria-expanded'));
       await page.setChecked(`#calc-form [name="${c.uncheck}"]`, false);
       const shown = await page.$eval('#calc-form [name="ordinaryMonthly"]', (e) => !e.closest('[hidden]'));
       if (!shown) fail(`${c.url}: 체크를 풀었는데 월 통상임금 칸이 숨어 있습니다`);
+      // 낭독기에도 칸이 열린 것을 알린다(aria-controls 가 가리키는 칸, aria-expanded)
+      const aria = await page.$eval(`#calc-form [name="${c.uncheck}"]`, (e) => ({ ctl: e.getAttribute('aria-controls'), exp: e.getAttribute('aria-expanded') }));
+      const target = aria.ctl && await page.$(`#${aria.ctl} [name="ordinaryMonthly"]`);
+      if (aria0 !== 'false' || aria.exp !== 'true' || !target) fail(`${c.url}: 체크 상자의 aria-controls·aria-expanded 가 맞지 않습니다(${aria0} → ${aria.exp}, ${aria.ctl})`);
     }
+    if (c.check) await page.setChecked(`#calc-form [name="${c.check}"]`, true);
     for (const [k, v] of Object.entries(c.fill)) await page.fill(`#calc-form [name="${k}"]`, v);
     await page.click('#calc-form button[type="submit"]');
     await page.waitForTimeout(250);
@@ -327,15 +373,80 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     const got = norm(await recv.$eval('.slip .net', (e) => e.textContent));
     const st = await recv.evaluate(() => ({
       checked: document.querySelector('#calc-form [name="allFixed"]')?.checked ?? null,
+      expanded: document.querySelector('#calc-form [name="allFixed"]')?.getAttribute('aria-expanded') ?? null,
       ordShown: document.querySelector('#calc-form [name="ordinaryMonthly"]') ? !document.querySelector('#calc-form [name="ordinaryMonthly"]').closest('[hidden]') : null,
       w3open: document.querySelector('#calc-form [name="wages3m"]').closest('details').open,
+      checkOn: document.querySelector('#calc-form [name="under5"]')?.checked ?? null,
+      floorOpen: document.querySelector('#calc-form [name="floorHours"]')?.closest('details').open ?? null,
     }));
     if (got !== sent) fail(`${c.url}: 보낸 결과 "${sent}" ≠ 받은 결과 "${got}"`);
-    if (c.uncheck && (st.checked !== false || st.ordShown !== true)) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}`);
-    if (!st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
+    if (c.uncheck && (st.checked !== false || st.ordShown !== true || st.expanded !== 'true')) fail(`${c.url}: 받은 쪽 체크 ${st.checked}, 통상임금 칸 보임 ${st.ordShown}, aria-expanded ${st.expanded}`);
+    if (c.fill.wages3m && !st.w3open) fail(`${c.url}: 받은 쪽에서 3개월 임금 총액 칸이 접혀 있습니다`);
+    if (c.check && st.checkOn !== true) fail(`${c.url}: 받은 쪽에서 ${c.check} 체크가 풀려 있습니다`);
+    if (c.fill.floorHours && !st.floorOpen) fail(`${c.url}: 받은 쪽에서 하한액 계산용 시간 칸이 접혀 있습니다`);
     if (recv.jsErrors.length) fail(`${c.url}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
     await recv.close();
     if (failed === before) console.log(`  ✓ ${c.url} — 받은 사람도 "${got.slice(0, 40)}"`);
+  }
+}
+
+// ⑧-3 같은 계산기 페이지에서 공유 주소를 주소창에 붙여 넣으면(# 뒤만 바뀜) 다시 열어 그 값으로 계산한다
+{
+  console.log('▸ 같은 페이지에 붙여 넣은 공유 주소');
+  const page = await open('/unemployment/');
+  const want = V.buildView('unemployment', { leaveDate: '2026-10-31', age: 55, disabled: false, insuredYears: 12, monthlyWage: 2_500_000, dailyHours: 8 }, R, tables).net.amount;
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => { location.hash = 'leaveDate=2026-10-31&age=55&insuredYears=12&monthlyWage=2500000&dailyHours=8'; })]);
+  await page.waitForTimeout(300);
+  const st = await page.evaluate(() => ({ age: document.querySelector('#calc-form [name="age"]').value, href: location.href,
+    shown: document.querySelector('[data-slot="slip"] .net-amt').textContent }));
+  if (st.age !== '55' || amountOf(st.shown) !== want) fail(`같은 페이지 공유 주소: 나이 ${st.age}, 화면 ${st.shown}(엔진 ${want.toLocaleString()})`);
+  else if (/#/.test(st.href)) fail(`같은 페이지 공유 주소: 입력값이 주소창에 남았습니다 — ${st.href}`);
+  else console.log(`  ✓ 다시 열어 ${amountOf(st.shown).toLocaleString()}`);
+  await page.close();
+
+  // 입력값이 없는 # 이동(본문 안 링크 '#ratio', '#family' — /salary/ 는 칸 이름과 제목 id 가 같다)은 다시 열지 않는다.
+  // 전에는 # 뒤의 이름이 칸 이름과 같기만 하면 다시 열어, 넣은 연봉과 결과가 빌드 기본값으로 돌아갔다
+  for (const anchor of ['ratio', 'family']) {
+    const pg = await open('/salary/');
+    if (!(await pg.$(`a[href="#${anchor}"]`))) { fail(`/salary/: a[href="#${anchor}"] 링크가 없습니다(이 검사를 고치세요)`); await pg.close(); continue; }
+    await pg.fill('#calc-form [name="amount"]', '55000000');
+    await pg.click('#calc-form button[type="submit"]');
+    await pg.waitForTimeout(250);
+    const before = await pg.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent);
+    let loads = 0;
+    pg.on('load', () => { loads++; });
+    await pg.click(`a[href="#${anchor}"]`);
+    await pg.waitForTimeout(600);
+    const st = await pg.evaluate(() => ({ amount: document.querySelector('#calc-form [name="amount"]').value,
+      shown: document.querySelector('[data-slot="slip"] .net-amt').textContent, hash: location.hash }));
+    if (loads || st.amount !== '55,000,000' || st.shown !== before) fail(`/salary/ #${anchor} 링크: 페이지를 다시 열었습니다(load ${loads}번, 연봉 칸 ${st.amount}, 결과 ${st.shown} ← ${before})`);
+    else console.log(`  ✓ /salary/ #${anchor} 링크는 다시 열지 않고 넣은 값 그대로(${st.hash})`);
+    await pg.close();
+  }
+}
+
+// ⑧-4 '모두 고정급' 체크 그대로 넣은 3개월 임금 총액이 월 임금 칸으로 센 금액보다 10% 넘게 적으면 계산하지 않고 월 임금 칸에 오류
+// (정확성 재검증 6 — 전에는 월 임금 기본값으로 통상임금을 잡아 퇴직금이 크게 나왔다)
+{
+  console.log('▸ 3개월 임금 총액과 월 임금이 어긋날 때');
+  for (const url of ['/severance/', '/unemployment/']) {
+    const page = await open(url);
+    await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
+    const before = await page.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent);
+    await page.fill('#calc-form [name="wages3m"]', '6000000');
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const st = await page.evaluate(() => ({ err: document.querySelector('[data-slot="error"]').textContent,
+      invalid: document.querySelector('#calc-form [name="monthlyWage"]').getAttribute('aria-invalid'),
+      fieldErr: !!document.querySelector('#calc-form [name="monthlyWage"]').closest('.fcell')?.querySelector('.field-err'),
+      shown: document.querySelector('[data-slot="slip"] .net-amt').textContent }));
+    if (!/10% 넘게 적어요/.test(st.err) || st.invalid !== 'true' || !st.fieldErr || st.shown !== before) fail(`${url}: 어긋난 3개월 총액인데 "${st.err}"(월 임금 칸 aria-invalid ${st.invalid}, 칸 오류 ${st.fieldErr}, 결과 ${st.shown} ← ${before})`);
+    // 칸 아래에는 짧은 문장만(같은 긴 글이 두 번 보이지 않게, 정확성 재검증 7)
+    const fieldText = await page.$eval('#calc-form .field-err', (e) => e.textContent);
+    if (!(fieldText.length * 2 < st.err.length)) fail(`${url}: 칸 아래 오류가 짧지 않아요 — "${fieldText}"`);
+    else console.log(`  ✓ ${url} 월 임금 칸에 오류 — "${st.err.slice(0, 40)}…"`);
+    if (page.jsErrors.length) fail(`${url}: 자바스크립트 오류 — ${page.jsErrors.join(' | ')}`);
+    await page.close();
   }
 }
 

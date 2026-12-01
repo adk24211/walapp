@@ -267,12 +267,18 @@ test('소정근로시간은 주 40시간까지 — 넘는 시간은 연장근로
   assert.doesNotMatch(v.copy, /소정근로시간 40시간 \+ 연장/);
   // 5명 미만 가게: 주 6일 × 8시간에 220만 원이면 243.33시간 기준으로는 311,200원 모자란다고 알린다
   const small = V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_200_000 }, R, tables);
-  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 이때 최소 월급은 2,511,200원\(243\.33시간\)이에요\. 이 기준이면 내 월급이 311,200원 모자라요\./);
-  assert.match(small.copy, /상시 5명 미만 사업장이면 243\.33시간 → 최소 월급 2,511,200원/);
+  assert.match(small.notes[1], /상시 5명 미만 사업장은 주 40시간 제한이 없어서 정한 48시간 전부가 소정근로시간이에요\. 주휴 8시간 기준으로 최소 월급은 2,511,200원\(243\.33시간\)이에요\. 이 기준이면 내 월급이 311,200원 모자라요\./);
+  // 주 5일 × 9.6시간이면 주휴도 9.6시간(5명 미만 사업장): (48 + 9.6) × 365 ÷ 84 → 10,320 × 57.6 × 365 ÷ 84 = 2,582,948.5… → 2,582,949원
+  assert.equal(Math.ceil(10_320 * 576 * 365 / 840), 2_582_949);
+  assert.match(small.notes[1], /주 5일 × 9\.6시간이면 주휴 9\.6시간이라 2,582,949원\(250\.29시간\)이에요\. 이 기준이면 내 월급이 382,949원 모자라요\./);
+  assert.match(small.copy, /상시 5명 미만 사업장이면 243\.33시간\(주휴 8시간 기준\) → 최소 월급 2,511,200원, 주 5일 × 9\.6시간이면 2,582,949원/);
   assert.match(V.buildView('minimum', { year: 2026, weeklyHours: 48, monthlyPay: 2_600_000 }, R, tables).notes[1], /이 기준으로도 최저임금 이상이에요/);
   const mh = v.steps.find((s) => s.name === '월 환산 시간');
   assert.match(mh.calc, /^\(40 \+ 8\)시간 × 365 ÷ 7 ÷ 12 = 208\.57/);
-  assert.equal(V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes.length, 0);
+  // 주 40시간은 알림 하나뿐: 209시간은 주 5일 기준이고 주 6일(하루 6시간 40분)이면 주휴가 6시간 40분이라는 것(정확성 재검증 8)
+  const n40 = V.buildView('minimum', { year: 2026, weeklyHours: 40 }, R, tables).notes;
+  assert.equal(n40.length, 1);
+  assert.match(n40[0], /주 5일 × 8시간\(주휴 8시간\) 기준/);
 });
 
 test('2월 29일 입사자의 기념일은 평년에 3월 1일(민법 제160조)', () => {

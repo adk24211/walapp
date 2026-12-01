@@ -25,7 +25,8 @@ export function slipHTML(v) {
   const groups = v.groups.map((g) => {
     const rows = g.rows.map((r) => {
       const cls = r.kind === 'sum' ? ' class="sum"' : r.kind === 'minus' ? ' class="minus"' : '';
-      return `<tr role="row"${cls}><th scope="row" role="rowheader">${esc(r.label)}</th><td class="basis" role="cell">${esc(r.basis)}</td><td class="n" role="cell">${amountCell(r)}</td></tr>`;
+      // 날짜 구간(2026.9.1~2026.11.30)은 물결표 뒤에서 줄을 바꿀 수 있게 — 좁은 화면에서 '2026.11.3 / 0' 처럼 숫자 가운데가 끊기지 않게
+      return `<tr role="row"${cls}><th scope="row" role="rowheader">${esc(r.label)}</th><td class="basis" role="cell">${esc(r.basis).replace(/~/g, '~<wbr>')}</td><td class="n" role="cell">${amountCell(r)}</td></tr>`;
     }).join('');
     return `<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>${esc(g.name)}</span></th></tr>${rows}</tbody>`;
   }).join('');

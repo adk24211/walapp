@@ -48,7 +48,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">건강보험료 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.health %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="건강보험료 하한">{{ p.premium_floor | won }}</td><td data-k="상한">{{ p.premium_ceiling | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="건강보험료율">{{ p.rate_ppm | ppm_pct }}</td><td data-k="장기요양보험료율">{{ p.ltc_ppm | ppm_pct }}</td><td data-k="건강보험료 하한">{{ p.premium_floor | won }}</td><td data-k="상한">{{ p.premium_ceiling | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값({{ p.provisional_what }})</b>. 근거: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -66,7 +66,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">적용</th><th scope="col">실업급여 근로자</th><th scope="col">회사</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.employment %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="실업급여 근로자">{{ p.employee_ppm | ppm_pct }}</td><td data-k="회사">{{ p.employee_ppm | ppm_pct }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="실업급여 근로자">{{ p.employee_ppm | ppm_pct }}</td><td data-k="회사">{{ p.employee_ppm | ppm_pct }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값({{ p.provisional_what }})</b>. 근거: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -120,7 +120,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 <thead><tr><th scope="col">이직일</th><th scope="col">하루 상한</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
 {%- for p in R.unemployment %}
-<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="하루 상한">{{ p.daily_cap | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값: {{ p.provisional_what }}</b>: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
+<tr{% if p.provisional %} class="provisional"{% endif %}><th scope="row">{{ p.from | dotdate }}부터</th><td data-k="하루 상한">{{ p.daily_cap | won }}</td><td data-k="근거" class="txt">{% if p.provisional %}<b>아직 정해지지 않은 값({{ p.provisional_what }})</b>. 근거: {% endif %}{{ p.basis }}{% include source-links.html p=p %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -147,4 +147,4 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 - **3월 전후**: 근로소득 간이세액표 개정(해마다 있는 것은 아니에요)
 - **7월 1일**: 국민연금 기준소득월액 상·하한
 
-이번에 바뀌는 값 가운데 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인지는 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 상태별로 정리해요. 계산기는 오늘 날짜에 맞는 값을 골라요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요. 틀린 값을 찾으셨다면 [알려 주세요]({{ '/about/#contact' | relative_url }}). 확인하고 바로 고칠게요.
+이번에 바뀌는 값 가운데 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인지는 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 상태별로 정리해요. 계산기는 오늘 날짜에 맞는 값을 골라요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요. 정했지만 시행령 공포 전인 값은 정한 값으로 계산하고 그렇다고 적어요. 틀린 값을 찾으셨다면 [알려 주세요]({{ '/about/#contact' | relative_url }}). 확인하고 바로 고칠게요.
