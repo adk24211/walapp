@@ -5,7 +5,7 @@
     <label class="flabel" for="f-hourly">시급</label>
     <div class="fcell">
       <div class="money"><input id="f-hourly" name="hourly" inputmode="numeric" autocomplete="off" value="{{ d.hourly | comma }}" aria-describedby="h-hourly" data-money required><span>원</span></div>
-      <p class="hint" id="h-hourly">{{ site.data.examples.year }}년 최저임금은 시급 {{ site.data.examples.now.min_wage | comma }}원이에요</p>
+      <p class="hint" id="h-hourly">{{ site.data.examples.year }}년 최저임금은 시급 {{ site.data.examples.now.min_wage | won }}이에요</p>
     </div>
   </div>
   <div class="frow">

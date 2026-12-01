@@ -46,24 +46,24 @@ limits:
 
 {% include ad.html slot="in_article" %}
 
-## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | comma }}원</small> {#by-hours}
+## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | won }}</small> {#by-hours}
 
 <div class="table-wrap" role="region" aria-label="주 근로시간별 주휴수당 표" tabindex="0">
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">1주 주휴수당</th><th scope="col">한 달(4.345주)</th></tr></thead>
 <tbody>
 {%- for r in ex.weekly.by_hours %}
-<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{% if r.eligible %}{{ r.hours }}시간{% else %}없음{% endif %}</td><td>{{ r.weekly | comma }}</td><td><b>{{ r.monthly | comma }}</b></td></tr>
+<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{% if r.eligible %}{{ r.hours }}시간{% else %}없음{% endif %}</td><td>{{ r.weekly | won }}</td><td><b>{{ r.monthly | won }}</b></td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
 
-주 14시간과 15시간 사이에서 한 달 {{ ex.weekly.by_hours[1].monthly | manwon }}이 갈려요. 그래서 15시간 기준을 피하려고 계약 시간을 쪼개는 경우가 있는데, 실제로 15시간 이상 일하기로 정해져 있다면 계약서 숫자와 상관없이 주휴수당이 생겨요.
+주 14시간과 15시간 사이에서 한 달 {{ ex.weekly.by_hours[1].monthly | won }}이 갈려요. 그래서 15시간 기준을 피하려고 계약 시간을 쪼개는 경우가 있는데, 실제로 15시간 이상 일하기로 정해져 있다면 계약서 숫자와 상관없이 주휴수당이 생겨요.
 
 ## 월급제라면 이미 들어 있어요
 
-월급으로 받는다면 주휴수당은 보통 월급 안에 들어 있어요. 최저임금 월급을 '209시간'으로 계산하는 이유가 그거예요. 주 40시간에 주휴 8시간을 더한 48시간에 4.345주를 곱하면 약 209시간이 되고, 그중 약 35시간이 주휴시간이에요. {{ ex.year }}년 최저임금 월급 {{ n.min_monthly_40h | comma }}원에도 주휴수당이 포함돼 있어요.
+월급으로 받는다면 주휴수당은 보통 월급 안에 들어 있어요. 최저임금 월급을 '209시간'으로 계산하는 이유가 그거예요. 주 40시간에 주휴 8시간을 더한 48시간에 4.345주를 곱하면 약 209시간이 되고, 그중 약 35시간이 주휴시간이에요. {{ ex.year }}년 최저임금 월급 {{ n.min_monthly_40h | won }}에도 주휴수당이 포함돼 있어요.
 
 ## 자주 묻는 것
 

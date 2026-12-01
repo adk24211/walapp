@@ -4,7 +4,8 @@
      ink green  = structure and text      sage     = fills and quiet lines
      marigold   = highlighter (what to look at)   clay = pencil notes (hand annotations)
    Type: Jua for headings and labels (round ends like the logo strokes), Gowun Dodum for prose,
-   Nunito for every figure (tabular), Gaegu only for the few handwritten notes. */
+   Nunito for every figure (tabular). Pencil notes use Gowun Dodum in clay at body weight and size
+   (the handwritten face, Gaegu, was dropped on 2026-12-01 for legibility; shots/ predate that). */
 
 :root {
   --paper: #F8F4EA;
@@ -34,7 +35,7 @@
   --f-text: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --f-head: "Nunito", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --f-num: "Nunito", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --f-hand: "Gaegu", "Gowun Dodum", sans-serif;
+  --f-hand: "Gowun Dodum", sans-serif;
 
   --wobble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 14'%3E%3Cpath d='M0 7 C 50 5.4, 92 8.6, 150 7.2 S 248 5, 302 7.4 S 418 9.2, 470 6.6 S 556 6, 600 7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
   --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 14 2.5, 24 8.5, 38 5.2 S 64 2.8, 78 5.6 S 92 6.8, 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -94,7 +95,7 @@ p { margin: 0; }
 .skip { position: absolute; left: -9999px; top: 8px; background: var(--btn); color: var(--btn-text); padding: 8px 14px; border-radius: 8px; z-index: 10; }
 .skip:focus { left: 12px; }
 
-.hand-note { font-family: var(--f-hand); font-weight: 700; color: var(--clay); line-height: 1.25; }
+.hand-note { font-family: var(--f-hand); font-weight: 400; color: var(--clay); line-height: 1.5; }
 
 /* ---------- header ---------- */
 .site-head { padding-top: 14px; }
@@ -294,7 +295,7 @@ p { margin: 0; }
 .row-total dd { font-weight: 900; font-size: 21px; }
 .units { text-align: right; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
-.check { font-size: 22px; margin-top: 20px; }
+.check { font-size: 17px; margin-top: 20px; }
 .check-k { margin-right: 4px; }
 .nw { white-space: nowrap; }
 .result-foot { font-size: 15px; color: var(--muted); margin-top: 2px; }
@@ -406,7 +407,7 @@ p { margin: 0; }
 .calcs { margin-top: 96px; }
 .calcs-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
 .calcs-head h2 { font-size: 32px; }
-.calcs-head .hand-note { font-size: 20px; }
+.calcs-head .hand-note { font-size: 16px; }
 .calc-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
 .calc-list li { border-top: 1.5px solid var(--rule-strong); }
 .calc-list li:nth-child(-n+2) { border-top-color: var(--ink); border-top-width: 2px; }
@@ -492,12 +493,12 @@ p { margin: 0; }
   .circled .n { font-size: 48px; }
   .circled .u { font-size: 26px; }
   .answer-note { font-size: 19px; margin-left: 22px; }
-  .check { font-size: 20px; }
+  .check { font-size: 16px; }
   .answer-sub { font-size: 16px; margin-top: 10px; }
   .row dt { font-size: 16px; }
   .row dd { font-size: 17.5px; }
   .row-total dd { font-size: 19px; }
-  .check { font-size: 20px; }
+  .check { font-size: 16px; }
 
   .ad { margin-top: 72px; }
   .ex-sec { margin-top: 60px; }
@@ -531,7 +532,7 @@ p { margin: 0; }
   .quick .go { width: 100%; }
   .calcs { margin-top: 72px; }
   .calcs-head h2 { font-size: 26px; }
-  .calcs-head .hand-note { font-size: 18px; }
+  .calcs-head .hand-note { font-size: 15.5px; }
   .calc-list { grid-template-columns: minmax(0, 1fr); }
   .calc-list li:nth-child(2) { border-top-color: var(--rule-strong); border-top-width: 1.5px; }
   .calc-list a { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 18px 0 20px; }

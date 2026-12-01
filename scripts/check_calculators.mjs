@@ -232,7 +232,7 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       return { err: document.querySelector('[data-slot="error"]').textContent, invalid: document.querySelector('#f-amount').getAttribute('aria-invalid'),
         top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight };
     });
-    if (!/4,000만\s원이면 40,000,000이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
+    if (!/10,000원 단위로 넣었다면 40,000,000원이에요/.test(r.err) || r.invalid !== 'true') fail(`연봉 4000: 오류 문구가 "${r.err}"(aria-invalid ${r.invalid})`);
     else if (r.top < 0 || r.bottom > r.h) fail(`연봉 4000: 오류가 난 칸이 화면 밖(${r.top}~${r.bottom})`);
     else console.log(`  ✓ 연봉 4000 → "${r.err}"`);
     await pg.close();
@@ -395,22 +395,22 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   const r = E.annualForNet({ ...sb, targetNet: fwd.net.amount }, R, tables);
   if (amountOf(s2.big) !== r.annual || r.annual !== 40_000_000) fail(`실수령액 ${fwd.net.amount.toLocaleString()} → 화면 ${s2.big}, 엔진 ${r.annual.toLocaleString()}(4,000만 원이어야)`);
   const chk = s2.rows.find((g) => g.name === '검산');
-  const want = [fwd.net.amount, r.pay.net, r.below.net].map((n) => n.toLocaleString('en-US'));
+  const want = [fwd.net.amount, r.pay.net, r.below.net].map((n) => V.won(n));   // 명세서 칸은 '2,935,813원'
   if (!chk || chk.amounts.join('|') !== want.join('|')) fail(`검산 줄 ${JSON.stringify(chk)} ≠ 엔진 ${want.join(', ')}`);
   if (s2.title !== '필요한 연봉' || s2.first !== '찾는 방법' || s2.err) fail(`실수령액 결과: 제목 '${s2.title}', 첫 계산 과정 '${s2.first}', 오류 '${s2.err}'`);
   // 다시 연봉으로 바꾸면 찾은 연봉이 옮겨 온다
   await page.check('#calc-form [name="basis"][value="year"]', { force: true });
   const s3 = await st();
   if (amountOf(s3.amount) !== r.annual || s3.label !== '연봉') fail(`연봉으로 되돌렸는데 금액 ${s3.amount}, 라벨 '${s3.label}'`);
-  // 퇴직금 포함: ÷ 13, 만원 표시도 13으로. 월급 칸에서는 숨는다
+  // 퇴직금 포함: ÷ 13, 입력칸 아래 월 급여 표시도 13으로. 월급 칸에서는 숨는다
   await page.setChecked('#calc-form [name="severanceIncluded"]', true);
   const live = await page.$eval('[data-live="amount"]', (e) => e.textContent);
-  if (!live.includes(`월 ${V.manwon(Math.floor(r.annual / 13))}`)) fail(`퇴직금 포함인데 만원 표시가 '${live}'`);
+  if (!live.includes(`월 ${V.won(Math.floor(r.annual / 13))}`)) fail(`퇴직금 포함인데 월 급여 표시가 '${live}'`);
   await calc();
   const s4 = await st();
   const sev = V.buildView('salary', { ...sb, basis: 'year', amount: r.annual, severanceIncluded: true }, R, tables);
   if (amountOf(s4.big) !== sev.net.amount) fail(`퇴직금 포함 화면 ${s4.big} ≠ 엔진 ${sev.net.amount.toLocaleString()}`);
-  if (s4.rows[0].amounts[0] !== Math.floor(r.annual / 13).toLocaleString('en-US')) fail(`퇴직금 포함인데 월 급여 줄이 ${s4.rows[0].amounts[0]}`);
+  if (s4.rows[0].amounts[0] !== V.won(Math.floor(r.annual / 13))) fail(`퇴직금 포함인데 월 급여 줄이 ${s4.rows[0].amounts[0]}`);
   await page.check('#calc-form [name="basis"][value="month"]', { force: true });
   if (!(await st()).sevHidden) fail('월급 칸인데 퇴직금 포함 칸이 보입니다');
   await page.check('#calc-form [name="basis"][value="year"]', { force: true });

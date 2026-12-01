@@ -54,14 +54,15 @@
   {%- comment -%}
     파비콘: Walapp 왈라비 로고(docs/design/wallaby-sketchbook/ 의 예전 로고 그대로). ICO 와 검색 결과용 192px PNG,
     홈 화면용 180px(종이색 바탕). 같은 ICO 를 루트 저장소의 /favicon.ico 에도 둔다(docs/CALCULATORS.md).
-    글꼴: Jua(제목·버튼) · Gowun Dodum(본문) · Nunito(큰 숫자) · Gaegu(손글씨 메모). 쓰는 굵기만 받는다.
+    글꼴: Jua(제목·버튼) · Gowun Dodum(본문·연필 메모) · Nunito(큰 숫자). 쓰는 굵기만 받는다.
+    손글씨 글꼴(Gaegu)은 읽기 어려워 뺐다 — 메모는 본문 글꼴에 흙빛만 입힌다(assets/css/site.css 머리 주석).
   {%- endcomment %}
   <link rel="icon" type="image/x-icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ '/assets/images/favicon-192.png' | relative_url }}">
   <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
 </head>
 <body>

@@ -4,14 +4,14 @@
 
 - `salary.html`, `index.html`, `styles.css` — 시안(정적 HTML). 로컬에서 그대로 열어 볼 수 있다.
 - `logo.png`(256×256, 투명), `logo-full.png`(890×672), `favicon.ico` — **예전 Walapp 왈라비 로고 그대로**. 선 색·모양을 바꾸지 말 것.
-- `shots/` — 시안 화면(데스크톱·모바일·다크).
+- `shots/` — 시안 화면(데스크톱·모바일·다크). 손글씨 글꼴을 빼기 전(아래 '글꼴 무게') 화면이다.
 
 ## 정해진 것 (사장님 결정)
 
 1. 사이트 이름은 영문 **Walapp**. 화면·제목·JSON-LD·og:site_name·푸터·소개/약관/처리방침 문장·복사 텍스트·인쇄 꼬리말에서 '월앱' 을 모두 Walapp 으로 바꾼다.
 2. 로고는 **예전 왈라비 그림**(위 파일). 파비콘도 예전 `favicon.ico`. 192px PNG·apple-touch-icon(180px)·OG 이미지(1200×630)는 이 로고로 새로 만든다.
-3. 디자인 방향은 이 시안: 로고의 선(진녹색 #173A2F, 세이지 채움)에서 출발한 손그림 스케치북. 결과표 위로 **로고 왈라비 머리가 빼꼼**, 결과 금액에 연필 동그라미와 손글씨 메모 한 줄, 실수령액표의 '내 줄' 형광펜, 흔들리는 펜 선. 따뜻한 종이색 바탕.
-4. **모든 금액은 세 자리 쉼표**(3,000,000원 / 293만 5,813원). 연도·날짜는 쉼표 없이(2026, 2026.11.30). 표 숫자는 tabular-nums.
+3. 디자인 방향은 이 시안: 로고의 선(진녹색 #173A2F, 세이지 채움)에서 출발한 손그림 스케치북. 결과표 위로 **로고 왈라비 머리가 빼꼼**, 결과 금액에 연필 동그라미와 흙빛 연필 메모 한 줄, 실수령액표의 '내 줄' 형광펜, 흔들리는 펜 선(머리말·바닥 장식에만 — 2026-12-01 결과표·계산 과정의 합계 줄은 반듯한 선으로 바꿨다. 숫자 표는 깔끔하게). 따뜻한 종이색 바탕.
+4. **모든 금액은 세 자리 쉼표 + 원**(3,000,000원, −148,810원). 2026-12-01 사장님 결정('금액에 세자리 콤마 형식 적용하고 끝에 원자 붙여줘')으로 표 칸에도 원을 붙이고 '(원)' 머리를 뺐다. '293만 5,813원' 같은 만·억 표기는 쓰지 않는다 — 정확한 표기 곁의 읽기 도움으로도(사장님: '모든 화면의 금액 데이터에 적용', `docs/CALCULATORS.md` 의 '금액 표기'). 연도·날짜는 쉼표 없이(2026, 2026.11.30). 표 숫자는 tabular-nums.
 
 ## 시안 그대로 옮기되 반드시 고칠 것 (평가에서 나온 약점)
 
@@ -21,7 +21,7 @@
 - **휴대폰에서 답이 먼저**: 시안은 결과가 폼 아래 약 1,100px 에 있었다. 지금 사이트처럼 계산하기 버튼 바로 아래 답 상자(`[data-slot="answer"]`)가 보이게 하고, 부가 조건(비과세·가족·원천징수 등)은 접을 수 있게.
 - **메뉴**: 모바일에서 한 줄 가로 스크롤이 '최저임금 월급' 에서 잘렸다. 두 줄로 감싸거나 7개가 다 보이게.
 - **홈 계산기 목록의 흔한 선 아이콘**(지갑·우산·스톱워치 등)은 템플릿 냄새가 난다는 평가. 아이콘 대신 계산기별 예시 숫자나 짧은 설명으로.
-- **글꼴 무게**: Jua(제목·버튼) + Gowun Dodum(본문) + Nunito(숫자) + Gaegu(손글씨 메모, 페이지당 2~3곳만). 사장님이 이 인상을 골랐으니 조합은 유지하되, 쓰지 않는 굵기는 빼고, 제목 한 단어 안에서 Nunito·Jua 가 섞이지 않게, 본문은 15px 이상·충분히 진한 색으로. 손글씨는 꾸밈이 아니라 정보(예: 다음 달 변경 금액)를 담을 때만.
+- **글꼴 무게**: Jua(제목·버튼) + Gowun Dodum(본문) + Nunito(숫자). 처음 시안의 손글씨 글꼴 Gaegu(메모, 페이지당 2~3곳)는 2026-12-01 사장님 요청('Gaegu 폰트 말고 깔끔한 폰트로')으로 뺐다. 연필 메모(홈 '예시는 모두…', 결과지 검산 줄, 실수령액표 여백 메모, /changes/ 의 한 줄)는 본문 글꼴 보통 굵기·보통 크기에 흙빛과 손그림 화살표만 남긴다 — 스케치 느낌은 색과 선이 맡고 글자는 그냥 읽히게. 시안 파일(`styles.css`·`*.html`)도 Gaegu 를 빼 두었다. 나머지 세 글꼴 조합은 유지하되, 쓰지 않는 굵기는 빼고, 제목 한 단어 안에서 Nunito·Jua 가 섞이지 않게, 본문은 15px 이상·충분히 진한 색으로. 손글씨는 꾸밈이 아니라 정보(예: 다음 달 변경 금액)를 담을 때만.
 - **인쇄**: 폼을 숨기고 결과가 첫 장에 오게, 선택된 버튼 글자가 흰 바탕에 흰 글자로 사라지지 않게.
 - 표 `caption`·결과 `aria-live` 등 접근성 유지(지금 사이트에 있는 것은 빼지 말 것).
 
@@ -48,6 +48,8 @@
 - Desktop dead space and density: the main column is capped at about 800px, the body copy is grey (#4E5A54) at 15–17px, and hint text sits under every field. The page feels like a compliance document, not a tool someone made for themselves.
 
 ## 숫자 표기에서 고칠 곳 (진단 결과)
+
+> 2026-12-01 이후로는 금액마다 원을 붙이고 만·억 표기는 쓰지 않는다(위 '정해진 것' 4). 아래는 그 전 진단 기록이다.
 
 - Scan method: every built page in /home/user/walapp/_site_check (16 HTML files incl. /404.html and both /support/jobs/* pages) was loaded in Chromium. I collected all text nodes (visible and hidden), meta/og/title, aria-label/title/alt/placeholder, input values and JSON-LD. For all 7 calculators I pressed 계산하기 with the defaults and 3–5 other inputs (e.g. 연봉 123,456,789원 with 가족 4명; 월급 3,500,000원; 연봉 12,000,000원 at 120%; 4대보험 12,345,678원 / 2027-01; 주휴 시급 12,345원 × 40시간 and 52시간; 최저임금 2027 with 내 월급 1,500,000원; 퇴직금 2010 입사 with 상여 6,000,000원; 연차 시급형 3일 × 4시간; 실업급여 55세 9,000,000원), and captured the 결과 복사 clipboard text. Result: no visible amount >= 1,000 anywhere lacks a thousands separator, and money inputs reformat while typing (123456789 → 123,456,789). Formatting goes through comma()/manwon() in assets/js/calc/views.mjs and the Liquid comma filter. The gaps below are inconsistencies, not missing commas.
 - /salary/ result sheet and step 7 of '내 숫자로 본 계산 과정' use a 천 원 unit that appears nowhere else: '간이세액표 3,120~3,140천 원 구간, 가족 1명' (slip 산출 근거) and '간이세액표 3,120~3,140천 원 구간 · 가족 1명 칸 = 84,620원' (step). Other inputs produce '간이세액표 800~805천 원 구간, 가족 1명, 120%' (연봉 1,200만 원), '간이세액표 3,300~3,320천 원 구간' (월급 350만 원) and '간이세액표 월급여 10,000천 원 초과 계산식, 가족 4명, 자녀 2명' (연봉 123,456,789원). Suggest '312만~314만 원 구간' or '3,120,000~3,140,000원 구간', and '월급여 1,000만 원 초과'.

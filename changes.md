@@ -63,10 +63,10 @@ changelog:
 </ul>
 {%- endif %}
 
-## 연봉별로 매달 달라지는 돈 <small>비과세 {{ S.meal_nontaxable | manwon }}, 가족 {{ S.family }}명</small> {#by-salary}
+## 연봉별로 매달 달라지는 돈 <small>비과세 {{ S.meal_nontaxable | won }}, 가족 {{ S.family }}명</small> {#by-salary}
 
 {% if base.diff.net != 0 -%}
-<p class="hand-note chg-hand">연봉 {{ base.annual | manwon }}이면 {{ after_label }}부터 매달 {{ base.diff.net | abs | comma }}원 {% if base.diff.net < 0 %}덜{% else %}더{% endif %} 받아요</p>
+<p class="hand-note chg-hand">연봉 {{ base.annual | won }}이면 {{ after_label }}부터 매달 {{ base.diff.net | abs | won }} {% if base.diff.net < 0 %}덜{% else %}더{% endif %} 받아요</p>
 
 {% endif -%}
 같은 연봉을 {{ before_label }} 요율과 {{ after_label }} 요율로 [연봉 실수령액 계산기]({{ '/salary/' | relative_url }})와 같은 엔진에 넣어 비교했어요.{% if S.undecided.size > 0 %} 아직 정해지지 않은 {{ S.undecided | join: ", " }}은 지금 값으로 넣었어요.{% endif %}{% if S.lines.size > 0 %} 차이가 마이너스면 그만큼 덜 받는다는 뜻이고, 휴대폰에서는 표를 옆으로 밀면 두 달의 실수령액이 나와요.{% else %} 지금 정해진 값으로는 같은 연봉의 실수령액이 달라지지 않아요. 정해지는 값이 생기면 이 자리에 연봉별 차이를 계산해 넣어요.{% endif %}
@@ -79,17 +79,17 @@ changelog:
 <thead><tr><th scope="col">연봉</th><th scope="col">매달 차이</th>{% for l in S.lines %}<th scope="col">그중 {% case l %}{% when "pension" %}국민연금{% when "health" %}건강보험{% when "ltc" %}장기요양{% when "employment" %}고용보험{% when "tax" %}소득세{% endcase %}</th>{% endfor %}{% if S.scenario %}<th scope="col">정부안이면 추가로</th>{% endif %}<th scope="col">{{ before_label }} 실수령액</th><th scope="col">{{ after_label }}부터</th></tr></thead>
 <tbody>
 {%- for r in S.rows %}
-<tr><th scope="row">{{ r.annual | manwon }}</th><td><b>{{ r.diff.net | signed }}</b></td>{% for l in S.lines %}<td>{{ r.diff[l] | signed }}</td>{% endfor %}{% if S.scenario %}<td>{{ r.scenario_extra | signed }}</td>{% endif %}<td>{{ r.before.net | comma }}</td><td>{{ r.after.net | comma }}</td></tr>
+<tr><th scope="row">{{ r.annual | won }}</th><td><b>{{ r.diff.net | signed_won }}</b></td>{% for l in S.lines %}<td>{{ r.diff[l] | signed_won }}</td>{% endfor %}{% if S.scenario %}<td>{{ r.scenario_extra | signed_won }}</td>{% endif %}<td>{{ r.before.net | won }}</td><td>{{ r.after.net | won }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
-<p class="table-cap">금액은 원. 공제대상 가족 {{ S.family }}명, 8~20세 자녀 없음, {{ R.employer_stability_ppm.under150.label }} 회사로 계산했어요.</p>
+<p class="table-cap">공제대상 가족 {{ S.family }}명, 8~20세 자녀 없음, {{ R.employer_stability_ppm.under150.label }} 회사로 계산했어요.</p>
 
-연봉 {{ base.annual | manwon }}이면 월 급여 {{ base.monthly | comma }}원에서 비과세 {{ S.meal_nontaxable | manwon }}을 뺀 {{ base.taxable | comma }}원에 보험료율을 곱해요. {% for l in S.lines %}{% assign d = base.diff[l] | abs %}{% case l %}{% when "pension" %}국민연금이{% when "health" %}건강보험료가{% when "ltc" %}장기요양보험료가{% when "employment" %}고용보험료가{% when "tax" %}소득세가{% endcase %} {{ d | comma }}원{% unless forloop.last %}, {% endunless %}{% endfor %} {% if base.diff.net < 0 %}더 빠져요{% else %}달라져요{% endif %}.{% unless S.lines contains "tax" %} 소득세는 그대로예요. 매달 떼는 소득세는 간이세액표에서 월급과 가족 수로 정해서, 표가 바뀌지 않으면 같은 월급의 소득세도 같아요.{% endunless %}
+연봉 {{ base.annual | won }}이면 월 급여 {{ base.monthly | won }}에서 비과세 {{ S.meal_nontaxable | won }}을 뺀 {{ base.taxable | won }}에 보험료율을 곱해요. {% for l in S.lines %}{% assign d = base.diff[l] | abs %}{% case l %}{% when "pension" %}국민연금이{% when "health" %}건강보험료가{% when "ltc" %}장기요양보험료가{% when "employment" %}고용보험료가{% when "tax" %}소득세가{% endcase %} {{ d | won }}{% unless forloop.last %}, {% endunless %}{% endfor %} {% if base.diff.net < 0 %}더 빠져요{% else %}달라져요{% endif %}.{% unless S.lines contains "tax" %} 소득세는 그대로예요. 매달 떼는 소득세는 간이세액표에서 월급과 가족 수로 정해서, 표가 바뀌지 않으면 같은 월급의 소득세도 같아요.{% endunless %}
 
 {%- assign capped = S.rows | where: "pension_capped", true | first %}
-{%- if capped and S.lines contains "pension" %} 연봉 {{ capped.annual | manwon }} 이상은 국민연금이 기준소득월액 상한({{ capped.pension_ceiling | manwon }})에 걸려서, 연봉이 더 많아도 국민연금 차이가 같은 비율로 커지지 않아요.{% endif %}
+{%- if capped and S.lines contains "pension" %} 연봉 {{ capped.annual | won }} 이상은 국민연금이 기준소득월액 상한({{ capped.pension_ceiling | won }})에 걸려서, 연봉이 더 많아도 국민연금 차이가 같은 비율로 커지지 않아요.{% endif %}
 {%- endif %}
 
 {%- if S.scenario %}
@@ -103,19 +103,19 @@ changelog:
 ## 최저임금으로 일하면 <small>{{ M.before_year }}년과 {{ M.after_year }}년</small> {#minimum}
 
 {% if M.after_decided -%}
-최저임금 시급이 {{ M.before_hourly | comma }}원에서 {{ M.after_hourly | comma }}원으로 {{ M.after_hourly | minus: M.before_hourly | comma }}원 {% if applied %}올랐어요{% else %}올라요{% endif %}. 주휴시간을 넣은 한 달 시간에 오른 금액을 곱한 만큼 최소 월급이 늘어요. 업종이나 지역에 관계없이 같아요.
+최저임금 시급이 {{ M.before_hourly | won }}에서 {{ M.after_hourly | won }}으로 {{ M.after_hourly | minus: M.before_hourly | won }} {% if applied %}올랐어요{% else %}올라요{% endif %}. 주휴시간을 넣은 한 달 시간에 오른 금액을 곱한 만큼 최소 월급이 늘어요. 업종이나 지역에 관계없이 같아요.
 
 <div class="table-wrap" role="region" aria-label="주 근로시간별로 늘어나는 최소 월급" tabindex="0">
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">1주 근로시간</th><th scope="col">한 달 시간</th><th scope="col">매달 늘어나는 돈</th></tr></thead>
 <tbody>
 {%- for r in M.rows %}
-<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.hours }}시간</td><td><b>{{ r.diff | signed }}</b></td></tr>
+<tr><th scope="row">{{ r.weeklyHours }}시간</th><td>{{ r.hours }}시간</td><td><b>{{ r.diff | signed_won }}</b></td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
-<p class="table-cap">최소 월급이 한 달에 늘어나는 돈(원). 1주 근로시간은 계약서에 정한 소정근로시간이고, 한 달 시간은 (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림한 값이에요. 해마다의 최소 월급은 <a href="{{ '/minimum-wage/' | relative_url }}">최저임금 월급 계산기</a>의 표에, 내 시간으로 계산한 주휴수당은 <a href="{{ '/weekly-holiday-pay/' | relative_url }}">주휴수당 계산기</a>에 있어요.</p>
+<p class="table-cap">최소 월급이 한 달에 늘어나는 돈이에요. 1주 근로시간은 계약서에 정한 소정근로시간이고, 한 달 시간은 (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림한 값이에요. 해마다의 최소 월급은 <a href="{{ '/minimum-wage/' | relative_url }}">최저임금 월급 계산기</a>의 표에, 내 시간으로 계산한 주휴수당은 <a href="{{ '/weekly-holiday-pay/' | relative_url }}">주휴수당 계산기</a>에 있어요.</p>
 {%- else -%}
 {{ M.after_year }}년 최저임금은 아직 이 사이트 자료에 없어요. {% if M.deadline_passed %}고시 기한({{ M.deadline | kdate }})이 지났으니, 고시된 값을 확인하는 대로 넣을게요.{% else %}고용노동부가 {{ M.deadline | kdate }}까지 정해 고시해요.{% endif %} 정해지면 이 자리에 주 근로시간별 최소 월급을 {{ M.before_year }}년과 나란히 계산해 넣어요. 지금 값으로는 [최저임금 월급 계산기]({{ '/minimum-wage/' | relative_url }})에서 볼 수 있어요.
 {%- endif %}
@@ -131,19 +131,19 @@ changelog:
 {% comment %} 휴대폰에서 먼저 보여야 할 것은 사람별 금액이라 그만둔 날 바로 다음에 둔다. 하한·상한은 뒤로. {% endcomment %}
 <div class="table-wrap" role="region" aria-label="그만둔 날에 따른 구직급여" tabindex="0">
 <table class="num-table sticky-first wrap-head">
-<thead><tr><th scope="col">그만둔 날</th><th scope="col">월 {{ low.monthlyWage | manwon }}</th><th scope="col">{{ low.after.days }}일 합계</th><th scope="col">월 {{ high.monthlyWage | manwon }}</th><th scope="col">하루 하한</th><th scope="col">하루 상한</th></tr></thead>
+<thead><tr><th scope="col">그만둔 날</th><th scope="col">월 {{ low.monthlyWage | won }}</th><th scope="col">{{ low.after.days }}일 합계</th><th scope="col">월 {{ high.monthlyWage | won }}</th><th scope="col">하루 하한</th><th scope="col">하루 상한</th></tr></thead>
 <tbody>
-<tr><th scope="row">{{ U.before_day | dotdate }}</th><td>{{ low.before.daily | comma }}</td><td>{{ low.before.total | comma }}</td><td>{{ high.before.daily | comma }}</td><td>{{ low.before.floor | comma }}</td><td>{{ low.before.cap | comma }}</td></tr>
-<tr><th scope="row">{{ U.after_day | dotdate }}</th><td><b>{{ low.after.daily | comma }}</b></td><td><b>{{ low.after.total | comma }}</b></td><td><b>{{ high.after.daily | comma }}</b></td><td>{{ low.after.floor | comma }}</td><td>{{ low.after.cap | comma }}</td></tr>
-<tr><th scope="row">차이</th><td>{{ low.diff_daily | signed }}</td><td>{{ low.diff_total | signed }}</td><td>{{ high.diff_daily | signed }}</td><td>{{ low.after.floor | minus: low.before.floor | signed }}</td><td>{{ low.after.cap | minus: low.before.cap | signed }}</td></tr>
+<tr><th scope="row">{{ U.before_day | dotdate }}</th><td>{{ low.before.daily | won }}</td><td>{{ low.before.total | won }}</td><td>{{ high.before.daily | won }}</td><td>{{ low.before.floor | won }}</td><td>{{ low.before.cap | won }}</td></tr>
+<tr><th scope="row">{{ U.after_day | dotdate }}</th><td><b>{{ low.after.daily | won }}</b></td><td><b>{{ low.after.total | won }}</b></td><td><b>{{ high.after.daily | won }}</b></td><td>{{ low.after.floor | won }}</td><td>{{ low.after.cap | won }}</td></tr>
+<tr><th scope="row">차이</th><td>{{ low.diff_daily | signed_won }}</td><td>{{ low.diff_total | signed_won }}</td><td>{{ high.diff_daily | signed_won }}</td><td>{{ low.after.floor | minus: low.before.floor | signed_won }}</td><td>{{ low.after.cap | minus: low.before.cap | signed_won }}</td></tr>
 </tbody>
 </table>
 </div>
-<p class="table-cap">금액(원). '월 {{ low.monthlyWage | manwon }}'과 '월 {{ high.monthlyWage | manwon }}'은 그만두기 전 3개월 동안 그 월급을 받던 사람의 하루 금액이고, '{{ low.after.days }}일 합계'는 월 {{ low.monthlyWage | manwon }}이던 사람이 {{ low.after.days }}일 동안 받는 돈이에요.{% if low.after.provisional %} 아직 정해지지 않은 상한은 지금 값으로 넣었어요.{% endif %}</p>
+<p class="table-cap">'월 {{ low.monthlyWage | won }}'과 '월 {{ high.monthlyWage | won }}'은 그만두기 전 3개월 동안 그 월급을 받던 사람의 하루 금액이고, '{{ low.after.days }}일 합계'는 월 {{ low.monthlyWage | won }}이던 사람이 {{ low.after.days }}일 동안 받는 돈이에요.{% if low.after.provisional %} 아직 정해지지 않은 상한은 지금 값으로 넣었어요.{% endif %}</p>
 
-{% if low.after.rule == "floor" or low.after.rule == "floor-over-cap" %}월 {{ low.monthlyWage | manwon }}이던 사람은 평균임금의 {{ R.unemployment_benefit_ratio_pct }}%가 하한보다 적어 하한을 받아요. {% endif %}{% if low.diff_total > 0 %}하루만 늦게 그만둬도 {{ low.after.days }}일 동안 {{ low.diff_total | comma }}원을 더 받아요.{% endif %}
-{%- if high.after.rule == "floor-over-cap" %} {{ U.after_day | kdate }}부터는 하한이 상한보다 높아져서, 법에 따라 하한을 줘요. 그래서 월 {{ high.monthlyWage | manwon }}이던 사람도 {{ high.after.daily | comma }}원을 받아요.{% if ucap.status == st.pending %} 상한을 바꾸는 개편안이 추진 중이라, 정해지면 이 금액은 달라질 수 있어요.{% elsif ucap.status == st.unknown %} 새 상한이 발표되면 이 금액은 달라질 수 있어요.{% endif %}{% endif %}
-{%- else %} {{ M.after_year }}년 최저임금이 정해지면 두 날짜의 하한을 여기에 나란히 계산해 넣어요. 지금 하한은 하루 {{ low.before.hours }}시간 일한 사람 기준으로 {{ low.before.floor | comma }}원이에요.
+{% if low.after.rule == "floor" or low.after.rule == "floor-over-cap" %}월 {{ low.monthlyWage | won }}이던 사람은 평균임금의 {{ R.unemployment_benefit_ratio_pct }}%가 하한보다 적어 하한을 받아요. {% endif %}{% if low.diff_total > 0 %}하루만 늦게 그만둬도 {{ low.after.days }}일 동안 {{ low.diff_total | won }}을 더 받아요.{% endif %}
+{%- if high.after.rule == "floor-over-cap" %} {{ U.after_day | kdate }}부터는 하한이 상한보다 높아져서, 법에 따라 하한을 줘요. 그래서 월 {{ high.monthlyWage | won }}이던 사람도 {{ high.after.daily | won }}을 받아요.{% if ucap.status == st.pending %} 상한을 바꾸는 개편안이 추진 중이라, 정해지면 이 금액은 달라질 수 있어요.{% elsif ucap.status == st.unknown %} 새 상한이 발표되면 이 금액은 달라질 수 있어요.{% endif %}{% endif %}
+{%- else %} {{ M.after_year }}년 최저임금이 정해지면 두 날짜의 하한을 여기에 나란히 계산해 넣어요. 지금 하한은 하루 {{ low.before.hours }}시간 일한 사람 기준으로 {{ low.before.floor | won }}이에요.
 {%- endif %} 내 경우는 [실업급여 계산기]({{ '/unemployment/' | relative_url }})에 그만둘 날을 넣어 보면 돼요.{% assign lj = site.pages | where: "url", "/leaving-a-job/" | first %}{% if lj %} 그만둘 때 받는 돈 전체는 [{{ lj.h1 | default: lj.title }}]({{ lj.url | relative_url }})에 모았어요.{% endif %}
 
 ## 월급이 달라지는 달 {#calendar}
@@ -158,8 +158,8 @@ changelog:
 {%- when "year_end_tax" %}연말정산</dt><dd>매달 뗀 소득세는 간이세액표로 어림한 값이라, 한 해 동안의 세금을 다시 계산해 {{ e.month }}월분 급여에서 더 떼거나 돌려줘요. 공제받을 것이 많았던 해는 이달 실수령액이 늘고, 적었던 해는 줄어요. 사람마다 달라서 금액은 계산하지 않아요.
 {%- when "tax_table" %}간이세액표</dt><dd>매달 떼는 소득세의 표가 바뀌면 그달 원천징수분부터 같은 월급의 소득세가 달라져요. 해마다 있는 일은 아니고, 지금 쓰는 표는 {{ e.last.from | kym }}분부터 적용된 것이에요.
 {%- when "health_settle" %}건강보험료 정산</dt><dd>회사가 지난해 실제로 준 보수 총액을 신고하면, 그동안 낸 건강보험료와의 차이를 {{ e.month }}월분 보험료에서 더 걷거나 돌려줘요. 지난해 월급이 올랐다면 이달 건강보험료가 평소보다 많이 빠질 수 있어요. 사람마다 달라서 금액은 계산하지 않아요.
-{%- when "pension_band" %}국민연금 상한과 하한</dt><dd>국민연금을 매기는 월 소득의 하한과 상한이 이날 바뀌고, 각자의 기준소득월액도 지난해 소득으로 다시 정해져요. 지금은 하한 {{ e.current.floor | manwon }}, 상한 {{ e.current.ceiling | manwon }}이에요({{ e.current.from | kym }}부터).{% if e.previous and e.high_delta %} 그때 상한이 {{ e.previous.ceiling | manwon }}에서 올라서, 월 소득이 상한을 넘는 사람은 국민연금이 매달 {{ e.high_delta | comma }}원 늘었어요.{% endif %}{% if e.upcoming %} {{ e.upcoming.from | kym }}부터는 하한 {{ e.upcoming.floor | manwon }}, 상한 {{ e.upcoming.ceiling | manwon }}이에요.{% else %} {{ e.next | kdate }}부터 쓸 값은 아직 고시되지 않았어요.{% endif %}
-{%- when "min_wage_notice" %}다음 해 최저임금</dt><dd>고용노동부가 다음 해 최저임금을 이날까지 정해 고시하고, 다음 해 첫날부터 적용해요.{% if e.last %} {{ e.last.year }}년 시급 {{ e.last.hourly | comma }}원은 {{ e.last.on | kdate }}에 정해졌어요({{ e.last.by }}).{% endif %}{% if e.target_deadline_passed %} {{ e.target_year }}년 최저임금은 고시 기한({{ e.target_deadline | kdate }})이 지났지만 아직 이 사이트 자료에 없어요. 확인하는 대로 넣을게요.{% else %} {{ e.target_year }}년 최저임금은 {{ e.target_deadline | kdate }}까지 정해져요.{% endif %}
+{%- when "pension_band" %}국민연금 상한과 하한</dt><dd>국민연금을 매기는 월 소득의 하한과 상한이 이날 바뀌고, 각자의 기준소득월액도 지난해 소득으로 다시 정해져요. 지금은 하한 {{ e.current.floor | won }}, 상한 {{ e.current.ceiling | won }}이에요({{ e.current.from | kym }}부터).{% if e.previous and e.high_delta %} 그때 상한이 {{ e.previous.ceiling | won }}에서 올라서, 월 소득이 상한을 넘는 사람은 국민연금이 매달 {{ e.high_delta | won }} 늘었어요.{% endif %}{% if e.upcoming %} {{ e.upcoming.from | kym }}부터는 하한 {{ e.upcoming.floor | won }}, 상한 {{ e.upcoming.ceiling | won }}이에요.{% else %} {{ e.next | kdate }}부터 쓸 값은 아직 고시되지 않았어요.{% endif %}
+{%- when "min_wage_notice" %}다음 해 최저임금</dt><dd>고용노동부가 다음 해 최저임금을 이날까지 정해 고시하고, 다음 해 첫날부터 적용해요.{% if e.last %} {{ e.last.year }}년 시급 {{ e.last.hourly | won }}은 {{ e.last.on | kdate }}에 정해졌어요({{ e.last.by }}).{% endif %}{% if e.target_deadline_passed %} {{ e.target_year }}년 최저임금은 고시 기한({{ e.target_deadline | kdate }})이 지났지만 아직 이 사이트 자료에 없어요. 확인하는 대로 넣을게요.{% else %} {{ e.target_year }}년 최저임금은 {{ e.target_deadline | kdate }}까지 정해져요.{% endif %}
 {%- endcase %}<cite>{% if e.key == "tax_table" %}{{ e.last.basis }}{% else %}{{ e.basis }}{% endif %}</cite></dd></div>
 {%- endfor %}
 </dl>
@@ -192,9 +192,9 @@ changelog:
 {%- assign hc_year = hc.from | slice: 0, 4 %}
 
 {% if hc.provisional -%}
-{{ hc_year }}년 상한과 하한은 아직 발표 전이에요. 그래서 Walapp이 지금 계산에 쓰는 월 보수(보수월액) 상한은 마지막으로 고시된 {{ hc.announced_from | kym }}부터의 값, {{ hc.base_ceiling | comma }}원이에요. 월급이 이보다 많아도 이 금액에 요율을 곱한 만큼만 내서, 지금 계산으로는 근로자 몫 건강보험료가 월 {{ hc.employee | comma }}원을 넘지 않아요(장기요양보험료는 따로). 하한은 {{ hc.base_floor | comma }}원이에요. 새 값이 고시되면 바로 바꿔요.
+{{ hc_year }}년 상한과 하한은 아직 발표 전이에요. 그래서 Walapp이 지금 계산에 쓰는 월 보수(보수월액) 상한은 마지막으로 고시된 {{ hc.announced_from | kym }}부터의 값, {{ hc.base_ceiling | won }}이에요. 월급이 이보다 많아도 이 금액에 요율을 곱한 만큼만 내서, 지금 계산으로는 근로자 몫 건강보험료가 월 {{ hc.employee | won }}을 넘지 않아요(장기요양보험료는 따로). 하한은 {{ hc.base_floor | won }}이에요. 새 값이 고시되면 바로 바꿔요.
 {%- else -%}
-{{ hc.from | kym }}부터 건강보험료를 매기는 월 보수(보수월액)의 상한은 {{ hc.base_ceiling | comma }}원이에요. 월급이 이보다 많아도 이 금액에 요율을 곱한 만큼만 내서, 근로자 몫 건강보험료는 월 {{ hc.employee | comma }}원을 넘지 않아요(장기요양보험료는 따로). 하한은 {{ hc.base_floor | comma }}원이에요.{% if hband.status == st.unknown %} {{ C.year }}년 상한과 하한은 아직 발표 전이라, 발표될 때까지는 {{ C.year }}년에도 이 값으로 계산해요.{% elsif hband.status == st.decided %} {{ hband.effective | kdate }}부터는 상한이 {{ hband.to.ceiling | comma }}원, 하한이 {{ hband.to.floor | comma }}원이 돼요.{% endif %}
+{{ hc.from | kym }}부터 건강보험료를 매기는 월 보수(보수월액)의 상한은 {{ hc.base_ceiling | won }}이에요. 월급이 이보다 많아도 이 금액에 요율을 곱한 만큼만 내서, 근로자 몫 건강보험료는 월 {{ hc.employee | won }}을 넘지 않아요(장기요양보험료는 따로). 하한은 {{ hc.base_floor | won }}이에요.{% if hband.status == st.unknown %} {{ C.year }}년 상한과 하한은 아직 발표 전이라, 발표될 때까지는 {{ C.year }}년에도 이 값으로 계산해요.{% elsif hband.status == st.decided %} {{ hband.effective | kdate }}부터는 상한이 {{ hband.to.ceiling | won }}, 하한이 {{ hband.to.floor | won }}이 돼요.{% endif %}
 {%- endif %}{% if hcap and hcap.status == st.pending %} 상한 자체를 올리는 안도 [추진 중](#c-health_premium_cap)이에요.{% endif %} 끝수를 버리는 방식 때문에 고시 금액과 조금 다를 수 있는데, 그 까닭은 [계산 기준과 출처]({{ '/rates/' | relative_url }})에 적었어요.
 
 <section class="sec quiet" id="log" aria-labelledby="h-log">

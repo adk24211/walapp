@@ -370,12 +370,13 @@ test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음�
   const bad = (key, inp, field, re) => assert.throws(() => V.buildView(key, inp, R, tables),
     (e) => e instanceof E.InputError && e.field === field && (!re || re.test(e.message)));
   const sal = { basis: 'year', amount: 40_000_000, nonTaxable: 200_000, family: 1, children: 0, ratio: 100, ym };
-  bad('salary', { ...sal, amount: 4000 }, 'amount', /원 단위로 넣었는지 확인해 주세요\. 4,000만\s원이면 40,000,000이에요/);
-  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /300만\s원이면 3,000,000이에요/);
+  // 안내도 원 단위 금액만 — '4,000만 원' 같은 만·억 표기 없이
+  bad('salary', { ...sal, amount: 4000 }, 'amount', /^금액을 원 단위로 넣었는지 확인해 주세요\. 10,000원 단위로 넣었다면 40,000,000원이에요\.$/);
+  bad('salary', { ...sal, basis: 'month', amount: 300 }, 'amount', /^금액을 원 단위로 넣었는지 확인해 주세요\. 10,000원 단위로 넣었다면 3,000,000원이에요\.$/);
   bad('salary', { ...sal, amount: 0 }, 'amount');
   assert.ok(V.buildView('salary', { ...sal, amount: 1_000_000 }, R, tables).net.amount > 0);
   assert.ok(V.buildView('salary', { ...sal, basis: 'month', amount: 100_000, nonTaxable: 200_000 }, R, tables).net.amount > 0);
-  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /300만\s원이면/);
+  bad('insurance', { pay: 300, companySize: 'under150', ym }, 'pay', /10,000원 단위로 넣었다면 3,000,000원이에요/);
   const sev = { startDate: '2023-03-02', lastWorkDate: '2026-11-30', monthlyWage: 3_000_000, bonusAnnual: 0, leavePayAnnual: 0 };
   bad('severance', { ...sev, monthlyWage: 300 }, 'monthlyWage');
   bad('unemployment', { leaveDate: '2026-11-30', age: 35, disabled: false, insuredYears: 4, monthlyWage: 300, dailyHours: 8 }, 'monthlyWage');
@@ -385,8 +386,8 @@ test('만 원 단위로 넣은 듯한 금액은 그 칸에서 막는다 — 음�
   bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage');
   assert.equal(V.buildView('leave', { ...lv, wageType: 'none', wage: 0 }, R, tables).net.amount, 16);
   // 시급 칸에는 '10만 원이면' 같은 만 원 안내를 하지 않는다
-  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
-  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage', /^시급은 원 단위로 넣어 주세요\. 예: 10,320$/);
+  bad('weekly', { hourly: 10, weeklyHours: 20, year: 2026 }, 'hourly', /^시급은 원 단위로 넣어 주세요\. 예: 10,320원$/);
+  bad('leave', { ...lv, wageType: 'hourly', wage: 10 }, 'wage', /^시급은 원 단위로 넣어 주세요\. 예: 10,320원$/);
   // 비워도 되는 통상임금 칸에 0을 넣으면 비운 것과 같다
   const zero = V.buildView('leave', { ...lv, wage: 0 }, R, tables);
   assert.equal(zero.net.amount, 16);
@@ -413,7 +414,7 @@ test('4대보험 계산 과정 — 식이 행 금액으로 끝난다', () => {
   const v = V.buildView('insurance', { pay: 3_000_000, companySize: 'under150', ym: '2026-11' }, R, tables);
   const step = (name) => v.steps.find((s) => s.name === name);
   assert.equal(step('고용보험(회사)').calc, '실업급여 27,000원 + 고용안정·직업능력개발(3,000,000원 × 0.25% = 7,500원) = 34,500원');
-  assert.equal(step('근로자 합계').calc, '142,500 + 107,850 + 14,170 + 27,000 = 291,520원');
+  assert.equal(step('근로자 합계').calc, '142,500원 + 107,850원 + 14,170원 + 27,000원 = 291,520원');
   const odd = V.buildView('insurance', { pay: 3_123_456, companySize: 'under150', ym: '2026-11' }, R, tables);
   assert.match(odd.steps.find((s) => s.name === '고용보험(회사)').calc, /3,123,456원 × 0\.25% = 7,808\.64원 → 10원 미만 버림 7,800원\) = /);
 });
@@ -504,7 +505,9 @@ test('실수령액은 연봉에 대해 단조가 아니다 — 그래서 이분 
 });
 
 test('실수령액으로 연봉 찾기 — 너무 큰 목표와 잘못된 값은 그 칸의 오류', () => {
-  assert.throws(() => E.annualForNet({ targetNet: 5_000_000_000, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount' && /너무 커요/.test(e.message));
+  assert.throws(() => E.annualForNet({ targetNet: 5_000_000_000, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount' && /^목표 실수령액이 너무 커요\. 연봉 10,000,000,000원 안에서 찾을 수 있어요\.$/.test(e.message));
+  // 범위 안내의 금액도 세 자리 쉼표 + 원
+  assert.throws(() => E.annualForNet({ targetNet: 3_000_000, step: 0, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && /^찾는 단위는 1원~1,000,000원 사이로 넣어 주세요\.$/.test(e.message));
   assert.throws(() => E.annualForNet({ targetNet: -1, ym: '2026-11' }, R, tables), (e) => e instanceof E.InputError && e.field === 'amount');
   assert.throws(() => E.annualForNet({ targetNet: 3_000_000, family: 1, children: 1, ym: '2026-11' }, R, tables), /가족 수부터 늘려/);
 });
@@ -519,7 +522,7 @@ test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연�
   assert.equal(sev.net.amount, E.netPay({ ...base, monthly: 4_000_000 }, R, tables).net);
   assert.match(sev.steps[0].calc, /^52,000,000원 ÷ 13 = 4,000,000원/);
   assert.deepEqual(sev.fields[0], ['지급 기준', '연봉 52,000,000원(퇴직금 포함)']);
-  assert.equal(sev.groups[0].rows[0].basis, '52,000,000 ÷ 13');
+  assert.equal(sev.groups[0].rows[0].basis, '52,000,000원 ÷ 13');
   assert.match(sev.copy, /연봉 52,000,000원\(퇴직금 포함, ÷ 13\)/);
   assert.match(sev.after, /4,000,000원은 퇴직금 몫/);
   // 월급으로 넣으면 퇴직금 칸은 무시한다
@@ -538,15 +541,15 @@ test('실수령액 화면 — 퇴직금 포함 연봉과 실수령액으로 연�
   assert.deepEqual(check.rows.map((x) => x.amount), [3_000_000, r.pay.net, r.below.net]);
   assert.match(check.rows[1].basis, new RegExp(`연봉 ${V.comma(r.annual)}원`));
   assert.match(check.rows[2].basis, new RegExp(`연봉 ${V.comma(r.annual - 10_000)}원`));
-  assert.match(v.net.check, new RegExp(`${V.comma(r.pay.net)} ≥ 3,000,000`));
+  assert.match(v.net.check, new RegExp(`${V.won(r.pay.net)} ≥ 3,000,000원`));
   assert.equal(v.steps[0].name, '찾는 방법');
-  assert.ok(v.steps[0].calc.includes(r.path.map((a) => V.comma(a)).join(' → ')));
+  assert.ok(v.steps[0].calc.includes(r.path.map((a) => V.won(a)).join(' → ')));
   assert.equal(v.steps[v.steps.length - 1].name, '검산');
   assert.deepEqual(v.fields[0], ['찾는 것', '월 실수령액 3,000,000원 이상']);
   assert.match(v.summary, new RegExp(`^필요한 연봉 ${V.comma(r.annual)}원`));
   // 만 원 단위로 넣은 듯한 목표는 막는다
   assert.throws(() => V.buildView('salary', { ...base, basis: 'net', amount: 300 }, R, tables),
-    (e) => e instanceof E.InputError && e.field === 'amount' && /300만\s원이면 3,000,000이에요/.test(e.message));
+    (e) => e instanceof E.InputError && e.field === 'amount' && /10,000원 단위로 넣었다면 3,000,000원이에요/.test(e.message));
   // 퇴직금 포함으로 찾으면 13으로 나눈 월급을 쓴다
   const vs = V.buildView('salary', { ...base, basis: 'net', amount: 3_000_000, severanceIncluded: true }, R, tables);
   assert.equal(vs.net.amount, E.annualForNet({ ...base, targetNet: 3_000_000, severanceIncluded: true }, R, tables).annual);

@@ -20,12 +20,12 @@
   {%- elsif i.proposed -%}{{ i.from | ppm_pct }}{{ arrow }} <b class="new">{{ i.proposed | ppm_pct }}</b> <span class="ch-same">정부안</span>
   {%- else -%}<b class="new">{{ i.from | ppm_pct }}</b> <span class="ch-same">지금 값</span>{%- endif -%}
 {%- when "won" -%}
-  {%- if done and i.same -%}<b class="new">{{ i.to | comma }}원</b> <span class="ch-same">그대로예요</span>
-  {%- elsif done -%}{{ i.from | comma }}원{{ arrow }} <b class="new">{{ i.to | comma }}원</b>
-  {%- else -%}<b class="new">{{ i.from | comma }}원</b> <span class="ch-same">지금 값</span>{%- endif -%}
+  {%- if done and i.same -%}<b class="new">{{ i.to | won }}</b> <span class="ch-same">그대로예요</span>
+  {%- elsif done -%}{{ i.from | won }}{{ arrow }} <b class="new">{{ i.to | won }}</b>
+  {%- else -%}<b class="new">{{ i.from | won }}</b> <span class="ch-same">지금 값</span>{%- endif -%}
 {%- when "band" -%}
-  {%- if done -%}<span class="nw">{{ i.from.floor | comma }}~{{ i.from.ceiling | comma }}원</span>{{ arrow }} <b class="new nw">{{ i.to.floor | comma }}~{{ i.to.ceiling | comma }}원</b>
-  {%- else -%}<span class="nw">{{ i.from.floor | comma }}~{{ i.from.ceiling | comma }}원</span> <span class="ch-same">지금 값</span>{%- endif -%}
+  {%- if done -%}<span class="nw">{{ i.from.floor | won }}~{{ i.from.ceiling | won }}</span>{{ arrow }} <b class="new nw">{{ i.to.floor | won }}~{{ i.to.ceiling | won }}</b>
+  {%- else -%}<span class="nw">{{ i.from.floor | won }}~{{ i.from.ceiling | won }}</span> <span class="ch-same">지금 값</span>{%- endif -%}
 {%- when "milestone" -%}
   {%- if i.date -%}<b class="new">{% if i.date.size == 7 %}{{ i.date | kym }}{% else %}{{ i.date | kdate }}{% endif %}</b> <span class="ch-same">{% if past %}시행 중{% elsif done %}시행{% elsif i.overdue %}목표였지만 아직 정해지지 않았어요{% else %}시행 목표{% endif %}</span>
   {%- else -%}<span class="ch-same">시행 시기는 아직 정해지지 않았어요</span>{%- endif -%}
@@ -38,9 +38,9 @@
 {%- when "ltc_rate" -%}{% if done and i.same == false %}건강보험료에 곱하는 비율로는 {{ i.from_of_health }}%에서 {{ i.to_of_health }}%예요. 그래서 건강보험료가 그대로여도 장기요양보험료는 {% if past %}올랐어요{% else %}올라요{% endif %}. {% endif %}
 {%- when "health_band" -%}건강보험료를 매기는 월 보수(보수월액)의 하한과 상한이에요. 
 {%- when "employment_rate" -%}위 값은 근로자 몫이고, 회사도 같은 요율로 내요. {% if i.proposed %}정부안대로 바뀌면 각자 {{ i.from | ppm_pct }}에서 {{ i.proposed | ppm_pct }}가 돼요. {% endif %}
-{%- when "min_wage" -%}{% if done %}주 40시간(월 {{ i.monthly_hours }}시간)으로 일하면 월 {{ i.from | times: i.monthly_hours | comma }}원에서 {{ i.to | times: i.monthly_hours | comma }}원이 {% if past %}됐어요{% else %}돼요{% endif %}. {% endif %}
+{%- when "min_wage" -%}{% if done %}주 40시간(월 {{ i.monthly_hours }}시간)으로 일하면 월 {{ i.from | times: i.monthly_hours | won }}에서 {{ i.to | times: i.monthly_hours | won }}이 {% if past %}됐어요{% else %}돼요{% endif %}. {% endif %}
 {%- when "ui_floor" -%}이직한 날의 최저임금 × {{ i.ratio_pct }}% × 하루 소정근로시간(최대 {{ i.max_hours }}시간)이라 최저임금을 따라 바뀌어요. 하루 {{ i.max_hours }}시간 일한 사람 기준이고, {{ i.effective | kdate }} 이후에 그만두면 새 하한을 받아요.
-{%- when "ui_cap" -%}{% if i.floor_over_cap %}{% if i.floor_is_next %}{{ i.effective | kdate }} 이후에 그만두는 사람의 하한({{ i.floor_now | comma }}원){% else %}하한({{ i.floor_now | comma }}원){% endif %}이 지금 상한보다 높아서, 상한이 바뀌기 전까지는 하루 {{ i.max_hours }}시간 일한 사람이 월급과 관계없이 하한을 받아요. {% endif %}
+{%- when "ui_cap" -%}{% if i.floor_over_cap %}{% if i.floor_is_next %}{{ i.effective | kdate }} 이후에 그만두는 사람의 하한({{ i.floor_now | won }}){% else %}하한({{ i.floor_now | won }}){% endif %}이 지금 상한보다 높아서, 상한이 바뀌기 전까지는 하루 {{ i.max_hours }}시간 일한 사람이 월급과 관계없이 하한을 받아요. {% endif %}
 {%- when "pension_band" -%}국민연금을 매기는 월 소득(기준소득월액)의 하한과 상한이에요. 
 {%- else -%}{{ i.what }}
 {%- endcase -%}

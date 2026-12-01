@@ -14,9 +14,9 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
     <div class="hero-talk">
       <div class="bubble">
         <svg class="bubble-tail" viewBox="0 0 40 34" aria-hidden="true" focusable="false"><path d="M40 6 C 26 10, 14 8, 2 2 C 10 14, 22 24, 40 28"/></svg>
-        <h1 id="hero-h">연봉 4,000만 원이면 매달 <mark class="hl">{{ ex.salary.basic.net | manwon }}</mark>을 받아요</h1>
+        <h1 id="hero-h">연봉 <span class="nw">{{ ex.salary.basic.annual | won }}</span>이면 매달 <mark class="hl">{{ ex.salary.basic.net | won }}</mark>을 받아요</h1>
       </div>
-      <p class="lede">{{ ex.label }} 요율로, 비과세 식대 20만 원에 가족 1명일 때 계산한 값이에요. Walapp은 이렇게 월급과 4대보험, 퇴직금, 실업급여를 계산하고 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+      <p class="lede">{{ ex.label }} 요율로, 비과세 식대 {{ ex.meal_nontaxable | won }}에 가족 1명일 때 계산한 값이에요. Walapp은 이렇게 월급과 4대보험, 퇴직금, 실업급여를 계산하고 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
       {%- comment -%}
         id="quick-form" 은 AdSense 콘솔의 '제외된 영역'(자동 광고를 넣지 않을 곳)이 가리키는 선택자다. 이름을 바꾸지 말 것.
       {%- endcomment %}
@@ -26,7 +26,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
           <div class="money"><input id="q-annual" name="annual" inputmode="numeric" autocomplete="off" value="40,000,000" aria-describedby="q-hint"><span>원</span></div>
           <button class="go" type="submit">실수령액 보기</button>
         </div>
-        <p class="hint" id="q-hint">비과세 20만 원, 가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
+        <p class="hint" id="q-hint">비과세 {{ ex.meal_nontaxable | won }}, 가족 1명으로 계산해요. 가족 수는 다음 화면에서 바꿀 수 있어요.</p>
         {%- comment -%} 실수령액 계산기를 '실수령액' 칸으로 연다(공유 주소와 같은 # 뒤 값). 예시 목표는 build_examples 의 salary.reverse {%- endcomment %}
         {%- assign rv = ex.salary.reverse[2] %}
         <p class="quick-alt">거꾸로도 돼요. <a href="{{ '/salary/' | relative_url }}#basis=net&amp;amount={{ rv.target }}">받고 싶은 실수령액으로 연봉 찾기</a></p>
@@ -45,13 +45,13 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
         <span class="cl-name">{{ c.long }}</span>
         <span class="cl-eg">
           {%- case c.key -%}
-          {%- when "salary" -%}<b>월 {{ ex.salary.basic.net | manwon }}</b><span>연봉 4,000만 원, 가족 1명</span>
-          {%- when "insurance" -%}<b>근로자 월 {{ ex.insurance.basic.employee | manwon }}</b><span>월 보수 300만 원</span>
-          {%- when "weekly" -%}<b>주 {{ ex.weekly.by_hours[5].weekly | manwon }}</b><span>주 40시간, 시급 {{ ex.weekly.hourly | comma }}원</span>
-          {%- when "minimum" -%}<b>월 {{ n.min_monthly_40h | manwon }}</b><span>시급 {{ n.min_wage | comma }}원 × 209시간</span>
-          {%- when "severance" -%}<b>{{ ex.severance.three_years.amount | manwon }}</b><span>월 300만 원, 3년 근무, 세전</span>
+          {%- when "salary" -%}<b>월 {{ ex.salary.basic.net | won }}</b><span>연봉 {{ ex.salary.basic.annual | won }}, 가족 1명</span>
+          {%- when "insurance" -%}<b>근로자 월 {{ ex.insurance.basic.employee | won }}</b><span>월 보수 {{ ex.insurance.basic.pay | won }}</span>
+          {%- when "weekly" -%}<b>주 {{ ex.weekly.by_hours[5].weekly | won }}</b><span>주 40시간, 시급 {{ ex.weekly.hourly | won }}</span>
+          {%- when "minimum" -%}<b>월 {{ n.min_monthly_40h | won }}</b><span>시급 {{ n.min_wage | won }} × 209시간</span>
+          {%- when "severance" -%}<b>{{ ex.severance.three_years.amount | won }}</b><span>월 {{ ex.severance.three_years.wages3m | divided_by: 3 | won }}, 3년 근무, 세전</span>
           {%- when "leave" -%}<b>연 {{ ex.leave.example.current }}일</b><span>3년 근무, 출근율 80% 이상</span>
-          {%- when "unemployment" -%}<b>하루 {{ ex.unemployment.low.daily | manwon }}</b><span>월 300만 원, {{ ex.unemployment.low.days }}일</span>
+          {%- when "unemployment" -%}<b>하루 {{ ex.unemployment.low.daily | won }}</b><span>월 {{ ex.unemployment.low.wages3m | divided_by: 3 | won }}, {{ ex.unemployment.low.days }}일</span>
           {%- endcase -%}
         </span>
         <span class="cl-desc">{{ c.desc }}</span>
@@ -81,9 +81,9 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
       {%- for c in nc %}
       {%- case c.key %}
       {%- when "min_wage" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from | comma }}원{{ arrow }} <b class="new">{{ c.to | comma }}원</b></span><span class="ch-note">{{ c.diff | comma }}원 올라요. {{ c.sub }}이에요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from | won }}{{ arrow }} <b class="new">{{ c.to | won }}</b></span><span class="ch-note">{{ c.diff | won }} 올라요. {{ c.sub }}이에요.</span></li>
       {%- when "pension" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">근로자 몫은 {{ c.from_ppm | divided_by: 2 | ppm_pct }}에서 {{ c.to_ppm | divided_by: 2 | ppm_pct }}가 돼요. 과세 월급이 300만 원이면 매달 {{ c.employee_diff_300 | comma }}원 더 빠져요.</span></li>
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span><span class="ch-note">근로자 몫은 {{ c.from_ppm | divided_by: 2 | ppm_pct }}에서 {{ c.to_ppm | divided_by: 2 | ppm_pct }}가 돼요. 과세 월급이 3,000,000원이면 매달 {{ c.employee_diff_300 | won }} 더 빠져요.</span></li>
       {%- when "health" %}
       <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{% if c.same %}<b class="new">{{ c.to_ppm | ppm_pct }}</b> <span class="ch-same">그대로예요</span>{% else %}{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b>{% endif %}</span></li>
       {%- when "ltc" %}
@@ -100,7 +100,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
     <h2 id="h-rule">이렇게 계산해요</h2>
     <div class="principle-text">
       <p><b>요율은 법령과 고시에서 가져와요.</b> 4대보험 요율과 최저임금은 고시를, 소득세는 소득세법 시행령 별표 2 간이세액표 원문을 그대로 옮겨요. 값마다 근거와 확인한 자료를 <a href="{{ '/rates/' | relative_url }}">출처 페이지</a>에 적어 두었어요.</p>
-      <p><b>끝수는 실제 방식대로 버려요.</b> 보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 천 원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나와요.</p>
+      <p><b>끝수는 실제 방식대로 버려요.</b> 보험료와 세금은 10원 미만을 버리고, 국민연금은 기준소득월액의 1,000원 미만을 먼저 버려요. 그래서 반올림한 값과 10원씩 다를 수 있어요. 계산 과정의 식을 손으로 다시 해 보면 같은 답이 나와요.</p>
       <p><b>공식 결과와 대조해요.</b> 4대보험은 4대사회보험 정보연계센터 모의계산 결과 {{ site.data.verification.insurance.cases }}건과 1원 단위까지 같아야, 간이세액표는 원문 PDF와 {{ site.data.verification.withholding.last.rows }}개 구간이 모두 같아야 사이트가 배포돼요. 대조한 경우와 결과는 <a href="{{ '/verification/' | relative_url }}">검산 기록</a>에 그대로 실었어요.</p>
       <p><b>입력값은 보내지 않아요.</b> 계산은 브라우저 안에서 끝나요. 금액과 날짜는 어디로도 보내지 않고, 회원가입도 없어요.</p>
       <p><b>가정을 숨기지 않아요.</b> 비과세 식대, 퇴직금 포함 여부, 요율의 기준 달처럼 결과를 바꾸는 가정을 결과에 적어요. 같은 연봉이 가정에 따라 얼마나 달라지는지는 <a href="{{ '/salary/#why-differ' | relative_url }}">계산기마다 실수령액이 다른 이유</a>에 계산해 두었어요.</p>
