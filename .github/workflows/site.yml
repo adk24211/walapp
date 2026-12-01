@@ -109,6 +109,10 @@ jobs:
       - name: Check calculators in a browser (production build)
         run: node scripts/check_calculators.mjs _site_check
 
+      # 화면의 금액이 모두 '세 자리 쉼표 + 원'(3,333,333원)인지 — 표·글·계산 결과·결과 복사 글까지(브라우저로 읽는다)
+      - name: Check money amounts on every page (production build)
+        run: node scripts/check_amounts.mjs _site_check
+
       - name: Check layout at three widths
         run: node scripts/check_layout.mjs _site_preview
 

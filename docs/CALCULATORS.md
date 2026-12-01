@@ -37,7 +37,8 @@
 | 새해에 바뀌는 것(상태별 목록·연봉별 차이·월급이 달라지는 달) | `changes.md`(/changes/) ← `_data/changes.json` ← `scripts/calc/changes.mjs`(build_examples 가 부른다). 한 줄 모양은 `_includes/change-item.html`, 해마다 바뀌는 제목은 `_plugins/from_data.rb` |
 | 입력칸 | `_includes/calc/form-*.html` |
 | 화면 | `_layouts/calculator.html`, `assets/css/site.css` |
-| 표 칸의 늘거나 준 금액(+48,810 / −48,810)과 문장('4만 8,810원 적어요') | `_includes/won-diff.html` |
+| 표 칸의 늘거나 준 금액(+48,810원 / −48,810원)과 문장('48,810원 적어요') | `_includes/won-diff.html` |
+| 금액 표기(3,333,333원) | 자바스크립트는 `views.mjs` 의 `won`·`signedWon`·`wonRange`, Liquid 는 `won`·`signed_won` 필터(`_plugins/`) — 아래 '금액 표기' |
 
 ## 실수령액 계산기의 세 방식 (2026-11-30)
 
@@ -80,6 +81,26 @@ Google Fonts 에서 세 가지만 받는다(`_layouts/default.html`, 쓰는 굵�
   /changes/ 985,854 → 734,679(−251,175), /verification/ 740,922 → 687,615(−53,307, 메모가 없는 쪽이라 CSS 몫만). 메모 글자는 본문과 같은
   Gowun Dodum 조각에 들어 있어 더 받는 글꼴은 없다.
 
+## 금액 표기 (2026-12-01)
+
+사장님 결정: **화면의 모든 금액은 세 자리 쉼표 + 원**('금액에 세자리 콤마 형식 적용하고 끝에 원자 붙여줘. 모든 화면의 금액 데이터에 적용').
+3,333,333원 · −148,810원 · +10,450원 · 0원. 결과지 칸, 답 상자, 계산 과정, 결과 복사 글, 모든 표, 해설·FAQ·변경 이력,
+요율 자료(`_data/rates.json`)의 근거 글까지 같다.
+
+| 어디서 | 쓰는 것 |
+|---|---|
+| 자바스크립트(계산기·빌드 스크립트) | `assets/js/calc/views.mjs` 의 `won(n)`·`signedWon(n)`·`wonRange(a, b)`. `render.mjs`·`app.mjs`·`build_examples.mjs`·`verification.mjs` 도 이것을 가져다 쓴다 |
+| Liquid(페이지·include) | `won`(`_plugins/number_filters.rb`), `signed_won`(`_plugins/signed_filter.rb`). 늘거나 준 금액은 `_includes/won-diff.html` |
+
+- 표 머리에 '(원)'·'금액(원)' 을 달지 않는다 — 칸마다 원이 붙는다. 결과지 아래 '단위를 적지 않은 금액은 원이에요' 줄도 뺐다.
+- '293만 5,813원'(`manwon`)은 **읽기 도움으로만** 쓴다: 큰 결과 아래 한 줄(`net.sub`·답 상자), 입력칸 아래(`.hint b[data-live]`),
+  오류 문구('4,000만 원이면 40,000,000원이에요'), /salary/ FAQ 제목처럼 같은 금액의 정확한 표기가 같은 덩어리 안에 있을 때만.
+  만 원 표기만 있는 금액(예: '1년이면 약 3,523만 원')은 검사가 막는다 → '약 35,230,000원'.
+- '천 원 미만'·'만 원 단위' 같은 말도 '1,000원 미만'·'10,000원 단위'. '몇만 원' 처럼 어림하는 말은 금액이 아니라 그대로 둔다.
+- 금액이 아닌 수(요율 %, 일·시간·명·인·년, 날짜, 건수, 판례·법령 번호, 전화번호)에는 원을 붙이지 않는다.
+- 입력칸은 그대로: 칸 안은 쉼표 숫자(치는 동안 1234567 → 1,234,567), 칸 뒤에 '원' 글자.
+- 고정 자료 `tests/fixtures/rates-2026-11-30.json` 은 그날의 사본이라 근거 글을 고치지 않았다(화면에 나오지 않는다).
+
 ## 검사 (하나라도 실패하면 배포하지 않는다)
 
 | 검사 | 무엇을 막나 |
@@ -91,6 +112,7 @@ Google Fonts 에서 세 가지만 받는다(`_layouts/default.html`, 쓰는 굵�
 | `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
 | `scripts/check_seo.mjs` | title 중복·연도 누락, description 누락·길이, canonical, h1 개수, 사이트 안 링크가 빌드에 없는 쪽이나 그 쪽에 없는 `#자리` 를 가리킬 때(다른 브랜치에만 있는 쪽으로 가는 링크) |
 | `scripts/check_inline_js.mjs` | 인라인 스크립트 문법 오류 |
+| `scripts/check_amounts.mjs` | 빌드한 모든 쪽(390·1280px, 접힌 칸 펼침), 계산기 결과(기본값과 공유 주소로 넣은 15가지), 결과 복사 글, title·description 에서: 쉼표 없는 네 자리 이상 숫자, 원 없는 쉼표 숫자, 정확한 금액 없이 만·억으로만 쓴 금액, 숫자 없는 '천 원'·'만 원', '(원)' 머리, 숫자만 있는 표 칸·결과 칸, 쉼표로 바뀌지 않거나 '원' 이 없는 금액 입력칸. 연도·날짜·판례·법령 번호·전화번호와 명·일·시간·% 등이 붙은 수는 금액으로 보지 않는다 |
 
 로컬에서:
 
@@ -104,6 +126,7 @@ node scripts/check_layout.mjs _site_check
 node scripts/check_contrast.mjs _site_check
 node scripts/check_seo.mjs _site_check
 node scripts/check_hosts.mjs _site_check
+node scripts/check_amounts.mjs _site_check
 ```
 
 ## 해마다 할 일 — 요율 바꾸기
