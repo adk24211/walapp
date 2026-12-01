@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="최저임금 월급 계산기" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-01T00:00:00+09:00","description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -145,7 +145,7 @@
 </div>
 <table class="ledger" role="table"><caption class="vh">최저임금 계산 결과: 항목, 계산 근거, 시간·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">시간·금액</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>최저임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">시급</th><td class="basis" role="cell">2026년 최저임금</td><td class="n" role="cell">10,320원</td></tr><tr role="row"><th scope="row" role="rowheader">주휴시간</th><td class="basis" role="cell">40 ÷ 40 × 8</td><td class="n" role="cell">8시간</td></tr><tr role="row"><th scope="row" role="rowheader">월 환산 시간</th><td class="basis" role="cell">(40 + 8) × 365 ÷ 7 ÷ 12</td><td class="n" role="cell">209시간</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">최소 월급</th><td class="basis" role="cell">시급 × 209시간</td><td class="n" role="cell">2,156,880원</td></tr></tbody>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>최저임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">시급</th><td class="basis" role="cell">2026년 최저임금</td><td class="n" role="cell">10,320원</td></tr><tr role="row"><th scope="row" role="rowheader">주휴시간</th><td class="basis" role="cell">40 ÷ 40 × 8</td><td class="n" role="cell">8시간</td></tr><tr role="row"><th scope="row" role="rowheader">월 환산 시간</th><td class="basis" role="cell">주 40시간 고시 기준(법 계산식 208.57시간)</td><td class="n" role="cell">209시간</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">최소 월급</th><td class="basis" role="cell">시급 × 209시간</td><td class="n" role="cell">2,156,880원</td></tr></tbody>
 </table>
 <p class="net-check">10,320원 × 209시간</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
@@ -184,8 +184,8 @@
 </li>
 <li>
 <p class="s-head"><span class="s-name">월 환산 시간</span><span class="s-amt">209시간</span></p>
-<p class="s-calc">(40 + 8)시간 × 365 ÷ 7 ÷ 12 = 208.57 → 반올림</p>
-
+<p class="s-calc">(40 + 8)시간 × 365 ÷ 7 ÷ 12 = 208.57 → 고시의 209시간</p>
+<p class="s-why">법 계산식대로면 208.57시간이지만, 최저임금 고시와 고용노동부는 주 40시간의 월 환산 시간을 209시간으로 정해 알려요. 그래서 주 40시간은 209시간으로 계산해요.</p>
 </li>
 <li class="total">
 <p class="s-head"><span class="s-name">최소 월급</span><span class="s-amt">2,156,880원</span></p>
@@ -214,7 +214,7 @@
 
 <p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
 
-<p>주 40시간 일하면 <a href="/walapp/weekly-holiday-pay/">주휴시간</a> 8시간이 붙어 1주 48시간분을 받아요. 1년은 약 52.14주이고 12로 나누면 한 달 4.345주예요. 48 × 4.345 = 208.6을 반올림한 209시간이 월 환산 기준시간이에요. 주 근로시간이 다르면 이 숫자도 달라져요.</p>
+<p>주 40시간 일하면 <a href="/walapp/weekly-holiday-pay/">주휴시간</a> 8시간이 붙어 1주 48시간분을 받아요. 1년은 365 ÷ 7 = 약 52.14주이고 12로 나누면 한 달 약 4.345주예요. 48시간 × 365 ÷ 7 ÷ 12는 208.57시간인데, 최저임금 고시와 고용노동부가 주 40시간의 월 환산 시간을 209시간으로 정해 알려서 Walapp도 주 40시간은 209시간으로 계산해요. 주 근로시간이 다르면 이 계산식(최저임금법 시행령 제5조)을 끝수를 자르지 않고 그대로 써요.</p>
 
 <h2 id="주-근로시간별-최소-월급">주 근로시간별 최소 월급</h2>
 
@@ -223,14 +223,15 @@
 <thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">2026년 최소 월급</th><th scope="col">2027년</th></tr></thead>
 <tbody>
 <tr><th scope="row">40시간</th><td>8시간</td><td>209시간</td><td><b>2,156,880원</b></td><td>2,236,300원</td></tr>
-<tr><th scope="row">35시간</th><td>7시간</td><td>183시간</td><td><b>1,888,560원</b></td><td>1,958,100원</td></tr>
-<tr><th scope="row">30시간</th><td>6시간</td><td>156시간</td><td><b>1,609,920원</b></td><td>1,669,200원</td></tr>
-<tr><th scope="row">25시간</th><td>5시간</td><td>130시간</td><td><b>1,341,600원</b></td><td>1,391,000원</td></tr>
-<tr><th scope="row">20시간</th><td>4시간</td><td>104시간</td><td><b>1,073,280원</b></td><td>1,112,800원</td></tr>
-<tr><th scope="row">15시간</th><td>3시간</td><td>78시간</td><td><b>804,960원</b></td><td>834,600원</td></tr>
+<tr><th scope="row">35시간</th><td>7시간</td><td>182.5시간</td><td><b>1,883,400원</b></td><td>1,952,750원</td></tr>
+<tr><th scope="row">30시간</th><td>6시간</td><td>156.43시간</td><td><b>1,614,343원</b></td><td>1,673,786원</td></tr>
+<tr><th scope="row">25시간</th><td>5시간</td><td>130.36시간</td><td><b>1,345,286원</b></td><td>1,394,822원</td></tr>
+<tr><th scope="row">20시간</th><td>4시간</td><td>104.29시간</td><td><b>1,076,229원</b></td><td>1,115,858원</td></tr>
+<tr><th scope="row">15시간</th><td>3시간</td><td>78.21시간</td><td><b>807,172원</b></td><td>836,893원</td></tr>
 </tbody>
 </table>
 </div>
+<p class="table-cap">주 40시간은 고시의 209시간이고, 다른 시간은 법 계산식 그대로 계산해 월 환산 시간을 소수 둘째 자리까지 적었어요. 최소 월급은 1원이라도 모자라지 않게 원 미만을 올렸어요.</p>
 
 <h2 id="내-월급이-최저임금보다-적은지-볼-때">내 월급이 최저임금보다 적은지 볼 때</h2>
 
@@ -269,8 +270,8 @@
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부 고시 (2026년 적용 최저임금) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14), 고용노동부 고시 <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260805506126" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 4(새 창)">확인 자료 4</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -283,6 +284,8 @@
       <h2 class="sec-h" id="h-log">변경 이력</h2>
       <ol class="log" reversed>
         <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 2027년 최저임금 시급 10,700원이 기본값이 돼요</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>최저임금이 아직 정해지지 않은 해로 계산한 결과를 복사하면 직전 해 금액으로 계산한 예상이라고 함께 적음</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>주 40시간이 아닌 경우 월 환산 시간을 정수로 반올림하지 않고 법 계산식 그대로 써서 최소 월급과 최저임금 이상·미만 판정을 고침(2026년 주 20시간 1,073,280원 → 1,076,229원, 주 35시간 1,888,560원 → 1,883,400원). 주 40시간은 고시의 209시간 그대로</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>최소 월급이 세전 금액이라는 안내와 주휴수당, 실수령액 계산기로 가는 길을 본문에 더함</span></li>
         <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)</span></li>
       </ol>

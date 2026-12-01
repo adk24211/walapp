@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="퇴직금 계산기" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-11-30T00:00:00+09:00","description":"입사일과 마지막 근무일, 월 임금을 넣으면 평균임금과 퇴직금을 계산해요. 평균임금을 구하는 3개월이 며칠인지, 상여금과 연차수당이 어떻게 더해지는지 한 줄씩 보여줘요.","headline":"퇴직금 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/severance/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-01T00:00:00+09:00","description":"입사일과 마지막 근무일, 월 임금을 넣으면 평균임금과 퇴직금을 계산해요. 평균임금을 구하는 3개월이 며칠인지, 상여금과 연차수당이 어떻게 더해지는지 한 줄씩 보여줘요.","headline":"퇴직금 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/severance/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -108,12 +108,20 @@
     <p class="hint" id="h-last">퇴직일은 이 날의 다음 날로 계산해요</p></div>
   </div>
   <div class="frow">
-    <label class="flabel" for="f-wage">월 임금<small>세전, 최근 3개월 평균</small></label>
+    <label class="flabel" for="f-wage">월 임금<small>세전, 퇴직 전 3개월 동안 매달</small></label>
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-wage" data-money required><span>원</span></div>
-      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요</p>
+      <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요. 퇴직일이 1일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
     </div>
   </div>
+  <details class="more opt">
+  <summary>3개월 임금 총액 직접 넣기<small>실제로 받은 금액을 알면</small></summary>
+  <div class="frow">
+    <label class="flabel" for="f-w3">3개월 임금 총액<small>비우면 월 임금으로 계산</small></label>
+    <div class="fcell"><div class="money"><input id="f-w3" name="wages3m" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-w3" data-money data-optional><span>원</span></div>
+    <p class="hint" id="h-w3">퇴직일 전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 아래 칸에 따로 넣어요</p></div>
+  </div>
+  </details>
   <details class="more">
   <summary>상여금, 연차수당<small>받은 적 없으면 그대로 두세요</small></summary>
   <div class="frow">
@@ -136,7 +144,7 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">퇴직금</span> <b class="ans-amt" style="--len:10.6">8,917,355<small>원</small></b> <span class="ans-sub">세금 빼기 전 금액이에요.</span></div>
+    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">퇴직금</span> <b class="ans-amt" style="--len:10.6">8,914,160<small>원</small></b> <span class="ans-sub">세금 빼기 전 금액이에요.</span></div>
 
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/severance/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
@@ -145,18 +153,18 @@
         <button class="btn" type="button" data-act="print">인쇄</button>
       </div>
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
-      <div data-slot="notes"></div>
+      <div data-slot="notes"><p class="rate-note">4주 평균 1주 소정근로시간이 15시간 이상이라고 보고 계산했어요. 그보다 적게 일했다면 퇴직금이 없어요(근로자퇴직급여 보장법 제4조 제1항).</p><p class="rate-note">월 임금 3,000,000원이 모두 기본급·고정수당이고 주 40시간(하루 8시간) 일했다면, 1일 통상임금은 3,000,000원 × 8 ÷ 209 = 114,832.535원으로 1일 평균임금 98,865.64원보다 많아요. 고용노동부 행정해석(근로기준정책과-579, 2023.2.22)은 이럴 때 통상임금으로 계산해야 한다고 보고, 그러면 퇴직금은 3,000,000원 × 8 ÷ 209 × 30일 × 1,097일 ÷ 365 = 10,353,804원(원 미만 버림)이에요. 다만 평균임금이 평소 임금을 제대로 반영하면 단순히 통상임금이 더 많다는 이유만으로는 통상임금을 쓸 수 없다는 판결(대구지방법원 2024나318050)도 있어서, 위 결과는 평균임금으로 계산했어요.</p></div>
       <div class="slip" data-slot="slip"><div class="net" style="--len:10.6">
 <h2 id="r-title" class="net-label">퇴직금</h2>
-<p class="net-amt">8,917,355<small>원</small></p>
+<p class="net-amt">8,914,160<small>원</small></p>
 <p class="net-sub">세금 빼기 전 금액이에요.</p>
 <p class="net-cond">넣은 값: 입사일 2023.12.1, 퇴직일 2026.12.2, 재직일수 1,097일, 평균임금 기간 91일</p>
 </div>
 <table class="ledger" role="table"><caption class="vh">퇴직금 계산 결과: 항목, 계산 근거, 금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>평균임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">3개월 임금</th><td class="basis" role="cell">2026.9.2~2026.12.1</td><td class="n" role="cell">9,000,000원</td></tr><tr role="row"><th scope="row" role="rowheader">상여금 3/12</th><td class="basis" role="cell">연간 상여금 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row"><th scope="row" role="rowheader">연차수당 3/12</th><td class="basis" role="cell">연간 연차수당 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">9,000,000원 ÷ 91일</td><td class="n" role="cell">98,901.09원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>퇴직금</span></th></tr><tr role="row" class="sum"><th scope="row" role="rowheader">퇴직금(세전)</th><td class="basis" role="cell">평균임금 × 30 × 1,097일 ÷ 365</td><td class="n" role="cell">8,917,355원</td></tr></tbody>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>평균임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">3개월 임금</th><td class="basis" role="cell">2026.9.2~2026.12.1</td><td class="n" role="cell">8,996,774원</td></tr><tr role="row"><th scope="row" role="rowheader">상여금 3/12</th><td class="basis" role="cell">연간 상여금 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row"><th scope="row" role="rowheader">연차수당 3/12</th><td class="basis" role="cell">연간 연차수당 × 3 ÷ 12</td><td class="n" role="cell">0원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">8,996,774원 ÷ 91일</td><td class="n" role="cell">98,865.64원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>퇴직금</span></th></tr><tr role="row" class="sum"><th scope="row" role="rowheader">퇴직금(세전)</th><td class="basis" role="cell">3개월 임금 총액 ÷ 91일 × 30 × 1,097일 ÷ 365</td><td class="n" role="cell">8,914,160원</td></tr></tbody>
 </table>
-<p class="net-check">1년치(30일분) 2,967,032원</p>
+<p class="net-check">1년치(30일분) 2,965,969원</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
         <p data-slot="after">회사는 퇴직한 날부터 14일 안에 퇴직금을 줘야 해요. 늦으면 연 20%의 지연이자가 붙어요.</p>
@@ -166,14 +174,14 @@
     </section>
     <aside class="limits" aria-labelledby="l-title">
       <h2 id="l-title">이 계산에 들어 있지 않은 것</h2>
-      <ul><li>퇴직소득세(세금 빼기 전 금액이에요)</li><li>상시 근로자 5명 미만 사업장의 2012년 이전 근무분</li><li>평균임금에서 빼는 기간(육아휴직·휴업 등)</li><li>1일 통상임금이 평균임금보다 많은 경우의 비교</li><li>확정기여형(DC) 퇴직연금</li></ul>
+      <ul><li>퇴직소득세(세금 빼기 전 금액이에요)</li><li>상시 근로자 5명 미만 사업장의 2012년 이전 근무분</li><li>평균임금에서 빼는 기간(육아휴직·휴업 등)</li><li>4주 평균 1주 소정근로시간이 15시간 미만인 경우(퇴직금이 없어요. 이 계산기는 15시간 이상이라고 보고 계산해요)</li><li>1일 통상임금이 평균임금보다 많을 때 통상임금으로 계산할지(견해가 갈려 결과는 평균임금으로 계산하고, 통상임금 기준 금액은 결과 아래에 따로 보여 줘요)</li><li>확정기여형(DC) 퇴직연금</li></ul>
     </aside>
 
     <section class="notes" aria-labelledby="n-title">
       <h2 id="n-title">칸마다 무엇을 넣나요</h2>
       <dl>
         <div><dt>입사일·마지막 근무일</dt><dd>퇴직일은 마지막 근무일의 다음 날이에요. 같은 회사에서 계약을 갱신하며 계속 일했다면 처음 입사한 날을 넣어요.</dd></div>
-        <div><dt>월 임금</dt><dd>퇴직 전 3개월 동안 받은 세전 임금의 평균이에요. 정확히 하려면 3개월 실제 지급액 합계 ÷ 3을 넣으세요.</dd></div>
+        <div><dt>월 임금</dt><dd>퇴직 전 3개월 동안 매달 받은 세전 임금(기본급과 매달 받는 수당)이에요. 퇴직일이 1일이 아니면 첫 달과 마지막 달은 그 달에 든 날수만큼 나눠 계산해요. 실제로 받은 3개월 합계를 알면 ‘3개월 임금 총액 직접 넣기’에 넣으세요.</dd></div>
         <div><dt>연간 상여금·연차수당</dt><dd>퇴직 전 1년 동안 받은 금액이에요. 그 3/12만큼 평균임금에 더해요.</dd></div>
       </dl>
     </section>
@@ -202,19 +210,19 @@
 
 </li>
 <li>
-<p class="s-head"><span class="s-name">3개월 임금 총액</span><span class="s-amt">9,000,000원</span></p>
-<p class="s-calc">임금 9,000,000원</p>
-
+<p class="s-head"><span class="s-name">3개월 임금</span><span class="s-amt">8,996,774원</span></p>
+<p class="s-calc">9.2~9.30 3,000,000원 × 29/30일 = 2,900,000원 + 10월 3,000,000원 + 11월 3,000,000원 + 12.1 3,000,000원 × 1/31일 = 96,774원 = 8,996,774원</p>
+<p class="s-why">평균임금 기간이 달 중간에 시작하거나 끝나서, 그 달 임금은 날수로 나눠 넣었어요(월 임금 × 그 달에 든 날 ÷ 그 달 날수, 원 미만 버림). 회사가 다르게 계산했다면 3개월 임금 총액 칸에 실제로 받은 금액을 넣으세요.</p>
 </li>
 <li>
-<p class="s-head"><span class="s-name">1일 평균임금</span><span class="s-amt">98,901.09원</span></p>
-<p class="s-calc">9,000,000원 ÷ 91일 → 소수 둘째 자리까지</p>
-
+<p class="s-head"><span class="s-name">1일 평균임금</span><span class="s-amt">98,865.64원</span></p>
+<p class="s-calc">8,996,774원 ÷ 91일 → 소수 둘째 자리까지(버림)</p>
+<p class="s-why">보여 주기만 하는 값이에요. 퇴직금은 버리지 않은 값으로 계산해요.</p>
 </li>
 <li class="total">
-<p class="s-head"><span class="s-name">퇴직금</span><span class="s-amt">8,917,355원</span></p>
-<p class="s-calc">98,901.09원 × 30일 × 1,097일 ÷ 365 → 원 미만 버림</p>
-<p class="s-why">세금을 빼기 전 금액이에요. 1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해야 하는데, 이 계산기는 그 비교는 하지 않아요.</p>
+<p class="s-head"><span class="s-name">퇴직금</span><span class="s-amt">8,914,160원</span></p>
+<p class="s-calc">8,996,774원 × 30일 × 1,097일 ÷ (91일 × 365) = 8,914,160.239원 → 원 미만 버림</p>
+<p class="s-why">세금을 빼기 전 금액이에요. 1일 평균임금을 미리 버리지 않고 끝에서 한 번만 원 미만을 버렸어요. 끝수 처리 방식에 따라 몇 원 다를 수 있어요. 1일 통상임금이 더 많아서, 통상임금으로 계산하면 얼마인지 결과 아래에 함께 적었어요.</p>
 </li>
       </ol>
     </section>
@@ -235,17 +243,17 @@
 
 <p class="formula">퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</p>
 
-<p>퇴직일은 마지막 근무일의 다음 날이에요. 평균임금은 퇴직일 전날부터 거꾸로 3개월 동안 받은 세전 임금(기본급과 매달 받는 수당)에, 1년 동안 받은 상여금과 <a href="/walapp/annual-leave/#pay">연차수당</a>의 3/12을 더해서 그 기간의 날수로 나눠요. 달마다 날수가 달라서 이 기간은 89일에서 92일 사이예요. 1일 평균임금은 소수 둘째 자리까지 구하고, 퇴직금은 원 미만을 버려요.</p>
+<p>퇴직일은 마지막 근무일의 다음 날이에요. 평균임금은 퇴직일 전날부터 거꾸로 3개월 동안 받은 세전 임금(기본급과 매달 받는 수당)에, 1년 동안 받은 상여금과 <a href="/walapp/annual-leave/#pay">연차수당</a>의 3/12을 더해서 그 기간의 날수로 나눠요. 달마다 날수가 달라서 이 기간은 89일에서 92일 사이예요. 퇴직일이 1일이 아니면 첫 달과 마지막 달은 일부만 들어가서, 그 달 임금은 날수로 나눠 넣어요(월 임금 × 그 달에 든 날 ÷ 그 달 날수). 퇴직금은 버리지 않은 값으로 계산해 끝에서 원 미만을 한 번 버리고, 1일 평균임금은 소수 둘째 자리까지 보여 주기만 해요. 끝수 처리 방식에 따라 몇 원 다를 수 있어요.</p>
 
-<p>1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산해야 해요(근로기준법 제2조 제2항). 이 계산기는 그 비교는 하지 않으니, 최근 3개월 임금이 평소보다 적었다면 따로 확인하세요.</p>
+<p>근로기준법 제2조 제2항은 평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 한다고 정해요. 월급이 모두 기본급·고정수당이면 이건 드문 경우가 아니에요. 평균임금은 3개월 임금을 쉬는 날까지 모든 날(89~92일)로 나누고, 1일 통상임금은 월급을 일하는 시간과 유급 주휴시간(주 40시간이면 월 209시간)으로 나눠 8시간을 곱해서, 고정급만 받으면 1일 통상임금이 15~17% 많아요. 고용노동부 행정해석(근로기준정책과-579, 2023.2.22)은 이럴 때 통상임금으로 퇴직금을 계산해야 한다고 봐요. 하지만 평균임금이 평소 임금을 제대로 반영하면 단순히 통상임금이 더 많다는 이유만으로는 통상임금을 쓸 수 없다는 판결(대구지방법원 2024나318050)도 있어서 아직 정리되지 않았어요. 그래서 이 계산기는 평균임금으로 계산하고, 1일 통상임금이 더 많으면 통상임금으로 계산한 금액(월 임금이 모두 고정급이고 주 40시간이라고 보고)을 결과 아래에 함께 보여 줘요. <a href="/walapp/unemployment/">실업급여</a>는 고용보험법 제45조 제2항이 따로 정하고 있어서 통상임금과 비교해 계산해요.</p>
 
 <h2 id="examples">예시</h2>
 
-<p><strong>3년 근무, 월 3,000,000원.</strong> 2023년 1월 2일에 입사해 2025년 12월 31일까지 일한 경우예요. 퇴직일은 2026년 1월 1일, 재직일수는 1,095일이에요. 평균임금 기간은 2025년 10월 1일부터 2025년 12월 31일까지 92일이고, 그동안 받은 9,000,000원을 92일로 나누면 1일 평균임금은 97,826.08원이에요. 퇴직금은 8,804,347원이에요.</p>
+<p><strong>3년 근무, 월 3,000,000원.</strong> 2023년 1월 1일에 입사해 2025년 12월 31일까지 일한 경우예요. 퇴직일은 2026년 1월 1일, 재직일수는 1,096일이에요. 평균임금 기간은 2025년 10월 1일부터 2025년 12월 31일까지 92일이고, 그동안 받은 9,000,000원을 92일로 나누면 1일 평균임금은 97,826.08원이에요. 퇴직금은 9,000,000원 × 30 × 1,096일 ÷ (92일 × 365)에서 원 미만을 버린 8,812,388원이에요.</p>
 
-<p><strong>5년 근무, 월 3,500,000원과 연간 상여금 4,000,000원.</strong> 2021년 3월 2일부터 2026년 2월 28일까지 일했어요. 3개월 임금 10,500,000원에 상여금 3개월분 1,000,000원을 더한 11,500,000원을 90일로 나누면 1일 평균임금은 127,777.77원, 퇴직금은 19,166,665원이에요.</p>
+<p><strong>5년 근무, 월 3,500,000원과 연간 상여금 4,000,000원.</strong> 2021년 3월 1일부터 2026년 2월 28일까지 일했어요. 3개월 임금 10,500,000원에 상여금 3개월분 1,000,000원을 더한 11,500,000원을 90일로 나누면 1일 평균임금은 127,777.77원, 퇴직금은 19,177,168원이에요.</p>
 
-<p>두 번째 예는 2월이 낀 3개월이라 90일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 18,750,000원이었을 거예요. 날수 차이만으로 416,665원이 달라진 거예요. 근속이 길수록 이 차이도 커져요.</p>
+<p>두 번째 예는 2월이 낀 3개월이라 90일로 짧아요. 같은 임금을 92일로 나눴다면 퇴직금은 18,760,273원이었을 거예요. 날수 차이만으로 416,895원이 달라진 거예요. 근속이 길수록 이 차이도 커져요.</p>
 
 <h2 id="tax">퇴직금에서 빠지는 세금</h2>
 
@@ -267,7 +275,7 @@
 <p>무주택자의 주택 구입, 본인·배우자·부양가족이 6개월 이상 요양해서 의료비를 본인 연간 임금총액의 12.5%를 넘게 부담한 경우처럼 법에서 정한 사유가 있을 때만 중간정산을 받을 수 있어요.</p>
 
 <h3 id="근로계약서에-연봉에-퇴직금-포함이라고-적혀-있어요">근로계약서에 ‘연봉에 퇴직금 포함’이라고 적혀 있어요</h3>
-<p>연봉의 13분의 1을 떼어 두었다가 그만둘 때 주는 계약이면 월급은 연봉 ÷ 13이에요. 그만둘 때 받는 퇴직금은 법이 정한 금액, 곧 이 계산기의 결과 이상이어야 해요. 퇴직금을 매달 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010.5.20 선고 2007다90760 전원합의체). 이런 계약의 월 실수령액은 <a href="/walapp/salary/">연봉 실수령액 계산기</a>에서 ‘퇴직금 포함 연봉’에 표시하면 볼 수 있어요.</p>
+<p>연봉의 13분의 1을 떼어 두었다가 그만둘 때 주는 계약이면 월급은 연봉 ÷ 13이에요. 그만둘 때 받는 퇴직금은 법이 정한 금액, 곧 이 계산기의 결과 이상이어야 해요. 퇴직금을 매달 월급에 나눠 주는 약정은 원칙적으로 퇴직금으로 인정되지 않아서, 그만둘 때 퇴직금을 따로 청구할 수 있어요(대법원 2010.5.20 선고 2007다90760 전원합의체). 다만 실제로 퇴직금을 나눠 주기로 약정하고 퇴직금 명목의 돈을 따로 받았다면 그 돈은 돌려줘야 할 수 있어요. 이때 회사가 그 돈을 퇴직금에서 빼는 것(상계)은 퇴직금의 절반을 넘는 부분에서만 할 수 있어요(같은 판결). 이름만 퇴직금이고 실제로 나눠 주기로 한 약정이 없었다면 돌려주지 않아도 돼요(대법원 2012.12.13 선고 2012다77006). 이런 계약의 월 실수령액은 <a href="/walapp/salary/">연봉 실수령액 계산기</a>에서 ‘퇴직금 포함 연봉’에 표시하면 볼 수 있어요.</p>
 
     </div>
 
@@ -275,6 +283,10 @@
     <section class="sec quiet" id="log" aria-labelledby="h-log">
       <h2 class="sec-h" id="h-log">변경 이력</h2>
       <ol class="log" reversed>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>‘연봉에 퇴직금 포함’ 답에 부당이득 반환과 상계 한도를 더함(퇴직금의 절반을 넘는 부분만, 실질적인 분할 약정이 있을 때만: 대법원 2007다90760 전원합의체, 2012다77006)</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>월급이 모두 고정급이면 1일 통상임금이 1일 평균임금보다 많은 게 흔하다고 고쳐 적고, 그때 통상임금으로 계산한 금액을 결과 아래에 함께 보임(고용노동부 행정해석 근로기준정책과-579와 대구지방법원 2024나318050 판결이 엇갈려 결과 금액은 평균임금 그대로). 월 3,000,000원, 2023.12.1 입사·2026.12.1 마지막 근무면 결과 8,914,160원 그대로, 통상임금 기준 10,353,804원</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>퇴직금을 끝에서 한 번만 원 미만 버림(1일 평균임금은 보여 주기용). 예시를 달력으로 꼭 3년·5년으로 바꿔 3년 근무 8,804,347원 → 8,812,388원, 5년 근무 19,166,665원 → 19,177,168원</span></li>
+        <li><time datetime="2026-12-01">2026.12.1</time><span>퇴직일이 1일이 아니면 3개월의 첫 달·마지막 달 임금을 날수로 일할(월 3,000,000원, 마지막 근무 2026.5.27이면 3개월 임금 9,000,000원 → 8,720,045원), ‘3개월 임금 총액 직접 넣기’ 추가, 1년 미만이면 평균임금 줄을 숨김, 주 15시간 이상이라고 보고 계산한다고 결과에 적음</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>‘연봉에 퇴직금 포함’ 계약을 묻는 질문을 더하고 실수령액 계산기의 퇴직금 포함 연봉으로 이음</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>IRP 연금 수령 때 퇴직소득세 감면율에 21년 차부터 50%를 추가(소득세법 2025.12.23 개정)</span></li>
         <li><time datetime="2026-11-30">2026.11.30</time><span>화면에 보이는 1일 평균임금(소수 둘째 자리)으로 퇴직금을 계산하도록 고침, 재직 기간을 달력으로 셈, 2월 29일 입사자의 1년 판정 고침</span></li>
@@ -289,7 +301,7 @@
         <li><a href="/walapp/annual-leave/"><strong>연차·연차수당</strong> <span>근속연수별 연차 일수와 못 쓴 연차의 수당</span></a></li>
         <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 평균임금 × 30일 × 재직일수 ÷ 365 식으로 손계산과 대조, 윤년·2월 말 입사 경우 포함. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 평균임금 × 30일 × 재직일수 ÷ 365 식으로 손계산과 대조, 윤년·2월 말 입사·달 중간 퇴직(첫 달·마지막 달 일할) 경우 포함. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
     </section>
   </div>
 </main>
