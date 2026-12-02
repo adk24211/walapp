@@ -92,7 +92,7 @@
     <p class="lede">입사일만 알면 지금 연차가 며칠인지 나와요. 시급이나 월 통상임금을 넣으면 연차수당까지 계산해요.</p>
     <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="leave" data-asof="2026-12-01">
+  <div id="calc-work" class="work" data-calc="leave" data-asof="2026-12-02">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -104,7 +104,7 @@
   </div>
   <div class="frow">
     <label class="flabel" for="f-asof">기준일<small>보통 오늘</small></label>
-    <div class="fcell"><div class="field"><input id="f-asof" name="asOfDate" type="date" value="2026-12-01" required></div></div>
+    <div class="fcell"><div class="field"><input id="f-asof" name="asOfDate" type="date" value="2026-12-02" required></div></div>
   </div>
   <div class="frow">
     <label class="flabel" for="f-used">이번 연차 중 쓴 날<small>입사일 기준 1년 단위</small></label>
@@ -153,7 +153,7 @@
 <h2 id="r-title" class="net-label">지금 연차</h2>
 <p class="net-amt">16<small>일</small></p>
 <p class="net-sub">남은 연차를 수당으로 받으면 1,837,312원</p>
-<p class="net-cond">넣은 값: 입사일 2023.3.2, 기준일 2026.12.1, 근속 3년 8개월, 근무 주 5일, 하루 8시간</p>
+<p class="net-cond">넣은 값: 입사일 2023.3.2, 기준일 2026.12.2, 근속 3년 9개월, 근무 주 5일, 하루 8시간</p>
 </div>
 <table class="ledger" role="table"><caption class="vh">연차 계산 결과: 항목, 계산 근거, 일수·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">일수·금액</th></tr></thead>
@@ -163,23 +163,29 @@
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
         <p data-slot="after">2027.3.2부터 16일이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).</p>
-        <p class="slip-cap" data-slot="caption">입사일 기준으로 2026.12.1에 계산했어요.</p>
+        <p class="slip-cap" data-slot="caption">입사일 기준으로 2026.12.2에 계산했어요.</p>
       </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
     <aside class="limits" aria-labelledby="l-title">
-      <h2 id="l-title">이 계산에 들어 있지 않은 것</h2>
-      <ul><li>1월 1일 기준(회계연도)으로 주는 회사의 계산</li><li>출근율이 80%에 못 미친 해</li><li>상시 근로자 5명 미만 사업장</li><li>연차 사용 촉진을 한 경우</li></ul>
+      <details class="fold">
+        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">4가지</span></summary>
+        <div class="fold-body"><ul><li>1월 1일 기준(회계연도)으로 주는 회사의 계산</li><li>출근율이 80%에 못 미친 해</li><li>상시 근로자 5명 미만 사업장</li><li>연차 사용 촉진을 한 경우</li></ul></div>
+      </details>
     </aside>
 
     <section class="notes" aria-labelledby="n-title">
-      <h2 id="n-title">칸마다 무엇을 넣나요</h2>
-      <dl>
-        <div><dt>입사일·기준일</dt><dd>기준일까지 근속한 기간으로 지금 생긴 연차를 계산해요. 입사일 기준이에요.</dd></div>
-        <div><dt>이번 연차 중 쓴 날</dt><dd>지금 생긴 연차 중에서 이미 쓴 날수예요. 지금 생긴 연차보다 많이 넣을 수는 없어요.</dd></div>
-        <div><dt>통상임금</dt><dd>연차수당을 계산할 때만 써요. 월급제는 월 통상임금(기본급·고정수당에 정기상여금의 월 환산액을 더한 금액), 시급제는 시급을 넣어요. 비우면 일수만 계산해요.</dd></div>
-        <div><dt>주 근무일수·하루 소정근로시간</dt><dd>1주 소정근로시간(주 근무일수 × 하루 소정근로시간)이 40시간보다 적으면(단시간근로자) 연차를 시간으로 비례해서 계산해요. 1일 통상임금은 시급 × 하루 소정근로시간이에요.</dd></div>
-      </dl>
+      <details class="fold">
+        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
+        <div class="fold-body">
+          <dl>
+            <div><dt>입사일·기준일</dt><dd>기준일까지 근속한 기간으로 지금 생긴 연차를 계산해요. 입사일 기준이에요.</dd></div>
+            <div><dt>이번 연차 중 쓴 날</dt><dd>지금 생긴 연차 중에서 이미 쓴 날수예요. 지금 생긴 연차보다 많이 넣을 수는 없어요.</dd></div>
+            <div><dt>통상임금</dt><dd>연차수당을 계산할 때만 써요. 월급제는 월 통상임금(기본급·고정수당에 정기상여금의 월 환산액을 더한 금액), 시급제는 시급을 넣어요. 비우면 일수만 계산해요.</dd></div>
+            <div><dt>주 근무일수·하루 소정근로시간</dt><dd>1주 소정근로시간(주 근무일수 × 하루 소정근로시간)이 40시간보다 적으면(단시간근로자) 연차를 시간으로 비례해서 계산해요. 1일 통상임금은 시급 × 하루 소정근로시간이에요.</dd></div>
+          </dl>
+        </div>
+      </details>
     </section>
   </div>
 
@@ -187,12 +193,14 @@
     
 
     <section class="sec how" id="how" aria-labelledby="h-how">
-      <h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2>
-      <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
-      <ol class="calc-steps" data-slot="steps">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
+        <div class="fold-body">
+          <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
+          <ol class="calc-steps" data-slot="steps">
 <li>
-<p class="s-head"><span class="s-name">근속 기간</span><span class="s-amt">3년 8개월</span></p>
-<p class="s-calc">2023.3.2~2026.12.1</p>
+<p class="s-head"><span class="s-name">근속 기간</span><span class="s-amt">3년 9개월</span></p>
+<p class="s-calc">2023.3.2~2026.12.2</p>
 
 </li>
 <li>
@@ -215,12 +223,15 @@
 <p class="s-calc">114,832원 × 16일</p>
 <p class="s-why">회사가 연차 사용 촉진 절차를 밟았다면 수당이 없을 수 있어요.</p>
 </li>
-      </ol>
+          </ol>
+        </div>
+      </details>
     </section>
 
     <div class="prose sec" id="guide">
-<h2 id="rules">연차 계산법, 연차가 생기는 규칙</h2>
-
+<details class="fold">
+<summary><h2 id="rules">연차 계산법, 연차가 생기는 규칙</h2></summary>
+<div class="fold-body">
 <ol class="conds">
 <li><b>입사 첫해.</b> 한 달을 개근할 때마다 1일씩, 최대 11일이 생겨요.</li>
 <li><b>근속 1년을 채우면.</b> 그 1년 동안 80% 이상 출근했다면 15일이 생겨요.</li>
@@ -248,33 +259,51 @@
 </div>
 
 <p>상시 근로자 5명 미만 사업장은 연차 규정이 적용되지 않아요. 회사가 취업규칙으로 따로 정했다면 그 규칙을 따라요. 1주 소정근로시간이 15시간 미만이어도 연차가 생기지 않아요(근로기준법 제18조 제3항).</p>
+</div>
+</details>
 
-<h2 id="part-time">주 40시간보다 적게 일한다면</h2>
-
+<details class="fold">
+<summary><h2 id="part-time">주 40시간보다 적게 일한다면</h2></summary>
+<div class="fold-body">
 <p>1주 소정근로시간이 40시간보다 적은 단시간근로자는 연차를 시간으로 받아요(근로기준법 시행령 별표 2). 주 5일이어도 하루 6시간이면 주 30시간이라 단시간근로자이고, 주 6일 하루 7시간(주 42시간)이면 일수로 받아요. 통상근로자의 연차일수 × (내 주 소정근로시간 ÷ 40) × 8시간이고, 1시간 미만은 1시간으로 쳐요. 예를 들어 주 3일 하루 8시간(주 24시간) 일하고 근속 1년을 채웠다면 15일 × 24 ÷ 40 × 8 = 72시간, 하루 8시간으로 치면 9일이에요. 계산기에서 ‘주 근무일수’를 바꾸면 이렇게 계산해요.</p>
+</div>
+</details>
 
-<h2 id="one-year">1년만 일하고 그만두면</h2>
-
+<details class="fold">
+<summary><h2 id="one-year">1년만 일하고 그만두면</h2></summary>
+<div class="fold-body">
 <p>1년 계약직이 계약 기간을 딱 채우고 그만두면 15일 연차는 생기지 않고, 첫해에 한 달 개근마다 생긴 최대 11일만 받아요(대법원 2021.10.14 선고 2021다227100). 15일은 1년을 채운 다음 날에도 근로관계가 이어져 있어야 생기고, 고용노동부 해석도 같아요. 그래서 1년 하고 하루를 더 일하면 15일이 더 생겨요.</p>
+</div>
+</details>
 
-<h2 id="pay">연차수당</h2>
-
+<details class="fold">
+<summary><h2 id="pay">연차수당</h2></summary>
+<div class="fold-body">
 <p class="formula">연차수당 = 쓰지 않은 연차 일수 × 1일 통상임금</p>
 
 <p>1일 통상임금은 시급 × 하루 소정근로시간이에요. 월급제라면 월 통상임금을 월 환산 시간으로 나눠 시급을 구해요. 월 환산 시간은 주 40시간이면 209시간이고, 단시간근로자는 (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림하지 않고 그대로 써요(근로기준법 시행령 제6조, 주 20시간이면 약 104.29시간). 통상임금에는 기본급과 고정수당, 그리고 정기적·일률적으로 주기로 정한 상여금이 들어가요. 분기·연 단위로 주는 정기상여금도 재직 조건이 붙어 있든 아니든 들어가요(재직 조건과 근무일수 조건이 붙은 상여금을 함께 다룬 대법원 2024.12.19 선고 2020다247190, 2023다302838 전원합의체). 연 단위 상여금은 12로 나눠 월 통상임금에 더하세요.</p>
 
 <p>월 통상임금 3,000,000원, 하루 8시간 근무, 입사 3년이 된 날을 예로 들면 그해 연차는 16일이에요. 10일을 쓰고 6일이 남았다면 시급 약 14,354원 × 8시간 = 1일 통상임금 114,832원, 연차수당은 688,992원이에요.</p>
+</div>
+</details>
 
-<h2 id="회계연도-기준으로-주는-회사">회계연도 기준으로 주는 회사</h2>
-
+<details class="fold">
+<summary><h2 id="회계연도-기준으로-주는-회사">회계연도 기준으로 주는 회사</h2></summary>
+<div class="fold-body">
 <p>많은 회사가 입사일이 아니라 1월 1일을 기준으로 연차를 한꺼번에 줘요. 근로자에게 불리하지 않게 운영하면 괜찮지만, 퇴사할 때는 입사일 기준으로 다시 계산해서 더 많은 쪽으로 정산해야 한다는 것이 고용노동부 해석이에요. 이 계산기는 입사일 기준으로 계산해요.</p>
+</div>
+</details>
 
-<h2 id="연차수당을-받지-못하는-경우">연차수당을 받지 못하는 경우</h2>
-
+<details class="fold">
+<summary><h2 id="연차수당을-받지-못하는-경우">연차수당을 받지 못하는 경우</h2></summary>
+<div class="fold-body">
 <p>회사가 근로기준법 제61조의 ‘연차 사용 촉진’ 절차를 제대로 밟았는데도 쓰지 않은 연차는 수당을 주지 않아도 돼요. 쓸 날짜를 정해 달라는 서면 요청과 날짜 지정 통보가 정해진 시기에 있어야 해요.</p>
+</div>
+</details>
 
-<h2 id="자주-묻는-것">자주 묻는 것</h2>
-
+<details class="fold">
+<summary><h2 id="자주-묻는-것">자주 묻는 것</h2> <span class="fold-hint">질문 3개</span></summary>
+<div class="fold-body">
 <h3 id="첫해-11일은-언제까지-써야-하나요">첫해 11일은 언제까지 써야 하나요?</h3>
 <p>입사한 날부터 1년 안에 써야 해요. 쓰지 못하면 그만큼 연차수당을 받을 수 있어요. 회사가 사용 촉진을 했다면 예외예요.</p>
 
@@ -283,21 +312,28 @@
 
 <h3 id="퇴사할-때-남은-연차는요">퇴사할 때 남은 연차는요?</h3>
 <p>퇴사하면 남은 연차를 쓸 수 없으니 모두 연차수당으로 받아요. <a href="/walapp/severance/">퇴직금</a>을 계산할 때는 퇴직 전 1년 동안 받은 연차수당(전년도에 쓰지 못한 연차분)의 3/12을 평균임금에 넣어요. 퇴사하면서 정산받는 연차수당은 넣지 않아요.</p>
+</div>
+</details>
+
 
     </div>
 
 
     <section class="sec quiet" id="log" aria-labelledby="h-log">
-      <h2 class="sec-h" id="h-log">변경 이력</h2>
-      <ol class="log" reversed>
-        <li><time datetime="2026-12-01">2026.12.1</time><span>연차를 시간으로 비례하는 조건을 ‘주 5일 하루 8시간이 아니면’에서 ‘1주 소정근로시간이 40시간보다 적으면’으로 고쳐 적음(계산은 원래 이 조건이라 금액은 그대로)</span></li>
-        <li><time datetime="2026-12-01">2026.12.1</time><span>단시간근로자의 월 통상임금을 시급으로 바꿀 때 월 환산 시간을 정수로 반올림하지 않고 법 계산식 그대로 씀(실업급여·최저임금 계산기와 같은 값). 주 20시간·월 1,000,000원·남은 60시간이면 연차수당 576,923원 → 575,342원. 주 40시간은 209시간 그대로라 바뀌지 않아요</span></li>
-        <li><time datetime="2026-12-01">2026.12.1</time><span>통상임금 판례 인용을 재직 조건·근무일수 조건 두 사건(대법원 2024.12.19 선고 2020다247190, 2023다302838 전원합의체)으로 고침</span></li>
-        <li><time datetime="2026-12-01">2026.12.1</time><span>쓴 연차를 25일에서 막지 않고 지금 생긴 연차까지 받음(주 6일 단시간근로자는 30일까지 생겨요), 입사 첫해 단시간근로자 연차를 달마다 올려 세면 얼마인지 함께 보임</span></li>
-        <li><time datetime="2026-11-30">2026.11.30</time><span>시간 단위 연차(2027.6.10 시행, 근로기준법 개정) 안내 추가</span></li>
-        <li><time datetime="2026-11-30">2026.11.30</time><span>주 근무일수 입력 추가(단시간근로자 연차를 시간으로 비례), 주 15시간 미만은 연차 없음, 통상임금 설명을 2024년 대법원 전원합의체 기준으로 고침</span></li>
-        <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 근로기준법 제60조, 입사일 기준</span></li>
-      </ol>
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
+        <div class="fold-body">
+          <ol class="log" reversed>
+            <li><time datetime="2026-12-01">2026.12.1</time><span>연차를 시간으로 비례하는 조건을 ‘주 5일 하루 8시간이 아니면’에서 ‘1주 소정근로시간이 40시간보다 적으면’으로 고쳐 적음(계산은 원래 이 조건이라 금액은 그대로)</span></li>
+            <li><time datetime="2026-12-01">2026.12.1</time><span>단시간근로자의 월 통상임금을 시급으로 바꿀 때 월 환산 시간을 정수로 반올림하지 않고 법 계산식 그대로 씀(실업급여·최저임금 계산기와 같은 값). 주 20시간·월 1,000,000원·남은 60시간이면 연차수당 576,923원 → 575,342원. 주 40시간은 209시간 그대로라 바뀌지 않아요</span></li>
+            <li><time datetime="2026-12-01">2026.12.1</time><span>통상임금 판례 인용을 재직 조건·근무일수 조건 두 사건(대법원 2024.12.19 선고 2020다247190, 2023다302838 전원합의체)으로 고침</span></li>
+            <li><time datetime="2026-12-01">2026.12.1</time><span>쓴 연차를 25일에서 막지 않고 지금 생긴 연차까지 받음(주 6일 단시간근로자는 30일까지 생겨요), 입사 첫해 단시간근로자 연차를 달마다 올려 세면 얼마인지 함께 보임</span></li>
+            <li><time datetime="2026-11-30">2026.11.30</time><span>시간 단위 연차(2027.6.10 시행, 근로기준법 개정) 안내 추가</span></li>
+            <li><time datetime="2026-11-30">2026.11.30</time><span>주 근무일수 입력 추가(단시간근로자 연차를 시간으로 비례), 주 15시간 미만은 연차 없음, 통상임금 설명을 2024년 대법원 전원합의체 기준으로 고침</span></li>
+            <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 근로기준법 제60조, 입사일 기준</span></li>
+          </ol>
+        </div>
+      </details>
     </section>
 
     <section class="sec rel-inline" aria-labelledby="h-rel">
@@ -311,6 +347,7 @@
     </section>
   </div>
 </main>
+<script src="/walapp/assets/js/fold.js" defer></script>
 <script type="module" src="/walapp/assets/js/calc/app.mjs"></script>
 <script src="/walapp/assets/js/ads.js" defer></script>
 
