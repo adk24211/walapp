@@ -12,20 +12,19 @@
  *   · 계산기 페이지의 좁은 화면(1100px 이하)에서 본문 끝 '같이 보는 계산기' 링크가 2개 이상 보이는지
  *     (곁단이 숨는 폭이다. 한때 .rel-inline 까지 display:none 이라 링크가 마크업에만 있고 화면엔 없었다)
  *   · 접는 칸(details.fold, docs/CALCULATORS.md 의 '접는 칸'):
- *       - 920px 이하는 모두 접혀 있고, 921px 이상은 모두 펼쳐져 있다(fold-open.html 스크립트)
- *       - 계산기 페이지의 좁은 화면: 접는 칸이 있고, 결과 아래 칸 목록이 짧다(칸 수·광고 수로 정한 한도),
+ *       - 어느 폭이든 처음엔 모두 접혀 있다(2026-12-02: 휴대폰에 이어 PC 도 접기)
+ *       - 계산기 페이지: 접는 칸이 있고, 결과 아래 칸 목록이 짧다(칸 수·광고 수로 정한 한도),
  *         페이지 높이 ≤ 결과 끝 + 3,600px, 칸 제목 줄(summary)은 모두 44px 이상이고 왼쪽·오른쪽 끝이 한 줄로 맞는다
- *       - 좁은 화면: 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
- *       - 넓은 화면: 펼친 칸의 제목 줄이 제목(h2)보다 높지 않다(예전 제목·간격 그대로 — 꾸밈을 덧대지 않았다),
- *         누르는 곳(제목 줄 + 투명한 ::before)은 44px 이상
- *       - 어느 폭이든 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
+ *         (넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단이라 끝 맞춤에서 뺀다)
+ *       - 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
+ *       - 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
  *     가로 넘침·이탈 요소·어절 중간 줄바꿈·'같이 보는 계산기' 검사는 접는 칸을 모두 펼친 뒤에 한다 —
  *     접힌 칸 안의 글은 그려지지 않아 그대로 두면 검사에서 빠진다(예전과 같은 글을 모두 본다).
  *   · 접는 칸 안의 자리로 가는 링크(assets/js/fold.js): 다른 쪽에서 /severance/#ordinary 로 들어올 때,
  *     칸 하나를 감싼 상자(/salary/#how), # 이 바뀔 때, 같은 쪽 # 링크를 (두 번) 누를 때 칸이 열리고 그 자리가 화면에 온다.
- *     '=' 가 든 #(공유 주소)은 칸을 열지 않는다. 920px/921px 경계에서 접힘·펼침이 바뀐다.
+ *     '=' 가 든 #(공유 주소)은 칸을 열지 않는다. 넓은 화면(1280px)에서도 같다.
  *   · 다시 불러오기·뒤로 가기: 열어 둔 칸이 다시 열리고 읽던 자리가 그대로 보인다(fold.js 가 history.state 에 적어 둔다).
- *   · 900px(가로 폰·작은 태블릿)에서도 접힌 줄의 오른쪽 끝이 하나, 터치 태블릿 넓은 화면(1280px, 손가락)에서 광고와 제목 줄 사이 150px 이상.
+ *   · 900px(가로 폰·작은 태블릿)에서도 접힌 줄의 오른쪽 끝이 하나, 터치 태블릿 넓은 화면(1280px, 손가락)에서도 접힘·광고와 제목 줄 사이 150px 이상.
  *
  * 사용:
  *   bundle exec jekyll build      # 또는 jekyll build
@@ -119,18 +118,8 @@ function foldGeom() {
   const rel = document.querySelector('main .rel-inline');
   const y = (el) => el.getBoundingClientRect().top + scrollY;
   const ads = [...document.querySelectorAll('main .ad')].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height > 0 && !a.closest('details'));
-  // 누르는 곳 = 제목 줄 + (넓은 화면) 위아래로 넓힌 투명한 ::before. 좁은 화면의 ::before 는 손 선(pointer-events:none)이라 빼고 잰다
-  const hit = (sm) => {
-    const r = sm.getBoundingClientRect();
-    let top = r.top, bottom = r.bottom;
-    const cs = getComputedStyle(sm, '::before');
-    if (cs.content !== 'none' && cs.position === 'absolute' && cs.pointerEvents !== 'none') {
-      top = Math.min(top, r.top + (parseFloat(cs.top) || 0));
-      bottom = Math.max(bottom, r.bottom - (parseFloat(cs.bottom) || 0));
-    }
-    return { top, bottom, left: r.left, right: r.right };
-  };
-  const boxes = sums.map(hit);
+  // 누르는 곳 = 제목 줄. ::before 는 손 선(pointer-events:none)이라 넣지 않는다
+  const boxes = sums.map((sm) => sm.getBoundingClientRect());
   let adGap = null;
   for (const a of ads) {
     const r = a.getBoundingClientRect();
@@ -141,18 +130,17 @@ function foldGeom() {
       if (adGap === null || d < adGap) adGap = d;
     }
   }
-  const lefts = sums.map((s) => Math.round(s.getBoundingClientRect().left));
-  const rights = sums.map((s) => Math.round(s.getBoundingClientRect().right));
+  // 끝 맞춤: 넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단(결과지 옆)이라 뺀다
+  const row = sums.filter((s) => innerWidth <= 920 || !s.closest('.limits'));
+  const lefts = row.map((s) => Math.round(s.getBoundingClientRect().left));
+  const rights = row.map((s) => Math.round(s.getBoundingClientRect().right));
   return {
     n: folds.length,
     open: folds.filter((d) => d.open).length,
     adsInDetails: document.querySelectorAll('details .ad, details ins.adsbygoogle').length,
     minSummary: folds.length ? Math.round(Math.min(...sums.map((s) => s.getBoundingClientRect().height))) : null,
-    minHit: folds.length ? Math.round(Math.min(...boxes.map((b) => b.bottom - b.top))) : null,
-    // 넓은 화면: 펼친 칸의 제목 줄이 제목보다 얼마나 높은가(꾸밈을 덧대면 커진다)
-    extra: folds.length ? Math.round(Math.max(...sums.map((sm) => sm.getBoundingClientRect().height - sm.querySelector('h2').getBoundingClientRect().height))) : null,
     // 접힌 줄의 왼쪽·오른쪽 끝이 몇 px 어긋나는가(한 목록이면 0)
-    edgeSpread: folds.length ? Math.max(Math.max(...lefts) - Math.min(...lefts), Math.max(...rights) - Math.min(...rights)) : null,
+    edgeSpread: row.length ? Math.max(Math.max(...lefts) - Math.min(...lefts), Math.max(...rights) - Math.min(...rights)) : null,
     edges: `${[...new Set(lefts)].join('/')}~${[...new Set(rights)].join('/')}`,
     h: document.documentElement.scrollHeight,
     resultBottom: slip ? Math.round(slip.getBoundingClientRect().bottom + scrollY) : null,
@@ -168,22 +156,17 @@ function foldProblems(f, w) {
   const bad = [];
   const isCalcPage = f.resultBottom !== null;
   if (f.adsInDetails) bad.push(`광고 ${f.adsInDetails}개가 접는 칸(details) 안에 있음`);
-  if (w <= 920) {
-    if (isCalcPage && f.n < 5) bad.push(`접는 칸이 ${f.n}개(계산기 페이지는 5개 이상)`);
-    if (f.open) bad.push(`좁은 화면인데 접는 칸 ${f.open}/${f.n}개가 펼쳐져 있음`);
-    if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
-    if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
-    // 광고 위아래는 150px 씩(+ 이름표·상자) — 광고 하나가 목록을 약 600px 늘린다
-    if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
-    if (isCalcPage) {
-      const listMax = f.n * 100 + f.visibleAds * 640 + 160;
-      if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
-      if (f.h > f.resultBottom + 3600) bad.push(`페이지 높이 ${f.h}px > 결과 끝 ${f.resultBottom}px + 3,600px`);
-    }
-  } else {
-    if (f.open !== f.n) bad.push(`넓은 화면인데 접는 칸 ${f.n - f.open}/${f.n}개가 접혀 있음`);
-    if (f.n && f.extra > 2) bad.push(`펼친 칸의 제목 줄이 제목보다 ${f.extra}px 높음(예전 제목 그대로여야)`);
-    if (f.n && f.minHit < 44) bad.push(`펼친 칸의 누르는 곳이 ${f.minHit}px(44px 이상)`);
+  // 어느 폭이든 같은 목록이다(2026-12-02: 휴대폰에 이어 PC 도 접기). w 는 문구에만 쓴다
+  if (isCalcPage && f.n < 5) bad.push(`접는 칸이 ${f.n}개(계산기 페이지는 5개 이상)`);
+  if (f.open) bad.push(`${w}px 인데 접는 칸 ${f.open}/${f.n}개가 처음부터 펼쳐져 있음`);
+  if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
+  if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
+  // 광고 위아래는 150px 씩(+ 이름표·상자) — 광고 하나가 목록을 약 600px 늘린다
+  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
+  if (isCalcPage) {
+    const listMax = f.n * 100 + f.visibleAds * 640 + 160;
+    if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
+    if (f.h > f.resultBottom + 3600) bad.push(`페이지 높이 ${f.h}px > 결과 끝 ${f.resultBottom}px + 3,600px`);
   }
   return bad;
 }
@@ -201,7 +184,7 @@ for (const [label, url] of pages()) {
     ));
     await page.goto(base + url, { waitUntil: 'load' });
 
-    // 접는 칸 — 처음 열린 그대로(좁으면 접힘, 넓으면 펼침)에서 잰다
+    // 접는 칸 — 처음 그대로(모두 접힘)에서 잰다
     const f = await page.evaluate(foldGeom);
     const foldBad = foldProblems(f, w);
     // 아래의 예전 검사는 접는 칸을 모두 펼치고 한다 — 접힌 칸 안의 글도 넘침·줄바꿈을 본다
@@ -298,7 +281,7 @@ for (const [label, url] of pages()) {
     const flag = bad ? '✗' : '✓';
     let line = `  ${flag} ${name.padEnd(5)} ${String(w).padStart(4)}px · 높이 ${String(f.h).padStart(5)}px`;
     if (f.n) line += ` (칸 ${f.n}개 ${f.open ? '펼침' : '접힘'}${f.open && f.open !== f.n ? ` ${f.open}` : ''}, 모두 펼치면 ${r.h}px)`;
-    if (f.resultBottom !== null && w <= 920) line += ` · 결과 끝 ${f.resultBottom}px`;
+    if (f.resultBottom !== null) line += ` · 결과 끝 ${f.resultBottom}px`;
     if (f.adGap !== null) line += ` · 광고~제목 줄 ${f.adGap}px`;
     for (const b of foldBad) line += ` · ${b}`;
     if (r.overflow > 0) line += ` · 가로넘침 ${r.overflow}px`;
@@ -322,11 +305,11 @@ for (const [label, url] of pages()) {
   }
 }
 
-// ── 접는 칸 안의 자리로 가는 링크(assets/js/fold.js), 920/921px 경계, 다시 불러오기, 900px·터치 태블릿 ──
+// ── 접는 칸 안의 자리로 가는 링크(assets/js/fold.js), 여러 폭에서 처음 모두 접힘, 다시 불러오기, 900px·터치 태블릿 ──
 // 크롬은 # 자리가 칸 안쪽 글(.fold-body)일 때만 접힌 칸을 스스로 연다. 아래의 자리는 모두 summary 안의 h2 제목(#ordinary·#faq)이나
 // 칸을 감싼 상자(#how)라 크롬도 열지 않는다 — 그래서 이 검사는 모두 fold.js 를 시험한다(사파리는 어느 자리든 fold.js 몫).
 if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
-  console.log('\n▸ 접는 칸 — # 링크·폭 경계·다시 불러오기');
+  console.log('\n▸ 접는 칸 — # 링크·여러 폭·다시 불러오기');
   const before = problems;
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
   const openPage = async (url, w = 390, opts = {}) => {
@@ -388,12 +371,19 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
   check(s.openN === 0, `공유 주소 #family=2 는 칸을 열지 않는다(열린 칸 ${s.openN}개)`);
   await page.close();
 
-  for (const [w, want] of [[920, false], [921, true], [1280, true]]) {
+  // 예전에는 921px 이상에서 펼쳤다 — 이제 어느 폭이든 처음엔 모두 접혀 있다
+  for (const w of [920, 921, 1280, 1920]) {
     page = await openPage('/severance/', w);
     const r = await page.evaluate(() => { const ds = [...document.querySelectorAll('main details.fold')]; return { n: ds.length, open: ds.filter((d) => d.open).length }; });
-    check(r.n > 0 && r.open === (want ? r.n : 0), `${w}px: 접는 칸 ${r.n}개가 모두 ${want ? '펼쳐져' : '접혀'} 있다(펼친 칸 ${r.open}개)`);
+    check(r.n > 0 && r.open === 0, `${w}px: 접는 칸 ${r.n}개가 모두 접혀 있다(펼친 칸 ${r.open}개)`);
     await page.close();
   }
+
+  // 넓은 화면(1280px)에서도 다른 쪽 링크로 들어오면 그 칸만 열리고 제목이 화면 위쪽에
+  page = await openPage('/severance/#ordinary', 1280);
+  s = await state(page, 'ordinary');
+  check(s.open && inView(s) && s.openN === 1, `1280px /severance/#ordinary 로 들어오면 그 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
+  await page.close();
 
   // 845~920px(가로 폰·작은 태블릿): 본문 칸만 읽기 폭(780px)에서 끝나 줄 끝이 들쭉날쭉했다 — 줄 끝이 하나인가
   for (const url of ['/salary/', '/severance/']) {
@@ -403,12 +393,12 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
     await page.close();
   }
 
-  // 터치 태블릿 넓은 화면(손가락, pointer: coarse): 칸은 펼쳐져 있고, 광고와 제목 줄(누르는 곳) 사이가 150px 이상
+  // 터치 태블릿 넓은 화면(손가락, pointer: coarse): 칸은 접혀 있고, 광고와 제목 줄(누르는 곳) 사이가 150px 이상
   page = await openPage('/severance/', 1280, { hasTouch: true });
   {
     const g = await page.evaluate(foldGeom);
     if (g.visibleAds === 0) console.log('  · 1280px 터치: 광고 자리가 없는 빌드라 광고 거리는 건너뜀(개발 빌드에서 잰다)');
-    check(g.open === g.n && (g.adGap === null || g.adGap >= 150), `1280px 터치: 칸 ${g.n}개 펼침, 광고와 제목 줄 사이 ${g.adGap ?? '—'}px(150px 이상)`);
+    check(g.n > 0 && g.open === 0 && (g.adGap === null || g.adGap >= 150), `1280px 터치: 칸 ${g.n}개 접힘, 광고와 제목 줄 사이 ${g.adGap ?? '—'}px(150px 이상)`);
   }
   await page.close();
 

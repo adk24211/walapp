@@ -407,28 +407,22 @@ b,strong{font-weight:700}
 .byline-inline{margin-top:22px;max-width:46em;font-size:15px;color:var(--muted);line-height:1.6}
 
 /* 접는 칸(details.fold) — 결과 아래의 부가 내용(들어 있지 않은 것·칸 안내·계산 과정·본문 h2 마다·기준표·변경 이력).
-   넓은 화면은 펼친 채 예전 제목·간격 그대로이고(제목 뒤에 화살표 하나), 좁은 화면은 접힌 제목 줄의 목록이다(아래 920px 이하).
+   어느 폭이든 처음엔 접혀 있고, 결과 아래가 접힌 제목 줄의 목록이 된다(줄 사이·광고 간격은 아래 '접는 칸 — 목록').
    제목(h2)은 summary 안에 그대로 있어 id·제목 차례·aria-labelledby 가 맞다. 화살표는 입력칸 .more 와 같은 선이고 펼치면 돈다.
-   짧은 표시(9가지·질문 4개)는 제목과 같은 기준선에 앉는다 — 제목 안의 <small> 날짜와 같은 높이. 화살표만 가운데. */
-.fold > summary{display:flex;align-items:baseline;gap:4px 12px;cursor:pointer;list-style:none}
+   짧은 표시(9가지·질문 4개)는 제목과 같은 기준선에 앉는다 — 제목 안의 <small> 날짜와 같은 높이. 화살표만 가운데.
+   손가락이 닿는 줄 전체가 누르는 곳(56px). */
+.fold > summary{position:relative;display:flex;align-items:baseline;gap:4px 12px;min-height:56px;padding:14px 0;cursor:pointer;list-style:none}
 .fold > summary::-webkit-details-marker{display:none}
 .fold > summary > h2{margin:0;min-width:0}
+.fold > summary > h2,.quiet .fold > summary > h2{font-size:24px}
 .fold-hint{flex:none;font-family:var(--f-text);font-size:15px;line-height:1.2;color:var(--muted);white-space:nowrap}
-.fold > summary::after{content:"";flex:none;align-self:center;width:10px;height:10px;margin:0 6px 0 2px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.fold > summary::after{content:"";flex:none;align-self:center;width:10px;height:10px;margin:0 6px 0 auto;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
 .fold[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
-.fold[open] > summary{margin-bottom:14px}
-.limits .fold[open] > summary{margin-bottom:8px}
-.notes .fold[open] > summary{margin-bottom:10px}
-.prose > .fold{margin-top:80px}
-.prose > .fold:first-child{margin-top:0}
-/* 칸 안의 자리로 가는 링크(fold.js·브라우저)로 옮겼을 때 제목이 화면 끝에 붙지 않게 — 좁은 화면은 위의 손 선까지 보인다 */
+.fold[open] > summary{margin-bottom:6px}
+.fold-body{padding-bottom:28px}
+.fold-body > :first-child{margin-top:4px}
+/* 칸 안의 자리로 가는 링크(fold.js·브라우저)로 옮겼을 때 제목이 화면 끝에 붙지 않게 — 위의 손 선까지 보인다 */
 .fold > summary > h2,#how,#guide,#basis,#log{scroll-margin-top:24px}
-/* 넓은 화면: 칸은 펼친 채 예전 제목 그대로라 제목 줄이 제목 높이뿐이다(26~39px). 화면을 움직이지 않고 누르는 곳만
-   위 12px·아래 8px 넓힌다(투명한 ::before) — 터치 태블릿 가로 화면에서도 44px 이상. 위아래는 칸 사이 여백이라 겹치지 않는다. */
-@media (min-width: 921px){
-  .fold > summary{position:relative}
-  .fold > summary::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-8px}
-}
 @media (prefers-reduced-motion: reduce){
   .fold > summary::after,.more > summary::before{transition:none}
 }
@@ -669,43 +663,40 @@ b,strong{font-weight:700}
 @media (max-width: 340px){
   .bubble h1{font-size:17px}
 }
-/* 접는 칸 — 좁은 화면: 결과 아래가 접힌 제목 줄의 목록이 된다(2026-12-02 사장님 요청 '스크롤 줄여줘').
-   줄 사이는 손으로 그은 세이지 선 하나뿐, 큰 여백 없이 붙는다. 손가락이 닿는 줄 전체가 누르는 곳(56px).
+/* 접는 칸 — 목록: 결과 아래가 접힌 제목 줄의 목록이 된다(2026-12-02 사장님 요청 '스크롤 줄여줘', 이어서 'PC에서도 접어줘').
+   어느 폭이든 같다. 줄 사이는 손으로 그은 세이지 선 하나뿐, 큰 여백 없이 붙는다.
    계산 과정은 패널 그대로(선 대신 패널 바탕). 줄의 왼쪽(제목)과 오른쪽(화살표)은 패널까지 모두 한 줄에 맞춘다.
    광고는 칸 사이에 있고, 칸 제목 줄도 누르는 곳이라 광고와 제목 줄 사이를 150px 이상 띄운다(ad.html 의 150px 규칙,
    실수 클릭 방지 — check_layout·check_calculators 가 잰다). 줄이 이어지다 끊기는 곳(광고·패널 앞, 목록 끝)은 아래에도 같은 선을 긋는다.
-   640px 블록의 .how·.sec·.ad 여백을 덮어야 해서 그 뒤에 둔다. */
-@media (max-width: 920px){
-  .limits{margin-top:32px;padding:0}
-  .notes{margin-top:0}
-  .lower{margin-top:0}
-  .lower > .sec:not(.rel-inline){margin-top:0}
-  .lower > .ad,.lower > .ad:first-child,#guide > .ad{margin:150px 0}
-  .prose > .fold,.prose > .fold:first-child{margin-top:0}
-  /* 줄 너비를 하나로: 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 — 845~920px 에서 본문 줄만 짧아지지 않게 */
-  #guide.prose{max-width:none}
-  #guide > :not(.fold),#guide > .fold > .fold-body{max-width:780px}
-  .fold > summary{position:relative;min-height:56px;padding:14px 0}
-  .fold > summary::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;pointer-events:none;background:var(--sage-line);
-    -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
-  .fold > summary::after{margin-left:auto}
-  .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
-  .fold[open] > summary,.limits .fold[open] > summary,.notes .fold[open] > summary{margin-bottom:6px}
-  .fold-body{padding-bottom:28px}
-  .fold-body > :first-child{margin-top:4px}
-  /* 패널은 여백(16px) 쪽으로 12px 내밀고 안을 12px 들여, 제목·화살표가 다른 줄과 같은 자리에 온다 */
-  .lower > .how{margin:16px -12px;padding:0 12px}
-  .how .fold > summary::before{display:none}
-  .how .fold-body{padding-bottom:20px}
-  .lower > .rel-inline{margin-top:56px}
-  /* 줄이 끊기는 곳의 아래 선 — 패널·광고 앞(칸 안내), 광고 앞의 본문 칸, 목록 끝(변경 이력, 안내 페이지 포함) */
-  .notes > .fold::after,#guide > .fold:has(+ script + .ad)::after,#log > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+   1100px·640px 블록의 .how·.sec·.ad 여백을 덮어야 해서 그 뒤에 둔다(그래서 폭 조건 없이 여기). */
+.limits{padding:0}
+.notes{margin-top:0;max-width:920px}
+.lower{margin-top:0}
+.lower > .sec:not(.rel-inline){margin-top:0}
+.lower > .ad,.lower > .ad:first-child,#guide > .ad{margin:150px 0}
+.prose > .fold,.prose > .fold:first-child{margin-top:0}
+/* 줄 너비를 하나로: 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 — 본문 줄만 짧아지지 않게 */
+#guide.prose{max-width:none}
+#guide > :not(.fold),#guide > .fold > .fold-body{max-width:780px}
+.fold > summary::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;pointer-events:none;background:var(--sage-line);
+  -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+/* 패널은 바깥으로 내밀고 안을 같은 만큼 들여, 제목·화살표가 다른 줄과 같은 자리에 온다 */
+.lower > .how{margin:16px -20px;padding:0 20px}
+.how .fold > summary::before{display:none}
+.how .fold-body{padding-bottom:20px}
+.lower > .rel-inline{margin-top:56px}
+/* 줄이 끊기는 곳의 아래 선 — 패널·광고 앞(칸 안내), 광고 앞의 본문 칸, 목록 끝(변경 이력, 안내 페이지 포함) */
+.notes > .fold::after,#guide > .fold:has(+ .ad)::after,#log > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+  -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+/* 넓은 화면: '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단에 혼자 있고 '칸 안내' 와 떨어져 있어 아래 선도 긋는다 */
+@media (min-width: 921px){
+  .limits > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
     -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
 }
-/* 터치 태블릿의 넓은 화면(921px 이상, 손가락): 펼친 칸의 제목 줄도 누르는 곳이라 광고 위아래를 165px 띄운다
-   (누르는 곳을 위로 12px 넓혔으니 150px 를 넘게). 마우스 화면은 예전 간격 그대로(제목 줄까지 80~110px). */
-@media (min-width: 921px) and (pointer: coarse){
-  .lower > .ad,.lower > .ad:first-child,#guide > .ad{margin-top:165px;margin-bottom:165px}
+@media (max-width: 920px){
+  .limits{margin-top:32px}
+  .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
+  .lower > .how{margin:16px -12px;padding:0 12px}
 }
 @media (max-width: 640px){
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:20px}

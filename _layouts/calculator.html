@@ -61,8 +61,8 @@ layout: default
 
     {%- comment -%}
       결과 아래의 부가 내용(들어 있지 않은 것·칸 안내·계산 과정·본문 h2 마다·기준표·변경 이력)은 접는 칸(details.fold)이다.
-      좁은 화면(920px 이하)은 접어 두고 넓은 화면은 바로 뒤의 fold-open.html 스크립트가 그리기 전에 연다 — 휴대폰 스크롤을
-      줄이려고(2026-12-02 사장님 요청). 제목(h2)과 id 는 summary 안에 그대로, grid-area·id 를 가진 바깥 상자도 그대로 둔다.
+      어느 폭이든 처음엔 접혀 있고 제목 줄을 누르면 펼쳐진다 — 스크롤을 줄이려고(2026-12-02 사장님 요청: 휴대폰 '스크롤
+      줄여줘', 이어서 'PC에서도 접어줘'). 제목(h2)과 id 는 summary 안에 그대로, grid-area·id 를 가진 바깥 상자도 그대로 둔다.
       광고는 접는 칸 안에 두지 않는다(본문 광고는 _plugins/fold_sections.rb 가 칸 사이로 옮긴다). docs/CALCULATORS.md 의 '접는 칸'.
     {%- endcomment %}
     {%- if page.limits %}
@@ -71,7 +71,6 @@ layout: default
         <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">{{ page.limits.size }}가지</span></summary>
         <div class="fold-body"><ul>{% for l in page.limits %}<li>{{ l }}</li>{% endfor %}</ul></div>
       </details>
-      {% include fold-open.html -%}
     </aside>
     {%- endif %}
 
@@ -86,7 +85,6 @@ layout: default
           </dl>
         </div>
       </details>
-      {% include fold-open.html -%}
     </section>
   </div>
 
@@ -103,7 +101,6 @@ layout: default
           </ol>
         </div>
       </details>
-      {% include fold-open.html -%}
     </section>
 
     <div class="prose sec" id="guide">
@@ -118,7 +115,6 @@ layout: default
       {% include basis-table.html %}
         </div>
       </details>
-      {% include fold-open.html -%}
     </section>
     {%- endif %}
 

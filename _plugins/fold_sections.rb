@@ -3,9 +3,7 @@
 #   {{ content | fold_sections }}
 #
 # 왜: 휴대폰에서 결과 아래의 해설·FAQ 가 스크롤을 1~2만 px 늘렸다(2026-12-02 사장님 요청: '기타 부가적인 내용은
-# 아코디언 처리해서 스크롤 줄여줘'). 좁은 화면(920px 이하)은 제목 줄만 보이고 누르면 펼쳐진다. 넓은 화면은
-# details 바로 뒤의 짧은 인라인 스크립트(_includes/fold-open.html)가 그리기 전에 열어 화면이 밀리지 않는다 —
-# 입력칸의 details.more 와 같은 방식. 스크립트가 없으면 접힌 채로 두고 눌러서 연다.
+# 아코디언 처리해서 스크롤 줄여줘', 이어서 'PC에서도 접어줘'). 어느 폭이든 처음엔 제목 줄만 보이고 누르면 펼쳐진다.
 #
 # · 맨 위 단계의 <h2 …>…</h2> 에서만 자른다(속성·안쪽 마크업 그대로, 다른 요소 안에 든 h2 는 건드리지 않는다).
 #   첫 h2 앞의 글은 접지 않는다. h2 는 id 그대로 <summary> 안에 둔다 — 본문·다른 쪽 링크(#faq, /severance/#ordinary)와
@@ -87,8 +85,6 @@ module Jekyll
       parts = FoldSections.chunks(html)
       return html unless parts.any? { |c| c[0] == :el && c[2] == "h2" }
 
-      site = @context.registers[:site]
-      open_js = File.read(File.join(site.source, "_includes", "fold-open.html")).strip
       intro = []
       sections = []
       parts.each do |c|
@@ -111,7 +107,7 @@ module Jekyll
           hint = %( <span class="fold-hint">질문 #{n}개</span>) if n.positive?
         end
         body = s[:body].map { |c| c[1] }.join
-        out << %(<details class="fold">\n<summary>#{s[:h2]}#{hint}</summary>\n<div class="fold-body">\n#{body.strip}\n</div>\n</details>\n#{open_js}\n)
+        out << %(<details class="fold">\n<summary>#{s[:h2]}#{hint}</summary>\n<div class="fold-body">\n#{body.strip}\n</div>\n</details>\n)
         s[:ads].each { |a| out << "\n#{a}\n\n" }
         out << "\n"
       end

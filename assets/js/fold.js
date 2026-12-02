@@ -1,6 +1,6 @@
 /* 접는 칸(details.fold) — 칸 안의 자리로 가는 링크가 늘 그 자리를 보여 주고, 다시 불러와도 읽던 자리가 그대로이게.
  *
- * 좁은 화면(920px 이하)은 결과 아래의 부가 내용을 접어 둔다(_plugins/fold_sections.rb, _layouts/calculator.html).
+ * 결과 아래의 부가 내용은 어느 폭이든 처음엔 접혀 있다(_plugins/fold_sections.rb, _layouts/calculator.html).
  * 브라우저는 # 로 가도 접힌 칸을 거의 열지 않는다 — 크롬은 자리가 칸 안쪽 글(.fold-body)일 때만 열고, 사이트가 실제로
  * 거는 링크의 자리(summary 안의 h2 제목 #ordinary·#faq, 칸을 감싼 상자 #how)는 크롬도 열지 않는다. 사파리는 어느 경우도 열지 않는다.
  * 그래서
