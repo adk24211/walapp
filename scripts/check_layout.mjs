@@ -18,6 +18,9 @@
  *         (넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단이라 끝 맞춤에서 뺀다)
  *       - 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
  *       - 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
+ *       - 결과 아래 광고는 줄과 같은 너비(끝 맞춤에 넣는다)
+ *       - 손 선끼리, 선과 계산 과정 패널 끝 사이가 16px 이상(겹줄·패널이 선에 붙음 — 광고가 없는 운영 빌드에서 났다)
+ *       - 광고가 비어(unfilled) 숨어도 위와 같다(개발 빌드에서 광고 자리마다 비었다는 표시를 넣고, 390·1280px)
  *     가로 넘침·이탈 요소·어절 중간 줄바꿈·'같이 보는 계산기' 검사는 접는 칸을 모두 펼친 뒤에 한다 —
  *     접힌 칸 안의 글은 그려지지 않아 그대로 두면 검사에서 빠진다(예전과 같은 글을 모두 본다).
  *   · 접는 칸 안의 자리로 가는 링크(assets/js/fold.js): 다른 쪽에서 /severance/#ordinary 로 들어올 때,
@@ -130,10 +133,42 @@ function foldGeom() {
       if (adGap === null || d < adGap) adGap = d;
     }
   }
-  // 끝 맞춤: 넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단(결과지 옆)이라 뺀다
-  const row = sums.filter((s) => innerWidth <= 920 || !s.closest('.limits'));
+  // 끝 맞춤: 넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단(결과지 옆)이라 뺀다.
+  // 계산기 결과 아래(.lower)의 광고도 줄과 같은 너비다(본문 사이 광고만 읽기 폭 780px 에 남아 140px 짧았다)
+  const row = [...sums.filter((s) => innerWidth <= 920 || !s.closest('.limits')), ...(slip ? ads.filter((a) => a.closest('.lower')) : [])];
   const lefts = row.map((s) => Math.round(s.getBoundingClientRect().left));
   const rights = row.map((s) => Math.round(s.getBoundingClientRect().right));
+  // 줄 사이 손 선(summary::before, 끊기는 곳의 details::after)과 계산 과정 패널의 위아래 끝. 둘이 16px 안이면 겹줄이거나
+  // 패널이 선에 붙은 것이다(광고가 없거나 비어서 숨을 때 — 운영 빌드는 광고 단위 ID 가 비어 늘 그렇다).
+  // 같은 자리(1px 안)의 두 선은 한 선으로 본다(넓은 화면에서 '들어 있지 않은 것' 의 아래 선과 '칸 안내' 의 위 선).
+  // '칸 안내' 위의 종이 가림막(.notes::before, z-index:-1) 안에 든 '들어 있지 않은 것' 의 아래 선은 보이지 않으므로 뺀다.
+  const notes = document.querySelector('main .notes');
+  const cv = notes && getComputedStyle(notes, '::before');
+  const coverH = cv && cv.content !== 'none' && cv.position === 'absolute' ? parseFloat(cv.height) || 0 : 0;
+  const notesTop = notes ? y(notes) : null;
+  const marks = [];
+  for (const d of folds) {
+    const sm = d.querySelector(':scope > summary');
+    if (!sm.getClientRects().length) continue;
+    const b = getComputedStyle(sm, '::before');
+    if (b.content !== 'none' && b.display !== 'none') marks.push(y(sm) + parseFloat(b.top) + parseFloat(b.height) / 2);
+    const a = getComputedStyle(d, '::after');
+    if (a.content === 'none' || a.display === 'none') continue;
+    const bottom = d.getBoundingClientRect().bottom + scrollY;
+    const at = a.position === 'absolute' ? bottom - parseFloat(a.bottom) - parseFloat(a.height) / 2 : bottom - parseFloat(a.height) / 2;
+    if (coverH && d.closest('.limits') && at >= notesTop - coverH - 1 && at < notesTop - 0.5) continue;
+    marks.push(at);
+  }
+  for (const p of document.querySelectorAll('main .lower > .how')) {
+    const r = p.getBoundingClientRect();
+    if (r.height) marks.push(r.top + scrollY, r.bottom + scrollY);
+  }
+  marks.sort((p, q) => p - q);
+  let ruleGap = null;
+  for (let i = 1; i < marks.length; i++) {
+    const g = marks[i] - marks[i - 1];
+    if (g >= 1 && (ruleGap === null || g < ruleGap)) ruleGap = Math.round(g * 10) / 10;
+  }
   return {
     n: folds.length,
     open: folds.filter((d) => d.open).length,
@@ -149,6 +184,8 @@ function foldGeom() {
     visibleAds: ads.length,
     // 광고와 가장 가까운 칸 제목 줄(누르는 곳) 사이
     adGap,
+    // 가장 가까운 두 손 선(또는 선과 계산 과정 패널 끝) 사이
+    ruleGap,
   };
 }
 /** foldGeom 결과 → 문제 목록 */
@@ -160,9 +197,10 @@ function foldProblems(f, w) {
   if (isCalcPage && f.n < 5) bad.push(`접는 칸이 ${f.n}개(계산기 페이지는 5개 이상)`);
   if (f.open) bad.push(`${w}px 인데 접는 칸 ${f.open}/${f.n}개가 처음부터 펼쳐져 있음`);
   if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
-  if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
+  if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄(·결과 아래 광고)의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
   // 광고 위아래는 150px 씩(+ 이름표·상자) — 광고 하나가 목록을 약 600px 늘린다
   if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
+  if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선(또는 선과 계산 과정 패널) 사이가 ${f.ruleGap}px — 겹줄이거나 붙음(16px 이상)`);
   if (isCalcPage) {
     const listMax = f.n * 100 + f.visibleAds * 640 + 160;
     if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
@@ -283,6 +321,7 @@ for (const [label, url] of pages()) {
     if (f.n) line += ` (칸 ${f.n}개 ${f.open ? '펼침' : '접힘'}${f.open && f.open !== f.n ? ` ${f.open}` : ''}, 모두 펼치면 ${r.h}px)`;
     if (f.resultBottom !== null) line += ` · 결과 끝 ${f.resultBottom}px`;
     if (f.adGap !== null) line += ` · 광고~제목 줄 ${f.adGap}px`;
+    if (f.ruleGap !== null) line += ` · 가장 가까운 선 사이 ${f.ruleGap}px`;
     for (const b of foldBad) line += ` · ${b}`;
     if (r.overflow > 0) line += ` · 가로넘침 ${r.overflow}px`;
     if (r.escaped.length) line += ` · 밖으로 나간 요소 ${r.escaped.join(', ')}`;
@@ -401,6 +440,31 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
     check(g.n > 0 && g.open === 0 && (g.adGap === null || g.adGap >= 150), `1280px 터치: 칸 ${g.n}개 접힘, 광고와 제목 줄 사이 ${g.adGap ?? '—'}px(150px 이상)`);
   }
   await page.close();
+
+  // 광고가 비어(unfilled) 숨을 때: AdSense 가 채우지 못한 단위는 .ad:has(ins[data-ad-status="unfilled"]) 로 숨는다.
+  // 그래도 광고 앞 칸의 아래 선이 남아 다음 칸의 위 선과 5px 사이 겹줄이 되거나, 계산 과정 패널이 위 줄의 선에 붙지 않는가.
+  // 광고 자리가 있는 빌드(개발 미리보기)에서만 — 자리마다 비었다는 표시(ins)를 넣고 잰다.
+  {
+    let tried = 0;
+    for (const url of ['/salary/', '/insurance/', '/weekly-holiday-pay/', '/minimum-wage/', '/severance/', '/annual-leave/', '/unemployment/']) {
+      if (!fs.existsSync(path.join(ROOT, url, 'index.html'))) continue;
+      for (const w of [390, 1280]) {
+        page = await openPage(url, w);
+        const n = await page.evaluate(() => {
+          const boxes = document.querySelectorAll('main .ad .ad-box');
+          boxes.forEach((b) => { const i = document.createElement('ins'); i.setAttribute('data-ad-status', 'unfilled'); b.appendChild(i); });
+          return boxes.length;
+        });
+        if (n) {
+          tried++;
+          const g = await page.evaluate(foldGeom);
+          check(g.visibleAds === 0 && g.ruleGap !== null && g.ruleGap >= 16, `${w}px ${url} 광고 ${n}개가 비어 숨으면: 보이는 광고 ${g.visibleAds}개, 선 사이 ${g.ruleGap}px(16px 이상 — 겹줄 없음, 패널이 선에 붙지 않음)`);
+        }
+        await page.close();
+      }
+    }
+    if (!tried) console.log('  · 광고 자리가 없는 빌드라 빈 광고 검사는 건너뜀(개발 빌드에서 잰다 — 이 빌드는 위 폭별 검사가 광고 없는 목록의 선 사이를 잰다)');
+  }
 
   // 다시 불러오기·뒤로 가기: 열어 둔 칸이 다시 열리고 읽던 자리(자주 묻는 것의 둘째 질문)가 그대로 화면에
   const faqState = (pg) => pg.evaluate(() => {

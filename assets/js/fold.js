@@ -15,7 +15,8 @@
  * 이 스크립트는 defer 라 브라우저가 스크롤을 되돌리기 전에 돈다. 그때는 # 자리로 옮기지 않는다(브라우저가 되돌린 자리가 맞다).
  * history.state 는 이 사이트에서 이것만 쓴다(<head> 의 공유 주소 정리는 처음 들어올 때만 replaceState(null) 한다).
  *
- * 인쇄할 때는 접힌 칸을 잠깐 모두 연다(검산 기록의 변경 이력 등. 계산기의 부가 내용은 인쇄 CSS 가 어차피 숨긴다).
+ * 인쇄할 때는 접힌 칸을 잠깐 연다(검산 기록의 변경 이력 등. 계산기의 부가 내용은 인쇄 CSS 가 숨기므로 열지 않는다).
+ * 인쇄가 끝나면 다시 접고 읽던 스크롤 자리로 되돌린다.
  */
 (function () {
   'use strict';
@@ -97,13 +98,22 @@
     if (el) openFor(el);
   });
 
-  var printed = [];
+  // 인쇄: 접힌 칸을 잠깐 연다. 계산기의 부가 내용(.limits·.notes·.lower)은 인쇄 CSS 가 통째로 숨기므로 열지 않는다
+  // (site.css 의 @media print 와 같은 목록 — 그쪽을 바꾸면 여기도). 인쇄용 배치를 다녀오면 브라우저가 스크롤 자리를
+  // 잃는다(접힌 칸 위에서 읽던 자리가 몇백 px 위로 간다) — 인쇄 전 자리를 적어 두었다가 칸을 다시 접은 뒤 되돌린다.
+  var printed = [], printAt = null;
   addEventListener('beforeprint', function () {
-    printed = [].slice.call(document.querySelectorAll('details.fold:not([open])'));
+    printAt = [scrollX, scrollY];
+    printed = [].filter.call(document.querySelectorAll('details.fold:not([open])'), function (d) {
+      return !d.closest('.limits, .notes, .lower');
+    });
     printed.forEach(function (d) { d.open = true; });
   });
   addEventListener('afterprint', function () {
     printed.forEach(function (d) { d.open = false; });
     printed = [];
+    var at = printAt;
+    printAt = null;
+    if (at) requestAnimationFrame(function () { scrollTo(at[0], at[1]); });
   });
 })();

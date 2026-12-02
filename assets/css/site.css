@@ -119,8 +119,9 @@ b,strong{font-weight:700}
 .kicker{font-family:var(--f-head);font-size:16px;color:var(--muted);margin-bottom:6px}
 
 /* ── 계산기: 입력칸 | 결과지 ───────────── */
-/* 결과지가 두 줄(입력칸·'들어 있지 않은 것')에 걸친다. 남는 높이는 둘째 줄이 받게 해(1fr) 입력칸 아래에 구멍이 나지 않게. */
-.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip" "limits slip" "notes notes";grid-template-rows:auto 1fr;column-gap:56px;row-gap:40px;align-items:start}
+/* 결과지가 두 줄(입력칸·'들어 있지 않은 것')에 걸친다. 남는 높이는 둘째 줄이 받게 해(1fr) 입력칸 아래에 구멍이 나지 않게.
+   줄 사이 40px 는 row-gap 이 아니라 입력칸·결과지의 아래 여백이다(아래 '접는 칸 — 목록' 의 넓은 화면). */
+.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip" "limits slip" "notes notes";grid-template-rows:auto 1fr;column-gap:56px;row-gap:0;align-items:start}
 .form-area{grid-area:form}
 .slip-area{grid-area:slip}
 .limits{grid-area:limits}
@@ -421,6 +422,11 @@ b,strong{font-weight:700}
 .fold[open] > summary{margin-bottom:6px}
 .fold-body{padding-bottom:28px}
 .fold-body > :first-child{margin-top:4px}
+/* 마우스로 제목 줄에 올리면 제목에 흙색 밑줄('같이 보는 계산기' 링크와 같은 선) — 화살표가 제목에서 멀리 떨어진 넓은 화면에서도
+   제목 글자가 누르는 곳임이 보이게. 손가락 화면(hover 없음)에서는 누른 뒤에 밑줄이 남지 않게 뺀다. */
+@media (hover: hover){
+  .fold > summary:hover > h2{text-decoration:underline;text-decoration-color:var(--clay);text-decoration-thickness:2px;text-underline-offset:6px}
+}
 /* 칸 안의 자리로 가는 링크(fold.js·브라우저)로 옮겼을 때 제목이 화면 끝에 붙지 않게 — 위의 손 선까지 보인다 */
 .fold > summary > h2,#how,#guide,#basis,#log{scroll-margin-top:24px}
 @media (prefers-reduced-motion: reduce){
@@ -672,31 +678,47 @@ b,strong{font-weight:700}
 .limits{padding:0}
 .notes{margin-top:0;max-width:920px}
 .lower{margin-top:0}
-.lower > .sec:not(.rel-inline){margin-top:0}
+/* 계산 과정 패널은 제 위아래 여백을 따로 가진다(아래) — 앞에 광고가 없을 때(운영 빌드·비어서 숨은 광고) 패널이 위 줄의 선에 붙지 않게 */
+.lower > .sec:not(.rel-inline):not(.how){margin-top:0}
 .lower > .ad,.lower > .ad:first-child,#guide > .ad{margin:150px 0}
 .prose > .fold,.prose > .fold:first-child{margin-top:0}
-/* 줄 너비를 하나로: 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 — 본문 줄만 짧아지지 않게 */
+/* 줄 너비를 하나로: 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 — 본문 줄만 짧아지지 않게.
+   본문 사이 광고도 줄 너비 그대로(.lower 맨 앞 광고와 같은 너비) */
 #guide.prose{max-width:none}
-#guide > :not(.fold),#guide > .fold > .fold-body{max-width:780px}
+#guide > :not(.fold):not(.ad),#guide > .fold > .fold-body{max-width:780px}
 .fold > summary::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;pointer-events:none;background:var(--sage-line);
   -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
-/* 패널은 바깥으로 내밀고 안을 같은 만큼 들여, 제목·화살표가 다른 줄과 같은 자리에 온다 */
-.lower > .how{margin:16px -20px;padding:0 20px}
+/* 패널은 바깥으로 내밀고 안을 같은 만큼 들여, 제목·화살표가 다른 줄과 같은 자리에 온다.
+   위 11px: 위 줄(칸 안내)의 아래 선은 칸 끝보다 5px 위라, 선에서 패널까지 위아래 모두 16px. 앞에 광고가 있으면 광고의 150px 에 묻힌다 */
+.lower > .how{margin:11px -20px 16px;padding:0 20px}
 .how .fold > summary::before{display:none}
 .how .fold-body{padding-bottom:20px}
 .lower > .rel-inline{margin-top:56px}
 /* 줄이 끊기는 곳의 아래 선 — 패널·광고 앞(칸 안내), 광고 앞의 본문 칸, 목록 끝(변경 이력, 안내 페이지 포함) */
 .notes > .fold::after,#guide > .fold:has(+ .ad)::after,#log > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
   -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
-/* 넓은 화면: '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단에 혼자 있고 '칸 안내' 와 떨어져 있어 아래 선도 긋는다 */
+/* 본문 광고가 비어서 숨으면(.ad:has(ins[data-ad-status="unfilled"])) 위 칸의 아래 선과 다음 칸의 위 선이 5px 사이로 겹줄이 된다.
+   :has() 는 겹쳐 쓸 수 없어 위 칸의 선을 고를 수 없다 — 다음 칸의 위 선을 빼고 5px 끌어올려 위 칸의 아래 선을 보통 줄 사이 선으로 쓴다 */
+#guide > .ad:has(ins[data-ad-status="unfilled"]) + .fold{margin-top:-5px}
+#guide > .ad:has(ins[data-ad-status="unfilled"]) + .fold > summary::before{display:none}
+/* 넓은 화면: '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단에 있다.
+   · 결과지가 더 길면 결과지 옆에 혼자 선 줄이라 아래 선도 긋는다.
+   · 입력칸 단이 더 길면 '칸 안내' 줄 바로 위에 붙어, 그 아래 선이 '칸 안내' 의 위 선과 같은 자리에 와 한 선이 된다.
+     그래서 줄 사이 40px 는 grid 의 row-gap 이 아니라 입력칸·결과지의 아래 여백이다(row-gap 이면 두 선이 45px 떨어져 겹줄로 보였다).
+   · 그 사이(아래 선이 '칸 안내' 위 40px 안)면 아래 선을 '칸 안내' 위의 종이 바탕으로 가린다 — 두 선이 몇 px 떨어진 겹줄이 되지 않게.
+     선과 가림막이 둘 다 z-index:-1 이라 가림막은 이 선만 덮고, 글(펼친 칸의 목록 포함)은 그 위에 그려진다. */
 @media (min-width: 921px){
-  .limits > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+  .form-area,.slip-area{margin-bottom:40px}
+  .limits > .fold{position:relative}
+  .limits > .fold::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-5px;height:10px;background:var(--sage-line);
     -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+  .notes{position:relative}
+  .notes::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:40px;background:var(--paper)}
 }
 @media (max-width: 920px){
   .limits{margin-top:32px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
-  .lower > .how{margin:16px -12px;padding:0 12px}
+  .lower > .how{margin:11px -12px 16px;padding:0 12px}
 }
 @media (max-width: 640px){
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:20px}
@@ -738,7 +760,7 @@ b,strong{font-weight:700}
   .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
   .change-list li,.rates > div,.num-table tr{break-inside:avoid}
-  /* 접는 칸은 인쇄할 때 fold.js 가 펼친다. 화살표·줄 선은 종이에 필요 없다 */
+  /* 접는 칸은 인쇄할 때 fold.js 가 펼친다(위에서 숨기는 .limits·.notes·.lower 안의 칸은 빼고 — 이 목록을 바꾸면 fold.js 도). 화살표·줄 선은 종이에 필요 없다 */
   .fold > summary::before,.fold > summary::after,.fold::after{display:none}
   /* 검산 기록의 긴 대조표는 상자를 풀어 모든 줄을 찍는다 */
   .table-wrap.long{max-height:none;overflow:visible}
