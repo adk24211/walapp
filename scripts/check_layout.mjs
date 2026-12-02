@@ -11,6 +11,25 @@
  *   · 페이지 높이 (스크롤 길이 추이)
  *   · 계산기 페이지의 좁은 화면(1100px 이하)에서 본문 끝 '같이 보는 계산기' 링크가 2개 이상 보이는지
  *     (곁단이 숨는 폭이다. 한때 .rel-inline 까지 display:none 이라 링크가 마크업에만 있고 화면엔 없었다)
+ *   · 접는 칸(details.fold, docs/CALCULATORS.md 의 '접는 칸'):
+ *       - 어느 폭이든 처음엔 모두 접혀 있다(2026-12-02: 휴대폰에 이어 PC 도 접기)
+ *       - 계산기 페이지: 접는 칸이 있고, 결과 아래 칸 목록이 짧다(칸 수·광고 수로 정한 한도),
+ *         페이지 높이 ≤ 결과 끝 + 3,600px, 칸 제목 줄(summary)은 모두 44px 이상이고 왼쪽·오른쪽 끝이 한 줄로 맞는다
+ *       - '들어 있지 않은 것' 은 '칸 안내' 바로 위에 붙어 있다(넓은 화면도. 예전에는 넓은 화면에서 입력칸 아래 왼쪽 단에 있었다 —
+ *         그 자리로 돌아가거나 둘 사이가 벌어지면 실패). 넓은 화면은 목록이 입력칸·결과지 중 긴 쪽 아래 40px 에서 시작한다
+ *       - 목록의 칸 제목 줄마다 위에 손 선이 꼭 하나(빠지거나 겹치면 실패 — 빈 광고에서 선을 빼는 규칙이 지나쳐도 잡힌다)
+ *       - 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
+ *       - 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
+ *       - 결과 아래 광고는 줄과 같은 너비(끝 맞춤에 넣는다)
+ *       - 손 선끼리, 선과 계산 과정 패널 끝 사이가 16px 이상(겹줄·패널이 선에 붙음 — 광고가 없는 운영 빌드에서 났다)
+ *       - 광고가 비어(unfilled) 숨어도 위와 같다(개발 빌드에서 광고 자리마다 비었다는 표시를 넣고, 390·1280px)
+ *     가로 넘침·이탈 요소·어절 중간 줄바꿈·'같이 보는 계산기' 검사는 접는 칸을 모두 펼친 뒤에 한다 —
+ *     접힌 칸 안의 글은 그려지지 않아 그대로 두면 검사에서 빠진다(예전과 같은 글을 모두 본다).
+ *   · 접는 칸 안의 자리로 가는 링크(assets/js/fold.js): 다른 쪽에서 /severance/#ordinary 로 들어올 때,
+ *     칸 하나를 감싼 상자(/salary/#how), # 이 바뀔 때, 같은 쪽 # 링크를 (두 번) 누를 때 칸이 열리고 그 자리가 화면에 온다.
+ *     '=' 가 든 #(공유 주소)은 칸을 열지 않는다. 넓은 화면(1280px)에서도 같다.
+ *   · 다시 불러오기·뒤로 가기: 열어 둔 칸이 다시 열리고 읽던 자리가 그대로 보인다(fold.js 가 history.state 에 적어 둔다).
+ *   · 900px(가로 폰·작은 태블릿)에서도 접힌 줄의 오른쪽 끝이 하나, 터치 태블릿 넓은 화면(1280px, 손가락)에서도 접힘·광고와 제목 줄 사이 150px 이상.
  *
  * 사용:
  *   bundle exec jekyll build      # 또는 jekyll build
@@ -43,7 +62,7 @@ const WIDTHS = [
 ];
 
 const MIME = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.xml': 'application/xml', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
 };
@@ -96,6 +115,119 @@ const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 let problems = 0;
 
+/** 접는 칸의 모양을 잰다(브라우저 안에서 돈다 — 바깥 변수를 쓰지 않는다). */
+function foldGeom() {
+  const folds = [...document.querySelectorAll('main details.fold')];
+  const sums = folds.map((d) => d.querySelector(':scope > summary'));
+  const slip = document.querySelector('.slip-area');
+  const rel = document.querySelector('main .rel-inline');
+  const y = (el) => el.getBoundingClientRect().top + scrollY;
+  const ads = [...document.querySelectorAll('main .ad')].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height > 0 && !a.closest('details'));
+  // 누르는 곳 = 제목 줄. ::before 는 손 선(pointer-events:none)이라 넣지 않는다
+  const boxes = sums.map((sm) => sm.getBoundingClientRect());
+  let adGap = null;
+  for (const a of ads) {
+    const r = a.getBoundingClientRect();
+    for (const c of boxes) {
+      const dy = r.top >= c.bottom ? r.top - c.bottom : c.top >= r.bottom ? c.top - r.bottom : 0;
+      const dx = r.left >= c.right ? r.left - c.right : c.left >= r.right ? c.left - r.right : 0;
+      const d = Math.round(Math.max(dx, dy));
+      if (adGap === null || d < adGap) adGap = d;
+    }
+  }
+  // 끝 맞춤: 모든 칸 제목 줄과, 계산기 결과 아래(.lower)의 광고(본문 사이 광고가 읽기 폭 780px 에 남아 140px 짧았다)
+  const row = [...sums, ...(slip ? ads.filter((a) => a.closest('.lower')) : [])];
+  const lefts = row.map((s) => Math.round(s.getBoundingClientRect().left));
+  const rights = row.map((s) => Math.round(s.getBoundingClientRect().right));
+  // 줄 사이 손 선(summary::before, 끊기는 곳의 details::after)과 계산 과정 패널의 위아래 끝. 둘이 16px 안이면 겹줄이거나
+  // 패널이 선에 붙은 것이다(광고가 없거나 비어서 숨을 때 — 운영 빌드는 광고 단위 ID 가 비어 늘 그렇다).
+  const notes = document.querySelector('main .notes');
+  const lim = document.querySelector('main .limits > details.fold');
+  // '들어 있지 않은 것' 칸 끝 ~ '칸 안내' 위 — 0 이어야 한다(붙어 있어 '칸 안내' 의 위 선이 두 줄 사이 선)
+  const limitsGap = notes && lim && lim.getClientRects().length ? Math.round((y(notes) - (lim.getBoundingClientRect().bottom + scrollY)) * 10) / 10 : null;
+  const limitsLeft = lim && notes ? Math.round(lim.getBoundingClientRect().left - notes.getBoundingClientRect().left) : null;
+  // 넓은 화면: 목록('들어 있지 않은 것')이 입력칸·결과지 중 긴 쪽 끝에서 얼마나 아래에서 시작하나(40px 여야)
+  const fa = document.querySelector('main .form-area'), limBox = document.querySelector('main .limits');
+  const listGap = innerWidth > 920 && fa && slip && limBox && limBox.getClientRects().length
+    ? Math.round((y(limBox) - Math.max(fa.getBoundingClientRect().bottom, slip.getBoundingClientRect().bottom) - scrollY) * 10) / 10 : null;
+  const marks = [], rules = [];
+  for (const d of folds) {
+    const sm = d.querySelector(':scope > summary');
+    if (!sm.getClientRects().length) continue;
+    const b = getComputedStyle(sm, '::before');
+    if (b.content !== 'none' && b.display !== 'none') rules.push(y(sm) + parseFloat(b.top) + parseFloat(b.height) / 2);
+    const a = getComputedStyle(d, '::after');
+    if (a.content === 'none' || a.display === 'none') continue;
+    rules.push(d.getBoundingClientRect().bottom + scrollY - parseFloat(a.height) / 2);
+  }
+  marks.push(...rules);
+  // 목록의 칸 제목 줄(계산 과정 패널 안은 빼고)마다 위 끝에 손 선이 꼭 하나인가 — 0 이면 빠짐, 2 이상이면 겹줄
+  let ruleMiss = 0, ruleDouble = 0;
+  for (const sm of sums) {
+    if (!sm.getClientRects().length || sm.closest('.how')) continue;
+    const top = y(sm);
+    const k = rules.filter((r) => Math.abs(r - top) <= 1.5).length;
+    if (k === 0) ruleMiss++;
+    else if (k > 1) ruleDouble++;
+  }
+  for (const p of document.querySelectorAll('main .lower > .how')) {
+    const r = p.getBoundingClientRect();
+    if (r.height) marks.push(r.top + scrollY, r.bottom + scrollY);
+  }
+  marks.sort((p, q) => p - q);
+  let ruleGap = null;
+  for (let i = 1; i < marks.length; i++) {
+    const g = marks[i] - marks[i - 1];
+    if (g >= 1 && (ruleGap === null || g < ruleGap)) ruleGap = Math.round(g * 10) / 10;
+  }
+  return {
+    n: folds.length,
+    open: folds.filter((d) => d.open).length,
+    adsInDetails: document.querySelectorAll('details .ad, details ins.adsbygoogle').length,
+    minSummary: folds.length ? Math.round(Math.min(...sums.map((s) => s.getBoundingClientRect().height))) : null,
+    // 접힌 줄의 왼쪽·오른쪽 끝이 몇 px 어긋나는가(한 목록이면 0)
+    edgeSpread: row.length ? Math.max(Math.max(...lefts) - Math.min(...lefts), Math.max(...rights) - Math.min(...rights)) : null,
+    edges: `${[...new Set(lefts)].join('/')}~${[...new Set(rights)].join('/')}`,
+    h: document.documentElement.scrollHeight,
+    resultBottom: slip ? Math.round(slip.getBoundingClientRect().bottom + scrollY) : null,
+    // 결과 끝 ~ '같이 보는 계산기' 사이(접힌 칸 목록과 그 사이 광고)
+    listH: slip && rel ? Math.round(y(rel) - (slip.getBoundingClientRect().bottom + scrollY)) : null,
+    visibleAds: ads.length,
+    // 광고와 가장 가까운 칸 제목 줄(누르는 곳) 사이
+    adGap,
+    // 가장 가까운 두 손 선(또는 선과 계산 과정 패널 끝) 사이
+    ruleGap,
+    limitsGap,
+    limitsLeft,
+    listGap,
+    ruleMiss,
+    ruleDouble,
+  };
+}
+/** foldGeom 결과 → 문제 목록 */
+function foldProblems(f, w) {
+  const bad = [];
+  const isCalcPage = f.resultBottom !== null;
+  if (f.adsInDetails) bad.push(`광고 ${f.adsInDetails}개가 접는 칸(details) 안에 있음`);
+  // 어느 폭이든 같은 목록이다(2026-12-02: 휴대폰에 이어 PC 도 접기). w 는 문구에만 쓴다
+  if (isCalcPage && f.n < 5) bad.push(`접는 칸이 ${f.n}개(계산기 페이지는 5개 이상)`);
+  if (f.open) bad.push(`${w}px 인데 접는 칸 ${f.open}/${f.n}개가 처음부터 펼쳐져 있음`);
+  if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
+  if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄(·결과 아래 광고)의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
+  // 광고 위아래는 150px 씩(+ 이름표·상자) — 광고 하나가 목록을 약 600px 늘린다
+  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
+  if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선(또는 선과 계산 과정 패널) 사이가 ${f.ruleGap}px — 겹줄이거나 붙음(16px 이상)`);
+  if (f.limitsGap !== null && (Math.abs(f.limitsGap) > 1 || f.limitsLeft !== 0)) bad.push(`'들어 있지 않은 것' 이 '칸 안내' 바로 위에 붙어 있지 않음(사이 ${f.limitsGap}px, 왼쪽 ${f.limitsLeft}px)`);
+  if (f.listGap !== null && Math.abs(f.listGap - 40) > 1) bad.push(`목록이 입력칸·결과지 중 긴 쪽 끝에서 ${f.listGap}px 아래에서 시작(40px 여야)`);
+  if (f.ruleMiss || f.ruleDouble) bad.push(`칸 제목 줄 위 손 선이 빠진 줄 ${f.ruleMiss}개·겹친 줄 ${f.ruleDouble}개(줄마다 꼭 하나여야)`);
+  if (isCalcPage) {
+    const listMax = f.n * 100 + f.visibleAds * 640 + 160;
+    if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
+    if (f.h > f.resultBottom + 3600) bad.push(`페이지 높이 ${f.h}px > 결과 끝 ${f.resultBottom}px + 3,600px`);
+  }
+  return bad;
+}
+
 for (const [label, url] of pages()) {
   console.log(`\n▸ ${label}  ${url}`);
   for (const { w, name } of WIDTHS) {
@@ -108,6 +240,12 @@ for (const [label, url] of pages()) {
         ? route.continue() : route.abort()
     ));
     await page.goto(base + url, { waitUntil: 'load' });
+
+    // 접는 칸 — 처음 그대로(모두 접힘)에서 잰다
+    const f = await page.evaluate(foldGeom);
+    const foldBad = foldProblems(f, w);
+    // 아래의 예전 검사는 접는 칸을 모두 펼치고 한다 — 접힌 칸 안의 글도 넘침·줄바꿈을 본다
+    await page.evaluate(() => document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }));
 
     const r = await page.evaluate((vw) => {
       const doc = document.documentElement;
@@ -195,10 +333,15 @@ for (const [label, url] of pages()) {
     }, w);
 
     const relMissing = r.relShown !== null && w <= 1100 && r.relShown < 2;
-    const bad = r.overflow > 0 || r.escaped.length > 0 || r.broken.length > 0 || relMissing;
+    const bad = r.overflow > 0 || r.escaped.length > 0 || r.broken.length > 0 || relMissing || foldBad.length > 0;
     if (bad) problems++;
     const flag = bad ? '✗' : '✓';
-    let line = `  ${flag} ${name.padEnd(5)} ${String(w).padStart(4)}px · 높이 ${String(r.h).padStart(5)}px`;
+    let line = `  ${flag} ${name.padEnd(5)} ${String(w).padStart(4)}px · 높이 ${String(f.h).padStart(5)}px`;
+    if (f.n) line += ` (칸 ${f.n}개 ${f.open ? '펼침' : '접힘'}${f.open && f.open !== f.n ? ` ${f.open}` : ''}, 모두 펼치면 ${r.h}px)`;
+    if (f.resultBottom !== null) line += ` · 결과 끝 ${f.resultBottom}px`;
+    if (f.adGap !== null) line += ` · 광고~제목 줄 ${f.adGap}px`;
+    if (f.ruleGap !== null) line += ` · 가장 가까운 선 사이 ${f.ruleGap}px`;
+    for (const b of foldBad) line += ` · ${b}`;
     if (r.overflow > 0) line += ` · 가로넘침 ${r.overflow}px`;
     if (r.escaped.length) line += ` · 밖으로 나간 요소 ${r.escaped.join(', ')}`;
     if (relMissing) line += ` · 본문 끝 '같이 보는 계산기' 링크가 ${r.relShown}개만 보임(2개 이상)`;
@@ -218,6 +361,178 @@ for (const [label, url] of pages()) {
     }
     await page.close();
   }
+}
+
+// ── 접는 칸 안의 자리로 가는 링크(assets/js/fold.js), 여러 폭에서 처음 모두 접힘, 다시 불러오기, 900px·터치 태블릿 ──
+// 크롬은 # 자리가 칸 안쪽 글(.fold-body)일 때만 접힌 칸을 스스로 연다. 아래의 자리는 모두 summary 안의 h2 제목(#ordinary·#faq)이나
+// 칸을 감싼 상자(#how)라 크롬도 열지 않는다 — 그래서 이 검사는 모두 fold.js 를 시험한다(사파리는 어느 자리든 fold.js 몫).
+if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
+  console.log('\n▸ 접는 칸 — # 링크·여러 폭·다시 불러오기');
+  const before = problems;
+  const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
+  const openPage = async (url, w = 390, opts = {}) => {
+    const page = await browser.newPage({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce', ...opts });
+    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    await page.goto(base + url, { waitUntil: 'load' });
+    await page.waitForTimeout(200);
+    return page;
+  };
+  // 그 자리를 감싼(또는 그 상자가 감싼) 칸이 열렸고 그 자리가 화면 위쪽에 있는가, 다른 칸은 접힌 채인가
+  const state = (page, id) => page.evaluate((i) => {
+    const el = document.getElementById(i);
+    const own = el && [...el.children].find((c) => c.matches('details.fold'));
+    const d = own || el?.closest('details.fold');
+    const top = el ? Math.round(el.getBoundingClientRect().top) : null;
+    return { open: !!d?.open, top, vh: innerHeight, openN: document.querySelectorAll('main details.fold[open]').length };
+  }, id);
+  const inView = (s) => s.top !== null && s.top >= -2 && s.top < s.vh / 2;
+
+  let page = await openPage('/severance/#ordinary');
+  let s = await state(page, 'ordinary');
+  check(s.open && inView(s) && s.openN === 1, `390px /severance/#ordinary 로 들어오면 그 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
+  await page.close();
+
+  page = await openPage('/salary/#how');
+  s = await state(page, 'how');
+  check(s.open && inView(s), `390px /salary/#how(칸을 감싼 상자)로 들어오면 계산 과정 칸이 열리고 화면에(열림 ${s.open}, 위치 ${s.top}px)`);
+  await page.close();
+
+  page = await openPage('/severance/');
+  await page.evaluate(() => { history.replaceState(null, '', '#faq'); dispatchEvent(new HashChangeEvent('hashchange')); });
+  await page.waitForTimeout(150);
+  s = await state(page, 'faq');
+  check(s.open && inView(s), `# 이 바뀌면(hashchange) 자주 묻는 것 칸이 열리고 화면에(열림 ${s.open}, 위치 ${s.top}px)`);
+  await page.close();
+
+  // 본문의 [내 숫자로 본 계산 과정](#how) 링크 — 누르고, 칸을 닫고, 같은 링크를 다시 눌러도(hashchange 없음) 다시 열린다
+  page = await openPage('/salary/');
+  await page.evaluate(() => { document.getElementById('why-differ').closest('details').open = true; });
+  const link = 'main #guide a[href="#how"]';
+  const hasLink = await page.$(link);
+  if (!hasLink) check(false, `/salary/ 본문에 #how 링크가 없어 누르기 검사를 못 함`);
+  else {
+    await page.click(link);
+    await page.waitForTimeout(150);
+    s = await state(page, 'how');
+    check(s.open && inView(s), `같은 쪽 #how 링크를 누르면 계산 과정 칸이 열리고 화면에(열림 ${s.open}, 위치 ${s.top}px)`);
+    await page.evaluate(() => { document.querySelector('#how > details').open = false; document.getElementById('why-differ').scrollIntoView(); });
+    await page.click(link);
+    await page.waitForTimeout(150);
+    s = await state(page, 'how');
+    check(s.open && inView(s), `칸을 닫고 같은 링크를 다시 눌러도 다시 열린다(열림 ${s.open}, 위치 ${s.top}px)`);
+  }
+  await page.close();
+
+  // 공유 주소(# 뒤에 '=')는 계산기 입력값 — /salary/ 에는 #family 제목도 있지만 칸을 열지 않는다
+  page = await openPage('/salary/#family=2');
+  s = await state(page, 'family');
+  check(s.openN === 0, `공유 주소 #family=2 는 칸을 열지 않는다(열린 칸 ${s.openN}개)`);
+  await page.close();
+
+  // 예전에는 921px 이상에서 펼쳤다 — 이제 어느 폭이든 처음엔 모두 접혀 있다
+  for (const w of [920, 921, 1280, 1920]) {
+    page = await openPage('/severance/', w);
+    const r = await page.evaluate(() => { const ds = [...document.querySelectorAll('main details.fold')]; return { n: ds.length, open: ds.filter((d) => d.open).length }; });
+    check(r.n > 0 && r.open === 0, `${w}px: 접는 칸 ${r.n}개가 모두 접혀 있다(펼친 칸 ${r.open}개)`);
+    await page.close();
+  }
+
+  // 넓은 화면(1280px)에서도 다른 쪽 링크로 들어오면 그 칸만 열리고 제목이 화면 위쪽에
+  page = await openPage('/severance/#ordinary', 1280);
+  s = await state(page, 'ordinary');
+  check(s.open && inView(s) && s.openN === 1, `1280px /severance/#ordinary 로 들어오면 그 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
+  await page.close();
+
+  // 921~1100px(입력칸 단이 380px 인 넓은 화면): 위 폭별 검사(1440·768·390·320)가 지나가지 않는 폭이라 계산기 7개를 따로 본다.
+  // 계산하기를 한 번 눌러 결과지 높이가 바뀐 뒤에도 같은지(목록이 긴 쪽 아래 40px 에서 시작, '들어 있지 않은 것' 이 '칸 안내' 위에 붙음 등)
+  for (const url of ['/salary/', '/insurance/', '/weekly-holiday-pay/', '/minimum-wage/', '/severance/', '/annual-leave/', '/unemployment/']) {
+    if (!fs.existsSync(path.join(ROOT, url, 'index.html'))) continue;
+    page = await openPage(url, 1024);
+    const g0 = await page.evaluate(foldGeom);
+    const bad0 = foldProblems(g0, 1024);
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const g1 = await page.evaluate(foldGeom);
+    const bad1 = foldProblems(g1, 1024);
+    check(!bad0.length && !bad1.length && g0.listGap !== null, `1024px ${url}: 처음·계산한 뒤 모두 목록 이상 없음(목록 시작 ${g0.listGap}px·${g1.listGap}px${[...bad0, ...bad1].length ? ' · ' + [...new Set([...bad0, ...bad1])].join(' · ') : ''})`);
+    await page.close();
+  }
+
+  // 845~920px(가로 폰·작은 태블릿): 본문 칸만 읽기 폭(780px)에서 끝나 줄 끝이 들쭉날쭉했다 — 줄 끝이 하나인가
+  for (const url of ['/salary/', '/severance/']) {
+    page = await openPage(url, 900);
+    const g = await page.evaluate(foldGeom);
+    check(g.n > 0 && g.open === 0 && g.edgeSpread <= 1, `900px ${url}: 접힌 줄 ${g.n}개의 왼쪽·오른쪽 끝이 하나(${g.edges})`);
+    await page.close();
+  }
+
+  // 터치 태블릿 넓은 화면(손가락, pointer: coarse): 칸은 접혀 있고, 광고와 제목 줄(누르는 곳) 사이가 150px 이상
+  page = await openPage('/severance/', 1280, { hasTouch: true });
+  {
+    const g = await page.evaluate(foldGeom);
+    if (g.visibleAds === 0) console.log('  · 1280px 터치: 광고 자리가 없는 빌드라 광고 거리는 건너뜀(개발 빌드에서 잰다)');
+    check(g.n > 0 && g.open === 0 && (g.adGap === null || g.adGap >= 150), `1280px 터치: 칸 ${g.n}개 접힘, 광고와 제목 줄 사이 ${g.adGap ?? '—'}px(150px 이상)`);
+  }
+  await page.close();
+
+  // 광고가 비어(unfilled) 숨을 때: AdSense 가 채우지 못한 단위는 .ad:has(ins[data-ad-status="unfilled"]) 로 숨는다.
+  // 그래도 광고 앞 칸의 아래 선이 남아 다음 칸의 위 선과 5px 사이 겹줄이 되거나, 계산 과정 패널이 위 줄의 선에 붙지 않는가.
+  // 광고 자리가 있는 빌드(개발 미리보기)에서만 — 자리마다 비었다는 표시(ins)를 넣고 잰다.
+  {
+    let tried = 0;
+    for (const url of ['/salary/', '/insurance/', '/weekly-holiday-pay/', '/minimum-wage/', '/severance/', '/annual-leave/', '/unemployment/']) {
+      if (!fs.existsSync(path.join(ROOT, url, 'index.html'))) continue;
+      for (const w of [390, 1280]) {
+        page = await openPage(url, w);
+        const n = await page.evaluate(() => {
+          const boxes = document.querySelectorAll('main .ad .ad-box');
+          boxes.forEach((b) => { const i = document.createElement('ins'); i.setAttribute('data-ad-status', 'unfilled'); b.appendChild(i); });
+          return boxes.length;
+        });
+        if (n) {
+          tried++;
+          const g = await page.evaluate(foldGeom);
+          check(g.visibleAds === 0 && g.ruleGap !== null && g.ruleGap >= 16 && !g.ruleMiss && !g.ruleDouble, `${w}px ${url} 광고 ${n}개가 비어 숨으면: 보이는 광고 ${g.visibleAds}개, 선 사이 ${g.ruleGap}px(16px 이상 — 패널이 선에 붙지 않음), 줄 위 선 빠짐 ${g.ruleMiss}·겹침 ${g.ruleDouble}`);
+        }
+        await page.close();
+      }
+    }
+    if (!tried) console.log('  · 광고 자리가 없는 빌드라 빈 광고 검사는 건너뜀(개발 빌드에서 잰다 — 이 빌드는 위 폭별 검사가 광고 없는 목록의 선 사이를 잰다)');
+  }
+
+  // 다시 불러오기·뒤로 가기: 열어 둔 칸이 다시 열리고 읽던 자리(자주 묻는 것의 둘째 질문)가 그대로 화면에
+  const faqState = (pg) => pg.evaluate(() => {
+    const d = document.getElementById('faq')?.closest('details.fold');
+    const q = d?.querySelectorAll('.fold-body h3')[1];
+    return { open: !!d?.open, top: q ? Math.round(q.getBoundingClientRect().top) : null, vh: innerHeight, openN: document.querySelectorAll('main details.fold[open]').length };
+  });
+  page = await openPage('/severance/');
+  const okFaq = await page.evaluate(() => {
+    const d = document.getElementById('faq')?.closest('details.fold');
+    const q = d && d.querySelectorAll('.fold-body h3')[1];
+    if (!q) return false;
+    d.querySelector('summary').click();
+    q.scrollIntoView({ block: 'start' });
+    return true;
+  });
+  if (!okFaq) check(false, '/severance/ 의 자주 묻는 것 칸에 질문이 둘 이상 없어 다시 불러오기 검사를 못 함');
+  else {
+    await page.waitForTimeout(150);
+    s = await faqState(page);
+    const was = s.top;
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    s = await faqState(page);
+    check(s.open && s.openN === 1 && s.top !== null && Math.abs(s.top - was) <= 40, `390px 다시 불러오면 열어 둔 '자주 묻는 것' 칸이 그대로 열리고 읽던 질문이 제자리에(열림 ${s.open}, 열린 칸 ${s.openN}개, 위치 ${was} → ${s.top}px)`);
+    await page.goto(base + '/annual-leave/', { waitUntil: 'load' });
+    await page.goBack({ waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    s = await faqState(page);
+    check(s.open && s.openN === 1 && s.top !== null && Math.abs(s.top - was) <= 40, `다른 쪽에 갔다가 뒤로 가도 그대로(열림 ${s.open}, 열린 칸 ${s.openN}개, 위치 ${s.top}px)`);
+  }
+  await page.close();
+
+  if (problems === before) console.log('  → 접는 칸 링크·경계·다시 불러오기 모두 통과');
 }
 
 await browser.close();

@@ -4,6 +4,8 @@
     ID 가 없으면 아무것도 내지 않는다 — 빈 회색 상자를 사이트에 남기지 않는다.
   · 로컬 미리보기(JEKYLL_ENV 가 production 이 아닐 때)에서만 자리를 회색 상자로 보여 준다.
   · 계산기 입력칸·버튼과 150px 이상 떨어진 곳에만 둔다. 끈끈이(sticky) 금지.
+    결과 아래 접는 칸(details.fold)의 제목 줄도 누르는 곳이다 — site.css 가 어느 폭이든 광고 위아래를 150px 이상 띄운다.
+    광고를 접는 칸 안에 두지 않는다(본문 광고는 _plugins/fold_sections.rb 가 칸 사이로 옮긴다).
   · 곁단 광고는 넓은 화면에서만 채운다(assets/js/ads.js 가 matchMedia 로 판단) — 숨긴 칸에 광고를 요청하지 않는다.
 {%- endcomment -%}
 {%- assign slot_id = site.adsense_slots[include.slot] -%}

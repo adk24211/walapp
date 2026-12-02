@@ -12,9 +12,13 @@ layout: default
   <div class="prose{% if page.wide_tables %} wide{% endif %}">
 {{ content }}
   </div>
-  {%- comment -%} 변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include {%- endcomment -%}
+  {%- comment -%}
+    변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include 이고 접는 칸이다(fold.js 를 함께 부른다).
+    안내 페이지의 본문은 그 페이지의 본문이라 접지 않는다.
+  {%- endcomment -%}
   {%- if page.changelog and page.inline_changelog != true %}
 {% include changelog.html %}
   {%- endif %}
 </main>
+{%- if page.changelog and page.inline_changelog != true %}<script src="{{ '/assets/js/fold.js' | relative_url }}" defer></script>{% endif %}
 {%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}
