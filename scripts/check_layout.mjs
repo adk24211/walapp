@@ -15,7 +15,7 @@
  *       - 어느 폭이든 처음엔 모두 접혀 있다(2026-12-02: 휴대폰에 이어 PC 도 접기)
  *       - 계산기 페이지: 접는 칸이 있고, 결과 아래 칸 목록이 짧다(칸 수·광고 수로 정한 한도),
  *         페이지 높이 ≤ 결과 끝 + 3,600px, 칸 제목 줄(summary)은 모두 44px 이상이고 왼쪽·오른쪽 끝이 한 줄로 맞는다
- *         (넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단이라 끝 맞춤에서 뺀다)
+ *       - '들어 있지 않은 것' 은 '칸 안내' 바로 위에 붙어 있다(넓은 화면도 — 예전 왼쪽 단 자리로 돌아가거나 둘 사이가 벌어지면 실패)
  *       - 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
  *       - 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
  *       - 결과 아래 광고는 줄과 같은 너비(끝 맞춤에 넣는다)
@@ -133,19 +133,18 @@ function foldGeom() {
       if (adGap === null || d < adGap) adGap = d;
     }
   }
-  // 끝 맞춤: 넓은 화면의 '들어 있지 않은 것' 은 입력칸 아래 왼쪽 단(결과지 옆)이라 뺀다.
-  // 계산기 결과 아래(.lower)의 광고도 줄과 같은 너비다(본문 사이 광고만 읽기 폭 780px 에 남아 140px 짧았다)
-  const row = [...sums.filter((s) => innerWidth <= 920 || !s.closest('.limits')), ...(slip ? ads.filter((a) => a.closest('.lower')) : [])];
+  // 끝 맞춤: 모든 칸 제목 줄과, 계산기 결과 아래(.lower)의 광고(본문 사이 광고가 읽기 폭 780px 에 남아 140px 짧았다)
+  const row = [...sums, ...(slip ? ads.filter((a) => a.closest('.lower')) : [])];
   const lefts = row.map((s) => Math.round(s.getBoundingClientRect().left));
   const rights = row.map((s) => Math.round(s.getBoundingClientRect().right));
   // 줄 사이 손 선(summary::before, 끊기는 곳의 details::after)과 계산 과정 패널의 위아래 끝. 둘이 16px 안이면 겹줄이거나
   // 패널이 선에 붙은 것이다(광고가 없거나 비어서 숨을 때 — 운영 빌드는 광고 단위 ID 가 비어 늘 그렇다).
-  // 같은 자리(1px 안)의 두 선은 한 선으로 본다(넓은 화면에서 '들어 있지 않은 것' 의 아래 선과 '칸 안내' 의 위 선).
-  // '칸 안내' 위의 종이 가림막(.notes::before, z-index:-1) 안에 든 '들어 있지 않은 것' 의 아래 선은 보이지 않으므로 뺀다.
+  // 같은 자리(1px 안)의 두 선은 한 선으로 본다.
   const notes = document.querySelector('main .notes');
-  const cv = notes && getComputedStyle(notes, '::before');
-  const coverH = cv && cv.content !== 'none' && cv.position === 'absolute' ? parseFloat(cv.height) || 0 : 0;
-  const notesTop = notes ? y(notes) : null;
+  const lim = document.querySelector('main .limits > details.fold');
+  // '들어 있지 않은 것' 칸 끝 ~ '칸 안내' 위 — 0 이어야 한다(붙어 있어 '칸 안내' 의 위 선이 두 줄 사이 선)
+  const limitsGap = notes && lim && lim.getClientRects().length ? Math.round((y(notes) - (lim.getBoundingClientRect().bottom + scrollY)) * 10) / 10 : null;
+  const limitsLeft = lim && notes ? Math.round(lim.getBoundingClientRect().left - notes.getBoundingClientRect().left) : null;
   const marks = [];
   for (const d of folds) {
     const sm = d.querySelector(':scope > summary');
@@ -156,7 +155,6 @@ function foldGeom() {
     if (a.content === 'none' || a.display === 'none') continue;
     const bottom = d.getBoundingClientRect().bottom + scrollY;
     const at = a.position === 'absolute' ? bottom - parseFloat(a.bottom) - parseFloat(a.height) / 2 : bottom - parseFloat(a.height) / 2;
-    if (coverH && d.closest('.limits') && at >= notesTop - coverH - 1 && at < notesTop - 0.5) continue;
     marks.push(at);
   }
   for (const p of document.querySelectorAll('main .lower > .how')) {
@@ -186,6 +184,8 @@ function foldGeom() {
     adGap,
     // 가장 가까운 두 손 선(또는 선과 계산 과정 패널 끝) 사이
     ruleGap,
+    limitsGap,
+    limitsLeft,
   };
 }
 /** foldGeom 결과 → 문제 목록 */
@@ -201,6 +201,7 @@ function foldProblems(f, w) {
   // 광고 위아래는 150px 씩(+ 이름표·상자) — 광고 하나가 목록을 약 600px 늘린다
   if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
   if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선(또는 선과 계산 과정 패널) 사이가 ${f.ruleGap}px — 겹줄이거나 붙음(16px 이상)`);
+  if (f.limitsGap !== null && (Math.abs(f.limitsGap) > 1 || f.limitsLeft !== 0)) bad.push(`'들어 있지 않은 것' 이 '칸 안내' 바로 위에 붙어 있지 않음(사이 ${f.limitsGap}px, 왼쪽 ${f.limitsLeft}px)`);
   if (isCalcPage) {
     const listMax = f.n * 100 + f.visibleAds * 640 + 160;
     if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
