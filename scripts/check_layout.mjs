@@ -15,7 +15,9 @@
  *       - 어느 폭이든 처음엔 모두 접혀 있다(2026-12-02: 휴대폰에 이어 PC 도 접기)
  *       - 계산기 페이지: 접는 칸이 있고, 결과 아래 칸 목록이 짧다(칸 수·광고 수로 정한 한도),
  *         페이지 높이 ≤ 결과 끝 + 3,600px, 칸 제목 줄(summary)은 모두 44px 이상이고 왼쪽·오른쪽 끝이 한 줄로 맞는다
- *       - '들어 있지 않은 것' 은 '칸 안내' 바로 위에 붙어 있다(넓은 화면도 — 예전 왼쪽 단 자리로 돌아가거나 둘 사이가 벌어지면 실패)
+ *       - '들어 있지 않은 것' 은 '칸 안내' 바로 위에 붙어 있다(넓은 화면도. 예전에는 넓은 화면에서 입력칸 아래 왼쪽 단에 있었다 —
+ *         그 자리로 돌아가거나 둘 사이가 벌어지면 실패). 넓은 화면은 목록이 입력칸·결과지 중 긴 쪽 아래 40px 에서 시작한다
+ *       - 목록의 칸 제목 줄마다 위에 손 선이 꼭 하나(빠지거나 겹치면 실패 — 빈 광고에서 선을 빼는 규칙이 지나쳐도 잡힌다)
  *       - 광고와 칸 제목 줄(누르는 곳) 사이가 150px 이상(ad.html 의 150px 규칙 — 실수 클릭 방지)
  *       - 광고(.ad·ins.adsbygoogle)가 details 안에 없다(숨은 칸의 광고는 AdSense 정책 위반)
  *       - 결과 아래 광고는 줄과 같은 너비(끝 맞춤에 넣는다)
@@ -60,7 +62,7 @@ const WIDTHS = [
 ];
 
 const MIME = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.xml': 'application/xml', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
 };
@@ -139,23 +141,34 @@ function foldGeom() {
   const rights = row.map((s) => Math.round(s.getBoundingClientRect().right));
   // 줄 사이 손 선(summary::before, 끊기는 곳의 details::after)과 계산 과정 패널의 위아래 끝. 둘이 16px 안이면 겹줄이거나
   // 패널이 선에 붙은 것이다(광고가 없거나 비어서 숨을 때 — 운영 빌드는 광고 단위 ID 가 비어 늘 그렇다).
-  // 같은 자리(1px 안)의 두 선은 한 선으로 본다.
   const notes = document.querySelector('main .notes');
   const lim = document.querySelector('main .limits > details.fold');
   // '들어 있지 않은 것' 칸 끝 ~ '칸 안내' 위 — 0 이어야 한다(붙어 있어 '칸 안내' 의 위 선이 두 줄 사이 선)
   const limitsGap = notes && lim && lim.getClientRects().length ? Math.round((y(notes) - (lim.getBoundingClientRect().bottom + scrollY)) * 10) / 10 : null;
   const limitsLeft = lim && notes ? Math.round(lim.getBoundingClientRect().left - notes.getBoundingClientRect().left) : null;
-  const marks = [];
+  // 넓은 화면: 목록('들어 있지 않은 것')이 입력칸·결과지 중 긴 쪽 끝에서 얼마나 아래에서 시작하나(40px 여야)
+  const fa = document.querySelector('main .form-area'), limBox = document.querySelector('main .limits');
+  const listGap = innerWidth > 920 && fa && slip && limBox && limBox.getClientRects().length
+    ? Math.round((y(limBox) - Math.max(fa.getBoundingClientRect().bottom, slip.getBoundingClientRect().bottom) - scrollY) * 10) / 10 : null;
+  const marks = [], rules = [];
   for (const d of folds) {
     const sm = d.querySelector(':scope > summary');
     if (!sm.getClientRects().length) continue;
     const b = getComputedStyle(sm, '::before');
-    if (b.content !== 'none' && b.display !== 'none') marks.push(y(sm) + parseFloat(b.top) + parseFloat(b.height) / 2);
+    if (b.content !== 'none' && b.display !== 'none') rules.push(y(sm) + parseFloat(b.top) + parseFloat(b.height) / 2);
     const a = getComputedStyle(d, '::after');
     if (a.content === 'none' || a.display === 'none') continue;
-    const bottom = d.getBoundingClientRect().bottom + scrollY;
-    const at = a.position === 'absolute' ? bottom - parseFloat(a.bottom) - parseFloat(a.height) / 2 : bottom - parseFloat(a.height) / 2;
-    marks.push(at);
+    rules.push(d.getBoundingClientRect().bottom + scrollY - parseFloat(a.height) / 2);
+  }
+  marks.push(...rules);
+  // 목록의 칸 제목 줄(계산 과정 패널 안은 빼고)마다 위 끝에 손 선이 꼭 하나인가 — 0 이면 빠짐, 2 이상이면 겹줄
+  let ruleMiss = 0, ruleDouble = 0;
+  for (const sm of sums) {
+    if (!sm.getClientRects().length || sm.closest('.how')) continue;
+    const top = y(sm);
+    const k = rules.filter((r) => Math.abs(r - top) <= 1.5).length;
+    if (k === 0) ruleMiss++;
+    else if (k > 1) ruleDouble++;
   }
   for (const p of document.querySelectorAll('main .lower > .how')) {
     const r = p.getBoundingClientRect();
@@ -186,6 +199,9 @@ function foldGeom() {
     ruleGap,
     limitsGap,
     limitsLeft,
+    listGap,
+    ruleMiss,
+    ruleDouble,
   };
 }
 /** foldGeom 결과 → 문제 목록 */
@@ -202,6 +218,8 @@ function foldProblems(f, w) {
   if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
   if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선(또는 선과 계산 과정 패널) 사이가 ${f.ruleGap}px — 겹줄이거나 붙음(16px 이상)`);
   if (f.limitsGap !== null && (Math.abs(f.limitsGap) > 1 || f.limitsLeft !== 0)) bad.push(`'들어 있지 않은 것' 이 '칸 안내' 바로 위에 붙어 있지 않음(사이 ${f.limitsGap}px, 왼쪽 ${f.limitsLeft}px)`);
+  if (f.listGap !== null && Math.abs(f.listGap - 40) > 1) bad.push(`목록이 입력칸·결과지 중 긴 쪽 끝에서 ${f.listGap}px 아래에서 시작(40px 여야)`);
+  if (f.ruleMiss || f.ruleDouble) bad.push(`칸 제목 줄 위 손 선이 빠진 줄 ${f.ruleMiss}개·겹친 줄 ${f.ruleDouble}개(줄마다 꼭 하나여야)`);
   if (isCalcPage) {
     const listMax = f.n * 100 + f.visibleAds * 640 + 160;
     if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(칸 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
@@ -425,6 +443,21 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
   check(s.open && inView(s) && s.openN === 1, `1280px /severance/#ordinary 로 들어오면 그 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
   await page.close();
 
+  // 921~1100px(입력칸 단이 380px 인 넓은 화면): 위 폭별 검사(1440·768·390·320)가 지나가지 않는 폭이라 계산기 7개를 따로 본다.
+  // 계산하기를 한 번 눌러 결과지 높이가 바뀐 뒤에도 같은지(목록이 긴 쪽 아래 40px 에서 시작, '들어 있지 않은 것' 이 '칸 안내' 위에 붙음 등)
+  for (const url of ['/salary/', '/insurance/', '/weekly-holiday-pay/', '/minimum-wage/', '/severance/', '/annual-leave/', '/unemployment/']) {
+    if (!fs.existsSync(path.join(ROOT, url, 'index.html'))) continue;
+    page = await openPage(url, 1024);
+    const g0 = await page.evaluate(foldGeom);
+    const bad0 = foldProblems(g0, 1024);
+    await page.click('#calc-form button[type="submit"]');
+    await page.waitForTimeout(250);
+    const g1 = await page.evaluate(foldGeom);
+    const bad1 = foldProblems(g1, 1024);
+    check(!bad0.length && !bad1.length && g0.listGap !== null, `1024px ${url}: 처음·계산한 뒤 모두 목록 이상 없음(목록 시작 ${g0.listGap}px·${g1.listGap}px${[...bad0, ...bad1].length ? ' · ' + [...new Set([...bad0, ...bad1])].join(' · ') : ''})`);
+    await page.close();
+  }
+
   // 845~920px(가로 폰·작은 태블릿): 본문 칸만 읽기 폭(780px)에서 끝나 줄 끝이 들쭉날쭉했다 — 줄 끝이 하나인가
   for (const url of ['/salary/', '/severance/']) {
     page = await openPage(url, 900);
@@ -459,7 +492,7 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
         if (n) {
           tried++;
           const g = await page.evaluate(foldGeom);
-          check(g.visibleAds === 0 && g.ruleGap !== null && g.ruleGap >= 16, `${w}px ${url} 광고 ${n}개가 비어 숨으면: 보이는 광고 ${g.visibleAds}개, 선 사이 ${g.ruleGap}px(16px 이상 — 겹줄 없음, 패널이 선에 붙지 않음)`);
+          check(g.visibleAds === 0 && g.ruleGap !== null && g.ruleGap >= 16 && !g.ruleMiss && !g.ruleDouble, `${w}px ${url} 광고 ${n}개가 비어 숨으면: 보이는 광고 ${g.visibleAds}개, 선 사이 ${g.ruleGap}px(16px 이상 — 패널이 선에 붙지 않음), 줄 위 선 빠짐 ${g.ruleMiss}·겹침 ${g.ruleDouble}`);
         }
         await page.close();
       }
