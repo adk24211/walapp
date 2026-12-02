@@ -59,20 +59,34 @@ layout: default
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
 
+    {%- comment -%}
+      결과 아래의 부가 내용(들어 있지 않은 것·칸 안내·계산 과정·본문 h2 마다·기준표·변경 이력)은 접는 칸(details.fold)이다.
+      좁은 화면(920px 이하)은 접어 두고 넓은 화면은 바로 뒤의 fold-open.html 스크립트가 그리기 전에 연다 — 휴대폰 스크롤을
+      줄이려고(2026-12-02 사장님 요청). 제목(h2)과 id 는 summary 안에 그대로, grid-area·id 를 가진 바깥 상자도 그대로 둔다.
+      광고는 접는 칸 안에 두지 않는다(본문 광고는 _plugins/fold_sections.rb 가 칸 사이로 옮긴다). docs/CALCULATORS.md 의 '접는 칸'.
+    {%- endcomment %}
     {%- if page.limits %}
     <aside class="limits" aria-labelledby="l-title">
-      <h2 id="l-title">이 계산에 들어 있지 않은 것</h2>
-      <ul>{% for l in page.limits %}<li>{{ l }}</li>{% endfor %}</ul>
+      <details class="fold">
+        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2><span class="fold-hint">{{ page.limits.size }}가지</span></summary>
+        <div class="fold-body"><ul>{% for l in page.limits %}<li>{{ l }}</li>{% endfor %}</ul></div>
+      </details>
+      {% include fold-open.html -%}
     </aside>
     {%- endif %}
 
     <section class="notes" aria-labelledby="n-title">
-      <h2 id="n-title">칸마다 무엇을 넣나요</h2>
-      <dl>
-        {%- for n in page.notes %}
-        <div><dt>{{ n.k }}</dt><dd>{{ n.v | markdownify | remove: '<p>' | remove: '</p>' | strip }}</dd></div>
-        {%- endfor %}
-      </dl>
+      <details class="fold">
+        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
+        <div class="fold-body">
+          <dl>
+            {%- for n in page.notes %}
+            <div><dt>{{ n.k }}</dt><dd>{{ n.v | markdownify | remove: '<p>' | remove: '</p>' | strip }}</dd></div>
+            {%- endfor %}
+          </dl>
+        </div>
+      </details>
+      {% include fold-open.html -%}
     </section>
   </div>
 
@@ -80,21 +94,31 @@ layout: default
     {% include ad.html slot="in_article" %}
 
     <section class="sec how" id="how" aria-labelledby="h-how">
-      <h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2>
-      <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
-      <ol class="calc-steps" data-slot="steps">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
+        <div class="fold-body">
+          <p class="sec-lead">위 결과의 숫자가 어디서 나왔는지 순서대로 적었어요. 계산기를 다시 돌리면 이 목록도 같이 바뀌어요.</p>
+          <ol class="calc-steps" data-slot="steps">
 {{ v.steps_html }}
-      </ol>
+          </ol>
+        </div>
+      </details>
+      {% include fold-open.html -%}
     </section>
 
     <div class="prose sec" id="guide">
-{{ content }}
+{{ content | fold_sections }}
     </div>
 
     {%- if page.basis.size > 0 %}
     <section class="sec quiet" id="basis" aria-labelledby="h-basis">
-      <h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>{{ ex.label }}</small></h2>
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>{{ ex.label }}</small></h2></summary>
+        <div class="fold-body">
       {% include basis-table.html %}
+        </div>
+      </details>
+      {% include fold-open.html -%}
     </section>
     {%- endif %}
 
@@ -113,5 +137,6 @@ layout: default
     {%- endif %}
   </div>
 </main>
+<script src="{{ '/assets/js/fold.js' | relative_url }}" defer></script>
 <script type="module" src="{{ '/assets/js/calc/app.mjs' | relative_url }}"></script>
 <script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>

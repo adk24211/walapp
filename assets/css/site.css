@@ -405,6 +405,24 @@ b,strong{font-weight:700}
 .related a:hover strong{text-decoration:underline;text-decoration-color:var(--clay);text-decoration-thickness:2px}
 .byline-inline{margin-top:22px;max-width:46em;font-size:15px;color:var(--muted);line-height:1.6}
 
+/* 접는 칸(details.fold) — 결과 아래의 부가 내용(들어 있지 않은 것·칸 안내·계산 과정·본문 h2 마다·기준표·변경 이력).
+   넓은 화면은 펼친 채 예전 제목·간격 그대로이고(제목 뒤에 화살표 하나), 좁은 화면은 접힌 제목 줄의 목록이다(아래 920px 이하).
+   제목(h2)은 summary 안에 그대로 있어 id·제목 차례·aria-labelledby 가 맞다. 화살표는 입력칸 .more 와 같은 선이고 펼치면 돈다. */
+.fold > summary{display:flex;align-items:center;gap:4px 12px;cursor:pointer;list-style:none}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary > h2{margin:0;min-width:0}
+.fold-hint{flex:none;font-family:var(--f-text);font-size:15px;color:var(--muted);white-space:nowrap}
+.fold > summary::after{content:"";flex:none;width:10px;height:10px;margin:0 6px 0 2px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.fold[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
+.fold[open] > summary{margin-bottom:14px}
+.limits .fold[open] > summary{margin-bottom:8px}
+.notes .fold[open] > summary{margin-bottom:10px}
+.prose > .fold{margin-top:80px}
+.prose > .fold:first-child{margin-top:0}
+@media (prefers-reduced-motion: reduce){
+  .fold > summary::after,.more > summary::before{transition:none}
+}
+
 /* ── 홈 ──────────────────────────── */
 .hero{display:grid;grid-template-columns:360px minmax(0,1fr);gap:40px;align-items:center;padding-top:44px;padding-bottom:24px}
 .hero-art{position:relative;padding:26px 0 0}
@@ -641,6 +659,37 @@ b,strong{font-weight:700}
 @media (max-width: 340px){
   .bubble h1{font-size:17px}
 }
+/* 접는 칸 — 좁은 화면: 결과 아래가 접힌 제목 줄의 목록이 된다(2026-12-02 사장님 요청 '스크롤 줄여줘').
+   줄 사이는 손으로 그은 세이지 선 하나뿐, 큰 여백 없이 붙는다. 손가락이 닿는 줄 전체가 누르는 곳(56px).
+   계산 과정은 패널 그대로(선 대신 패널 테두리). 광고는 칸 사이에 있고 위아래 48px 를 띄운다.
+   640px 블록의 .how·.sec 여백을 덮어야 해서 그 뒤에 둔다. */
+@media (max-width: 920px){
+  .limits{margin-top:32px;padding:0}
+  .notes{margin-top:0}
+  .lower{margin-top:0}
+  .lower > .sec:not(.rel-inline){margin-top:0}
+  .lower > .ad:first-child{margin-top:48px}
+  .prose > .fold,.prose > .fold:first-child{margin-top:0}
+  .fold > summary{position:relative;min-height:56px;padding:12px 0}
+  .fold > summary::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;pointer-events:none;background:var(--sage-line);
+    -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+  .fold > summary::after{margin-left:auto}
+  .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
+  .fold[open] > summary,.limits .fold[open] > summary,.notes .fold[open] > summary{margin-bottom:6px}
+  .fold-body{padding-bottom:28px}
+  .fold-body > :first-child{margin-top:4px}
+  .lower > .how{margin:16px -4px;padding:0 16px}
+  .how .fold > summary{padding:14px 0}
+  .how .fold > summary::before{display:none}
+  .how .fold-body{padding-bottom:20px}
+  .lower > .rel-inline{margin-top:56px}
+  /* 목록의 끝 — 마지막 칸(변경 이력) 아래에도 같은 선 */
+  .lower > #log::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+    -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+}
+@media (max-width: 640px){
+  .fold > summary > h2,.quiet .fold > summary > h2{font-size:20px}
+}
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
 @media (prefers-color-scheme: dark){
@@ -678,6 +727,8 @@ b,strong{font-weight:700}
   .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
   .change-list li,.rates > div,.num-table tr{break-inside:avoid}
+  /* 접는 칸은 인쇄할 때 fold.js 가 펼친다. 화살표·줄 선은 종이에 필요 없다 */
+  .fold > summary::before,.fold > summary::after,.lower > #log::after{display:none}
   /* 검산 기록의 긴 대조표는 상자를 풀어 모든 줄을 찍는다 */
   .table-wrap.long{max-height:none;overflow:visible}
   .long thead th,.long tbody th{position:static;box-shadow:none}

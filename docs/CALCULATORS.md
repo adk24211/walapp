@@ -36,7 +36,7 @@
 | 계산기 페이지(해설 본문·입력값 안내·변경 이력) | `salary.md` 등 7개. 변경 이력 모양은 `_includes/changelog.html`(안내 페이지와 같이 쓴다) |
 | 새해에 바뀌는 것(상태별 목록·연봉별 차이·월급이 달라지는 달) | `changes.md`(/changes/) ← `_data/changes.json` ← `scripts/calc/changes.mjs`(build_examples 가 부른다). 한 줄 모양은 `_includes/change-item.html`, 해마다 바뀌는 제목은 `_plugins/from_data.rb` |
 | 입력칸 | `_includes/calc/form-*.html` |
-| 화면 | `_layouts/calculator.html`, `assets/css/site.css` |
+| 화면 | `_layouts/calculator.html`, `assets/css/site.css`. 결과 아래 접는 칸은 `_plugins/fold_sections.rb`·`_includes/fold-open.html`·`assets/js/fold.js` — 아래 '접는 칸' |
 | 표 칸의 늘거나 준 금액(+48,810원 / −48,810원)과 문장('48,810원 적어요') | `_includes/won-diff.html` |
 | 금액 표기(3,333,333원) | 자바스크립트는 `views.mjs` 의 `won`·`signedWon`·`wonRange`, Liquid 는 `won`·`signed_won` 필터(`_plugins/`) — 아래 '금액 표기' |
 
@@ -418,6 +418,47 @@ Google Fonts 에서 세 가지만 받는다(`_layouts/default.html`, 쓰는 굵�
 - 입력칸은 그대로: 칸 안은 쉼표 숫자(치는 동안 1234567 → 1,234,567), 칸 뒤에 '원' 글자.
 - 고정 자료 `tests/fixtures/rates-2026-12-01.json` 은 그날의 사본이라 근거 글을 고치지 않는다(화면에 나오지 않는다).
 
+## 접는 칸 (2026-12-02)
+
+사장님 요청: '스마트폰으로 보면 계산기 및 계산결과 외에 다른 내용으로 스크롤이 엄청 길어지는데 기타 부가적인 내용은 아코디언 처리해서
+스크롤 줄여줘.' 그래서 계산기 페이지에서 **결과 아래의 부가 내용은 접는 칸(`<details class="fold">`)** 이다.
+
+| 늘 보이는 것(어느 폭이든) | 접는 칸 |
+|---|---|
+| 쪽 머리(제목·소개), 입력칸, 좁은 화면의 답 상자, 결과지(알림·명세서·아래 두 줄), 결과 아래 광고, 본문 중간 광고, '같이 보는 계산기'와 운영자 줄 | '이 계산에 들어 있지 않은 것', '칸마다 무엇을 넣나요', '내 숫자로 본 계산 과정', 본문(#guide)의 h2 마다(첫 h2 앞의 글은 그대로), '이 계산기가 쓰는 기준', '변경 이력' |
+
+- **920px 이하는 접고, 921px 이상은 펼친다.** 입력칸의 부가 조건(`details.more`)과 같은 방식이다 — details 바로 뒤의
+  `{% include fold-open.html %}`(한 줄짜리 인라인 스크립트)가 넓은 화면이면 그리기 전에 연다. 그래서 넓은 화면은 예전 제목·간격 그대로이고
+  (제목 뒤에 화살표 하나만 늘었다. 1280px 에서 제목 위치가 0~5px 안에서 같다), 화면이 밀리지 않는다. 스크립트가 없으면 접힌 채로 두고
+  눌러서 연다. 어느 폭에서든 눌러서 접고 펼 수 있다.
+- **마크업:** `<details class="fold"><summary><h2 id="…">제목</h2>(<span class="fold-hint">…</span>)</summary><div class="fold-body">…</div></details>`.
+  h2 를 id 그대로 summary 안에 둔다(HTML 은 summary 안의 제목을 허용한다) — 본문·다른 쪽 링크(`#faq`, `/severance/#ordinary`),
+  제목 차례, 바깥 상자의 `aria-labelledby` 가 그대로 맞는다. grid-area·id 를 가진 바깥 상자(`.limits`, `#how` 패널, `#guide`,
+  `#basis`, `#log`)는 그대로 두고 그 안에 칸을 넣었다. 제목 옆 짧은 표시는 '들어 있지 않은 것' 의 항목 수(`9가지`)와 FAQ 의 질문 수(`질문 4개`)뿐이다.
+- **본문을 나누는 곳:** `_layouts/calculator.html` 의 `{{ content | fold_sections }}`(`_plugins/fold_sections.rb`). 렌더한 본문을
+  맨 위 단계의 `<h2 …>…</h2>` 에서 자른다(속성·안쪽 마크업 그대로, 표·상자 안의 h2 는 건드리지 않는다). 본문에 `## ` 제목을 더하면
+  저절로 칸이 하나 는다. FAQ 는 제목에 '자주 묻는' 이 들어 있어야 질문 수가 붙는다.
+- **광고는 절대 칸 안에 두지 않는다**(숨은 칸의 광고는 AdSense 정책 위반이고 요청만 낭비한다). 본문의 `ad.html`(`<aside class="ad">`)은
+  필터가 그 광고가 있던 칸 바로 뒤, 칸과 칸 사이로 옮긴다 — 지금 본문 광고는 모두 다음 h2 바로 앞에 있어서 자리가 같다. 결과 아래 광고는
+  `.lower` 맨 앞 그대로다. 광고 위아래는 48px(좁은 화면)·64px 를 띄운다. 칸 제목 줄도 누르는 곳이라 광고에 바짝 붙이지 않는다.
+  자동 광고가 접힌 칸 안에 들어가는지는 CI 가 잴 수 없다 — 콘솔 미리보기에서 접힌 칸 안에 자리가 보이면 '제외됨' 으로 표시할 것(아래 '광고').
+- **링크:** `assets/js/fold.js`(계산기 페이지와 변경 이력이 있는 안내 페이지가 부른다). # 이 붙은 주소로 들어올 때, # 이 바뀔 때,
+  같은 쪽 # 링크를 누를 때(같은 # 을 다시 누르면 hashchange 가 없어 누를 때 미리 연다) 그 자리를 감싼 접힌 칸을 모두 열고 그 자리로
+  옮긴다(움직임 줄이기 설정이면 바로). 자리가 칸 하나를 감싼 상자(`#how` 등)면 그 칸을 연다. '=' 가 든 # 은 계산기 공유 주소라
+  건드리지 않는다. 크롬은 찾기(Ctrl+F)로 접힌 칸을 스스로 열지만 사파리는 열지 않는다. 인쇄할 때는 접힌 칸을 잠깐 모두 연다.
+- **모양(`site.css` '접는 칸'):** 제목 줄 전체가 누르는 곳(좁은 화면 56px), 오른쪽 화살표는 `.more` 와 같은 선이고 펼치면 돈다.
+  좁은 화면은 줄 사이에 손으로 그은 세이지 선(`--wobble`) 하나만 두고 큰 여백 없이 붙인다. 계산 과정은 패널 그대로다.
+  좁은 화면의 칸 제목은 모두 같은 크기(20px, 641~920px 는 22px)라 목록처럼 읽힌다.
+- **안내 페이지(/rates/·/changes/·/verification/·/about/ …)의 본문은 접지 않는다** — 그 페이지의 본문이 주 내용이다. 같이 쓰는
+  `_includes/changelog.html`(변경 이력)만 어디서나 접는 칸이다(/verification/). /changes/ 의 변경 이력은 본문에 직접 쓴 것이라 그대로다. 홈은 건드리지 않았다.
+- 휴대폰(390px, 운영 빌드) 페이지 높이: /salary/ 19,703 → 4,476px, /insurance/ 11,853 → 4,196, /weekly-holiday-pay/ 8,368 → 3,402,
+  /minimum-wage/ 9,180 → 3,827, /severance/ 16,836 → 5,119, /annual-leave/ 9,899 → 4,212, /unemployment/ 16,884 → 5,209.
+  글은 한 글자도 바뀌지 않았다(빌드한 쪽의 글을 전후로 비교해 다른 것은 위의 짧은 표시 둘뿐).
+- 검사: `check_layout.mjs` 가 좁은 화면에서 모두 접혔는지·칸 목록 길이·페이지 높이(결과 끝 + 3,600px 이하)·제목 줄 44px 이상, 넓은 화면에서
+  모두 펼쳤는지·제목 줄이 제목보다 높지 않은지, 어느 폭이든 details 안에 광고가 없는지, # 링크(들어올 때·상자·hashchange·같은 링크 두 번·공유 주소)와
+  920/921px 경계를 본다. 예전 검사(넘침·이탈·어절 중간 줄바꿈)는 칸을 모두 펼친 뒤에 해서 접힌 글도 계속 본다. `check_amounts.mjs` 는 원래
+  모든 details 를 펼치고 읽는다.
+
 ## 검사 (하나라도 실패하면 배포하지 않는다)
 
 | 검사 | 무엇을 막나 |
@@ -425,7 +466,7 @@ Google Fonts 에서 세 가지만 받는다(`_layouts/default.html`, 쓰는 굵�
 | `node --test tests/*.test.mjs` | 4대보험이 정보연계센터 모의계산 96건과 1원이라도 다르면(고시를 따라 일부러 다른 칸은 fixture 의 `intentional` 값과) / 간이세액표가 원문 PDF 와 다르면 / 퇴직금·연차·실업급여·최저임금 계산식이 틀리면 / 아래 '정확성 재검증' 의 금액(`tests/accuracy-salary.test.mjs`·`tests/accuracy-leave-unemp.test.mjs`)이 다시 틀리면 |
 | `tests/verification.test.mjs`(위와 함께 돈다) | `_data/verification.json` 이 지금 자료·엔진으로 다시 만든 것과 다르면(낡은 검산 기록) / 대조한 것이 하나라도 다르면 / `income_tax.tables` 의 어느 표든 원문의 구간·1,000만 원 초과 계산식·자녀 세액공제가 데이터와 다르면 / `law-cases.json` 의 손계산 답을 엔진이 못 내면 / 발표 전 값(provisional)에 기대는 답에 '발표 전' 표시가 없으면 / `calculators.yml` 의 '검산 방법' 에 건수를 손으로 적었거나 레이아웃이 채우지 않는 자리표시가 있으면 |
 | `scripts/check_calculators.mjs` | 화면 금액 ≠ 엔진 금액, 미리 그린 명세서 ≠ 다시 그린 명세서, 오류 문구 누락, 광고가 입력칸·버튼에서 150px 안, 모바일에서 답이 버튼에서 먼 경우. 실수령액 계산기는 퇴직금 포함 연봉과 '실수령액으로 연봉 찾기'(큰 숫자·검산 줄·칸을 바꿀 때 금액 옮기기·공유 주소)도 |
-| `scripts/check_layout.mjs` | 4폭(1440·768·390·320)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈 |
+| `scripts/check_layout.mjs` | 4폭(1440·768·390·320)에서 가로 넘침, 화면 밖 요소, 어절 중간 줄바꿈(접는 칸을 모두 펼치고). 접는 칸: 좁으면 모두 접힘·칸 목록 길이·페이지 높이·제목 줄 44px 이상, 넓으면 모두 펼침·제목 그대로, details 안의 광고, # 링크로 칸 열기, 920/921px 경계 |
 | `scripts/check_contrast.mjs` | 라이트·다크에서 WCAG AA 미달 글자 |
 | `scripts/check_seo.mjs` | title 중복·연도 누락, description 누락·길이, canonical, h1 개수, 사이트 안 링크가 빌드에 없는 쪽이나 그 쪽에 없는 `#자리` 를 가리킬 때(다른 브랜치에만 있는 쪽으로 가는 링크) |
 | `scripts/check_inline_js.mjs` | 인라인 스크립트 문법 오류 |
@@ -588,6 +629,8 @@ node scripts/check_amounts.mjs _site_check
   `#calc-work`(계산기 입력칸·좁은 화면의 답 상자·복사/인쇄 버튼)와 `#quick-form`(홈 빠른 계산) 안의 광고 자리를 '제외됨' 으로
   표시한 뒤 '사이트에 적용'. 계산기 한 쪽에서 표시하고 비슷한 페이지에 적용하면 된다.
   두 id 는 `_layouts/calculator.html`·`index.html` 에 고정해 두었다 — 이름을 바꾸면 제외 설정이 조용히 풀린다.
+  좁은 화면에서 접어 둔 칸(`details.fold` 의 `.fold-body`, 위 '접는 칸') 안에 자동 광고 자리가 보이면 그것도 '제외됨' 으로 표시한다 —
+  숨은 칸의 광고는 보이지 않는 광고다. 수동 광고는 `fold_sections` 필터가 칸 밖으로 옮긴다.
   한계: `.work` 바로 뒤(복사·인쇄 버튼 아래)에 붙는 자동 광고는 이것으로 막지 못하고, CI 는 자동 광고를 잴 수 없다
   (`check_calculators.mjs` 는 수동 광고 자리만 잰다).
 - **ads.txt** — 실제로 읽히는 파일은 `adk24211/adk24211.github.io` 저장소의 루트 `ads.txt` 다(크롤러는 호스트 루트만 읽는다).
