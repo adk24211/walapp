@@ -68,7 +68,7 @@ layout: default
     {%- if page.limits %}
     <aside class="limits" aria-labelledby="l-title">
       <details class="fold">
-        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2><span class="fold-hint">{{ page.limits.size }}가지</span></summary>
+        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">{{ page.limits.size }}가지</span></summary>
         <div class="fold-body"><ul>{% for l in page.limits %}<li>{{ l }}</li>{% endfor %}</ul></div>
       </details>
       {% include fold-open.html -%}

@@ -5,7 +5,7 @@
  *  ① 미리 그린 결과 = 브라우저가 다시 그린 결과  (빌드와 화면이 같은 함수를 쓰는지)
  *  ② 값을 바꿔 계산하면, 화면의 금액 = 엔진이 계산한 금액
  *  ③ 잘못된 값을 넣으면 사람이 읽는 오류 문구가 나오고 결과는 그대로
- *  ④ 광고 자리는 입력칸·버튼에서 150px 이상 떨어져 있다(실수 클릭 방지, AdSense 정책)
+ *  ④ 광고 자리는 입력칸·버튼(모바일은 접는 칸 제목 줄도)에서 150px 이상 떨어져 있다(실수 클릭 방지, AdSense 정책)
  *  ⑤ 모바일(390px)에서 계산하기를 누르면 답이 버튼 바로 아래(한 화면 안)에 보인다
  *  ⑥ 자바스크립트 오류 없음, 가로 넘침 없음
  *  ⑦ 공유 주소로 들어오면 값을 채워 계산하고 주소창에서 지운다. 답이 화면 안에 보인다
@@ -203,10 +203,12 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       if (gap > 200) fail(`모바일: 답이 계산하기 버튼에서 ${Math.round(gap)}px 아래에 있습니다(200px 이내여야)`);
     }
 
-    // ④ 광고 자리와 입력칸·버튼 거리
-    const adGap = await page.evaluate(() => {
+    // ④ 광고 자리와 입력칸·버튼 거리. 모바일은 결과 아래 접는 칸의 제목 줄(details.fold > summary)도 누르는 곳이라 같이 잰다 —
+    //   접힌 줄이 붙은 목록 사이에 광고가 있다(docs/CALCULATORS.md 의 '접는 칸'). 데스크톱(마우스)은 칸이 펼쳐진 예전 제목 그대로라 빼고,
+    //   터치 태블릿 넓은 화면은 check_layout.mjs 가 잰다.
+    const adGap = await page.evaluate((mobile) => {
       const ads = [...document.querySelectorAll('.ad')].filter((a) => a.getBoundingClientRect().height > 0);
-      const ctrls = [...document.querySelectorAll('#calc-form, .actions .btn, .go')].map((e) => e.getBoundingClientRect());
+      const ctrls = [...document.querySelectorAll(`#calc-form, .actions .btn, .go${mobile ? ', details.fold > summary' : ''}`)].map((e) => e.getBoundingClientRect());
       let min = Infinity;
       for (const a of ads) {
         const r = a.getBoundingClientRect();
@@ -217,8 +219,8 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
         }
       }
       return ads.length ? Math.round(min) : null;
-    });
-    if (adGap !== null && adGap < 150) fail(`${vp.name}: 광고 자리가 입력칸·버튼에서 ${adGap}px 떨어져 있습니다(150px 이상이어야)`);
+    }, vp.name === '모바일');
+    if (adGap !== null && adGap < 150) fail(`${vp.name}: 광고 자리가 입력칸·버튼${vp.name === '모바일' ? '·접는 칸 제목 줄' : ''}에서 ${adGap}px 떨어져 있습니다(150px 이상이어야)`);
 
     // ③ 잘못된 값
     for (const [name, val] of Object.entries(sc.bad)) {

@@ -13,6 +13,7 @@
 # · 광고(<aside class="ad …">)는 절대 details 안에 두지 않는다 — 숨은 칸의 광고는 AdSense 정책 위반이고 요청만 낭비한다.
 #   광고가 들어 있던 칸 바로 뒤(칸과 칸 사이)로 옮긴다. 각 계산기 본문의 광고는 원래 다음 h2 바로 앞에 있어서 자리가 같다.
 # · '자주 묻는 것' 칸은 제목 옆에 질문 수('질문 5개')를 붙인다 — 접힌 채로도 무엇이 들었는지 보이게.
+#   제목과 표시 사이에 빈칸 하나를 둔다(화면에는 flex 간격만 보이고, 글만 읽는 도구는 '자주 묻는 것 질문 4개' 로 읽는다).
 # 안내 페이지(/rates/ 등)의 본문은 그 페이지의 본문이라 접지 않는다(이 필터를 쓰지 않는다). docs/CALCULATORS.md 의 '접는 칸'.
 module Jekyll
   module FoldSections
@@ -107,7 +108,7 @@ module Jekyll
         hint = ""
         if s[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는")
           n = s[:body].count { |c| c[0] == :el && c[2] == "h3" }
-          hint = %(<span class="fold-hint">질문 #{n}개</span>) if n.positive?
+          hint = %( <span class="fold-hint">질문 #{n}개</span>) if n.positive?
         end
         body = s[:body].map { |c| c[1] }.join
         out << %(<details class="fold">\n<summary>#{s[:h2]}#{hint}</summary>\n<div class="fold-body">\n#{body.strip}\n</div>\n</details>\n#{open_js}\n)
