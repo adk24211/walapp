@@ -49,7 +49,8 @@
     ⚠️ 앵커·전면(vignette) 형식은 AdSense 콘솔에서 꺼 둘 것(_config.yml 의 ads_enabled 주석).
   {%- endcomment -%}
   {% if site.ads_enabled and site.google_adsense and site.google_adsense != "" %}{% unless page.no_ads %}
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense }}" crossorigin="anonymous"></script>
+  {%- comment -%} 못 받으면(광고 차단·DNS 차단) 빈 '광고' 상자를 숨긴다 — assets/js/ads.js 의 walappAdsOff. 이 파일보다 먼저 실패하면 표시만 남긴다 {%- endcomment %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense }}" crossorigin="anonymous" onerror="document.documentElement.setAttribute('data-ads','off');window.walappAdsOff&&window.walappAdsOff()"></script>
   {% endunless %}{% endif %}
   {%- comment -%}
     파비콘: Walapp 왈라비 로고(docs/design/wallaby-sketchbook/ 의 예전 로고 그대로). ICO 와 검색 결과용 192px PNG,

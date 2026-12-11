@@ -129,9 +129,10 @@ function foldGeom() {
   const rel = document.querySelector('main .rel-inline');
   const y = (el) => el.getBoundingClientRect().top + scrollY;
   const ads = [...document.querySelectorAll('main .ad')].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height > 0 && !a.closest('details'));
-  // 누르는 곳 = 제목 줄과, 광고 바로 아래 '같이 보는 계산기' 링크(본문 링크도 누르는 곳). ::before 는 손 선(pointer-events:none)이라 넣지 않는다
-  const relLinks = [...document.querySelectorAll('main .rel-inline a')].filter(shown);
-  const boxes = [...sums, ...relLinks].map((el) => el.getBoundingClientRect());
+  // 누르는 곳 = 보이는 링크·버튼·입력칸·칸 제목 줄 모두(본문과 바닥글, 광고 안의 것은 빼고). 전에는 제목 줄과 '같이 보는 계산기' 링크만 세어
+  // 홈 광고 바로 위 '이렇게 계산해요' 링크(104px)를 놓쳤다(2026-12-11 검토). ::before 는 손 선(pointer-events:none)이라 넣지 않는다
+  const ctrlSel = 'main a[href], main button, main input, main select, main textarea, main summary, footer a[href]';
+  const boxes = [...document.querySelectorAll(ctrlSel)].filter((el) => shown(el) && !el.closest('.ad')).map((el) => el.getBoundingClientRect());
   let adGap = null;
   for (const a of ads) {
     const r = a.getBoundingClientRect();
@@ -650,6 +651,40 @@ if (GUIDE.length) {
     await page.close();
   }
   if (problems === before) console.log('  → 안내 페이지 접는 칸 모두 통과');
+}
+
+// ── 광고 스크립트(adsbygoogle.js)를 못 받을 때(광고 차단·DNS 차단·사내망): 빈 '광고' 상자를 남기지 않는다 ──
+// 스크립트 태그의 onerror(_layouts/default.html)와 assets/js/ads.js 가 칸을 'unfilled' 로 표시하고 CSS 가 숨긴다.
+// 반대로 스크립트를 받으면(여기서는 흉내 낸 작은 스크립트) 칸을 숨기지 않는다. 실제 광고 단위가 실린 빌드(운영)에서만 잰다.
+const AD_PAGES = pages().map(([, u]) => u).filter((u) => fs.readFileSync(path.join(ROOT, u, 'index.html'), 'utf8').includes('class="adsbygoogle"'));
+if (AD_PAGES.length) {
+  console.log('\n▸ 광고 스크립트가 막힐 때');
+  const before = problems;
+  const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
+  const local = base.slice(0, base.indexOf(BASEURL));
+  for (const mode of ['막힘', '받음']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u.startsWith(local)) return route.continue();
+      if (mode === '받음' && u.includes('/adsbygoogle.js')) {
+        return route.fulfill({ contentType: 'text/javascript', body: 'window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.loaded=true;' });
+      }
+      return route.abort();
+    });
+    for (const u of AD_PAGES) {
+      await page.goto(base + u, { waitUntil: 'load' });
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => {
+        const ads = [...document.querySelectorAll('.ad')].filter((a) => a.querySelector('ins.adsbygoogle'));
+        return { n: ads.length, shown: ads.filter((a) => a.checkVisibility()).length };
+      });
+      const ok = r.n === 1 && (mode === '막힘' ? r.shown === 0 : r.shown === 1);
+      check(ok, `${u} 스크립트 ${mode}: 광고 칸 ${r.n}개 중 보이는 칸 ${r.shown}개(${mode === '막힘' ? '0개 — 빈 상자 없음' : '1개 — 잘못 숨기지 않음'})`);
+    }
+    await page.close();
+  }
+  if (problems === before) console.log('  → 광고 스크립트가 막혀도 빈 상자 없음 · 받으면 그대로');
 }
 
 await browser.close();

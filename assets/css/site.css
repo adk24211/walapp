@@ -100,8 +100,8 @@ b,strong{font-weight:700}
 .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none}
 /* 머리 로고: 받침(배경색) 없이 그림만. logo-mark 는 logo.png(256×256)에서 그림 둘레 투명 1px 만 남기고 잘라 낸 것(228×174,
    다시 그리지 않음, 무손실) — 상자에 꽉 차게 그려도 꼬리·귀가 잘리지 않는다. 전에는 둥근 받침이 꼬리 끝을 잘랐다(2026-12-11) */
-.brand-mark{flex:none;display:block;width:68px;height:52px}
-.brand-mark img{display:block;width:100%;height:100%}
+.brand-mark{position:relative;flex:none;display:block;width:68px;height:52px}
+.brand-mark img{position:relative;display:block;width:100%;height:100%}
 .brand-name{font-family:var(--f-num);font-weight:900;font-size:27px;color:var(--ink);letter-spacing:-.01em;line-height:1}
 .calc-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 2px}
 .calc-nav a{position:relative;display:block;min-height:44px;padding:11px 10px 10px;text-decoration:none;font-family:var(--f-head);font-size:16.5px;color:var(--text);white-space:nowrap;border-radius:10px;line-height:1.3}
@@ -668,6 +668,8 @@ b,strong{font-weight:700}
 .lower{margin-top:48px}
 .lower > .sec:not(.rel-inline){margin-top:0}
 .lower > .ad,.lower > .ad:first-child{margin:150px 0}
+/* 홈: 광고 바로 위가 '이렇게 계산해요' 링크(누르는 곳)라 위 150px. 아래는 바닥글 링크까지 270px 넘게 남는다 */
+.principles + .ad{margin-top:150px}
 .lower > .rel-inline{margin-top:56px}
 .prose > .fold,.prose > .fold:first-child{margin-top:0}
 /* 줄 너비를 하나로(920px): 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 */
@@ -727,14 +729,19 @@ b,strong{font-weight:700}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다.
-   머리 로고만은 받침 없이 그림 둘레에 연한 세이지 윤곽 1px 를 두른다(오려 낸 스티커처럼) — 진녹색 선이 어두운 종이에 묻히지 않게 */
+   머리 로고만은 네모 받침 없이, 그림 모양대로 오려 낸 세이지 바탕(::before, logo-mark-shape.png 를 마스크로) 위에 선을 두고
+   바깥 둘레에만 같은 색 윤곽 1px 를 두른다(오려 낸 스티커처럼) — 진녹색 선이 어두운 종이에 묻히지 않게.
+   윤곽(drop-shadow)은 그림(img)이 아니라 .brand-mark 전체에 건다: 그림은 몸통 안이 투명이라 img 에 걸면 모든 선의 안팎에 띠가 생긴다.
+   logo-mark-shape 는 logo-mark 의 바깥(가장자리에서 이어진 투명)만 그대로 두고 안쪽을 모두 채운 알파 마스크 */
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .brand-mark img{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+  :root:not([data-theme="light"]) .brand-mark{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+  :root:not([data-theme="light"]) .brand-mark::before{content:"";position:absolute;inset:0;background:var(--logo-bg);-webkit-mask:url("../images/logo-mark-shape.png") 0 0 / 100% 100% no-repeat;mask:url("../images/logo-mark-shape.png") 0 0 / 100% 100% no-repeat}
   :root:not([data-theme="light"]) .hero-art{padding:16px 14px 20px}
   :root:not([data-theme="light"]) .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
   :root:not([data-theme="light"]) .hero-art::after{left:8px;right:8px;bottom:13px}
 }
-:root[data-theme="dark"] .brand-mark img{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+:root[data-theme="dark"] .brand-mark{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+:root[data-theme="dark"] .brand-mark::before{content:"";position:absolute;inset:0;background:var(--logo-bg);-webkit-mask:url("../images/logo-mark-shape.png") 0 0 / 100% 100% no-repeat;mask:url("../images/logo-mark-shape.png") 0 0 / 100% 100% no-repeat}
 :root[data-theme="dark"] .hero-art{padding:16px 14px 20px}
 :root[data-theme="dark"] .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
 :root[data-theme="dark"] .hero-art::after{left:8px;right:8px;bottom:13px}
