@@ -126,7 +126,16 @@ let failed = 0;
 const fail = (msg) => { failed++; console.log(`  ✗ ${msg}`); };
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const amountOf = (t) => Number(t.replace(/[^\d.]/g, ''));
-const localOnly = (route) => (route.request().url().startsWith(base.split('/walapp')[0]) ? route.continue() : route.abort());
+// 바깥 요청은 막는다. 광고 스크립트(adsbygoogle.js)만은 '받은 것처럼' 작은 스크립트로 대신한다 — 실제로 못 받으면
+// 빈 광고 칸을 숨기게 되어 있어서(ads.js), 막아 버리면 광고 칸이 사라져 광고와 누르는 곳 거리를 잴 수 없다.
+// 광고 단위가 실린 빌드에서 광고 칸은 채워지지 않은 채(상태 없음) 250px 상자로 남아, 실제 광고가 그 자리에 들어온 것처럼 잰다.
+const ADS_STUB = 'window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.loaded=true;';
+const localOnly = (route) => {
+  const u = route.request().url();
+  if (u.startsWith(base.split('/walapp')[0])) return route.continue();
+  if (u.includes('/adsbygoogle.js')) return route.fulfill({ contentType: 'text/javascript', body: ADS_STUB });
+  return route.abort();
+};
 async function open(url, viewport = { width: 1280, height: 900 }, before) {
   const page = await browser.newPage({ viewport });
   const errors = [];
@@ -147,7 +156,7 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     const page = await browser.newPage({ viewport: vp });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('**/*', (route) => (route.request().url().startsWith(base.split('/walapp')[0]) ? route.continue() : route.abort()));
+    await page.route('**/*', localOnly);
     await page.goto(base + sc.url, { waitUntil: 'load' });
     await page.waitForTimeout(300);
 
@@ -256,7 +265,7 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
 {
   console.log('▸ 공유 주소');
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await page.route('**/*', (route) => (route.request().url().startsWith(base.split('/walapp')[0]) ? route.continue() : route.abort()));
+  await page.route('**/*', localOnly);
   await page.goto(base + '/salary/#annual=50000000&family=2&evil=1', { waitUntil: 'load' });
   await page.waitForTimeout(300);
   const st = await page.evaluate(() => ({ href: location.href, amount: document.querySelector('#calc-form [name="amount"]').value,
