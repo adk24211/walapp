@@ -566,8 +566,10 @@ if (fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
         sq: Math.round(a.getBoundingClientRect().width - parseFloat(sq.left) - parseFloat(sq.right)), label: Math.round(lab.getBoundingClientRect().width) };
     });
     const maxRow = Math.max(...r.rows.split('·').map(Number));
-    check(maxRow <= 4 && r.over <= 0 && r.ulOver <= 0 && Math.abs(r.sq - r.label) <= 2,
-      `${w}px${scale !== 1 ? ` 글자 ${scale * 100}%` : ''}: 메뉴 ${r.rows}(한 줄에 넷 이하) · 가로 넘침 ${r.over}px · 목록 밖 ${r.ulOver}px · 지금 쪽 밑줄 ${r.sq}px(이름 ${r.label}px)`);
+    // 글자 100% 이고 330px 이상이면 대체 글꼴로도 4개·3개 두 줄이어야 한다(이 검사는 웹 글꼴을 막는다 — Jua 는 더 좁아 277px 부터 두 줄)
+    const twoRows = scale !== 1 || w < 330 || r.rows === '4·3';
+    check(maxRow <= 4 && twoRows && r.over <= 0 && r.ulOver <= 0 && Math.abs(r.sq - r.label) <= 2,
+      `${w}px${scale !== 1 ? ` 글자 ${scale * 100}%` : ''}: 메뉴 ${r.rows}(한 줄에 넷 이하${scale === 1 && w >= 330 ? ', 4·3' : ''}) · 가로 넘침 ${r.over}px · 목록 밖 ${r.ulOver}px · 지금 쪽 밑줄 ${r.sq}px(이름 ${r.label}px)`);
     await page.close();
   }
   if (problems === before) console.log('  → 휴대폰 메뉴 모두 통과');
