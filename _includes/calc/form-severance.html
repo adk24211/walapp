@@ -17,7 +17,7 @@
       <p class="hint" id="h-wage">기본급과 매달 받는 수당을 더한 금액이에요. 마지막 근무일이 말일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
       {%- comment -%} 체크(기본)면 월 통상임금 = 월 임금. 풀면 아래 '월 통상임금' 칸이 열린다(app.mjs: data-hides, aria-expanded).
         1일 통상임금(주 5일 × 8시간이면 월 × 8 ÷ 209)이 1일 평균임금보다 크면 통상임금으로 퇴직금을 계산한다(근로기준법 제2조 제2항) {%- endcomment %}
-      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}">월 임금이 모두 매달 고정으로 받는 돈이에요(연장·야간·휴일수당 없음)</label>
+      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}" autocomplete="off">월 임금이 모두 매달 고정으로 받는 돈이에요(연장·야간·휴일수당 없음)</label>
     </div>
   </div>
   <div class="frow" id="row-ordinary" data-hidden-by="ordinary"{% if d.allFixed %} hidden{% endif %}>

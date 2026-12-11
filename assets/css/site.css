@@ -565,12 +565,13 @@ b,strong{font-weight:700}
   .brand-name{font-size:23px}
   .calc-nav .long{display:none}
   .calc-nav .short{display:inline}
-  /* 휴대폰 메뉴: 일곱 개가 모두 보이게(가로 스크롤 메뉴는 쓰지 않는다 — DESIGN.md) 4개·3개 두 줄의 격자로.
-     칸 너비는 위아래 두 이름 중 긴 쪽에 맞추고 칸 사이를 고르게 벌려, 6개·1개로 갈라지던 줄바꿈을 없앤다. 상자는 그리지 않는다 */
-  .calc-nav ul{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:0 -8px;gap:0}
+  /* 휴대폰 메뉴: 일곱 개가 모두 보이게(가로 스크롤 메뉴는 쓰지 않는다 — DESIGN.md) 한 줄 네 칸(25%)씩, 4개·3개 두 줄.
+     6개·1개·5개·2개로 갈라지던 줄바꿈을 없앤다. 칸보다 이름이 길면(글자를 키운 폰, Jua 가 오기 전의 대체 글꼴) 가로로 넘치지 않고
+     줄이 하나 는다(3개·3개·1개) — 격자(repeat(4,auto))는 넘쳤다(2026-12-11 검토). 상자는 그리지 않는다 */
+  .calc-nav ul{display:flex;flex-wrap:wrap;justify-content:flex-start;margin:0 -8px;gap:0}
+  .calc-nav li{flex:0 0 25%}
   /* 칸 안에서 링크는 이름 폭만(지금 쪽 밑줄 손 선이 이름 아래에만) */
-  .calc-nav li{justify-self:start}
-  .calc-nav a{display:flex;align-items:center;min-height:44px;font-size:15.5px;padding:4px 8px 6px}   /* 손가락 44px */
+  .calc-nav a{display:flex;width:fit-content;align-items:center;min-height:44px;font-size:15.5px;padding:4px 8px 6px}   /* 손가락 44px */
   .brand{min-height:44px}
   .pen-rule{margin-top:4px}
 
@@ -702,14 +703,6 @@ b,strong{font-weight:700}
 .page > .prose.wide > .fold > .fold-body > .table-wrap{max-width:1000px}
 .page > .prose.wide > .fold > .fold-body > .table-wrap.long{max-width:none}
 /* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)이 사라진다 — 글자색(CanvasText)으로 그린다 */
-/* 작은 폰(360px 미만): 4개·3개 격자 그대로, 링크 안쪽 좌우 여백만 8 → 4px. 320px 에서 Jua 로 그리면 44px 가 남지만,
-   글자를 키운 폰(130%)이나 Jua 가 늦게 와 대체 글꼴로 그릴 때도 가로로 넘치지 않게 그 여유를 더 둔다(넘치는 대신 줄을 바꾸는 flex 로 하면
-   330~359px 에서 5개·2개로 갈라졌다 — 2026-12-11 검토) */
-@media (max-width: 359px){
-  .calc-nav ul{margin:0 -4px}
-  .calc-nav a{padding-left:4px;padding-right:4px}
-  .calc-nav a[aria-current="page"]::after{left:4px;right:4px}
-}
 @media (forced-colors: active){
   .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after,.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{forced-color-adjust:none;background:CanvasText}
 }

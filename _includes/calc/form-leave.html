@@ -18,8 +18,8 @@
     <span class="flabel" id="l-wtype">통상임금<small>연차수당 계산용</small></span>
     <div class="fcell">
       <div class="seg" role="radiogroup" aria-labelledby="l-wtype">
-        <label><input type="radio" name="wageType" value="monthly"{% if d.wageType == "monthly" %} checked{% endif %}><span>월급</span></label>
-        <label><input type="radio" name="wageType" value="hourly"{% if d.wageType == "hourly" %} checked{% endif %}><span>시급</span></label>
+        <label><input type="radio" name="wageType" value="monthly"{% if d.wageType == "monthly" %} checked{% endif %} autocomplete="off"><span>월급</span></label>
+        <label><input type="radio" name="wageType" value="hourly"{% if d.wageType == "hourly" %} checked{% endif %} autocomplete="off"><span>시급</span></label>
       </div>
       <div class="money" style="margin-top:10px"><input id="f-wage" name="wage" inputmode="numeric" autocomplete="off" value="{{ d.wage | comma }}" aria-label="통상임금 금액" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
       <p class="hint" id="h-wage">기본급과 매달 고정으로 받는 수당, 정기상여금처럼 정해진 대로 주는 돈이에요. 비우면 일수만 계산해요</p>

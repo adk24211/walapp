@@ -543,15 +543,17 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
 }
 
 
-// ── 휴대폰 메뉴: 640px 이하는 4개·3개 두 줄(가로 스크롤·6개·1개·5개·2개 없이), 가로 넘침 없음. 웹 글꼴 없이(대체 글꼴 — 더 넓다)도 ──
+// ── 휴대폰 메뉴: 640px 이하는 한 줄에 네 칸(25%)씩 — Jua 로는 4개·3개 두 줄. 한 줄에 다섯 이상(5개·2개, 6개·1개)이 없고,
+//    가로로 넘치지 않는다(칸보다 이름이 길면 줄이 는다). 웹 글꼴 없이(대체 글꼴 — 더 넓다), 메뉴 글자 130%(글자를 키운 폰)에서도 ──
 if (fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
   console.log('\n▸ 휴대폰 메뉴 줄');
   const before = problems;
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
-  for (const w of [320, 330, 344, 359, 360, 390, 412, 640]) {
+  for (const [w, scale] of [[300, 1], [320, 1], [330, 1], [344, 1], [359, 1], [360, 1], [390, 1], [412, 1], [640, 1], [300, 1.3], [320, 1.3], [344, 1.3], [360, 1.3], [390, 1.3]]) {
     const page = await browser.newPage({ viewport: { width: w, height: 700 } });
     await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
     await page.goto(base + '/salary/', { waitUntil: 'load' });
+    if (scale !== 1) await page.addStyleTag({ content: `.calc-nav a{font-size:${15.5 * scale}px !important}` });
     const r = await page.evaluate(() => {
       const lis = [...document.querySelectorAll('.calc-nav li')];
       const tops = [...new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top)))].sort((a, b) => a - b);
@@ -563,8 +565,9 @@ if (fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
         over: document.documentElement.scrollWidth - innerWidth, ulOver: Math.max(0, Math.round(Math.max(...lis.map((li) => li.getBoundingClientRect().right)) - ul.right)),
         sq: Math.round(a.getBoundingClientRect().width - parseFloat(sq.left) - parseFloat(sq.right)), label: Math.round(lab.getBoundingClientRect().width) };
     });
-    check(r.rows === '4·3' && r.over <= 0 && r.ulOver <= 0 && Math.abs(r.sq - r.label) <= 2,
-      `${w}px: 메뉴 ${r.rows}(4·3) · 가로 넘침 ${r.over}px · 목록 밖 ${r.ulOver}px · 지금 쪽 밑줄 ${r.sq}px(이름 ${r.label}px)`);
+    const maxRow = Math.max(...r.rows.split('·').map(Number));
+    check(maxRow <= 4 && r.over <= 0 && r.ulOver <= 0 && Math.abs(r.sq - r.label) <= 2,
+      `${w}px${scale !== 1 ? ` 글자 ${scale * 100}%` : ''}: 메뉴 ${r.rows}(한 줄에 넷 이하) · 가로 넘침 ${r.over}px · 목록 밖 ${r.ulOver}px · 지금 쪽 밑줄 ${r.sq}px(이름 ${r.label}px)`);
     await page.close();
   }
   if (problems === before) console.log('  → 휴대폰 메뉴 모두 통과');

@@ -30,7 +30,7 @@
       <p class="hint" id="h-wage">기본급과 매달 받는 수당이에요. 상여금이나 이미 받은 연차수당이 있으면 1년 치의 1/12을 더하고, 그때는 아래 체크를 풀어 월 통상임금을 따로 넣어요. 이직일이 말일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
       {%- comment -%} 체크(기본)면 월 통상임금 = 월 임금. 풀면 아래 '월 통상임금' 칸이 열린다(app.mjs: data-hides).
         연차수당은 통상임금이 아니라서 1/12을 더했다면 체크를 풀어야 한다 {%- endcomment %}
-      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
+      <label class="check"><input type="checkbox" name="allFixed" value="1"{% if d.allFixed %} checked{% endif %} data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="{% if d.allFixed %}false{% else %}true{% endif %}" autocomplete="off">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
     </div>
   </div>
   <div class="frow" id="row-ordinary" data-hidden-by="ordinary"{% if d.allFixed %} hidden{% endif %}>

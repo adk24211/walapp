@@ -423,7 +423,11 @@ function init(root) {
     run({ announce: false, scroll: false, focus: false });
   }
   ready.then(() => {
-    const v = run({ announce: false, scroll: false });
+    // 공유 주소로 들어온 값이 없으면, 첫 계산 전에 브라우저가 되살린 선택(지급 기준·체크 상자)에 라벨과 칸을 다시 맞춘다 —
+    // 실수령액 계산기는 간이세액표를 기다리느라 첫 계산이 브라우저의 되살리기보다 늦다(위의 applyBasis·syncHidden 은 그 전이다).
+    // 빌드 기본값은 늘 올바르니, 공유 주소 없이 첫 계산이 오류면 되살린 값 때문이다 — 그때는 포커스를 옮기지 않는다(읽던 자리 그대로)
+    if (!fromURL) { if (key === 'salary') applyBasis(); syncHidden(); }
+    const v = run({ announce: false, scroll: false, focus: fromURL });
     // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 결과 카드로 다시 옮기지 않는다
     if (fromURL && v) revealResult('auto');
     if (!fromURL) syncRestored();
