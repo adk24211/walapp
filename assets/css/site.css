@@ -98,8 +98,10 @@ b,strong{font-weight:700}
 .site-head{padding-top:14px}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:60px}
 .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none}
-.brand-badge{width:62px;height:50px;border-radius:18px 22px 17px 23px / 20px 17px 22px 18px;background:var(--logo-bg);display:grid;place-items:center;overflow:hidden}
-.brand-badge img{width:66px;height:66px;max-width:none}
+/* 머리 로고: 받침(배경색) 없이 그림만. logo-mark 는 logo.png(256×256)에서 그림 둘레 투명 1px 만 남기고 잘라 낸 것(228×174,
+   다시 그리지 않음, 무손실) — 상자에 꽉 차게 그려도 꼬리·귀가 잘리지 않는다. 전에는 둥근 받침이 꼬리 끝을 잘랐다(2026-12-11) */
+.brand-mark{flex:none;display:block;width:68px;height:52px}
+.brand-mark img{display:block;width:100%;height:100%}
 .brand-name{font-family:var(--f-num);font-weight:900;font-size:27px;color:var(--ink);letter-spacing:-.01em;line-height:1}
 .calc-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 2px}
 .calc-nav a{position:relative;display:block;min-height:44px;padding:11px 10px 10px;text-decoration:none;font-family:var(--f-head);font-size:16.5px;color:var(--text);white-space:nowrap;border-radius:10px;line-height:1.3}
@@ -560,8 +562,7 @@ b,strong{font-weight:700}
   .site-head{padding-top:8px}
   .head-row{min-height:52px;gap:2px}
   .brand{gap:10px}
-  .brand-badge{width:52px;height:42px}
-  .brand-badge img{width:56px;height:56px}
+  .brand-mark{width:55px;height:42px}
   .brand-name{font-size:23px}
   .calc-nav .long{display:none}
   .calc-nav .short{display:inline}
@@ -725,12 +726,15 @@ b,strong{font-weight:700}
   .fold .fold > summary > h3{font-size:18px}
 }
 
-/* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
+/* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다.
+   머리 로고만은 받침 없이 그림 둘레에 연한 세이지 윤곽 1px 를 두른다(오려 낸 스티커처럼) — 진녹색 선이 어두운 종이에 묻히지 않게 */
 @media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .brand-mark img{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
   :root:not([data-theme="light"]) .hero-art{padding:16px 14px 20px}
   :root:not([data-theme="light"]) .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
   :root:not([data-theme="light"]) .hero-art::after{left:8px;right:8px;bottom:13px}
 }
+:root[data-theme="dark"] .brand-mark img{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
 :root[data-theme="dark"] .hero-art{padding:16px 14px 20px}
 :root[data-theme="dark"] .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
 :root[data-theme="dark"] .hero-art::after{left:8px;right:8px;bottom:13px}

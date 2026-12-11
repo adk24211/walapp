@@ -95,7 +95,7 @@ adsense_eea_cmp: false
 #   두 id 는 _layouts/calculator.html · index.html 에 고정해 두었다(바꾸면 제외 설정이 풀린다).
 # 이 설정으로도 .work 바로 뒤(복사·인쇄 버튼 아래)에 붙는 자동 광고까지 막지는 못하고, CI 는 자동 광고를 잴 수 없다.
 adsense_slots:
-  in_article: ""
+  in_article: "6138290982"   # 2026-12-11 만든 반응형 디스플레이 단위(walapp-ad)
   sidebar: ""
 
 markdown: kramdown

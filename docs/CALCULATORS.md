@@ -684,7 +684,7 @@ node scripts/check_amounts.mjs _site_check
 
 ## 광고
 
-- 지금은 자동 광고 스크립트만 실려 있다(`_config.yml` 의 `ads_enabled`). **AdSense 콘솔에서 앵커·전면(vignette) 형식은 꺼 둘 것** — 2026-08 크롬 '위험한 사이트' 경고의 원인이었다.
+- 자동 광고 스크립트(`_config.yml` 의 `ads_enabled`)와, 2026-12-11 부터 수동 광고 단위 하나(반응형 `in_article` = 6138290982, 콘솔 이름 walapp-ad)가 실린다. **AdSense 콘솔에서 앵커·전면(vignette) 형식은 꺼 둘 것** — 2026-08 크롬 '위험한 사이트' 경고의 원인이었다.
 - 수동 광고 단위(반응형 `in_article`)를 만들어 `_config.yml` 의 `adsense_slots` 에 ID 를 넣으면,
   계산기 결과 아래 목록 끝(한 쪽에 하나)·홈 아래에 실린다. 2026-11-30 '왈라비 스케치북' 디자인부터 곁단이 없어서 세로형 `sidebar` 자리는
   쓰지 않는다(설정 키와 `ad.html` 의 처리는 남겨 두었다). 그 전까지 약관 제5조는 '광고라고 표시한 칸' 을 말하지 않는다.
