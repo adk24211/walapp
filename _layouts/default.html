@@ -49,7 +49,15 @@
     ⚠️ 앵커·전면(vignette) 형식은 AdSense 콘솔에서 꺼 둘 것(_config.yml 의 ads_enabled 주석).
   {%- endcomment -%}
   {% if site.ads_enabled and site.google_adsense and site.google_adsense != "" %}{% unless page.no_ads %}
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense }}" crossorigin="anonymous"></script>
+  {%- comment -%}
+    광고 스크립트를 못 받으면(광고 차단·DNS 차단·사내망) 칸이 영영 채워지지 않아 빈 '광고' 상자(250px)와 위아래 여백만 남는다.
+    그때 칸을 'unfilled' 로 표시해, 비어 숨는 칸과 같은 CSS(.ad:has(ins[data-ad-status="unfilled"]))가 숨기게 한다.
+    신호는 스크립트 태그의 onerror 하나뿐이다 — 시간 초과로 짐작하지 않는다(늦게 온 광고를 잘못 숨기지 않게).
+    본문을 읽는 중에 실패하면(대개 바로 막힐 때) 다 읽은 뒤에, 그 뒤에 실패하면 곧바로 표시한다.
+    함수를 여기(인라인)에 두는 까닭: ads.js 같은 파일 이름은 광고 차단 규칙에 함께 걸리기 쉽다(2026-12-11 검토). check_layout '광고 스크립트가 막힐 때'.
+  {%- endcomment %}
+  <script>window.walappAdsOff=function(){var f=function(){var e=document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])');for(var j=0;j<e.length;j++)e[j].setAttribute('data-ad-status','unfilled')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()};</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense }}" crossorigin="anonymous" onerror="walappAdsOff()"></script>
   {% endunless %}{% endif %}
   {%- comment -%}
     파비콘: Walapp 왈라비 로고(docs/design/wallaby-sketchbook/ 의 예전 로고 그대로). ICO 와 검색 결과용 192px PNG,

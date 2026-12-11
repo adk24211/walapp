@@ -110,6 +110,16 @@ const server = http.createServer((req, res) => {
 
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}${BASEURL}`;
+// 바깥 요청은 막는다. 광고 스크립트(adsbygoogle.js)만은 '받은 것처럼' 작은 스크립트로 대신한다 — 실제로 못 받으면
+// 빈 광고 칸을 숨기게 되어 있어서(ads.js), 막아 버리면 광고 칸이 사라져 광고와 누르는 곳 거리를 잴 수 없다.
+// 광고 단위가 실린 빌드에서 광고 칸은 채워지지 않은 채(상태 없음) 250px 상자로 남아, 실제 광고가 그 자리에 들어온 것처럼 잰다.
+const ADS_STUB = 'window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.loaded=true;';
+const routeLocal = (route) => {
+  const u = route.request().url();
+  if (u.startsWith(base.slice(0, base.indexOf(BASEURL)))) return route.continue();
+  if (u.includes('/adsbygoogle.js')) return route.fulfill({ contentType: 'text/javascript', body: ADS_STUB });
+  return route.abort();
+};
 if (SHOTS) fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 const exe = ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
@@ -129,9 +139,10 @@ function foldGeom() {
   const rel = document.querySelector('main .rel-inline');
   const y = (el) => el.getBoundingClientRect().top + scrollY;
   const ads = [...document.querySelectorAll('main .ad')].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height > 0 && !a.closest('details'));
-  // 누르는 곳 = 제목 줄과, 광고 바로 아래 '같이 보는 계산기' 링크(본문 링크도 누르는 곳). ::before 는 손 선(pointer-events:none)이라 넣지 않는다
-  const relLinks = [...document.querySelectorAll('main .rel-inline a')].filter(shown);
-  const boxes = [...sums, ...relLinks].map((el) => el.getBoundingClientRect());
+  // 누르는 곳 = 보이는 링크·버튼·입력칸·칸 제목 줄 모두(본문과 바닥글, 광고 안의 것은 빼고). 전에는 제목 줄과 '같이 보는 계산기' 링크만 세어
+  // 홈 광고 바로 위 '이렇게 계산해요' 링크(104px)를 놓쳤다(2026-12-11 검토). ::before 는 손 선(pointer-events:none)이라 넣지 않는다
+  const ctrlSel = 'main a[href], main button, main input, main select, main textarea, main summary, footer a[href]';
+  const boxes = [...document.querySelectorAll(ctrlSel)].filter((el) => shown(el) && !el.closest('.ad')).map((el) => el.getBoundingClientRect());
   let adGap = null;
   for (const a of ads) {
     const r = a.getBoundingClientRect();
@@ -212,7 +223,7 @@ function foldProblems(f, w) {
   if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
   if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄(·결과 아래 광고)의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
   // 광고 위아래는 150px 씩(+ 이름표·상자)
-  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 누르는 곳(칸 제목 줄·같이 보는 계산기 링크)에서 ${f.adGap}px(150px 이상)`);
+  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 누르는 곳(링크·버튼·입력칸·칸 제목 줄)에서 ${f.adGap}px(150px 이상)`);
   if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선 사이가 ${f.ruleGap}px — 겹줄(16px 이상)`);
   if (f.ruleMiss || f.ruleDouble) bad.push(`칸 제목 줄 위 손 선이 빠진 줄 ${f.ruleMiss}개·겹친 줄 ${f.ruleDouble}개(줄마다 꼭 하나여야)`);
   if (isCalcPage) {
@@ -238,10 +249,7 @@ for (const [label, url] of pages()) {
     // 바깥 요청(구글 폰트·애널리틱스·광고)은 막는다. networkidle 이 막힌 호스트를
     // 기다리느라 한 번 도는 데 몇 분씩 걸렸다. 본문 글꼴(Pretendard)은 원래
     // <link> 로 받지 않고 시스템 글꼴로 떨어지므로, 막아도 글자 크기는 같다.
-    await page.route('**/*', (route) => (
-      route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL)))
-        ? route.continue() : route.abort()
-    ));
+    await page.route('**/*', routeLocal);
     await page.goto(base + url, { waitUntil: 'load' });
 
     // 접는 칸 — 처음 그대로(모두 접힘)에서 잰다
@@ -344,7 +352,7 @@ for (const [label, url] of pages()) {
     if (f.resultBottom !== null) line += ` · 결과 끝 ${f.resultBottom}px`;
     if (f.resultBottom !== null && f.vw <= 920 && f.goToNet !== null) line += ` · 버튼→답 ${f.goToNet}px`;
     if (f.listH !== null) line += ` · 목록 ${f.listH}px`;
-    if (f.adGap !== null) line += ` · 광고~제목 줄 ${f.adGap}px`;
+    if (f.adGap !== null) line += ` · 광고~누르는 곳 ${f.adGap}px`;
     if (f.ruleGap !== null) line += ` · 가장 가까운 선 사이 ${f.ruleGap}px`;
     for (const b of foldBad) line += ` · ${b}`;
     if (r.overflow > 0) line += ` · 가로넘침 ${r.overflow}px`;
@@ -377,7 +385,7 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
   const openPage = async (url, w = 390, opts = {}) => {
     const page = await browser.newPage({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce', ...opts });
-    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    await page.route('**/*', routeLocal);
     await page.goto(base + url, { waitUntil: 'load' });
     await page.waitForTimeout(200);
     return page;
@@ -551,7 +559,7 @@ if (fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
   for (const [w, scale] of [[300, 1], [320, 1], [330, 1], [344, 1], [359, 1], [360, 1], [390, 1], [412, 1], [640, 1], [300, 1.3], [320, 1.3], [344, 1.3], [360, 1.3], [390, 1.3]]) {
     const page = await browser.newPage({ viewport: { width: w, height: 700 } });
-    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    await page.route('**/*', routeLocal);
     await page.goto(base + '/salary/', { waitUntil: 'load' });
     if (scale !== 1) await page.addStyleTag({ content: `.calc-nav a{font-size:${15.5 * scale}px !important}` });
     const r = await page.evaluate(() => {
@@ -585,7 +593,7 @@ if (GUIDE.length) {
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
   for (const w of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce' });
-    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    await page.route('**/*', routeLocal);
     for (const u of GUIDE) {
       await page.goto(base + u, { waitUntil: 'load' });
       const r = await page.evaluate(() => {
@@ -650,6 +658,45 @@ if (GUIDE.length) {
     await page.close();
   }
   if (problems === before) console.log('  → 안내 페이지 접는 칸 모두 통과');
+}
+
+// ── 광고 스크립트(adsbygoogle.js)를 못 받을 때(광고 차단·DNS 차단·사내망): 빈 '광고' 상자를 남기지 않는다 ──
+// 스크립트 태그의 onerror 가 인라인 walappAdsOff(_layouts/default.html)를 불러 칸을 'unfilled' 로 표시하고 CSS 가 숨긴다.
+// 네 경우를 잰다: 바로 막힘(본문을 읽는 중 실패), 다 읽은 뒤 막힘(느린 망·시간 초과), ads.js 도 막힘(차단 규칙이 파일 이름에 걸림),
+// 받음(흉내 낸 작은 스크립트 — 칸을 잘못 숨기지 않는다). 실제 광고 단위가 실린 빌드에서만 잰다.
+const AD_PAGES = pages().map(([, u]) => u).filter((u) => fs.readFileSync(path.join(ROOT, u, 'index.html'), 'utf8').includes('class="adsbygoogle"'));
+if (AD_PAGES.length) {
+  console.log('\n▸ 광고 스크립트가 막힐 때');
+  const before = problems;
+  const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
+  const local = base.slice(0, base.indexOf(BASEURL));
+  for (const [mode, w] of [['바로 막힘', 390], ['다 읽은 뒤 막힘', 390], ['ads.js 도 막힘', 1280], ['받음', 390]]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 844 } });
+    await page.route('**/*', async (route) => {
+      const u = route.request().url();
+      if (mode === 'ads.js 도 막힘' && u.endsWith('/assets/js/ads.js')) return route.abort('blockedbyclient');
+      if (u.startsWith(local)) return route.continue();
+      if (u.includes('/adsbygoogle.js')) {
+        if (mode === '받음') return route.fulfill({ contentType: 'text/javascript', body: ADS_STUB });
+        if (mode === '다 읽은 뒤 막힘') await page.waitForFunction(() => document.readyState !== 'loading').catch(() => {});
+      }
+      return route.abort();
+    });
+    const blocked = mode !== '받음';
+    for (const u of AD_PAGES) {
+      await page.goto(base + u, { waitUntil: 'load' });
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => {
+        const ads = [...document.querySelectorAll('.ad')].filter((a) => a.querySelector('ins.adsbygoogle'));
+        return { n: ads.length, shown: ads.filter((a) => a.checkVisibility()).length,
+          status: [...new Set(ads.map((a) => a.querySelector('ins.adsbygoogle').getAttribute('data-ad-status')))].join(',') };
+      });
+      const ok = r.n === 1 && (blocked ? r.shown === 0 && r.status === 'unfilled' : r.shown === 1 && r.status === '');
+      check(ok, `${w}px ${u} 스크립트 ${mode}: 광고 칸 ${r.n}개 중 보이는 칸 ${r.shown}개, 상태 ${r.status || '없음'}(${blocked ? '0개·unfilled — 빈 상자 없음' : '1개·상태 없음 — 잘못 숨기지 않음'})`);
+    }
+    await page.close();
+  }
+  if (problems === before) console.log('  → 광고 스크립트가 막혀도(바로·늦게·ads.js 까지) 빈 상자 없음 · 받으면 그대로');
 }
 
 await browser.close();
