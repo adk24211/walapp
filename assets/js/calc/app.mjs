@@ -2,7 +2,7 @@
 // 입력값은 이 페이지 밖으로 보내지 않는다(분석 이벤트에도 금액은 넣지 않는다).
 import { RATES } from './rates.js';
 import { buildView, comma, won, ymChoices } from './views.mjs';
-import { slipHTML, answerHTML, notesHTML, stepsHTML } from './render.mjs';
+import { slipHTML, stepsHTML } from './render.mjs';
 import * as E from './engine.mjs';
 
 const { InputError } = E;
@@ -266,9 +266,9 @@ function init(root) {
       p.remove();
     });
     root.querySelector('.slip-area')?.classList.remove('is-stale');
-    slot('answer')?.classList.remove('warn');
   }
-  function showError(e) {
+  // focus:false — 브라우저가 되살린 값으로 다시 계산할 때(syncRestored). 읽던 자리에서 오류 칸으로 튀지 않게 포커스는 옮기지 않는다
+  function showError(e, { focus = true } = {}) {
     const name = fieldMap[e.field] || e.field;
     const el = name && form.elements[name];
     const input = el instanceof RadioNodeList ? el[0] : el;
@@ -277,8 +277,6 @@ function init(root) {
     slot('error').textContent = msg;
     // 지난 결과는 남겨 두되, 지금 입력과 다르다는 것을 보여 준다
     root.querySelector('.slip-area')?.classList.add('is-stale');
-    const ans = slot('answer');
-    if (ans) { ans.classList.add('warn'); ans.textContent = '입력값을 확인해 주세요. 아래는 지난 계산 결과예요.'; }
     if (input && input.setAttribute) {
       input.closest('details')?.setAttribute('open', '');   // 접어 둔 부가 조건 칸이면 펼쳐서 보여 준다
       input.setAttribute('aria-invalid', 'true');
@@ -291,7 +289,7 @@ function init(root) {
         box.after(p);
         input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
       }
-      input.focus();
+      if (focus) input.focus();
     }
   }
 
@@ -330,7 +328,7 @@ function init(root) {
   }
 
   let lastView = null, lastInputs = '', lastInp = null;
-  function run({ announce = true, scroll = false } = {}) {
+  function run({ announce = true, scroll = false, focus = true } = {}) {
     clearErrors();
     let v, inp;
     try {
@@ -340,13 +338,11 @@ function init(root) {
       }
       v = buildView(key, inp, RATES, tables);
     } catch (e) {
-      if (e instanceof InputError) { showError(e); return; }
+      if (e instanceof InputError) { showError(e, { focus }); return; }
       throw e;
     }
     lastView = v; lastInputs = snapshot(); lastInp = inp;
-    slot('slip').innerHTML = slipHTML(v);
-    slot('answer').innerHTML = answerHTML(v);
-    slot('notes').innerHTML = notesHTML(v);
+    slot('slip').innerHTML = slipHTML(v);   // 알림(data-slot="notes")도 결과지 안, 답 바로 아래에 같이 그린다
     slot('steps').innerHTML = stepsHTML(v);
     slot('caption').textContent = v.caption;
     slot('after').textContent = v.after;
@@ -356,31 +352,23 @@ function init(root) {
     return v;
   }
 
-  // 답이 보이게 옮긴다 — 좁은 화면은 계산하기 아래의 답 상자를 맨 위로, 넓은 화면은 결과 합계가 화면 밖일 때만.
-  // 계산하기를 누를 때와 공유 주소·홈 빠른 계산으로 들어올 때 같은 규칙을 쓴다.
+  // 답이 보이게 옮긴다 — 좁은 화면(입력칸 아래에 결과 카드)은 카드 머리(빼꼼 왈라비 포함)를 화면 맨 위로,
+  // 넓은 화면(입력칸 옆에 카드)은 카드의 답이 화면 밖일 때만. 계산하기를 누를 때와 공유 주소·홈 빠른 계산으로 들어올 때 같은 규칙.
+  // 예전에는 좁은 화면에 답만 따로 그린 상자(답 상자)가 있었다 — 카드와 같은 답이 두 번 보여 카드 한 장으로 합쳤다(2026-12-11).
   function revealResult(behavior) {
-    const ans = slot('answer');
-    if (ans && getComputedStyle(ans).display !== 'none') ans.scrollIntoView({ behavior, block: 'start' });
-    else {
-      const net = root.querySelector('.slip .net');
-      const r = net?.getBoundingClientRect();
-      if (r && (r.top < 0 || r.bottom > innerHeight)) net.scrollIntoView({ behavior, block: 'nearest' });
-    }
+    const net = root.querySelector('.slip .net');
+    if (!net) return;
+    if (matchMedia('(max-width: 920px)').matches) { root.querySelector('.slip-area').scrollIntoView({ behavior, block: 'start' }); return; }
+    const r = net.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) net.scrollIntoView({ behavior, block: 'nearest' });
   }
 
-  // 값을 바꾸고 계산하기를 아직 누르지 않았으면, 버튼 아래 답과 명세서가 지난 결과라고 표시한다.
+  // 값을 바꾸고 계산하기를 아직 누르지 않았으면, 결과 카드가 지난 결과라고 표시한다(카드 맨 위 .stale-msg, 나머지는 흐리게).
   // 휴대폰에서는 입력칸과 결과가 한 화면에 없어서, 전 결과를 내 답으로 읽기 쉽다. 처음 값으로 되돌리면 표시를 지운다.
   function markDirty() {
     if (!lastView) return;
-    const dirty = snapshot() !== lastInputs;
-    const ans = slot('answer');
-    if (dirty) {
-      root.querySelector('.slip-area')?.classList.add('is-stale');
-      if (ans) { ans.classList.add('warn'); ans.textContent = '값을 바꿨어요. 계산하기를 누르면 새 결과가 나와요.'; }
-    } else {
-      clearErrors();   // 지난 오류 문구가 되살아난 답과 엇갈리지 않게
-      if (ans) ans.innerHTML = answerHTML(lastView);
-    }
+    if (snapshot() !== lastInputs) root.querySelector('.slip-area')?.classList.add('is-stale');
+    else clearErrors();   // 지난 오류 문구가 되살아난 답과 엇갈리지 않게
   }
   form.addEventListener('input', markDirty);   // 스테퍼도 'input' 을 보낸다
   form.addEventListener('change', markDirty);
@@ -396,12 +384,9 @@ function init(root) {
   });
   root.querySelector('[data-act="print"]')?.addEventListener('click', () => window.print());
 
-  // 부가 조건(비과세·가족 수 등)은 좁은 화면에서만 접어 둔다 — 휴대폰에서 답이 계산하기 버튼 바로 아래 오게.
-  // 넓은 화면은 입력칸 옆에 결과가 있어 접을 까닭이 없다. 공유 주소로 그 칸의 값이 들어오면 펼친다.
-  // 넓은 화면에서 펼치는 일은 details 바로 뒤의 짧은 인라인 스크립트가 그리기 전에 한다(화면 밀림 방지). 아래 줄은 그 대비.
-  // details.more.opt(3개월 임금 총액 직접 넣기)는 넓은 화면에서도 접어 둔다 — 실제 지급액을 아는 사람만 여는 칸
-  const more = [...form.querySelectorAll('details.more:not(.opt)')];
-  if (matchMedia('(min-width: 921px)').matches) more.forEach((d) => { d.open = true; });
+  // 부가 조건(비과세·가족 수, 근무 시간, 상여금 등)은 어느 폭이든 접어 둔다 — 대부분 기본값 그대로라, 계산하기와 답이
+  // 가까이 오게(2026-12-11 '단순한 구성으로'. 예전에는 넓은 화면에서 펼쳤다). 접힌 줄에 기본값을 적어 두고,
+  // 공유 주소로 그 칸의 값이 들어오거나 그 칸에 오류가 나면 펼친다(아래와 showError).
 
   // 처음: 오늘에 맞추고, 주소로 들어온 값이 있으면 채운 뒤, 같은 함수로 다시 그린다.
   syncToToday();
@@ -412,9 +397,41 @@ function init(root) {
   for (const d of form.querySelectorAll('details')) {
     if ([...incoming].some(([k, v]) => (v !== '' || !d.classList.contains('opt')) && d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
   }
+  // 다시 불러오기·뒤로 가기로 돌아오면 브라우저가 지난 입력값을 되살린다 — 위의 첫 계산보다 늦게 되살리기도 한다.
+  // 접어 둔 부가 조건(details.more)에 기본값과 다른 값이 있으면 펼쳐 보이고, 카드가 그 값으로 계산한 것이 아니면 다시 계산한다
+  // (2026-12-11: 부가 조건을 넓은 화면에서도 접으면서, 되살린 '가족 3명' 이 접힌 칸에 숨은 채 카드는 '가족 1명' 이었다).
+  // 기준 달·연도처럼 syncToToday 가 오늘에 맞추는 칸은 details.more 밖이라 여기서 펼칠 일이 없다.
+  const isDefault = (el) => {
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked === el.defaultChecked;
+    if (el.tagName === 'SELECT') { const d = [...el.options].findIndex((o) => o.defaultSelected); return el.selectedIndex === (d < 0 ? 0 : d); }
+    if (el.hasAttribute('data-money')) return digits(el.value) === digits(el.defaultValue);
+    return el.value === el.defaultValue;
+  };
+  // 사용자가 이미 값을 고치기 시작했으면 손대지 않는다(늦게 오는 pageshow 사이에 입력할 수 있다 — 그 값은 계산하기를 눌러야 계산)
+  let userTouched = false;
+  const touch = () => { userTouched = true; };
+  form.addEventListener('input', touch);
+  form.addEventListener('change', touch);
+  function syncRestored() {
+    if (userTouched) return;
+    for (const d of form.querySelectorAll('details.more')) {
+      if ([...d.querySelectorAll('input:not([type="hidden"]), select')].some((el) => !isDefault(el))) d.open = true;
+    }
+    if (!lastView || snapshot() === lastInputs) return;
+    if (key === 'salary') applyBasis();
+    syncHidden();
+    run({ announce: false, scroll: false, focus: false });
+  }
   ready.then(() => {
-    const v = run({ announce: false, scroll: false });
-    // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 답 상자로 다시 옮기지 않는다
+    // 공유 주소로 들어온 값이 없으면, 첫 계산 전에 브라우저가 되살린 선택(지급 기준·체크 상자)에 라벨과 칸을 다시 맞춘다 —
+    // 실수령액 계산기는 간이세액표를 기다리느라 첫 계산이 브라우저의 되살리기보다 늦다(위의 applyBasis·syncHidden 은 그 전이다).
+    // 빌드 기본값은 늘 올바르니, 공유 주소 없이 첫 계산이 오류면 되살린 값 때문이다 — 그때는 포커스를 옮기지 않는다(읽던 자리 그대로)
+    if (!fromURL) { if (key === 'salary') applyBasis(); syncHidden(); }
+    const v = run({ announce: false, scroll: false, focus: fromURL });
+    // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 결과 카드로 다시 옮기지 않는다
     if (fromURL && v) revealResult('auto');
+    if (!fromURL) syncRestored();
   }).catch(() => {});
+  // bfcache 로 돌아온 쪽(persisted)은 화면과 스크립트 상태가 그대로라 건드리지 않는다(지난 결과 표시도 그대로)
+  window.addEventListener('pageshow', (e) => { if (!e.persisted && !fromURL) ready.then(syncRestored).catch(() => {}); });
 }

@@ -7,5 +7,15 @@
 {%- comment -%}
   링크 글자만으로 무엇인지 알 수 있게 '확인 자료 1' 처럼 쓰고, 새 창으로 열린다는 것을 화면 읽기 프로그램에 알린다.
 {%- endcomment -%}
+{%- comment -%}
+  include.main_only: 근거와 첫 확인 자료만(링크 둘까지) — /changes/ 의 요율·금액 줄과 계산기의 기준 표가 쓴다.
+  확인 자료를 모두(확인 자료 1·2 …) 보이는 곳은 /rates/ 다(요율·금액 줄은 /rates/ 의 각 표에 같은 자료가 다 있다).
+  /rates/ 에 표가 없는 /changes/ 의 일정(milestone) 줄은 main_only 를 쓰지 않는다 — 그 확인 자료가 사이트에서 사라지지 않게.
+  첫 확인 자료는 남긴다: '정해졌어요(위원회 의결)'·'추진 중' 같은 상태는 근거(현행 법령 쪽)만으로는 확인할 수 없다(2026-12-11 검토).
+{%- endcomment -%}
 {%- if p.url %} <a class="src" href="{{ p.url }}" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a>{% endif -%}
+{%- if include.main_only -%}
+{%- assign c = p.checked | first %}{% if c %} <a class="src src-checked" href="{{ c }}" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a>{% endif -%}
+{%- else -%}
 {%- for c in p.checked %} <a class="src src-checked" href="{{ c }}" target="_blank" rel="noopener nofollow" aria-label="확인 자료 {{ forloop.index }}(새 창)">확인 자료 {{ forloop.index }}</a>{% endfor -%}
+{%- endif -%}

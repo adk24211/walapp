@@ -2,7 +2,6 @@
 layout: page
 permalink: /privacy/
 title: 개인정보처리방침
-kicker: Walapp 안내
 updated: 2026-11-30
 no_ads: true
 description: Walapp이 어떤 정보를 직접 받지 않고, 어떤 외부 서비스(GitHub Pages·Google Analytics·AdSense·Google Fonts)를 통해 무엇이 전달되는지, 이메일 문의는 어떻게 다루는지, 쿠키를 어떻게 거부할 수 있는지 적어 둔 문서예요.

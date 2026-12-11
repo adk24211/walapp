@@ -6,7 +6,7 @@
  *  ② 값을 바꿔 계산하면, 화면의 금액 = 엔진이 계산한 금액
  *  ③ 잘못된 값을 넣으면 사람이 읽는 오류 문구가 나오고 결과는 그대로
  *  ④ 광고 자리는 입력칸·버튼·접는 칸 제목 줄에서 150px 이상 떨어져 있다(실수 클릭 방지, AdSense 정책)
- *  ⑤ 모바일(390px)에서 계산하기를 누르면 답이 버튼 바로 아래(한 화면 안)에 보인다
+ *  ⑤ 모바일(390px)에서 계산하기를 누르면 답(결과 카드의 큰 숫자)이 버튼 바로 아래(200px 안)에 보인다
  *  ⑥ 자바스크립트 오류 없음, 가로 넘침 없음
  *  ⑦ 공유 주소로 들어오면 값을 채워 계산하고 주소창에서 지운다. 답이 화면 안에 보인다
  *  ⑧ 비운 선택 칸(비과세·통상임금)도 공유 주소에 남아, 받은 사람이 같은 결과를 본다
@@ -193,11 +193,11 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       for (const re of sc.notes) if (!re.test(notesText)) fail(`${vp.name}: 결과 알림에 ${re} 가 없습니다`);
     }
 
-    // ⑤ 모바일: 답이 버튼 바로 아래
+    // ⑤ 모바일: 답(결과 카드의 제목·큰 숫자 .slip .net)이 버튼 바로 아래 — 결과 카드는 어느 폭이든 한 장(따로 그린 답 상자 없음)
     if (vp.name === '모바일') {
       const gap = await page.evaluate(() => {
         const b = document.querySelector('#calc-form button[type="submit"]').getBoundingClientRect();
-        const a = document.querySelector('[data-slot="answer"]').getBoundingClientRect();
+        const a = document.querySelector('.slip .net').getBoundingClientRect();
         return a.top - b.bottom;
       });
       if (gap > 200) fail(`모바일: 답이 계산하기 버튼에서 ${Math.round(gap)}px 아래에 있습니다(200px 이내여야)`);
@@ -207,7 +207,10 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     //   어느 폭이든 접힌 줄이 붙은 목록 사이에 광고가 있다(docs/CALCULATORS.md 의 '접는 칸').
     const adGap = await page.evaluate(() => {
       const ads = [...document.querySelectorAll('.ad')].filter((a) => a.getBoundingClientRect().height > 0);
-      const ctrls = [...document.querySelectorAll('#calc-form, .actions .btn, .go, details.fold > summary')].map((e) => e.getBoundingClientRect());
+      // 닫힌 칸 안의 제목 줄(안쪽 줄)은 보이지 않는다 — 크롬에서도 상자가 있어 checkVisibility 로 거른다
+      const vis = (e) => (e.checkVisibility ? e.checkVisibility() : e.getClientRects().length > 0);
+      // 광고 바로 아래 '같이 보는 계산기' 링크도 누르는 곳이다(광고는 목록과 그 링크 사이에 하나)
+      const ctrls = [...document.querySelectorAll('#calc-form, .actions .btn, .go, details.fold > summary, .rel-inline a')].filter(vis).map((e) => e.getBoundingClientRect());
       let min = Infinity;
       for (const a of ads) {
         const r = a.getBoundingClientRect();
@@ -267,14 +270,12 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   else console.log(`  ✓ 값 채움·주소 지움 — ${shown.toLocaleString()}`);
   await page.close();
 
-  // 홈 빠른 계산(?annual=)·공유 주소로 들어오면 답이 화면 안에 있어야 한다 — 좁은 화면은 답 상자, 넓은 화면은 합계
+  // 홈 빠른 계산(?annual=)·공유 주소로 들어오면 답(결과 카드의 큰 숫자)이 화면 안에 있어야 한다
   for (const vp of [{ width: 390, height: 844, name: '모바일' }, { width: 1366, height: 900, name: '데스크톱' }]) {
     const pg = await open('/salary/?annual=52000000', vp);
     const r = await pg.evaluate(() => {
-      const ans = document.querySelector('[data-slot="answer"]');
-      const el = getComputedStyle(ans).display !== 'none' ? ans : document.querySelector('.slip .net');
-      const b = el.getBoundingClientRect();
-      return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight, which: el === ans ? '답 상자' : '합계' };
+      const b = document.querySelector('.slip .net').getBoundingClientRect();
+      return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight, which: '답' };
     });
     if (r.top < 0 || r.bottom > r.h) fail(`${vp.name}: 빠른 계산으로 들어왔는데 ${r.which}가 화면 밖(${r.top}~${r.bottom}, 화면 ${r.h})`);
     else console.log(`  ✓ ${vp.name}: 들어오자마자 ${r.which}가 화면 안(${r.top}~${r.bottom})`);
@@ -416,8 +417,8 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     const before = await pg.$eval('[data-slot="slip"] .net-amt', (e) => e.textContent);
     let loads = 0;
     pg.on('load', () => { loads++; });
-    // 링크는 본문의 접는 칸 안에 있다(어느 폭이든 처음엔 접힘) — 사람처럼 그 칸을 먼저 연다
-    await pg.$eval(`a[href="#${anchor}"]`, (a) => { const d = a.closest('details'); if (d) d.open = true; });
+    // 링크는 '자세한 설명' 안의 주제 칸 안에 있다(어느 폭이든 처음엔 접힘) — 사람처럼 바깥 칸부터 연다
+    await pg.$eval(`a[href="#${anchor}"]`, (a) => { for (let d = a.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; });
     await pg.click(`a[href="#${anchor}"]`);
     await pg.waitForTimeout(600);
     const st = await pg.evaluate(() => ({ amount: document.querySelector('#calc-form [name="amount"]').value,
@@ -483,26 +484,30 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   await p2.close();
 }
 
-// ⑩ 값을 바꾸고 계산하기를 누르지 않으면 — 버튼 아래 답과 명세서를 '지난 결과'로 표시
+// ⑩ 값을 바꾸고 계산하기를 누르지 않으면 — 결과 카드를 흐리게 하고 '지난 결과예요' 를 보인다
 {
   console.log('▸ 바꾼 뒤 계산 전');
   const page = await open('/salary/', { width: 390, height: 844 });
-  const state = () => page.evaluate(() => ({ stale: !!document.querySelector('.slip-area.is-stale'), ans: document.querySelector('[data-slot="answer"]').textContent }));
+  const state = () => page.evaluate(() => {
+    const m = document.querySelector('.slip-area .stale-msg');
+    return { stale: !!document.querySelector('.slip-area.is-stale'), msg: !!m && getComputedStyle(m).display !== 'none' ? m.textContent : '',
+      ans: document.querySelector('.slip .net-label').textContent };
+  });
   const before = failed;
   await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
   await page.fill('#calc-form [name="amount"]', '60000000');
   await page.click('#calc-form [data-for="f-family"][data-step="1"]');
   const s1 = await state();
-  if (!s1.stale || !/계산하기를 누르면/.test(s1.ans)) fail(`값을 바꿨는데 지난 결과 표시가 없습니다(${JSON.stringify(s1)})`);
+  if (!s1.stale || !/지난 결과예요/.test(s1.msg)) fail(`값을 바꿨는데 지난 결과 표시가 없습니다(${JSON.stringify(s1)})`);
   await page.click('#calc-form [data-for="f-family"][data-step="-1"]');
   await page.fill('#calc-form [name="amount"]', '40000000');
   const s2 = await state();
-  if (s2.stale || !/월 실수령액/.test(s2.ans)) fail(`처음 값으로 되돌렸는데 지난 결과 표시가 남았습니다(${JSON.stringify(s2)})`);
+  if (s2.stale || s2.msg || !/월 실수령액/.test(s2.ans)) fail(`처음 값으로 되돌렸는데 지난 결과 표시가 남았습니다(${JSON.stringify(s2)})`);
   await page.fill('#calc-form [name="amount"]', '60000000');
   await page.click('#calc-form button[type="submit"]');
   await page.waitForTimeout(250);
   const s3 = await state();
-  if (s3.stale || !/월 실수령액/.test(s3.ans)) fail(`다시 계산했는데 지난 결과 표시가 남았습니다(${JSON.stringify(s3)})`);
+  if (s3.stale || s3.msg || !/월 실수령액/.test(s3.ans)) fail(`다시 계산했는데 지난 결과 표시가 남았습니다(${JSON.stringify(s3)})`);
   if (failed === before) console.log('  ✓ 바꾸면 표시, 되돌리거나 계산하면 지움');
   await page.close();
 }
@@ -512,6 +517,8 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   console.log('▸ 연차 반차·스테퍼');
   const page = await open('/annual-leave/');
   const before = failed;
+  // 근무 시간(주 근무일수·하루 시간)은 어느 폭이든 접혀 있다 — 사람처럼 펼친다
+  await page.$$eval('#calc-form details', (ds) => ds.forEach((d) => { d.open = true; }));
   await page.fill('#f-used', '1.5');
   await page.click('#calc-form [data-for="f-used"][data-step="1"]');
   const v1 = await page.$eval('#f-used', (e) => e.value);
@@ -617,11 +624,11 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       big: document.querySelector('[data-slot="slip"] .net-amt').textContent,
       label: document.querySelector('[data-label-for="basis"]').textContent,
       sev: document.querySelector('[name="severanceIncluded"]').checked,
-      ans: document.querySelector('[data-slot="answer"]').textContent,
+      ans: document.querySelector('.slip .net-label').textContent.trim(),
       ov: document.documentElement.scrollWidth - innerWidth,
     }));
     if (amountOf(s6.big) !== r5.annual || s6.label !== '원하는 실수령액' || !s6.sev) fail(`${vp.name}: 공유 주소로 연 결과 ${JSON.stringify(s6)}`);
-    if (vp.name === '모바일' && !s6.ans.startsWith('필요한 연봉')) fail(`모바일 답 상자가 '${s6.ans.slice(0, 30)}'`);
+    if (!s6.ans.startsWith('필요한 연봉')) fail(`${vp.name}: 결과 카드 제목이 '${s6.ans.slice(0, 30)}'`);
     if (s6.ov > 0) fail(`${vp.name}: 가로 넘침 ${s6.ov}px`);
     if (recv.jsErrors.length) fail(`${vp.name}: 자바스크립트 오류 — ${recv.jsErrors.join(' | ')}`);
     await recv.close();

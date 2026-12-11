@@ -1,6 +1,6 @@
 {
  "_about": "scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것 — 다음 빌드에서 덮어쓴다.",
- "as_of": "2026-12-02",
+ "as_of": "2026-12-11",
  "ym": "2026-12",
  "label": "2026년 12월",
  "year": 2026,
@@ -48,6 +48,14 @@
   "next_min_wage_assumed": false,
   "unemployment_cap": 68100,
   "unemployment_cap_provisional": false,
+  "pension_provisional": false,
+  "pension_band_provisional": false,
+  "health_provisional": false,
+  "ltc_provisional": false,
+  "ltc_stage": null,
+  "health_band_provisional": false,
+  "employment_provisional": false,
+  "tax_table_from": "2026-03",
   "unemployment_floor_8h": 66048
  },
  "salary": {

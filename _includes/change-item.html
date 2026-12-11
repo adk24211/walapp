@@ -8,12 +8,13 @@
   일정(milestone) 줄: 확정이면 '시행', 아직이면 '시행 목표', 목표일이 지났는데 아직이면 그렇다고 말한다(overdue).
   홈의 '1월에 바뀌는 것' 상자와 같은 모양(.change-list)을 쓴다.
 {%- endcomment -%}
+{%- comment %} include.idp: id 앞에 붙일 말 — '다음 해에 이미 정해진 것' 줄은 'next-'(같은 항목이 올해 줄에도 있어 id 가 겹쳤다, 1~6월 빌드) {% endcomment -%}
 {%- assign i = include.i -%}
 {%- assign st = site.data.changes.status -%}
 {%- assign done = false -%}{%- if i.status == st.decided or i.status == st.applied -%}{%- assign done = true -%}{%- endif -%}
 {%- assign past = false -%}{%- if i.status == st.applied -%}{%- assign past = true -%}{%- endif -%}
 {%- capture arrow %}<span class="vh">에서</span><svg class="ch-arrow" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 9 C 12 7.5, 24 8.8, 36 8 M 29 3 L 37 8 L 29 13"/></svg>{% endcapture -%}
-<li id="c-{{ i.key }}"><span class="ch-name">{{ i.name }}</span>
+<li id="c-{{ include.idp }}{{ i.key }}"><span class="ch-name">{{ i.name }}</span>
 <span class="ch-val">
 {%- case i.kind -%}
 {%- when "ppm" -%}
@@ -56,6 +57,8 @@
 {%- endif -%}
 {%- endif -%}
 {%- comment %} 확정된 일정은 근거 법령을 글자로도 적는다(링크 글자는 '근거' 뿐이라). {% endcomment -%}
+{%- comment %} 요율·금액 줄은 근거와 첫 확인 자료만(나머지는 /rates/ 의 표에). 일정 줄은 /rates/ 에 표가 없어 확인 자료를 모두 {% endcomment -%}
 {%- if i.kind == "milestone" and done %}<cite>{{ i.basis }}{% include source-links.html p=i %}</cite>
-{%- else %}{% include source-links.html p=i %}{% endif -%}
+{%- elsif i.kind == "milestone" %}{% include source-links.html p=i %}
+{%- else %}{% include source-links.html p=i main_only=true %}{% endif -%}
 </span></li>

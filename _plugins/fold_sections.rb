@@ -1,18 +1,26 @@
 # 계산기 본문(#guide)을 h2 마다 접는 칸(<details class="fold">)으로 나눈다. _layouts/calculator.html 에서
 #
-#   {{ content | fold_sections }}
+#   {{ content | fold_sections: "topics" }}   자주 묻는 것을 뺀 주제 칸들 — '자세한 설명' 줄 안에 들어간다(제목은 한 단계 내려 h3)
+#   {{ content | fold_sections: "faq" }}      자주 묻는 것 칸 하나 — 결과 아래 목록의 제 줄
+#   {{ content | fold_sections: "count" }}    주제 칸 수('자세한 설명 주제 N개')
+#   {{ content | fold_sections: "all", page.fold_keep }}   안내 페이지(_layouts/page.html, front matter fold: true) —
+#        h2 마다 접는 칸으로, 단 fold_keep 에 적은 id 의 칸은 접지 않고 그대로 둔다(/changes/ 의 표처럼 그 페이지의 주 내용).
+#        광고(<aside class="ad">)는 칸과 칸 사이에만 둘 수 있다 — 칸을 끝내고 그 자리에 그대로 나온다(칸 안에 넣지 않는다).
+#        맨 위 단계의 <section> 도 칸을 끝내고 그대로 나온다 — 본문이 직접 그린 변경 이력·같이 보는 계산기(/changes/)가
+#        앞 칸(자주 묻는 것) 안에 빨려 들지 않게.
 #
 # 왜: 휴대폰에서 결과 아래의 해설·FAQ 가 스크롤을 1~2만 px 늘렸다(2026-12-02 사장님 요청: '기타 부가적인 내용은
-# 아코디언 처리해서 스크롤 줄여줘', 이어서 'PC에서도 접어줘'). 어느 폭이든 처음엔 제목 줄만 보이고 누르면 펼쳐진다.
+# 아코디언 처리해서 스크롤 줄여줘', 이어서 'PC에서도 접어줘'). 그다음 '명확하고 직관적이며 단순한 구성으로'(2026-12-11)에
+# 따라 결과 아래 줄을 다섯으로 묶었다 — 본문 주제들은 '자세한 설명' 한 줄 안의 작은 접힌 줄이 되고, 자주 묻는 것만 제 줄이다.
 #
 # · 맨 위 단계의 <h2 …>…</h2> 에서만 자른다(속성·안쪽 마크업 그대로, 다른 요소 안에 든 h2 는 건드리지 않는다).
-#   첫 h2 앞의 글은 접지 않는다. h2 는 id 그대로 <summary> 안에 둔다 — 본문·다른 쪽 링크(#faq, /severance/#ordinary)와
-#   제목 차례가 그대로다. 접힌 칸 안의 자리로 가는 링크는 assets/js/fold.js 가 칸을 열고 그 자리로 옮긴다.
-# · 광고(<aside class="ad …">)는 절대 details 안에 두지 않는다 — 숨은 칸의 광고는 AdSense 정책 위반이고 요청만 낭비한다.
-#   광고가 들어 있던 칸 바로 뒤(칸과 칸 사이)로 옮긴다. 각 계산기 본문의 광고는 원래 다음 h2 바로 앞에 있어서 자리가 같다.
-# · '자주 묻는 것' 칸은 제목 옆에 질문 수('질문 5개')를 붙인다 — 접힌 채로도 무엇이 들었는지 보이게.
+#   첫 h2 앞의 글은 접지 않는다('topics' 맨 앞). h2 는 id 그대로 <summary> 안에 둔다 — 본문·다른 쪽 링크(#faq, /severance/#ordinary)와
+#   제목 차례가 그대로다. 접힌 칸 안의 자리로 가는 링크는 assets/js/fold.js 가 바깥 칸까지 열고 그 자리로 옮긴다.
+# · '자주 묻는' 이 든 h2 가 자주 묻는 것 칸이다(제목 옆에 질문 수 '질문 5개' — h3 수).
 #   제목과 표시 사이에 빈칸 하나를 둔다(화면에는 flex 간격만 보이고, 글만 읽는 도구는 '자주 묻는 것 질문 4개' 로 읽는다).
-# 안내 페이지(/rates/ 등)의 본문은 그 페이지의 본문이라 접지 않는다(이 필터를 쓰지 않는다). docs/CALCULATORS.md 의 '접는 칸'.
+# · 광고(<aside class="ad …">)는 본문에 두지 않는다 — 접는 칸 안의 광고는 AdSense 정책 위반이고, 계산기 광고는 레이아웃이
+#   목록 뒤에 하나만 둔다. 본문에서 광고를 만나면 빌드를 멈춘다(조용히 칸 안에 들어가거나 사라지지 않게).
+# 안내 페이지는 "all" 만 쓴다(2026-12-11 '단순한 구성으로' — 그 전에는 안내 페이지 본문을 접지 않았다). docs/CALCULATORS.md 의 '접는 칸'.
 module Jekyll
   module FoldSections
     VOID = %w[area base br col embed hr img input link meta param source track wbr].freeze
@@ -80,38 +88,75 @@ module Jekyll
         chunk[3][/\sclass\s*=\s*["']([^"']*)["']/i, 1].to_s.split.include?("ad")
     end
 
-    def fold_sections(input)
+    def fold_sections(input, mode = "topics", keep = nil)
       html = input.to_s
       parts = FoldSections.chunks(html)
-      return html unless parts.any? { |c| c[0] == :el && c[2] == "h2" }
+      return FoldSections.all(parts, Array(keep).map(&:to_s)) if mode.to_s == "all"
 
       intro = []
       sections = []
       parts.each do |c|
-        if c[0] == :el && c[2] == "h2"
-          sections << { h2: c[1], body: [], ads: [] }
+        if FoldSections.ad?(c)
+          raise ArgumentError, "fold_sections: 계산기 본문에 광고(aside.ad)가 있어요 — 광고는 _layouts/calculator.html 이 목록 뒤에 하나만 넣어요. 본문의 {% include ad.html %} 를 지우세요."
+        elsif c[0] == :el && c[2] == "h2"
+          sections << { h2: c[1], body: [] }
         elsif sections.empty?
           intro << c[1]
-        elsif FoldSections.ad?(c)
-          sections.last[:ads] << c[1]
         else
           sections.last[:body] << c
         end
       end
-
-      out = intro.join
-      sections.each do |s|
-        hint = ""
-        if s[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는")
-          n = s[:body].count { |c| c[0] == :el && c[2] == "h3" }
-          hint = %( <span class="fold-hint">질문 #{n}개</span>) if n.positive?
-        end
-        body = s[:body].map { |c| c[1] }.join
-        out << %(<details class="fold">\n<summary>#{s[:h2]}#{hint}</summary>\n<div class="fold-body">\n#{body.strip}\n</div>\n</details>\n)
-        s[:ads].each { |a| out << "\n#{a}\n\n" }
-        out << "\n"
+      faq, topics = sections.partition { |x| x[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는") }
+      case mode.to_s
+      when "count" then topics.size.to_s
+      when "faq" then faq.map { |x| FoldSections.fold(x, faq: true) }.join
+      else intro.join + topics.map { |x| FoldSections.fold(FoldSections.demote(x)) }.join
       end
-      out
+    end
+
+    # 안내 페이지: 첫 h2 앞의 글 그대로, h2 마다 칸(keep 의 id 는 그대로), 광고·<section> 은 칸 사이에 그대로
+    def self.all(parts, keep)
+      out = []
+      cur = nil
+      flush = lambda do
+        next unless cur
+
+        id = cur[:h2][/\sid\s*=\s*["']([^"']+)["']/, 1].to_s
+        out << (keep.include?(id) ? cur[:h2] + cur[:body].map { |c| c[1] }.join : fold(cur, faq: cur[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는")))
+        cur = nil
+      end
+      parts.each do |c|
+        if ad?(c) || (c[0] == :el && c[2] == "section")
+          flush.call
+          out << "\n" + c[1] + "\n"
+        elsif c[0] == :el && c[2] == "h2"
+          flush.call
+          cur = { h2: c[1], body: [] }
+        elsif cur
+          cur[:body] << c
+        else
+          out << c[1]
+        end
+      end
+      flush.call
+      out.join
+    end
+
+    # '자세한 설명'(h2) 안의 주제 칸: 제목 h2 → h3, 칸 안의 h3~h5 → 한 단계 아래(id·속성 그대로). 제목 차례가 접힌 구조와 같게 —
+    # 화면 읽기 프로그램의 제목 목록에서 주제가 '자세한 설명' 의 형제(자주 묻는 것과 같은 단계)로 보이지 않게(2026-12-11 검토)
+    def self.demote(sec)
+      down = ->(html) { html.gsub(%r{<(/?)h([2-5])\b}i) { "<#{Regexp.last_match(1)}h#{Regexp.last_match(2).to_i + 1}" } }
+      { h2: down.call(sec[:h2]), body: sec[:body].map { |c| c.dup.tap { |x| x[1] = down.call(x[1]) } } }
+    end
+
+    def self.fold(sec, faq: false)
+      hint = ""
+      if faq
+        n = sec[:body].count { |c| c[0] == :el && c[2] == "h3" }
+        hint = %( <span class="fold-hint">질문 #{n}개</span>) if n.positive?
+      end
+      body = sec[:body].map { |c| c[1] }.join
+      %(<details class="fold">\n<summary>#{sec[:h2]}#{hint}</summary>\n<div class="fold-body">\n#{body.strip}\n</div>\n</details>\n)
     end
   end
 end

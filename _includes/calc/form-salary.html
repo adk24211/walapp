@@ -8,9 +8,9 @@
   <div class="frow">
     <span class="flabel" id="l-basis">넣을 금액</span>
     <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-basis">
-      <label><input type="radio" name="basis" value="year"{% if d.basis == "year" %} checked{% endif %}><span>연봉</span></label>
-      <label><input type="radio" name="basis" value="month"{% if d.basis == "month" %} checked{% endif %}><span>월급</span></label>
-      <label><input type="radio" name="basis" value="net"{% if d.basis == "net" %} checked{% endif %}><span>실수령액</span></label>
+      <label><input type="radio" name="basis" value="year"{% if d.basis == "year" %} checked{% endif %} autocomplete="off"><span>연봉</span></label>
+      <label><input type="radio" name="basis" value="month"{% if d.basis == "month" %} checked{% endif %} autocomplete="off"><span>월급</span></label>
+      <label><input type="radio" name="basis" value="net"{% if d.basis == "net" %} checked{% endif %} autocomplete="off"><span>실수령액</span></label>
     </div></div>
   </div>
   <div class="frow">
@@ -18,7 +18,7 @@
     <div class="fcell">
       <div class="money"><input id="f-amount" name="amount" inputmode="numeric" autocomplete="off" value="{{ d.amount | comma }}" aria-describedby="h-amount" data-money required><span>원</span></div>
       <p class="hint" id="h-amount"><b data-live="amount">{% if d.basis == "year" %}{% if d.severanceIncluded %}{% assign div = 13 %}{% else %}{% assign div = 12 %}{% endif %}<span class="nw">월 {{ d.amount | divided_by: div | won }}</span>{% endif %}</b> <span data-hint-for="basis"></span></p>
-      <label class="check" data-sev><input type="checkbox" name="severanceIncluded" value="1"{% if d.severanceIncluded %} checked{% endif %}><span>퇴직금 포함 연봉 <small>연봉 ÷ 13이 월급이에요</small></span></label>
+      <label class="check" data-sev><input type="checkbox" name="severanceIncluded" value="1"{% if d.severanceIncluded %} checked{% endif %} autocomplete="off"><span>퇴직금 포함 연봉 <small>연봉 ÷ 13이 월급이에요</small></span></label>
     </div>
   </div>
   <details class="more">
@@ -47,9 +47,6 @@
     </div><p class="hint" id="h-ratio">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
   </div>
   </details>
-  {%- comment -%} 넓은 화면은 부가 조건을 펼쳐 둔다. app.mjs(지연 모듈)를 기다리면 첫 화면이 그려진 뒤 계산하기가 아래로 밀리므로
-    details 바로 다음에서 그리기 전에 연다(좁은 화면은 접어 둔다). {%- endcomment %}
-  <script>if(matchMedia('(min-width: 921px)').matches)document.currentScript.previousElementSibling.open=true</script>
   {%- assign choices = site.data.views.ym_choices %}
   {%- if choices.size > 1 %}
   <div class="frow">
