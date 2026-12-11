@@ -1,13 +1,14 @@
 /* 접는 칸(details.fold) — 칸 안의 자리로 가는 링크가 늘 그 자리를 보여 주고, 다시 불러와도 읽던 자리가 그대로이게.
  *
- * 결과 아래의 부가 내용은 어느 폭이든 처음엔 접혀 있다(_plugins/fold_sections.rb, _layouts/calculator.html).
+ * 계산기 결과 아래의 줄 다섯은 어느 폭이든 처음엔 접혀 있고, '자세한 설명' 안에는 주제마다 작은 접힌 줄이 또 있다
+ * (_layouts/calculator.html, _plugins/fold_sections.rb). 칸 안의 칸이라 바깥 칸까지 모두 열어야 자리가 보인다.
  * 브라우저는 # 로 가도 접힌 칸을 거의 열지 않는다 — 크롬은 자리가 칸 안쪽 글(.fold-body)일 때만 열고, 사이트가 실제로
  * 거는 링크의 자리(summary 안의 h2 제목 #ordinary·#faq, 칸을 감싼 상자 #how)는 크롬도 열지 않는다. 사파리는 어느 경우도 열지 않는다.
  * 그래서
  *   · # 이 붙은 주소로 들어올 때(다른 쪽의 /severance/#ordinary 같은 링크)
  *   · # 이 바뀔 때(뒤로 가기 등)
  *   · 같은 쪽 # 링크를 누를 때 — 같은 # 을 다시 누르면 hashchange 가 없어서 누를 때 미리 연다
- * 그 자리를 감싼 접힌 칸을 모두 열고 그 자리로 옮긴다. 자리가 칸 하나를 감싼 상자(#how·#basis·#log)면 그 칸을 연다.
+ * 그 자리를 감싼 접힌 칸을 모두(바깥 칸까지) 열고 그 자리로 옮긴다. 자리가 칸 하나를 감싼 상자(#how·#basis)면 그 칸을 연다.
  * '=' 가 든 # 은 계산기 공유 주소라 건드리지 않는다(<head> 스크립트와 app.mjs 가 다룬다).
  *
  * 다시 불러오기·뒤로 가기(휴대폰이 탭을 비웠다 되살릴 때 포함): 사람이 열어 둔 칸을 그 기록(history.state)에 적어 두었다가
@@ -98,14 +99,14 @@
     if (el) openFor(el);
   });
 
-  // 인쇄: 접힌 칸을 잠깐 연다. 계산기의 부가 내용(.limits·.notes·.lower)은 인쇄 CSS 가 통째로 숨기므로 열지 않는다
+  // 인쇄: 접힌 칸을 잠깐 연다. 계산기의 결과 아래(.lower)는 인쇄 CSS 가 통째로 숨기므로 열지 않는다
   // (site.css 의 @media print 와 같은 목록 — 그쪽을 바꾸면 여기도). 인쇄용 배치를 다녀오면 브라우저가 스크롤 자리를
   // 잃는다(접힌 칸 위에서 읽던 자리가 몇백 px 위로 간다) — 인쇄 전 자리를 적어 두었다가 칸을 다시 접은 뒤 되돌린다.
   var printed = [], printAt = null;
   addEventListener('beforeprint', function () {
     printAt = [scrollX, scrollY];
     printed = [].filter.call(document.querySelectorAll('details.fold:not([open])'), function (d) {
-      return !d.closest('.limits, .notes, .lower');
+      return !d.closest('.lower');
     });
     printed.forEach(function (d) { d.open = true; });
   });

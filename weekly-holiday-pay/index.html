@@ -92,7 +92,7 @@
     <p class="lede">아르바이트·단시간 근로자라면 시급 말고 이 돈도 받아요. 주 15시간이 기준이에요.</p>
     <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="weekly" data-asof="2026-12-10">
+  <div id="calc-work" class="work" data-calc="weekly" data-asof="2026-12-11">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -120,22 +120,16 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">1주 주휴수당</span> <b class="ans-amt" style="--len:7.6">41,280<small>원</small></b> <span class="ans-sub">한 달이면 약 179,371원</span></div>
-
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/weekly-holiday-pay/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
-      <div class="actions">
-        <button class="btn" type="button" data-act="copy">결과 복사</button>
-        <button class="btn" type="button" data-act="print">인쇄</button>
-      </div>
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
-      <div data-slot="notes"></div>
       <div class="slip" data-slot="slip"><div class="net" style="--len:7.6">
 <h2 id="r-title" class="net-label">1주 주휴수당</h2>
 <p class="net-amt">41,280<small>원</small></p>
 <p class="net-sub">한 달이면 약 179,371원</p>
 <p class="net-cond">넣은 값: 시급 10,320원, 1주 소정근로시간 20시간, 일한 시간의 주급 206,400원, 주 15시간 이상 해당</p>
 </div>
+<div class="slip-notes" data-slot="notes"></div>
 <table class="ledger" role="table"><caption class="vh">주휴수당 계산 결과: 항목, 계산 근거, 시간·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">시간·금액</th></tr></thead>
 <tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>계산</span></th></tr><tr role="row"><th scope="row" role="rowheader">주휴시간</th><td class="basis" role="cell">20 ÷ 40 × 8</td><td class="n" role="cell">4시간</td></tr><tr role="row"><th scope="row" role="rowheader">1주 주휴수당</th><td class="basis" role="cell">주휴시간 × 시급</td><td class="n" role="cell">41,280원</td></tr><tr role="row"><th scope="row" role="rowheader">한 달(4.345주)</th><td class="basis" role="cell">1주 × 365 ÷ 7 ÷ 12</td><td class="n" role="cell">179,371원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">주급 합계</th><td class="basis" role="cell">일한 시간 + 주휴수당</td><td class="n" role="cell">247,680원</td></tr></tbody>
@@ -146,31 +140,14 @@
         <p data-slot="after">주휴수당까지 넣어 계산한 실제 시급은 약 12,384원이에요.</p>
         <p class="slip-cap" data-slot="caption">시급 10,320원, 1주 20시간으로 계산했어요.</p>
       </div>
+      <div class="actions">
+        <button class="btn" type="button" data-act="copy">결과 복사</button>
+        <button class="btn" type="button" data-act="print">인쇄</button>
+      </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
-    <aside class="limits" aria-labelledby="l-title">
-      <details class="fold">
-        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">3가지</span></summary>
-        <div class="fold-body"><ul><li>결근한 주(그 주는 주휴수당이 없어요)</li><li>퇴사하는 마지막 주</li><li>연장·야간·휴일 가산수당</li></ul></div>
-      </details>
-    </aside>
-
-    <section class="notes" aria-labelledby="n-title">
-      <details class="fold">
-        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
-        <div class="fold-body">
-          <dl>
-            <div><dt>시급</dt><dd>세전 시급이에요. 기본값은 올해 최저임금이에요.</dd></div>
-            <div><dt>1주 소정근로시간</dt><dd>근로계약서에 정한 1주 근무시간이에요. 연장근로는 넣지 않고, 주마다 다르면 4주를 평균해요.</dd></div>
-          </dl>
-        </div>
-      </details>
-    </section>
   </div>
-
   <div class="lower">
-    
-
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
         <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
@@ -196,10 +173,28 @@
         </div>
       </details>
     </section>
+    <aside class="sec limits" aria-labelledby="l-title">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">3가지</span></summary>
+        <div class="fold-body"><ul><li>결근한 주(그 주는 주휴수당이 없어요)</li><li>퇴사하는 마지막 주</li><li>연장·야간·휴일 가산수당</li></ul></div>
+      </details>
+    </aside>
 
     <div class="prose sec" id="guide">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 5개</span></summary>
+        <div class="fold-body">
+<details class="fold notes">
+<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
+<div class="fold-body">
+<dl>
+<div><dt>시급</dt><dd>세전 시급이에요. 기본값은 올해 최저임금이에요.</dd></div>
+<div><dt>1주 소정근로시간</dt><dd>근로계약서에 정한 1주 근무시간이에요. 연장근로는 넣지 않고, 주마다 다르면 4주를 평균해요.</dd></div>
+</dl>
+</div>
+</details>
 <details class="fold">
-<summary><h2 id="conditions">주휴수당 받는 조건</h2></summary>
+<summary><h3 id="conditions">주휴수당 받는 조건</h3></summary>
 <div class="fold-body">
 <p>근로기준법은 1주에 평균 1회 이상 유급휴일(주휴일)을 주도록 해요(제55조). 이 날은 일하지 않아도 하루치 임금을 받는데, 그 임금을 주휴수당이라고 해요. 두 가지를 모두 채워야 받아요.</p>
 
@@ -211,9 +206,8 @@
 <p>상시 근로자가 5명 미만인 가게도 주휴수당은 줘야 해요. 연장·야간 가산수당과 달리 주휴 규정은 5명 미만 사업장에도 적용돼요. 수습 기간도 마찬가지예요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="formula">주휴수당 계산법</h2></summary>
+<summary><h3 id="formula">주휴수당 계산법</h3></summary>
 <div class="fold-body">
 <p class="formula">주휴수당 = (1주 소정근로시간 ÷ 40) × 8 × 시급</p>
 
@@ -224,9 +218,8 @@
 <p>계산기에 40시간보다 많이 넣으면 주급 합계는 40시간분과 주휴수당으로 계산하고, 넘는 시간은 따로 보여 줘요. 상시 5명 이상 사업장에서는 40시간을 넘는 시간이 연장근로라 시급의 50%를 더 받아야 하고(근로기준법 제56조), 5명 미만 사업장은 가산 없이 시급 그대로예요. <a href="/walapp/minimum-wage/">최저임금 계산기</a>도 같은 방식이에요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="by-hours">주 근로시간별 주휴수당 <small>2026년 최저임금 시급 10,320원</small></h2></summary>
+<summary><h3 id="by-hours">주 근로시간별 주휴수당 <small>2026년 최저임금 시급 10,320원</small></h3></summary>
 <div class="fold-body">
 <div class="table-wrap" role="region" aria-label="주 근로시간별 주휴수당 표" tabindex="0">
 <table class="num-table sticky-first">
@@ -245,14 +238,15 @@
 <p>주 14시간과 15시간 사이에서 한 달 134,528원이 갈려요. 그래서 15시간 기준을 피하려고 계약 시간을 쪼개는 경우가 있는데, 실제로 15시간 이상 일하기로 정해져 있다면 계약서 숫자와 상관없이 주휴수당이 생겨요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="월급제라면-이미-들어-있어요">월급제라면 이미 들어 있어요</h2></summary>
+<summary><h3 id="월급제라면-이미-들어-있어요">월급제라면 이미 들어 있어요</h3></summary>
 <div class="fold-body">
 <p>월급으로 받는다면 주휴수당은 보통 월급 안에 들어 있어요. 최저임금 월급을 ‘209시간’으로 계산하는 이유가 그거예요. 주 40시간에 주휴 8시간을 더한 48시간에 4.345주를 곱하면 약 209시간이 되고, 그중 약 35시간이 주휴시간이에요. 2026년 최저임금 월급 2,156,880원에도 주휴수당이 포함돼 있어요.</p>
 </div>
 </details>
 
+        </div>
+      </details>
 <details class="fold">
 <summary><h2 id="자주-묻는-것">자주 묻는 것</h2> <span class="fold-hint">질문 3개</span></summary>
 <div class="fold-body">
@@ -267,50 +261,49 @@
 </div>
 </details>
 
-
     </div>
-    <section class="sec quiet" id="basis" aria-labelledby="h-basis">
+
+    <section class="sec" id="basis" aria-labelledby="h-basis">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>2026년 12월</small></h2></summary>
+        <summary><h2 class="sec-h" id="h-basis">계산 기준과 변경 이력</h2></summary>
         <div class="fold-body">
+          <h3>이 계산기가 쓰는 기준 <small>2026년 12월</small></h3>
       <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260805506126" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 4(새 창)">확인 자료 4</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 </tbody>
 </table>
 </div>
 <p class="table-cap">값을 마지막으로 확인한 날은 <time datetime="2026-12-01">2026년 12월 1일</time>이에요. 기간별 전체 값과 확인한 자료는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
 
-        </div>
-      </details>
-    </section>
+          <h3>검산 방법</h3>
+          <p>1주 소정근로시간 ÷ 40 × 8 × 시급(주 40시간 한도) 식으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요.</p>
 
+          <h3 id="log">변경 이력</h3>
 
-    <section class="sec quiet" id="log" aria-labelledby="h-log">
-      <details class="fold">
-        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
-        <div class="fold-body">
           <ol class="log" reversed>
             <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 2027년 최저임금 시급 10,700원이 기본값이 돼요</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>주휴수당을 1/500시간 단위 정수로 계산하도록 고침(시급 10,250원·주 15.02시간 30,790원 → 30,791원)하고 주휴시간을 소수 셋째 자리까지 보여 줌. 40시간보다 많이 넣으면 주급 합계를 40시간분으로 계산하고(시급 10,320원·주 45시간 546,960원 → 495,360원) 넘는 시간은 5명 이상·미만 사업장 주급으로 따로 보여 줌. 주휴 8시간(주 40시간)은 주 5일 기준이고, 월~토 하루 6시간 40분이면 고용노동부 상담 사례는 주휴 6시간 40분으로 본다고 본문에 적고 그 금액을 결과에 함께 보임(시급 10,320원이면 82,560원 대신 68,800원)</span></li>
             <li><time datetime="2026-11-30">2026.11.30</time><span>주휴수당을 정수로 계산하도록 고침(주 23·28시간 등에서 1원 모자라던 것), 그만두는 주의 고용노동부 해석 추가</span></li>
             <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 근로기준법 제55조·시행령 제30조 기준</span></li>
           </ol>
+
         </div>
       </details>
     </section>
 
+    
     <section class="sec rel-inline" aria-labelledby="h-rel">
       <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
       <ul class="related">
-        <li><a href="/walapp/minimum-wage/"><strong>최저임금 월급</strong> <span>주 근로시간별 최소 월급과 내 월급 비교</span></a></li>
-        <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
-        <li><a href="/walapp/annual-leave/"><strong>연차·연차수당</strong> <span>근속연수별 연차 일수와 못 쓴 연차의 수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/">최저임금 월급</a></li>
+        <li><a href="/walapp/salary/">연봉 실수령액</a></li>
+        <li><a href="/walapp/annual-leave/">연차·연차수당</a></li>
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 1주 소정근로시간 ÷ 40 × 8 × 시급(주 40시간 한도) 식으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 무엇과 대조했는지는 <a href="/walapp/verification/">검산 기록</a>에 있고, 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
     </section>
   </div>
 </main>

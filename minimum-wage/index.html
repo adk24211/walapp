@@ -92,7 +92,7 @@
     <p class="lede">주 몇 시간 일하는지만 알면 받아야 할 최소 월급이 나와요. 내 월급을 넣으면 모자라는 금액도 보여줘요.</p>
     <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="minimum" data-asof="2026-12-10">
+  <div id="calc-work" class="work" data-calc="minimum" data-asof="2026-12-11">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -127,22 +127,16 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">2026년 최소 월급</span> <b class="ans-amt" style="--len:10.6">2,156,880<small>원</small></b> <span class="ans-sub">1주 40시간 기준이에요.</span></div>
-
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/minimum-wage/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
-      <div class="actions">
-        <button class="btn" type="button" data-act="copy">결과 복사</button>
-        <button class="btn" type="button" data-act="print">인쇄</button>
-      </div>
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
-      <div data-slot="notes"><p class="rate-note">209시간은 주 5일 × 8시간(주휴 8시간) 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6)시간 × 365 ÷ 7 ÷ 12 ≈ 202.78시간이에요. 그러면 최소 월급은 2,092,667원이에요(원 미만 올림).</p></div>
       <div class="slip" data-slot="slip"><div class="net" style="--len:10.6">
 <h2 id="r-title" class="net-label">2026년 최소 월급</h2>
 <p class="net-amt">2,156,880<small>원</small></p>
 <p class="net-sub">1주 40시간 기준이에요.</p>
 <p class="net-cond">넣은 값: 적용 연도 2026년, 시급 10,320원, 1주 소정근로시간 40시간, 월 환산 시간 209시간</p>
 </div>
+<div class="slip-notes" data-slot="notes"><p class="rate-note">209시간은 주 5일 × 8시간(주휴 8시간) 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6)시간 × 365 ÷ 7 ÷ 12 ≈ 202.78시간이에요. 그러면 최소 월급은 2,092,667원이에요(원 미만 올림).</p></div>
 <table class="ledger" role="table"><caption class="vh">최저임금 계산 결과: 항목, 계산 근거, 시간·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">시간·금액</th></tr></thead>
 <tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>최저임금</span></th></tr><tr role="row"><th scope="row" role="rowheader">시급</th><td class="basis" role="cell">2026년 최저임금</td><td class="n" role="cell">10,320원</td></tr><tr role="row"><th scope="row" role="rowheader">주휴시간</th><td class="basis" role="cell">40 ÷ 40 × 8</td><td class="n" role="cell">8시간</td></tr><tr role="row"><th scope="row" role="rowheader">월 환산 시간</th><td class="basis" role="cell">주 40시간 고시 기준(법 계산식 208.57시간)</td><td class="n" role="cell">209시간</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">최소 월급</th><td class="basis" role="cell">시급 × 209시간</td><td class="n" role="cell">2,156,880원</td></tr></tbody>
@@ -153,32 +147,14 @@
         <p data-slot="after">2026년 1월 1일부터 12월 31일까지 적용되는 금액이에요.</p>
         <p class="slip-cap" data-slot="caption">2026년 최저임금 시급 10,320원으로 계산했어요.</p>
       </div>
+      <div class="actions">
+        <button class="btn" type="button" data-act="copy">결과 복사</button>
+        <button class="btn" type="button" data-act="print">인쇄</button>
+      </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
-    <aside class="limits" aria-labelledby="l-title">
-      <details class="fold">
-        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">3가지</span></summary>
-        <div class="fold-body"><ul><li>수습 기간 감액(최대 3개월, 90%)</li><li>감시·단속적 근로자(최저임금은 100% 적용되지만, 승인받은 경우 주휴·근로시간 규정이 달라 월 환산 시간이 달라요), 동거 친족만 쓰는 사업·가사사용인처럼 최저임금 적용이 제외되는 경우</li><li>도급제·성과급제 임금</li></ul></div>
-      </details>
-    </aside>
-
-    <section class="notes" aria-labelledby="n-title">
-      <details class="fold">
-        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
-        <div class="fold-body">
-          <dl>
-            <div><dt>적용 연도</dt><dd>최저임금은 매년 1월 1일에 바뀌어요. 내년 금액이 결정됐다면 내년으로도 계산해 볼 수 있어요.</dd></div>
-            <div><dt>1주 소정근로시간</dt><dd>계약서에 정한 1주 근무시간이에요. 주 15시간 이상이면 주휴시간이 함께 붙어요.</dd></div>
-            <div><dt>내 월급</dt><dd>최저임금에 들어가는 임금만 넣어요. 기본급, 매달 고정으로 주는 수당, 매달 주는 상여금과 현금 복리후생비를 더하고 연장·야간·휴일수당은 빼요.</dd></div>
-          </dl>
-        </div>
-      </details>
-    </section>
   </div>
-
   <div class="lower">
-    
-
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
         <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
@@ -204,10 +180,29 @@
         </div>
       </details>
     </section>
+    <aside class="sec limits" aria-labelledby="l-title">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">3가지</span></summary>
+        <div class="fold-body"><ul><li>수습 기간 감액(최대 3개월, 90%)</li><li>감시·단속적 근로자(최저임금은 100% 적용되지만, 승인받은 경우 주휴·근로시간 규정이 달라 월 환산 시간이 달라요), 동거 친족만 쓰는 사업·가사사용인처럼 최저임금 적용이 제외되는 경우</li><li>도급제·성과급제 임금</li></ul></div>
+      </details>
+    </aside>
 
     <div class="prose sec" id="guide">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 6개</span></summary>
+        <div class="fold-body">
+<details class="fold notes">
+<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
+<div class="fold-body">
+<dl>
+<div><dt>적용 연도</dt><dd>최저임금은 매년 1월 1일에 바뀌어요. 내년 금액이 결정됐다면 내년으로도 계산해 볼 수 있어요.</dd></div>
+<div><dt>1주 소정근로시간</dt><dd>계약서에 정한 1주 근무시간이에요. 주 15시간 이상이면 주휴시간이 함께 붙어요.</dd></div>
+<div><dt>내 월급</dt><dd>최저임금에 들어가는 임금만 넣어요. 기본급, 매달 고정으로 주는 수당, 매달 주는 상여금과 현금 복리후생비를 더하고 연장·야간·휴일수당은 빼요.</dd></div>
+</dl>
+</div>
+</details>
 <details class="fold">
-<summary><h2 id="years">2026년과 2027년 최저임금</h2></summary>
+<summary><h3 id="years">2026년과 2027년 최저임금</h3></summary>
 <div class="fold-body">
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
@@ -222,9 +217,8 @@
 <p>2027년 최저임금은 올해보다 380원 올라요. 주 40시간 월급으로는 79,420원 차이예요. 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="209시간은-어디서-나왔나요">209시간은 어디서 나왔나요</h2></summary>
+<summary><h3 id="209시간은-어디서-나왔나요">209시간은 어디서 나왔나요</h3></summary>
 <div class="fold-body">
 <p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
 
@@ -233,9 +227,8 @@
 <p>주휴 8시간(209시간)은 주 5일 × 8시간 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6) × 365 ÷ 7 ÷ 12 ≈ 202.78시간이에요. 이 계산기는 주 근무일수를 묻지 않아 주 40시간을 209시간으로 계산하고, 주 40시간이면 202.78시간 기준의 최소 월급과 판정도 결과 아래에 함께 적어요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="주-근로시간별-최소-월급">주 근로시간별 최소 월급</h2></summary>
+<summary><h3 id="주-근로시간별-최소-월급">주 근로시간별 최소 월급</h3></summary>
 <div class="fold-body">
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
@@ -253,9 +246,8 @@
 <p class="table-cap">주 40시간은 고시의 209시간이고, 다른 시간은 법 계산식 그대로 계산해 월 환산 시간을 소수 둘째 자리까지 적었어요. 최소 월급은 1원이라도 모자라지 않게 원 미만을 올렸어요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="내-월급이-최저임금보다-적은지-볼-때">내 월급이 최저임금보다 적은지 볼 때</h2></summary>
+<summary><h3 id="내-월급이-최저임금보다-적은지-볼-때">내 월급이 최저임금보다 적은지 볼 때</h3></summary>
 <div class="fold-body">
 <p>월급 전체를 비교하지 않고, 최저임금에 들어가는 임금만 더해서 비교해요(최저임금법 제6조).</p>
 
@@ -274,14 +266,15 @@
 <p>위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 40시간 최소 월급 2,156,880원을 받을 때 통장에 들어오는 금액은 <a href="/walapp/salary/#basis=month&amp;amount=2156880">이 월급을 넣은 연봉 실수령액 계산기</a>에서 바로 볼 수 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 <a href="/walapp/weekly-holiday-pay/">주휴수당 계산기</a>로 한 주에 얼마가 붙는지 볼 수 있어요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="예외">예외</h2></summary>
+<summary><h3 id="예외">예외</h3></summary>
 <div class="fold-body">
 <p>수습 기간에는 1년 이상 근로계약을 맺은 경우에 한해 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 단순 노무 업무는 수습이어도 감액할 수 없어요. 정신·신체 장애로 근로 능력이 현저히 낮은 사람은 고용노동부 인가를 받으면 적용이 제외될 수 있어요(최저임금법 제7조).</p>
 </div>
 </details>
 
+        </div>
+      </details>
 <details class="fold">
 <summary><h2 id="자주-묻는-것">자주 묻는 것</h2> <span class="fold-hint">질문 2개</span></summary>
 <div class="fold-body">
@@ -293,32 +286,29 @@
 </div>
 </details>
 
-
     </div>
-    <section class="sec quiet" id="basis" aria-labelledby="h-basis">
+
+    <section class="sec" id="basis" aria-labelledby="h-basis">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>2026년 12월</small></h2></summary>
+        <summary><h2 class="sec-h" id="h-basis">계산 기준과 변경 이력</h2></summary>
         <div class="fold-body">
+          <h3>이 계산기가 쓰는 기준 <small>2026년 12월</small></h3>
       <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260805506126" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 4(새 창)">확인 자료 4</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 </tbody>
 </table>
 </div>
 <p class="table-cap">값을 마지막으로 확인한 날은 <time datetime="2026-12-01">2026년 12월 1일</time>이에요. 기간별 전체 값과 확인한 자료는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
 
-        </div>
-      </details>
-    </section>
+          <h3>검산 방법</h3>
+          <p>최저임금 고시 금액과 월 209시간(주 40시간) 환산으로 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요.</p>
 
+          <h3 id="log">변경 이력</h3>
 
-    <section class="sec quiet" id="log" aria-labelledby="h-log">
-      <details class="fold">
-        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
-        <div class="fold-body">
           <ol class="log" reversed>
             <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 2027년 최저임금 시급 10,700원이 기본값이 돼요</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>주 40시간을 넘게 넣었을 때 ‘상시 5명 미만 사업장’ 최소 월급은 주휴 8시간 기준이라고 밝히고, 하루 8시간을 넘는 주 5일 근무면 주휴도 그 하루치라 더 많다는 금액을 함께 보임(2026년 주 45시간: 주휴 8시간 기준 2,376,672원, 주 5일 × 9시간이면 2,421,515원). 주 40시간의 209시간은 주 5일 기준이고, 월~토 하루 6시간 40분이면 고용노동부 상담 사례는 주휴 6시간 40분(월 약 202.78시간, 2026년 최소 월급 2,092,667원)으로 본다고 본문과 결과에 적음</span></li>
@@ -327,18 +317,20 @@
             <li><time datetime="2026-11-30">2026.11.30</time><span>최소 월급이 세전 금액이라는 안내와 주휴수당, 실수령액 계산기로 가는 길을 본문에 더함</span></li>
             <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)</span></li>
           </ol>
+
         </div>
       </details>
     </section>
 
+    
     <section class="sec rel-inline" aria-labelledby="h-rel">
       <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
       <ul class="related">
-        <li><a href="/walapp/weekly-holiday-pay/"><strong>주휴수당</strong> <span>주 15시간 이상 일하면 받는 유급휴일 하루치</span></a></li>
-        <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
-        <li><a href="/walapp/insurance/"><strong>4대보험</strong> <span>국민연금, 건강보험, 장기요양보험, 고용보험의 근로자 몫과 회사 몫</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/">주휴수당</a></li>
+        <li><a href="/walapp/salary/">연봉 실수령액</a></li>
+        <li><a href="/walapp/insurance/">4대보험</a></li>
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 최저임금 고시 금액과 월 209시간(주 40시간) 환산으로 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 무엇과 대조했는지는 <a href="/walapp/verification/">검산 기록</a>에 있고, 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
     </section>
   </div>
 </main>

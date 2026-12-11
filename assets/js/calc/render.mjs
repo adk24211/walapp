@@ -16,7 +16,9 @@ function amountCell(r) {
 const bigLen = (v) => num(v.net.amount).length + (v.net.unit || '원').length * 1.6;
 const bigNumber = (v) => `${num(v.net.amount)}<small>${esc(v.net.unit || '원')}</small>`;
 
-/** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 한 줄씩 장부 → 검산 메모 → 인쇄할 때만 보이는 '참고용' 한 줄.
+/** 결과지 본문: 답(큰 숫자·한 줄 풀이·넣은 값) → 알림 → 한 줄씩 장부 → 검산 메모 → 인쇄할 때만 보이는 '참고용' 한 줄.
+ *  알림(아직 정해지지 않은 값, 다른 해석의 금액 등)은 답 바로 아래에 둔다 — 카드가 긴 문단으로 시작하지 않고 답부터 보이되,
+ *  답을 믿을 수 있는지에 관한 말은 답 곁에 남게(2026-12-11 '단순한 구성으로'). 화면은 어느 폭이든 카드 한 장에 답이 한 번 나온다.
  *  화면에는 바닥글이 같은 말을 하지만, 인쇄하면 바닥글이 빠져 명세서처럼 보이는 종이만 남기 때문이다.
  *  두 번째 인자(옛 도장 날짜)는 받기만 하고 쓰지 않는다 — 결과지에 도장을 찍지 않는다.
  *  좁은 화면에서 표를 grid 로 접어도 표의 뜻이 남도록 role 을 명시한다(WebKit 이 display 를 바꾸면 표 의미를 버린다). */
@@ -38,17 +40,13 @@ export function slipHTML(v) {
 <p class="net-sub">${esc(v.net.sub)}</p>
 <p class="net-cond">넣은 값: ${cond}</p>
 </div>
+<div class="slip-notes" data-slot="notes">${notesHTML(v)}</div>
 <table class="ledger" role="table"><caption class="vh">${esc(v.title)}: 항목, 계산 근거, ${esc(colHead)}</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">${esc(colHead)}</th></tr></thead>
 ${groups}
 </table>
 ${v.net.check ? `<p class="net-check">${esc(v.net.check)}</p>` : ''}
 ${v.note ? `<p class="print-note">${esc(v.note)}</p>` : ''}`.trim();
-}
-
-/** 좁은 화면에서 계산하기 버튼 바로 아래 보이는 답 */
-export function answerHTML(v) {
-  return `<span class="ans-label">${esc(v.net.label)}</span> <b class="ans-amt" style="--len:${bigLen(v)}">${bigNumber(v)}</b> <span class="ans-sub">${esc(v.net.sub)}</span>`;
 }
 
 export function notesHTML(v) {

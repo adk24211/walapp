@@ -92,7 +92,7 @@
     <p class="lede">입사일만 알면 지금 연차가 며칠인지 나와요. 시급이나 월 통상임금을 넣으면 연차수당까지 계산해요.</p>
     <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="leave" data-asof="2026-12-10">
+  <div id="calc-work" class="work" data-calc="leave" data-asof="2026-12-11">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -104,7 +104,7 @@
   </div>
   <div class="frow">
     <label class="flabel" for="f-asof">기준일<small>보통 오늘</small></label>
-    <div class="fcell"><div class="field"><input id="f-asof" name="asOfDate" type="date" value="2026-12-10" required></div></div>
+    <div class="fcell"><div class="field"><input id="f-asof" name="asOfDate" type="date" value="2026-12-11" required></div></div>
   </div>
   <div class="frow">
     <label class="flabel" for="f-used">이번 연차 중 쓴 날<small>입사일 기준 1년 단위</small></label>
@@ -115,13 +115,15 @@
     <span class="flabel" id="l-wtype">통상임금<small>연차수당 계산용</small></span>
     <div class="fcell">
       <div class="seg" role="radiogroup" aria-labelledby="l-wtype">
-        <label><input type="radio" name="wageType" value="monthly" checked><span>월급</span></label>
-        <label><input type="radio" name="wageType" value="hourly"><span>시급</span></label>
+        <label><input type="radio" name="wageType" value="monthly" checked autocomplete="off"><span>월급</span></label>
+        <label><input type="radio" name="wageType" value="hourly" autocomplete="off"><span>시급</span></label>
       </div>
       <div class="money" style="margin-top:10px"><input id="f-wage" name="wage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-label="통상임금 금액" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
       <p class="hint" id="h-wage">기본급과 매달 고정으로 받는 수당, 정기상여금처럼 정해진 대로 주는 돈이에요. 비우면 일수만 계산해요</p>
     </div>
   </div>
+  <details class="more">
+  <summary>근무 시간<small>주 5일·하루 8시간이면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수</label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="5" data-min="1" data-max="6"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span></div>
@@ -131,6 +133,7 @@
     <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="8" aria-describedby="h-daily" required><span>시간</span></div>
     <p class="hint" id="h-daily">계약서에 정한 하루 근로시간이에요(8시간 이하). 주 15시간 미만이면 연차가 없어요</p></div>
   </div>
+  </details>
   
 <p class="form-err" role="alert" data-slot="error"></p>
 <div class="go-row"><button class="go" type="submit">계산하기</button><p class="privacy">입력한 숫자는 이 기기 밖으로 보내지 않아요.</p></div>
@@ -139,22 +142,16 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">지금 연차</span> <b class="ans-amt" style="--len:3.6">16<small>일</small></b> <span class="ans-sub">남은 연차를 수당으로 받으면 1,837,312원</span></div>
-
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/annual-leave/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
-      <div class="actions">
-        <button class="btn" type="button" data-act="copy">결과 복사</button>
-        <button class="btn" type="button" data-act="print">인쇄</button>
-      </div>
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
-      <div data-slot="notes"></div>
       <div class="slip" data-slot="slip"><div class="net" style="--len:3.6">
 <h2 id="r-title" class="net-label">지금 연차</h2>
 <p class="net-amt">16<small>일</small></p>
 <p class="net-sub">남은 연차를 수당으로 받으면 1,837,312원</p>
-<p class="net-cond">넣은 값: 입사일 2023.3.2, 기준일 2026.12.10, 근속 3년 9개월, 근무 주 5일, 하루 8시간</p>
+<p class="net-cond">넣은 값: 입사일 2023.3.2, 기준일 2026.12.11, 근속 3년 9개월, 근무 주 5일, 하루 8시간</p>
 </div>
+<div class="slip-notes" data-slot="notes"></div>
 <table class="ledger" role="table"><caption class="vh">연차 계산 결과: 항목, 계산 근거, 일수·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">일수·금액</th></tr></thead>
 <tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>연차</span></th></tr><tr role="row"><th scope="row" role="rowheader">4년 차 연차</th><td class="basis" role="cell">근로기준법 제60조</td><td class="n" role="cell">16일</td></tr><tr role="row" class="minus"><th scope="row" role="rowheader">쓴 연차</th><td class="basis" role="cell">입력값</td><td class="n" role="cell">0일</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">남은 연차</th><td class="basis" role="cell"></td><td class="n" role="cell">16일</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>연차수당</span></th></tr><tr role="row"><th scope="row" role="rowheader">1일 통상임금</th><td class="basis" role="cell">월 3,000,000원 ÷ 209시간 × 8시간</td><td class="n" role="cell">114,832원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">연차수당</th><td class="basis" role="cell">× 남은 16일</td><td class="n" role="cell">1,837,312원</td></tr></tbody>
@@ -163,35 +160,16 @@
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
         <p data-slot="after">2027.3.2부터 16일이 새로 생겨요(그날까지 근로관계가 이어져 있어야 해요).</p>
-        <p class="slip-cap" data-slot="caption">입사일 기준으로 2026.12.10에 계산했어요.</p>
+        <p class="slip-cap" data-slot="caption">입사일 기준으로 2026.12.11에 계산했어요.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-act="copy">결과 복사</button>
+        <button class="btn" type="button" data-act="print">인쇄</button>
       </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
-    <aside class="limits" aria-labelledby="l-title">
-      <details class="fold">
-        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">4가지</span></summary>
-        <div class="fold-body"><ul><li>1월 1일 기준(회계연도)으로 주는 회사의 계산</li><li>출근율이 80%에 못 미친 해</li><li>상시 근로자 5명 미만 사업장</li><li>연차 사용 촉진을 한 경우</li></ul></div>
-      </details>
-    </aside>
-
-    <section class="notes" aria-labelledby="n-title">
-      <details class="fold">
-        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
-        <div class="fold-body">
-          <dl>
-            <div><dt>입사일·기준일</dt><dd>기준일까지 근속한 기간으로 지금 생긴 연차를 계산해요. 입사일 기준이에요.</dd></div>
-            <div><dt>이번 연차 중 쓴 날</dt><dd>지금 생긴 연차 중에서 이미 쓴 날수예요. 지금 생긴 연차보다 많이 넣을 수는 없어요.</dd></div>
-            <div><dt>통상임금</dt><dd>연차수당을 계산할 때만 써요. 월급제는 월 통상임금(기본급·고정수당에 정기상여금의 월 환산액을 더한 금액), 시급제는 시급을 넣어요. 비우면 일수만 계산해요.</dd></div>
-            <div><dt>주 근무일수·하루 소정근로시간</dt><dd>1주 소정근로시간(주 근무일수 × 하루 소정근로시간)이 40시간보다 적으면(단시간근로자) 연차를 시간으로 비례해서 계산해요. 1일 통상임금은 시급 × 하루 소정근로시간이에요.</dd></div>
-          </dl>
-        </div>
-      </details>
-    </section>
   </div>
-
   <div class="lower">
-    
-
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
         <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
@@ -200,7 +178,7 @@
           <ol class="calc-steps" data-slot="steps">
 <li>
 <p class="s-head"><span class="s-name">근속 기간</span><span class="s-amt">3년 9개월</span></p>
-<p class="s-calc">2023.3.2~2026.12.10</p>
+<p class="s-calc">2023.3.2~2026.12.11</p>
 
 </li>
 <li>
@@ -227,10 +205,30 @@
         </div>
       </details>
     </section>
+    <aside class="sec limits" aria-labelledby="l-title">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">4가지</span></summary>
+        <div class="fold-body"><ul><li>1월 1일 기준(회계연도)으로 주는 회사의 계산</li><li>출근율이 80%에 못 미친 해</li><li>상시 근로자 5명 미만 사업장</li><li>연차 사용 촉진을 한 경우</li></ul></div>
+      </details>
+    </aside>
 
     <div class="prose sec" id="guide">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 7개</span></summary>
+        <div class="fold-body">
+<details class="fold notes">
+<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
+<div class="fold-body">
+<dl>
+<div><dt>입사일·기준일</dt><dd>기준일까지 근속한 기간으로 지금 생긴 연차를 계산해요. 입사일 기준이에요.</dd></div>
+<div><dt>이번 연차 중 쓴 날</dt><dd>지금 생긴 연차 중에서 이미 쓴 날수예요. 지금 생긴 연차보다 많이 넣을 수는 없어요.</dd></div>
+<div><dt>통상임금</dt><dd>연차수당을 계산할 때만 써요. 월급제는 월 통상임금(기본급·고정수당에 정기상여금의 월 환산액을 더한 금액), 시급제는 시급을 넣어요. 비우면 일수만 계산해요.</dd></div>
+<div><dt>주 근무일수·하루 소정근로시간</dt><dd>1주 소정근로시간(주 근무일수 × 하루 소정근로시간)이 40시간보다 적으면(단시간근로자) 연차를 시간으로 비례해서 계산해요. 1일 통상임금은 시급 × 하루 소정근로시간이에요.</dd></div>
+</dl>
+</div>
+</details>
 <details class="fold">
-<summary><h2 id="rules">연차 계산법, 연차가 생기는 규칙</h2></summary>
+<summary><h3 id="rules">연차 계산법, 연차가 생기는 규칙</h3></summary>
 <div class="fold-body">
 <ol class="conds">
 <li><b>입사 첫해.</b> 한 달을 개근할 때마다 1일씩, 최대 11일이 생겨요.</li>
@@ -261,23 +259,20 @@
 <p>상시 근로자 5명 미만 사업장은 연차 규정이 적용되지 않아요. 회사가 취업규칙으로 따로 정했다면 그 규칙을 따라요. 1주 소정근로시간이 15시간 미만이어도 연차가 생기지 않아요(근로기준법 제18조 제3항).</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="part-time">주 40시간보다 적게 일한다면</h2></summary>
+<summary><h3 id="part-time">주 40시간보다 적게 일한다면</h3></summary>
 <div class="fold-body">
 <p>1주 소정근로시간이 40시간보다 적은 단시간근로자는 연차를 시간으로 받아요(근로기준법 시행령 별표 2). 주 5일이어도 하루 6시간이면 주 30시간이라 단시간근로자이고, 주 6일 하루 7시간(주 42시간)이면 일수로 받아요. 통상근로자의 연차일수 × (내 주 소정근로시간 ÷ 40) × 8시간이고, 1시간 미만은 1시간으로 쳐요. 예를 들어 주 3일 하루 8시간(주 24시간) 일하고 근속 1년을 채웠다면 15일 × 24 ÷ 40 × 8 = 72시간, 하루 8시간으로 치면 9일이에요. 계산기에서 ‘주 근무일수’를 바꾸면 이렇게 계산해요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="one-year">1년만 일하고 그만두면</h2></summary>
+<summary><h3 id="one-year">1년만 일하고 그만두면</h3></summary>
 <div class="fold-body">
 <p>1년 계약직이 계약 기간을 딱 채우고 그만두면 15일 연차는 생기지 않고, 첫해에 한 달 개근마다 생긴 최대 11일만 받아요(대법원 2021.10.14 선고 2021다227100). 15일은 1년을 채운 다음 날에도 근로관계가 이어져 있어야 생기고, 고용노동부 해석도 같아요. 그래서 1년 하고 하루를 더 일하면 15일이 더 생겨요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="pay">연차수당</h2></summary>
+<summary><h3 id="pay">연차수당</h3></summary>
 <div class="fold-body">
 <p class="formula">연차수당 = 쓰지 않은 연차 일수 × 1일 통상임금</p>
 
@@ -286,21 +281,21 @@
 <p>월 통상임금 3,000,000원, 하루 8시간 근무, 입사 3년이 된 날을 예로 들면 그해 연차는 16일이에요. 10일을 쓰고 6일이 남았다면 시급 약 14,354원 × 8시간 = 1일 통상임금 114,832원, 연차수당은 688,992원이에요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="회계연도-기준으로-주는-회사">회계연도 기준으로 주는 회사</h2></summary>
+<summary><h3 id="회계연도-기준으로-주는-회사">회계연도 기준으로 주는 회사</h3></summary>
 <div class="fold-body">
 <p>많은 회사가 입사일이 아니라 1월 1일을 기준으로 연차를 한꺼번에 줘요. 근로자에게 불리하지 않게 운영하면 괜찮지만, 퇴사할 때는 입사일 기준으로 다시 계산해서 더 많은 쪽으로 정산해야 한다는 것이 고용노동부 해석이에요. 이 계산기는 입사일 기준으로 계산해요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="연차수당을-받지-못하는-경우">연차수당을 받지 못하는 경우</h2></summary>
+<summary><h3 id="연차수당을-받지-못하는-경우">연차수당을 받지 못하는 경우</h3></summary>
 <div class="fold-body">
 <p>회사가 근로기준법 제61조의 ‘연차 사용 촉진’ 절차를 제대로 밟았는데도 쓰지 않은 연차는 수당을 주지 않아도 돼요. 쓸 날짜를 정해 달라는 서면 요청과 날짜 지정 통보가 정해진 시기에 있어야 해요.</p>
 </div>
 </details>
 
+        </div>
+      </details>
 <details class="fold">
 <summary><h2 id="자주-묻는-것">자주 묻는 것</h2> <span class="fold-hint">질문 3개</span></summary>
 <div class="fold-body">
@@ -315,14 +310,17 @@
 </div>
 </details>
 
-
     </div>
 
-
-    <section class="sec quiet" id="log" aria-labelledby="h-log">
+    <section class="sec" id="basis" aria-labelledby="h-basis">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
+        <summary><h2 class="sec-h" id="h-basis">검산 방법과 변경 이력</h2></summary>
         <div class="fold-body">
+          <h3>검산 방법</h3>
+          <p>근로기준법 제60조와 단시간근로자 비례 계산(시행령 별표 2)으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요.</p>
+
+          <h3 id="log">변경 이력</h3>
+
           <ol class="log" reversed>
             <li><time datetime="2026-12-01">2026.12.1</time><span>연차를 시간으로 비례하는 조건을 ‘주 5일 하루 8시간이 아니면’에서 ‘1주 소정근로시간이 40시간보다 적으면’으로 고쳐 적음(계산은 원래 이 조건이라 금액은 그대로)</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>단시간근로자의 월 통상임금을 시급으로 바꿀 때 월 환산 시간을 정수로 반올림하지 않고 법 계산식 그대로 씀(실업급여·최저임금 계산기와 같은 값). 주 20시간·월 1,000,000원·남은 60시간이면 연차수당 576,923원 → 575,342원. 주 40시간은 209시간 그대로라 바뀌지 않아요</span></li>
@@ -332,18 +330,20 @@
             <li><time datetime="2026-11-30">2026.11.30</time><span>주 근무일수 입력 추가(단시간근로자 연차를 시간으로 비례), 주 15시간 미만은 연차 없음, 통상임금 설명을 2024년 대법원 전원합의체 기준으로 고침</span></li>
             <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 근로기준법 제60조, 입사일 기준</span></li>
           </ol>
+
         </div>
       </details>
     </section>
 
+    
     <section class="sec rel-inline" aria-labelledby="h-rel">
       <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
       <ul class="related">
-        <li><a href="/walapp/severance/"><strong>퇴직금</strong> <span>1일 평균임금·통상임금 중 큰 금액 × 30일 × 재직일수 ÷ 365</span></a></li>
-        <li><a href="/walapp/weekly-holiday-pay/"><strong>주휴수당</strong> <span>주 15시간 이상 일하면 받는 유급휴일 하루치</span></a></li>
-        <li><a href="/walapp/salary/"><strong>연봉 실수령액</strong> <span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></a></li>
+        <li><a href="/walapp/severance/">퇴직금</a></li>
+        <li><a href="/walapp/weekly-holiday-pay/">주휴수당</a></li>
+        <li><a href="/walapp/salary/">연봉 실수령액</a></li>
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 근로기준법 제60조와 단시간근로자 비례 계산(시행령 별표 2)으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 무엇과 대조했는지는 <a href="/walapp/verification/">검산 기록</a>에 있고, 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
     </section>
   </div>
 </main>

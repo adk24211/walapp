@@ -92,7 +92,7 @@
     <p class="lede">하루에 얼마를, 며칠 동안 받는지 계산해요. 대부분은 상한이나 하한에 걸리는데, 어느 쪽인지 알려줘요.</p>
     <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="unemployment" data-asof="2026-12-10">
+  <div id="calc-work" class="work" data-calc="unemployment" data-asof="2026-12-11">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -100,7 +100,7 @@
 
   <div class="frow">
     <label class="flabel" for="f-leave">이직일<small>회사와의 고용관계가 끝나는 날</small></label>
-    <div class="fcell"><div class="field"><input id="f-leave" name="leaveDate" type="date" value="2026-12-10" aria-describedby="h-leave" required></div>
+    <div class="fcell"><div class="field"><input id="f-leave" name="leaveDate" type="date" value="2026-12-11" aria-describedby="h-leave" required></div>
     <p class="hint" id="h-leave">연차를 다 쓰고 그만두면 마지막 출근일이 아니라 연차 마지막 날이에요. 이직확인서의 이직일과 같아요</p></div>
   </div>
   <div class="frow">
@@ -125,7 +125,7 @@
     <div class="fcell">
       <div class="money"><input id="f-wage" name="monthlyWage" inputmode="numeric" autocomplete="off" value="3,000,000" aria-describedby="h-wage" data-money data-optional><span>원</span></div>
       <p class="hint" id="h-wage">기본급과 매달 받는 수당이에요. 상여금이나 이미 받은 연차수당이 있으면 1년 치의 1/12을 더하고, 그때는 아래 체크를 풀어 월 통상임금을 따로 넣어요. 이직일이 말일이 아니면 첫 달과 마지막 달은 날수로 나눠 계산해요</p>
-      <label class="check"><input type="checkbox" name="allFixed" value="1" checked data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="false">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
+      <label class="check"><input type="checkbox" name="allFixed" value="1" checked data-hides="ordinary" aria-controls="row-ordinary" aria-expanded="false" autocomplete="off">월 임금이 모두 매달 고정으로 받는 돈이에요(상여금·연차수당·연장수당 없음)</label>
     </div>
   </div>
   <div class="frow" id="row-ordinary" data-hidden-by="ordinary" hidden>
@@ -141,6 +141,8 @@
     <p class="hint" id="h-w3">이직일 이전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 1년 치의 3/12을 더해요. 비우면 월 임금으로 계산해요. 이 금액은 1일 평균임금에만 써요. 1일 통상임금은 위 ‘월 임금’(체크를 풀면 ‘월 통상임금’)으로 계산하니 그 칸도 실제 월급으로 넣어 주세요</p></div>
   </div>
   </details>
+  <details class="more">
+  <summary>근무 시간, 사업장 규모<small>주 5일·하루 8시간, 5명 이상이면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수<small>1일 통상임금 계산용</small></label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="5" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
@@ -152,6 +154,7 @@
     <p class="hint" id="h-daily">근로계약서에 정한 하루 시간이에요(쉬는 시간·연장근로는 빼요). 주 6일·주 40시간이면 6.67이에요. 상시 5명 이상 사업장은 하루 8시간·1주 40시간까지예요(근로기준법 제50조). 하한액도 이 시간으로 계산해요(소수점 이하는 올려 정수 시간, 8시간까지). 계약서에 주·월 시간만 적혀 있으면 아래 ‘하한액 계산용 1일 소정근로시간’도 넣어 주세요</p>
     <label class="check"><input type="checkbox" name="under5" value="1">상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음)</label></div>
   </div>
+  </details>
   <details class="more opt">
   <summary>하한액 계산용 시간 따로 넣기<small>계약서에 주·월 시간만 적혀 있으면</small></summary>
   <div class="frow">
@@ -168,61 +171,34 @@
 
     </section>
 
-    <div class="answer" data-slot="answer" aria-hidden="true"><span class="ans-label">총 구직급여</span> <b class="ans-amt" style="--len:11.6">12,258,000<small>원</small></b> <span class="ans-sub">하루 68,100원씩 180일 받아요. 30일이면 약 2,043,000원이에요.</span></div>
-
     <section class="slip-area" aria-labelledby="r-title" data-url="https://adk24211.github.io/walapp/unemployment/">
       <div class="peek" aria-hidden="true"><span class="peek-win"></span></div>
-      <div class="actions">
-        <button class="btn" type="button" data-act="copy">결과 복사</button>
-        <button class="btn" type="button" data-act="print">인쇄</button>
-      </div>
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
-      <div data-slot="notes"></div>
       <div class="slip" data-slot="slip"><div class="net" style="--len:11.6">
 <h2 id="r-title" class="net-label">총 구직급여</h2>
 <p class="net-amt">12,258,000<small>원</small></p>
 <p class="net-sub">하루 68,100원씩 180일 받아요. 30일이면 약 2,043,000원이에요.</p>
-<p class="net-cond">넣은 값: 이직일 2026.12.10, 나이 35세, 고용보험 3년 이상 5년 미만, 월 임금 3,000,000원, 월 통상임금 월 임금과 같음(3,000,000원), 근무 주 5일, 하루 8시간</p>
+<p class="net-cond">넣은 값: 이직일 2026.12.11, 나이 35세, 고용보험 3년 이상 5년 미만, 월 임금 3,000,000원, 월 통상임금 월 임금과 같음(3,000,000원), 근무 주 5일, 하루 8시간</p>
 </div>
+<div class="slip-notes" data-slot="notes"></div>
 <table class="ledger" role="table"><caption class="vh">구직급여 계산 결과: 항목, 계산 근거, 일수·금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">일수·금액</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>하루 금액</span></th></tr><tr role="row"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">8,967,741원 ÷ 91일</td><td class="n" role="cell">98,546원</td></tr><tr role="row"><th scope="row" role="rowheader">1일 통상임금</th><td class="basis" role="cell">월 3,000,000원 × 8시간 ÷ 209시간</td><td class="n" role="cell">114,832원</td></tr><tr role="row"><th scope="row" role="rowheader">기초일액</th><td class="basis" role="cell">둘 중 큰 금액(통상임금)</td><td class="n" role="cell">114,832원</td></tr><tr role="row"><th scope="row" role="rowheader">60%</th><td class="basis" role="cell">기초일액 × 60%</td><td class="n" role="cell">68,899원</td></tr><tr role="row"><th scope="row" role="rowheader">하한</th><td class="basis" role="cell">최저임금 × 80% × 8시간</td><td class="n" role="cell">66,048원</td></tr><tr role="row"><th scope="row" role="rowheader">상한</th><td class="basis" role="cell">2026년 이직자</td><td class="n" role="cell">68,100원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">하루 구직급여</th><td class="basis" role="cell">상한 적용</td><td class="n" role="cell">68,100원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 기간</span></th></tr><tr role="row"><th scope="row" role="rowheader">소정급여일수</th><td class="basis" role="cell">50세 미만, 3년 이상 5년 미만</td><td class="n" role="cell">180일</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">총액</th><td class="basis" role="cell">68,100원 × 180일</td><td class="n" role="cell">12,258,000원</td></tr></tbody>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>하루 금액</span></th></tr><tr role="row"><th scope="row" role="rowheader">1일 평균임금</th><td class="basis" role="cell">8,964,516원 ÷ 91일</td><td class="n" role="cell">98,511원</td></tr><tr role="row"><th scope="row" role="rowheader">1일 통상임금</th><td class="basis" role="cell">월 3,000,000원 × 8시간 ÷ 209시간</td><td class="n" role="cell">114,832원</td></tr><tr role="row"><th scope="row" role="rowheader">기초일액</th><td class="basis" role="cell">둘 중 큰 금액(통상임금)</td><td class="n" role="cell">114,832원</td></tr><tr role="row"><th scope="row" role="rowheader">60%</th><td class="basis" role="cell">기초일액 × 60%</td><td class="n" role="cell">68,899원</td></tr><tr role="row"><th scope="row" role="rowheader">하한</th><td class="basis" role="cell">최저임금 × 80% × 8시간</td><td class="n" role="cell">66,048원</td></tr><tr role="row"><th scope="row" role="rowheader">상한</th><td class="basis" role="cell">2026년 이직자</td><td class="n" role="cell">68,100원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">하루 구직급여</th><td class="basis" role="cell">상한 적용</td><td class="n" role="cell">68,100원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 기간</span></th></tr><tr role="row"><th scope="row" role="rowheader">소정급여일수</th><td class="basis" role="cell">50세 미만, 3년 이상 5년 미만</td><td class="n" role="cell">180일</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">총액</th><td class="basis" role="cell">68,100원 × 180일</td><td class="n" role="cell">12,258,000원</td></tr></tbody>
 </table>
 <p class="net-check">상한 적용</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
         <p data-slot="after">이직 다음 날부터 12개월 안에 다 받아야 해요. 늦게 신청하면 남은 날수를 못 받을 수 있어요.</p>
-        <p class="slip-cap" data-slot="caption">2026.12.10 이직, 2026년 기준으로 계산했어요.</p>
+        <p class="slip-cap" data-slot="caption">2026.12.11 이직, 2026년 기준으로 계산했어요.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-act="copy">결과 복사</button>
+        <button class="btn" type="button" data-act="print">인쇄</button>
       </div>
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
-    <aside class="limits" aria-labelledby="l-title">
-      <details class="fold">
-        <summary><h2 id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">11가지</span></summary>
-        <div class="fold-body"><ul><li>받을 자격(비자발적 이직, 정당한 이직 사유 등)의 판단</li><li>일용근로자로 일하다 그만둔 경우(통상임금과 비교하지 않고 계산 방식도 달라요)</li><li>이직 전 3개월 안에 육아휴직·출산전후휴가·휴업·수습·업무상 요양 기간이 있는 경우(그 기간과 그동안 받은 임금을 빼고 계산해요, 근로기준법 시행령 제2조)</li><li>요일마다 근로시간이 다른 근무의 1일 통상임금(주 근무일수 × 하루 시간을 1주 소정근로시간으로 보고 계산해요)</li><li>같은 사업장 통상 근로자의 주 근무일수를 따로 묻지 않아요(단시간근로자의 하루 시간을 구할 때 주 5일, 주 6일 근무면 6일로 보고, 주 6일 근무자는 주 5일이면 얼마인지 결과 화면에 함께 보여 줘요)</li><li>상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아 1주 40시간으로 보고 계산해요(주 5일 미만·하루 8시간 넘게 일하면 1주 40시간 경계에서 1일 통상임금이 크게 달라져서, 다른 경우의 금액도 결과 화면에 함께 보여 줘요)</li><li>상시 5명 이상 사업장에서 탄력적 근로시간제 등으로 하루 8시간이나 1주 40시간을 넘게 정한 근무(그 칸에서 계산을 멈춰요)</li><li>주마다 근로시간이 다른 근무의 하한액 하루 시간(이직 전 4주로 계산하는 방식, 고용보험법 시행규칙 제91조의2)</li><li>실업인정 기간 중 일하거나 소득이 생긴 날의 감액(고용보험법 제47조)</li><li>조기재취업수당</li><li>자영업자·예술인·노무제공자 실업급여</li></ul></div>
-      </details>
-    </aside>
-
-    <section class="notes" aria-labelledby="n-title">
-      <details class="fold">
-        <summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
-        <div class="fold-body">
-          <dl>
-            <div><dt>이직일</dt><dd>회사와의 고용관계가 끝나는 날이에요. 연차를 다 쓰고 그만두면 마지막 출근일이 아니라 연차 마지막 날이에요. 상한액과 하한액은 이직일이 속한 해의 기준을 따라요.</dd></div>
-            <div><dt>나이·장애</dt><dd>이직일에 만 50세 이상이거나 장애인이면 받는 날수가 늘어요.</dd></div>
-            <div><dt>고용보험 가입 기간</dt><dd>이전 회사의 고용보험이 끊긴 날부터 3년 안에 다시 가입했다면 그 기간도 더해요. 전에 실업급여를 받았다면 그때까지의 기간은 빼요.</dd></div>
-            <div><dt>월 임금</dt><dd>기본급과 매달 받는 수당이에요(세전). 상여금이나 이직 전에 이미 받은 연차수당이 있으면 1년 치의 1/12을 더해요. 이직일이 말일이 아니면 첫 달과 마지막 달은 그 달에 든 날수만큼 나눠 계산해요. 실제로 받은 3개월 합계를 알면 ‘3개월 임금 총액 직접 넣기’에 넣으세요.</dd></div>
-            <div><dt>월 통상임금</dt><dd>기본급과 매달 고정으로 받는 수당이에요. 월 임금이 모두 그런 돈이면 체크한 그대로 두세요. 1일 통상임금(주 5일·하루 8시간이면 월 통상임금 × 8 ÷ 209)이 1일 평균임금보다 많으면 통상임금으로 계산해요.</dd></div>
-            <div><dt>주 근무일수·하루 소정근로시간</dt><dd>1일 통상임금은 월 통상임금을 (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12로 나눠 하루 시간을 곱해요. 1주 소정근로시간은 주 근무일수 × 하루 시간이고 주휴시간은 하루치예요. 1주 40시간보다 짧으면 하루 시간은 1주 시간을 통상 근로자의 주 근무일수(주 5일, 주 6일 근무면 6일)로 나눈 시간이에요. 하한액은 하루 시간만 써요. 계약서에 주·월 시간만 적혀 있으면 ‘하한액 계산용 1일 소정근로시간’을 따로 넣어요.</dd></div>
-          </dl>
-        </div>
-      </details>
-    </section>
   </div>
-
   <div class="lower">
-    
-
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
         <summary><h2 class="sec-h" id="h-how">내 숫자로 본 계산 과정</h2></summary>
@@ -231,17 +207,17 @@
           <ol class="calc-steps" data-slot="steps">
 <li>
 <p class="s-head"><span class="s-name">평균임금 기간</span><span class="s-amt">91일</span></p>
-<p class="s-calc">2026.9.11~2026.12.10 (이직일 이전 3개월) <span class="s-src">(법령이 정한 값)</span></p>
+<p class="s-calc">2026.9.12~2026.12.11 (이직일 이전 3개월) <span class="s-src">(법령이 정한 값)</span></p>
 
 </li>
 <li>
-<p class="s-head"><span class="s-name">3개월 임금</span><span class="s-amt">8,967,741원</span></p>
-<p class="s-calc">9.11~9.30 3,000,000원 × 20/30일 = 2,000,000원 + 10월 3,000,000원 + 11월 3,000,000원 + 12.1~12.10 3,000,000원 × 10/31일 = 967,741원 = 8,967,741원</p>
+<p class="s-head"><span class="s-name">3개월 임금</span><span class="s-amt">8,964,516원</span></p>
+<p class="s-calc">9.12~9.30 3,000,000원 × 19/30일 = 1,900,000원 + 10월 3,000,000원 + 11월 3,000,000원 + 12.1~12.11 3,000,000원 × 11/31일 = 1,064,516원 = 8,964,516원</p>
 <p class="s-why">평균임금 기간이 달 중간에 시작하거나 끝나서, 그 달 임금은 날수로 나눠 넣었어요(월 임금 × 그 달에 든 날 ÷ 그 달 날수, 원 미만 버림). 회사가 다르게 계산했다면 3개월 임금 총액 칸에 실제로 받은 금액을 넣으세요.</p>
 </li>
 <li>
-<p class="s-head"><span class="s-name">1일 평균임금</span><span class="s-amt">98,546원</span></p>
-<p class="s-calc">8,967,741원 ÷ 91일 → 원 미만 버림</p>
+<p class="s-head"><span class="s-name">1일 평균임금</span><span class="s-amt">98,511원</span></p>
+<p class="s-calc">8,964,516원 ÷ 91일 → 원 미만 버림</p>
 
 </li>
 <li>
@@ -251,7 +227,7 @@
 </li>
 <li>
 <p class="s-head"><span class="s-name">기초일액</span><span class="s-amt">114,832원</span></p>
-<p class="s-calc">1일 평균임금 98,546원과 1일 통상임금 114,832원 중 큰 금액 <span class="s-src">(법령이 정한 값)</span></p>
+<p class="s-calc">1일 평균임금 98,511원과 1일 통상임금 114,832원 중 큰 금액 <span class="s-src">(법령이 정한 값)</span></p>
 <p class="s-why">통상임금이 더 커서 통상임금으로 계산했어요(고용보험법 제45조 제2항).</p>
 </li>
 <li>
@@ -288,10 +264,33 @@
         </div>
       </details>
     </section>
+    <aside class="sec limits" aria-labelledby="l-title">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="l-title">이 계산에 들어 있지 않은 것</h2> <span class="fold-hint">11가지</span></summary>
+        <div class="fold-body"><ul><li>받을 자격(비자발적 이직, 정당한 이직 사유 등)의 판단</li><li>일용근로자로 일하다 그만둔 경우(통상임금과 비교하지 않고 계산 방식도 달라요)</li><li>이직 전 3개월 안에 육아휴직·출산전후휴가·휴업·수습·업무상 요양 기간이 있는 경우(그 기간과 그동안 받은 임금을 빼고 계산해요, 근로기준법 시행령 제2조)</li><li>요일마다 근로시간이 다른 근무의 1일 통상임금(주 근무일수 × 하루 시간을 1주 소정근로시간으로 보고 계산해요)</li><li>같은 사업장 통상 근로자의 주 근무일수를 따로 묻지 않아요(단시간근로자의 하루 시간을 구할 때 주 5일, 주 6일 근무면 6일로 보고, 주 6일 근무자는 주 5일이면 얼마인지 결과 화면에 함께 보여 줘요)</li><li>상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아 1주 40시간으로 보고 계산해요(주 5일 미만·하루 8시간 넘게 일하면 1주 40시간 경계에서 1일 통상임금이 크게 달라져서, 다른 경우의 금액도 결과 화면에 함께 보여 줘요)</li><li>상시 5명 이상 사업장에서 탄력적 근로시간제 등으로 하루 8시간이나 1주 40시간을 넘게 정한 근무(그 칸에서 계산을 멈춰요)</li><li>주마다 근로시간이 다른 근무의 하한액 하루 시간(이직 전 4주로 계산하는 방식, 고용보험법 시행규칙 제91조의2)</li><li>실업인정 기간 중 일하거나 소득이 생긴 날의 감액(고용보험법 제47조)</li><li>조기재취업수당</li><li>자영업자·예술인·노무제공자 실업급여</li></ul></div>
+      </details>
+    </aside>
 
     <div class="prose sec" id="guide">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 6개</span></summary>
+        <div class="fold-body">
+<details class="fold notes">
+<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
+<div class="fold-body">
+<dl>
+<div><dt>이직일</dt><dd>회사와의 고용관계가 끝나는 날이에요. 연차를 다 쓰고 그만두면 마지막 출근일이 아니라 연차 마지막 날이에요. 이직확인서의 이직일과 같아요. 상한액과 하한액은 이직일이 속한 해의 기준을 따라요.</dd></div>
+<div><dt>나이·장애</dt><dd>이직일에 만 50세 이상이거나 장애인이면 받는 날수가 늘어요.</dd></div>
+<div><dt>고용보험 가입 기간</dt><dd>이전 회사의 고용보험이 끊긴 날부터 3년 안에 다시 가입했다면 그 기간도 더해요. 전에 실업급여를 받았다면 그때까지의 기간은 빼요.</dd></div>
+<div><dt>월 임금</dt><dd>기본급과 매달 받는 수당이에요(세전). 상여금이나 이직 전에 이미 받은 연차수당이 있으면 1년 치의 1/12을 더해요. 이직일이 말일이 아니면 첫 달과 마지막 달은 그 달에 든 날수만큼 나눠 계산해요. 실제로 받은 3개월 합계를 알면 ‘3개월 임금 총액 직접 넣기’에 넣으세요.</dd></div>
+<div><dt>월 통상임금</dt><dd>기본급과 매달 고정으로 받는 수당이에요. 월 임금이 모두 그런 돈이면 체크한 그대로 두세요. 1일 통상임금(주 5일·하루 8시간이면 월 통상임금 × 8 ÷ 209)이 1일 평균임금보다 많으면 통상임금으로 계산해요.</dd></div>
+<div><dt>주 근무일수·하루 소정근로시간</dt><dd>근로계약서에 정한 시간이에요(쉬는 시간과 연장근로는 빼요). 주 6일·주 40시간이면 하루 6.67시간이고, 상시 5명 이상 사업장은 하루 8시간·1주 40시간까지예요(근로기준법 제50조). 1일 통상임금은 월 통상임금을 (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12로 나눠 하루 시간을 곱해요. 1주 소정근로시간은 주 근무일수 × 하루 시간이고 주휴시간은 하루치예요. 1주 40시간보다 짧으면 하루 시간은 1주 시간을 통상 근로자의 주 근무일수(주 5일, 주 6일 근무면 6일)로 나눈 시간이에요. 하한액은 하루 시간만 쓰고, 소수점 이하는 올려 정수 시간(8시간까지)으로 계산해요. 계약서에 주·월 시간만 적혀 있으면 ‘하한액 계산용 1일 소정근로시간’을 따로 넣어요.</dd></div>
+<div><dt>상시 5명 미만 사업장</dt><dd>하루 8시간·1주 40시간 한도가 없어서(근로기준법 제50조가 적용되지 않아요) 근로계약서에 정한 시간을 모두 넣어요.</dd></div>
+</dl>
+</div>
+</details>
 <details class="fold">
-<summary><h2 id="conditions">실업급여 받는 조건</h2></summary>
+<summary><h3 id="conditions">실업급여 받는 조건</h3></summary>
 <div class="fold-body">
 <ol class="conds">
 <li><b>이직 전 18개월 동안 고용보험 피보험 단위기간이 180일 이상</b>: 근무일처럼 보수 지급의 기초가 된 날을 세어요. 유급 주휴일은 들어가고 무급 휴무일은 빠져서, 주 5일 근무라면 7개월 남짓이 걸려요.</li>
@@ -303,9 +302,8 @@
 <p>받을 수 있는 기간은 이직일 다음 날부터 12개월이에요. 늦게 신청하면 남은 날수를 다 못 받을 수 있으니 그만두면 바로 신청하는 게 좋아요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="daily">실업급여 하루 금액(상한액·하한액)</h2></summary>
+<summary><h3 id="daily">실업급여 하루 금액(상한액·하한액)</h3></summary>
 <div class="fold-body">
 <p class="formula">구직급여일액 = 기초일액 × 60%</p>
 
@@ -328,9 +326,8 @@
 <p>그만두는 날이 2026년 12월 31일인지 2027년 1월 1일인지에 따라 하한이 얼마나 달라지는지는 <a href="/walapp/changes/#unemployment">2027년 1월부터 바뀌는 월급·4대보험</a>에 계산해 두었어요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="days">실업급여 받는 기간(소정급여일수)</h2></summary>
+<summary><h3 id="days">실업급여 받는 기간(소정급여일수)</h3></summary>
 <div class="fold-body">
 <p>이직일 당시 나이와 고용보험 가입 기간으로 정해져요(고용보험법 별표 1). 장애인은 50세 이상과 같은 날수를 받아요.</p>
 
@@ -348,9 +345,8 @@
 </div>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="example">예시 <small>2026년 12월 31일에 이직한 경우</small></h2></summary>
+<summary><h3 id="example">예시 <small>2026년 12월 31일에 이직한 경우</small></h3></summary>
 <div class="fold-body">
 <p>이직일이 말일이라 3개월이 모두 다 든 달이에요. 월 임금은 모두 매달 고정으로 받는 돈(월 통상임금 = 월 임금)이고, 둘째 줄만 월 3,000,000원 가운데 2,400,000원이 고정급이고 나머지는 연장수당인 경우예요.</p>
 
@@ -369,9 +365,8 @@
 <p>월 3,000,000원을 고정급으로 받던 사람은 1일 통상임금 114,832원이 1일 평균임금 97,826원보다 커서 통상임금으로 계산하고, 그 60%(68,899원)가 상한을 넘어 상한 68,100원을 받아요. 월 6,000,000원을 받던 사람도 상한 68,100원이라, 월급이 두 배 차이 나도 하루 금액은 같고 받는 날수만 나이와 가입 기간에 따라 달라요. 같은 월 3,000,000원이라도 고정급이 2,400,000원뿐이면 1일 통상임금(91,866원)이 1일 평균임금보다 적어 평균임금으로 계산하고, 하루 66,048원(하한)을 받아요.</p>
 </div>
 </details>
-
 <details class="fold">
-<summary><h2 id="신청-순서">신청 순서</h2></summary>
+<summary><h3 id="신청-순서">신청 순서</h3></summary>
 <div class="fold-body">
 <ol>
   <li>회사가 고용보험 상실 신고와 이직확인서를 내요. 그만둔 뒤 회사에 확인해 두세요.</li>
@@ -382,6 +377,8 @@
 </div>
 </details>
 
+        </div>
+      </details>
 <details class="fold">
 <summary><h2 id="자주-묻는-것">자주 묻는 것</h2> <span class="fold-hint">질문 4개</span></summary>
 <div class="fold-body">
@@ -399,34 +396,31 @@
 </div>
 </details>
 
-
     </div>
-    <section class="sec quiet" id="basis" aria-labelledby="h-basis">
+
+    <section class="sec" id="basis" aria-labelledby="h-basis">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-basis">이 계산기가 쓰는 기준 <small>2026년 12월</small></h2></summary>
+        <summary><h2 class="sec-h" id="h-basis">계산 기준과 변경 이력</h2></summary>
         <div class="fold-body">
+          <h3>이 계산기가 쓰는 기준 <small>2026년 12월</small></h3>
       <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">구직급여 상한(하루)</th><td data-k="적용 값">68,100원</td><td class="txt" data-k="근거">고용보험법 시행령 제68조, 구직급여일액 상한 68,100원(2026.1.1 이후 이직자) <a class="src" href="https://www.law.go.kr/법령/고용보험법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18736" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://v.daum.net/v/y9hcyWxpgW" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.bizforms.co.kr/magazine/articles/62784" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a></td></tr>
+<tr><th scope="row">구직급여 상한(하루)</th><td data-k="적용 값">68,100원</td><td class="txt" data-k="근거">고용보험법 시행령 제68조, 구직급여일액 상한 68,100원(2026.1.1 이후 이직자) <a class="src" href="https://www.law.go.kr/법령/고용보험법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18736" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 <tr><th scope="row">소정급여일수</th><td data-k="적용 값"><span class="nw">120~270일</span></td><td class="txt" data-k="근거">고용보험법 [별표 1] 구직급여의 소정급여일수(2019.10.1 시행) <a class="src" href="https://www.law.go.kr/법령/고용보험법" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
-<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a></td></tr>
-<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료 1(새 창)">확인 자료 1</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260805506126" target="_blank" rel="noopener nofollow" aria-label="확인 자료 2(새 창)">확인 자료 2</a> <a class="src src-checked" href="https://www.newsis.com/view/NISX20260715_0003709468" target="_blank" rel="noopener nofollow" aria-label="확인 자료 3(새 창)">확인 자료 3</a> <a class="src src-checked" href="https://www.mt.co.kr/article/2026071500171498067" target="_blank" rel="noopener nofollow" aria-label="확인 자료 4(새 창)">확인 자료 4</a></td></tr>
+<tr><th scope="row">2026년 최저임금</th><td data-k="적용 값">시급 10,320원</td><td class="txt" data-k="근거">고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.fnnews.com/news/202508050835520534" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
+<tr><th scope="row">2027년 최저임금</th><td data-k="적용 값">시급 10,700원</td><td class="txt" data-k="근거">최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간) <a class="src" href="https://www.minimumwage.go.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 </tbody>
 </table>
 </div>
 <p class="table-cap">값을 마지막으로 확인한 날은 <time datetime="2026-12-01">2026년 12월 1일</time>이에요. 기간별 전체 값과 확인한 자료는 <a href="/walapp/rates/">계산 기준과 출처</a>에 있어요.</p>
 
-        </div>
-      </details>
-    </section>
+          <h3>검산 방법</h3>
+          <p>고용보험법 제45조(1일 평균임금과 1일 통상임금 중 큰 금액), 별표 1 소정급여일수와 상·하한액 기준으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요.</p>
 
+          <h3 id="log">변경 이력</h3>
 
-    <section class="sec quiet" id="log" aria-labelledby="h-log">
-      <details class="fold">
-        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
-        <div class="fold-body">
           <ol class="log" reversed>
             <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 2027년 상한액은 발표되면 반영해요. 그 전까지는 2026년 상한과 2027년 하한(최저임금 10,700원 기준)으로 계산해요</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>주 근무일수 칸과 ‘상시 5명 미만 사업장이에요’ 체크를 더해 1일 통상임금을 시간급 × 1일 소정근로시간으로 계산(근로기준법 시행령 제6조, 주휴시간은 그 하루치). 1주 40시간보다 짧은 단시간근로자의 하루 시간은 1주 시간 ÷ 통상 근로자의 주 근무일수(시행령 별표 2, 통상 근로자는 주 5일, 주 6일 근무면 6일로 보고 다른 경우의 금액도 보임): 주 4일·하루 8시간, 월 2,400,000원 모두 고정급, 2026.12.31 이직(35세·가입 4년)이면 1일 통상임금 91,866원 → 92,054원, 총액 11,888,640원 그대로. 예전에는 누구나 주 5일로 봐서 주 6일·하루 6.67시간(주 40시간)을 주 33.35시간 단시간근로자처럼 계산했어요: 월 3,000,000원, 2026.12.1 이직이면 1일 통상임금 115,068원 → 98,630원, 하루 68,100원(상한) → 59,319원, 총액 12,258,000원 → 10,677,420원. 상시 5명 이상 사업장에서 하루 8시간·1주 40시간을 넘게 넣으면 연장근로가 섞인 것이라 계산하지 않고 알림. 하한의 하루 시간은 넣은 값 그대로 올림(7.0048시간이면 7시간 → 8시간, 하한 57,792원 → 66,048원), 계약서에 주·월 시간만 적힌 경우를 위해 ‘하한액 계산용 1일 소정근로시간’ 칸을 따로 둠(고용보험법 시행규칙 제91조의2). ‘모두 고정급’ 체크 그대로 넣은 3개월 임금 총액이 월 임금으로 센 금액보다 10% 넘게 적으면 계산하지 않고 알림. 체크를 풀고 3개월 임금 총액을 넣으면 월 임금 칸을 비워도 되게 함, 결과 복사에 장애·근무 시간을 적음. 상시 5명 미만 사업장은 통상 근로자의 1주 시간이 정해져 있지 않아 1주 40시간으로 본다고 적고, 주 5일 미만·하루 8시간 넘게 일하면 다른 경우의 1일 통상임금과 총액도 보임</span></li>
@@ -436,18 +430,20 @@
             <li><time datetime="2026-12-01">2026.12.1</time><span>1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산(고용보험법 제45조 제2항). 월 3,000,000원을 모두 고정급으로 받던 사람은 하루 66,048원(하한) → 68,100원(상한), 180일 11,888,640원 → 12,258,000원</span></li>
             <li><time datetime="2026-11-29">2026.11.29</time><span>계산기 공개: 2026년 상한 68,100원·하한 66,048원(8시간), 고용보험법 별표 1 소정급여일수</span></li>
           </ol>
+
         </div>
       </details>
     </section>
 
+    
     <section class="sec rel-inline" aria-labelledby="h-rel">
       <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
       <ul class="related">
-        <li><a href="/walapp/severance/"><strong>퇴직금</strong> <span>1일 평균임금·통상임금 중 큰 금액 × 30일 × 재직일수 ÷ 365</span></a></li>
-        <li><a href="/walapp/annual-leave/"><strong>연차·연차수당</strong> <span>근속연수별 연차 일수와 못 쓴 연차의 수당</span></a></li>
-        <li><a href="/walapp/insurance/"><strong>4대보험</strong> <span>국민연금, 건강보험, 장기요양보험, 고용보험의 근로자 몫과 회사 몫</span></a></li>
+        <li><a href="/walapp/severance/">퇴직금</a></li>
+        <li><a href="/walapp/annual-leave/">연차·연차수당</a></li>
+        <li><a href="/walapp/insurance/">4대보험</a></li>
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 검산 방법: 고용보험법 제45조(1일 평균임금과 1일 통상임금 중 큰 금액), 별표 1 소정급여일수와 상·하한액 기준으로 손계산과 대조. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 모두 있어요. 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 무엇과 대조했는지는 <a href="/walapp/verification/">검산 기록</a>에 있고, 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
     </section>
   </div>
 </main>

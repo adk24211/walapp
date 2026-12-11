@@ -86,16 +86,31 @@
   <div class="pen-rule" aria-hidden="true"></div>
 </header>
 
-  <main id="main" class="wrap page">
+  
+<main id="main" class="wrap page">
   <div class="page-intro">
-    <p class="kicker">Walapp 안내</p>
     <h1>계산 기준과 출처</h1><p class="lede">모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값마다 근거 법령과, 운영자가 그 값을 확인한 자료를 함께 적었어요.</p>
   </div>
   <div class="prose">
 <p class="meta-line">마지막으로 값을 확인한 날은 <time datetime="2026-12-01">2026년 12월 1일</time>이고, 지금 계산기는 2026년 12월 값을 써요.</p>
+<div class="table-wrap">
+<table class="num-table now-table">
+<caption class="vh">2026년 12월에 계산기가 쓰는 값</caption>
+<thead><tr><th scope="col">항목</th><th scope="col" class="txt">2026년 12월에 쓰는 값</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#pension">국민연금</a></th><td class="txt">9.5%, 근로자 4.75% <small>기준소득월액 <span class="nw">410,000원~6,590,000원</span></small></td></tr>
+<tr><th scope="row"><a href="#health">건강보험</a></th><td class="txt">7.19%, 근로자 3.595% <small>장기요양 0.9448%, 보험료 하한·상한 <span class="nw">20,160원~9,183,480원</span></small></td></tr>
+<tr><th scope="row"><a href="#employment">고용보험</a></th><td class="txt">근로자 0.9%</td></tr>
+<tr><th scope="row"><a href="#minimum">최저임금</a></th><td class="txt">시급 10,320원 <small>월 2,156,880원(209시간)</small></td></tr>
+<tr><th scope="row"><a href="#withholding">간이세액표</a></th><td class="txt">2026년 3월 원천징수분부터 쓰는 표</td></tr>
+<tr><th scope="row"><a href="#unemployment">구직급여</a></th><td class="txt">하루 상한 68,100원 <small>하한 66,048원(하루 8시간)</small></td></tr>
+</tbody>
+</table>
+</div>
 
-<h2 id="국민연금">국민연금</h2>
-
+<details class="fold">
+<summary><h2 id="pension">국민연금</h2></summary>
+<div class="fold-body">
 <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">보험료율</th><th scope="col">근로자</th><th scope="col" class="txt">근거</th></tr></thead>
@@ -121,9 +136,11 @@
 <p>국민연금 보험료율은 2025년 국민연금법 개정으로 2026년 9.5%부터 해마다 0.5%포인트씩 올라 2033년에 13%가 돼요. 표에는 2028년분까지 넣어 두었어요. 기준소득월액 상·하한은 매년 7월에 바뀌어서, 2027년 7월부터의 값은 발표되면 넣을게요.</p>
 
 <p>이 값으로 계산하기: <a href="/walapp/salary/">연봉 실수령액</a> · <a href="/walapp/insurance/">4대보험</a></p>
-
-<h2 id="건강보험과-장기요양보험">건강보험과 장기요양보험</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="health">건강보험과 장기요양보험</h2></summary>
+<div class="fold-body">
 <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">건강보험료율</th><th scope="col">장기요양보험료율</th><th scope="col">건강보험료 하한</th><th scope="col">상한</th><th scope="col" class="txt">근거</th></tr></thead>
@@ -137,9 +154,11 @@
 <p>건강보험료 하한·상한은 고시가 정한 직장가입자 보수월액보험료(근로자·회사 합계)예요. 월 보수 × 요율로 구한 보험료를 이 사이로 맞춘 뒤 회사와 반씩 나눠서, 2026년 12월 근로자 몫은 10,080원~4,591,740원이에요. 월 보수로 따지면 280,528원 이하이거나 127,725,731원 이상일 때 여기에 걸리는데, 이 보수월액은 고시에 적힌 금액이 아니라 보험료 상·하한을 요율로 나눠 거꾸로 계산한 값이에요. 4대사회보험 정보연계센터 모의계산은 상한 구간의 근로자 몫을 4,591,730원으로 내지만, Walapp은 고시대로 4,591,740원으로 계산해요(<a href="/walapp/verification/#insurance">검산 기록</a>).</p>
 
 <p>이 값으로 계산하기: <a href="/walapp/salary/">연봉 실수령액</a> · <a href="/walapp/insurance/">4대보험</a></p>
-
-<h2 id="고용보험">고용보험</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="employment">고용보험</h2></summary>
+<div class="fold-body">
 <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">적용</th><th scope="col">실업급여 근로자</th><th scope="col">회사</th><th scope="col" class="txt">근거</th></tr></thead>
@@ -165,9 +184,11 @@
 </div>
 
 <p>이 값으로 계산하기: <a href="/walapp/salary/">연봉 실수령액</a> · <a href="/walapp/insurance/">4대보험</a></p>
-
-<h2 id="최저임금">최저임금</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="minimum">최저임금</h2></summary>
+<div class="fold-body">
 <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">연도</th><th scope="col">시급</th><th scope="col">월급(209시간)</th><th scope="col" class="txt">근거</th></tr></thead>
@@ -180,16 +201,21 @@
 </div>
 
 <p>이 값으로 계산하기: <a href="/walapp/minimum-wage/">최저임금 월급</a> · <a href="/walapp/weekly-holiday-pay/">주휴수당</a></p>
-
-<h2 id="근로소득-간이세액표">근로소득 간이세액표</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="withholding">근로소득 간이세액표</h2></summary>
+<div class="fold-body">
 <p>2026년 3월부터: 소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터) <a class="src" href="https://www.law.go.kr/법령/소득세법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> 월급여 770,000원부터 10,000,000원까지 646개 구간을 원문 그대로 옮겼고, 10,000,000원 초과분은 원문 표 끝에 적힌 계산식을 따라요.</p>
 
 <p>8~20세 자녀 세액공제: 1명 20,830원, 2명 45,830원, 3명 이상은 2명 초과 1명당 33,330원을 더해요(소득세법 시행령 [별표 2] 비고 3(2026.2.27 개정)). 지방소득세는 소득세의 10%예요.</p>
 
 <p>이 값으로 계산하기: <a href="/walapp/salary/">연봉 실수령액</a></p>
-
-<h2 id="구직급여실업급여">구직급여(실업급여)</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="unemployment">구직급여(실업급여)</h2></summary>
+<div class="fold-body">
 <div class="table-wrap">
 <table class="num-table stack">
 <thead><tr><th scope="col">이직일</th><th scope="col">하루 상한</th><th scope="col" class="txt">근거</th></tr></thead>
@@ -204,9 +230,11 @@
 <p>하한은 이직일 당시 최저임금 × 80% × 하루 소정근로시간(소수점 이하는 올려 정수 시간, 최대 8시간, 급여기초임금일액 산정규정)이고, 구직급여는 기초일액(1일 평균임금과 1일 통상임금 중 큰 금액, 고용보험법 제45조)의 60%예요. 받을 수 있는 날수는 고용보험법 [별표 1] 구직급여의 소정급여일수(2019.10.1 시행)를 따라요.</p>
 
 <p>이 값으로 계산하기: <a href="/walapp/unemployment/">실업급여</a></p>
-
-<h2 id="계산이-맞는지-어떻게-확인하나요">계산이 맞는지 어떻게 확인하나요</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="verify">계산이 맞는지 어떻게 확인하나요</h2></summary>
+<div class="fold-body">
 <p>사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요. 대조한 경우와 결과는 <a href="/walapp/verification/">검산 기록</a>에 표로 모두 실었어요.</p>
 
 <ul>
@@ -217,9 +245,11 @@
 </ul>
 
 <p>계산은 모두 이 페이지를 연 브라우저 안에서 해요. 입력한 금액과 날짜는 어디로도 보내지 않아요.</p>
-
-<h2 id="요율이-바뀌는-때">요율이 바뀌는 때</h2>
-
+</div>
+</details>
+<details class="fold">
+<summary><h2 id="when">요율이 바뀌는 때</h2></summary>
+<div class="fold-body">
 <ul>
   <li><strong>1월 1일</strong>: 국민연금 보험료율, 건강보험·장기요양보험료율, 최저임금, 구직급여 상한</li>
   <li><strong>3월 전후</strong>: 근로소득 간이세액표 개정(해마다 있는 것은 아니에요)</li>
@@ -227,9 +257,11 @@
 </ul>
 
 <p>이번에 바뀌는 값 가운데 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 상태별로 정리해요. 계산기는 오늘 날짜에 맞는 값을 골라요. 아직 정해지지 않은 값은 지금 값으로 계산하고, 결과 위에 어떤 값이 그런지 적어 둬요. 정했지만 시행령 공포 전인 값은 정한 값으로 계산하고 그렇다고 적어요. 틀린 값을 찾으셨다면 <a href="/walapp/about/#contact">알려 주세요</a>. 확인하고 바로 고칠게요.</p>
+</div>
+</details>
 
   </div>
-</main><script src="/walapp/assets/js/ads.js" defer></script>
+</main><script src="/walapp/assets/js/fold.js" defer></script><script src="/walapp/assets/js/ads.js" defer></script>
 
   <footer class="site-foot">
   <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
