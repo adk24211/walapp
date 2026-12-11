@@ -48,6 +48,10 @@
   "next_min_wage_assumed": false,
   "unemployment_cap": 68100,
   "unemployment_cap_provisional": false,
+  "pension_provisional": false,
+  "health_provisional": false,
+  "employment_provisional": false,
+  "tax_table_from": "2026-03",
   "unemployment_floor_8h": 66048
  },
  "salary": {

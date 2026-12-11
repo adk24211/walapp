@@ -495,8 +495,17 @@ Google Fonts 에서 세 가지만 받는다(`_layouts/default.html`, 쓰는 굵�
   아래에도 같은 선을 긋는다. 안쪽 줄은 한 단계 작다 — 제목 19px(640px 이하 18px), 줄 높이 48px, 줄 사이는 반듯한 가는 선(`--rule`).
   줄의 왼쪽·오른쪽 끝은 하나다(`.lower` 폭 920px) — 읽기 폭(780px)은 칸 안의 글에만 둔다. 고대비(강제 색) 모드에서는 선을 글자색(`CanvasText`)으로 그린다.
   바깥 줄 제목은 모두 같은 크기(24px, 641~920px 22px, 640px 이하 20px)라 목록처럼 읽힌다.
-- **안내 페이지(/rates/·/changes/·/verification/·/about/ …)의 본문은 접지 않는다** — 그 페이지의 본문이 주 내용이다. 같이 쓰는
-  `_includes/changelog.html`(변경 이력)만 어디서나 접는 칸이다(/verification/. 계산기 페이지는 `bare=true` 로 '기준과 변경 이력' 줄 안의 h3).
+- **안내 페이지(2026-12-11 '단순한 구성으로'):** front matter 에 `fold: true` 를 적은 쪽(/rates/·/changes/·/verification/)은
+  본문을 h2 마다 접는 칸으로 나눈다(`_layouts/page.html` → `fold_sections: "all", page.fold_keep`). 첫 h2 앞의 글은 그대로 보이고
+  (/rates/ 는 여기에 '지금 쓰는 값' 표 — 항목마다 아래 칸으로 가는 링크, /verification/ 은 숫자 셋 요약), 그 쪽의 주 내용인 칸은
+  `fold_keep` 에 h2 id 를 적어 펼친 채 둔다(/changes/ 의 `board`·`by-salary`). 광고와 맨 위 단계의 `<section>`(/changes/ 가 직접 그린
+  변경 이력·같이 보는 계산기)은 칸을 끝내고 그 자리에 나온다 — 광고는 칸 사이에만, 위아래 150px(`.page > .prose > .fold + .ad`).
+  /about/·/privacy/·/terms/ 는 짧거나 처음부터 끝까지 읽는 글이라 접지 않는다. 변경 이력(`_includes/changelog.html`)은 어디서나 접는 칸이다
+  (안내 페이지는 본문(.prose) 안 맨 끝 — 본문 칸과 같은 줄 너비. 계산기 페이지는 `bare=true` 로 '기준과 변경 이력' 줄 안의 h3).
+  안내 페이지 머리의 'Walapp 안내' 작은 머리표는 뺐다(`page.kicker` 를 적은 쪽만 나온다).
+  출처 링크: 확인 자료를 모두(확인 자료 1·2 …) 보이는 곳은 /rates/ 하나다. /changes/ 판과 계산기의 기준 표는 `source-links.html main_only=true`
+  로 링크 하나(근거, 근거 주소가 없으면 첫 확인 자료)만 둔다.
+  높이(390px, 운영 빌드): /rates/ 8,246 → 1,688px, /changes/ 12,285 → 6,442, /verification/ 16,131 → 1,853.
 - 2026-12-02 판의 페이지 높이(390px, 운영 빌드): /salary/ 19,703 → 4,504px, /severance/ 16,836 → 5,135, /unemployment/ 16,884 → 5,225 등.
   2026-12-11 판은 위 '한 화면의 구성'.
 - 검사: `check_layout.mjs` 가 어느 폭이든 처음 모두 접혔는지·바깥 줄 수·목록 높이·페이지 높이·계산하기 → 답·제목 줄 44px 이상·줄 끝이

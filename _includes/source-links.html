@@ -7,5 +7,13 @@
 {%- comment -%}
   링크 글자만으로 무엇인지 알 수 있게 '확인 자료 1' 처럼 쓰고, 새 창으로 열린다는 것을 화면 읽기 프로그램에 알린다.
 {%- endcomment -%}
+{%- comment -%}
+  include.main_only: 링크를 하나만(근거, 근거 주소가 없으면 첫 확인 자료) — /changes/ 판과 계산기의 기준 표가 쓴다.
+  확인 자료를 모두 보이는 곳은 /rates/ 하나다(그 표의 각 줄과 이 표들이 같은 값을 가리킨다).
+{%- endcomment -%}
 {%- if p.url %} <a class="src" href="{{ p.url }}" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a>{% endif -%}
+{%- if include.main_only -%}
+{%- unless p.url %}{% assign c = p.checked | first %}{% if c %} <a class="src src-checked" href="{{ c }}" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a>{% endif %}{% endunless -%}
+{%- else -%}
 {%- for c in p.checked %} <a class="src src-checked" href="{{ c }}" target="_blank" rel="noopener nofollow" aria-label="확인 자료 {{ forloop.index }}(새 창)">확인 자료 {{ forloop.index }}</a>{% endfor -%}
+{%- endif -%}

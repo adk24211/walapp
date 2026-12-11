@@ -68,6 +68,9 @@ const now = {
   min_monthly_40h: mw.hourly * R.monthly_standard_hours,
   next_min_wage: mwNext.hourly, next_min_wage_assumed: mwNext.assumed,
   unemployment_cap: un.daily_cap, unemployment_cap_provisional: Boolean(un.provisional),
+  // /rates/ 맨 위 '지금 쓰는 값' 표 — 발표 전 값(provisional)으로 계산하는 칸에 '(예상)' 을 붙인다
+  pension_provisional: Boolean(pr.provisional), health_provisional: Boolean(h.provisional), employment_provisional: Boolean(em.provisional),
+  tax_table_from: tx.from,
   unemployment_floor_8h: Math.floor(mw.hourly * R.unemployment_floor_ratio_pct / 100 * 8),
 };
 

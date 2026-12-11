@@ -56,6 +56,6 @@
 {%- endif -%}
 {%- endif -%}
 {%- comment %} 확정된 일정은 근거 법령을 글자로도 적는다(링크 글자는 '근거' 뿐이라). {% endcomment -%}
-{%- if i.kind == "milestone" and done %}<cite>{{ i.basis }}{% include source-links.html p=i %}</cite>
-{%- else %}{% include source-links.html p=i %}{% endif -%}
+{%- if i.kind == "milestone" and done %}<cite>{{ i.basis }}{% include source-links.html p=i main_only=true %}</cite>
+{%- else %}{% include source-links.html p=i main_only=true %}{% endif -%}
 </span></li>

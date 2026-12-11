@@ -677,12 +677,29 @@ b,strong{font-weight:700}
 .fold .fold-body > .fold:last-child{border-bottom:1px solid var(--rule)}
 .fold .fold .fold-body{padding-bottom:20px}
 .fold .fold-body > .fold:last-child > .fold-body{padding-bottom:16px}
+/* 안내 페이지(_layouts/page.html, fold: true)의 접는 칸 목록 — 본문(.prose) 바로 아래 칸들이 붙은 목록이 된다.
+   목록이 끊기는 곳(펼친 칸·광고 앞, 끝)은 마지막 줄 아래에도 선. 변경 이력(#log)이 바로 이어지면 그 위 선이 사이 선이다.
+   계산기 쪽(#guide.prose)의 칸과 섞이지 않게 .page 안에서만.
+   광고는 칸 사이에만 있고(fold_sections "all"), 칸 제목 줄이 누르는 곳이라 위아래 150px. 광고가 비어 숨으면 앞 칸의 아래 선을 뺀다(겹줄 방지 — :not 안에 함께 둔다. 따로 두면 #log 때문에 우선순위가 밀린다) */
+.page > .prose > .fold + .fold,.page > .prose > .fold + #log{margin-top:0}
+.page > .prose > h2 + .fold,.page > .prose > .fold:first-child{margin-top:0}
+/* 목록 위: 앞의 글·표와 목록 사이는 계산기 쪽(.lower)과 같은 48px(좁은 폭 40px) */
+.page > .prose > :not(.fold,.ad) + .fold{margin-top:48px}
+.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+  -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
+.page > .prose > .fold + .ad,.page > .prose > .ad:has(+ .fold){margin:150px 0}
+/* 넓은 대조표 쪽(/verification/): 칸 줄은 본문 폭 전체, 칸 안의 글은 읽기 폭, 표만 넓게(.prose.wide 와 같은 규칙) */
+.page > .prose.wide > .fold,.page > .prose.wide > #log{max-width:none}
+.page > .prose.wide > .fold > .fold-body > *{max-width:780px}
+.page > .prose.wide > .fold > .fold-body > .table-wrap{max-width:1000px}
+.page > .prose.wide > .fold > .fold-body > .table-wrap.long{max-width:none}
 /* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)이 사라진다 — 글자색(CanvasText)으로 그린다 */
 @media (forced-colors: active){
-  .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after{forced-color-adjust:none;background:CanvasText}
+  .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after,.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{forced-color-adjust:none;background:CanvasText}
 }
 @media (max-width: 920px){
   .lower{margin-top:40px}
+  .page > .prose > :not(.fold,.ad) + .fold{margin-top:40px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
 }
 @media (max-width: 640px){

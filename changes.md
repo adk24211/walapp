@@ -10,7 +10,9 @@ title: 새해에 바뀌는 월급·4대보험
 from_data: { title: changes.title, h1: changes.h1, changelog: "+changes.log" }
 # 변경 이력은 본문 끝에 직접 그린다(출처 안내 문단을 붙이려고). 그래서 page 레이아웃의 공통 변경 이력은 끈다.
 inline_changelog: true
-kicker: 월급이 바뀌는 때
+# 상태표(#board)와 연봉별 차이(#by-salary)가 이 페이지의 주 내용이라 펼쳐 두고, 나머지는 항목마다 접는 칸(_layouts/page.html)
+fold: true
+fold_keep: [board, by-salary]
 description: 국민연금, 건강보험, 장기요양, 고용보험 요율과 최저임금, 실업급여 하한이 새해에 어떻게 바뀌는지 확정, 추진 중, 발표 전으로 나눠 근거와 함께 적고, 연봉별 실수령액 차이를 계산해 보여줘요.
 lede: 무엇이 확정됐고 무엇이 아직 추진 중이거나 발표 전인지 근거와 함께 나눠 적고, 연봉별로 매달 달라지는 돈은 Walapp 계산기와 같은 엔진으로 계산했어요.
 changelog:
@@ -171,8 +173,6 @@ changelog:
 {%- endfor %}
 </dl>
 
-{% include ad.html slot="in_article" %}
-
 ## 자주 묻는 것 {#faq}
 
 {%- assign pb_ev = C.calendar | where: "key", "pension_band" | first %}
@@ -206,7 +206,9 @@ changelog:
 {%- endif %} 월 보수로 따지면 {{ hc.pay_floor | won }} 이하이거나 {{ hc.pay_ceiling | won }} 이상일 때 여기에 걸려요. 이 보수월액은 고시에 적힌 금액이 아니라, 보험료 상·하한을 요율로 나눠 거꾸로 계산한 값이에요.{% if hband and hband.status == st.pending and hband.proposed_what %} {{ hband.proposed_what }}도 [추진 중](#c-health_band)이에요.{% endif %}{% if hcap and hcap.status == st.pending %} 상한 자체를 올리는 안도 [추진 중](#c-health_premium_cap)이에요.{% endif %}{% if hc_mock and hc_mock.walapp == hc.employee %} 4대사회보험 정보연계센터 모의계산은 상한 구간의 근로자 몫을 {{ hc_mock.official | won }}으로 내는데, Walapp은 고시 금액을 따라요. 까닭은 [검산 기록]({{ '/verification/#insurance' | relative_url }})에 적었어요.{% endif %}
 
 <section class="sec quiet" id="log" aria-labelledby="h-log">
-<h2 class="sec-h" id="h-log">변경 이력</h2>
+<details class="fold">
+<summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
+<div class="fold-body">
 <ol class="log" reversed>
 {%- assign logs = page.changelog | sort: "date" | reverse %}
 {%- for l in logs %}
@@ -214,6 +216,8 @@ changelog:
 <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date | dotdate }}</time><span>{% if later %}<b class="plan-tag">예정</b> {% endif %}{{ l.text }}</span></li>
 {%- endfor %}
 </ol>
+</div>
+</details>
 <p class="byline-inline">상태와 날짜는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>의 요율 자료에서 나오고, 금액은 모두 계산기와 같은 엔진으로 계산해요. 틀린 곳이나 새로 발표된 것을 보셨다면 <a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a>.</p>
 </section>
 

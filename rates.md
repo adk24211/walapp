@@ -5,15 +5,42 @@ title: 연도별 4대보험 요율·최저임금, 계산 기준과 출처
 h1: 계산 기준과 출처
 description: Walapp 계산기가 쓰는 2025~2028년 4대보험 요율, 국민연금 기준소득월액, 최저임금, 구직급여 상한액, 근로소득 간이세액표의 근거 법령과 확인한 자료, 그리고 계산이 맞는지 어떻게 확인하는지 적어 둔 페이지예요.
 lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값마다 근거 법령과, 운영자가 그 값을 확인한 자료를 함께 적었어요.
+# 맨 위 '지금 쓰는 값' 표만 펼쳐 두고, 기간별 표·근거는 항목마다 접는 칸(_layouts/page.html, 2026-12-11 '단순한 구성으로')
+fold: true
 ---
 {%- assign R = site.data.rates -%}
 {%- assign ex = site.data.examples -%}
 {%- assign vins = site.data.verification.insurance -%}
 {%- assign min_cases = site.data.verification.law.cases | where: "calc", "minimum" -%}
 
+{%- assign N = ex.now -%}
+{%- capture est %} <small class="est">(예상)</small>{% endcapture -%}
 <p class="meta-line">마지막으로 값을 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | kdate }}</time>이고, 지금 계산기는 {{ ex.label }} 값을 써요.</p>
 
-## 국민연금
+{%- comment -%}
+  지금 쓰는 값 — 이 달(빌드한 달)에 계산기가 쓰는 값만 한 표에. 숫자는 모두 _data/examples.json 의 now(build_examples.mjs 가
+  rates.json 에서 이 달 값을 고른 것). 기간별 값·근거·확인한 자료는 아래 항목마다의 접는 칸에 있다.
+  발표 전 값(provisional)으로 계산하는 칸은 '(예상)' 을 붙인다 — 근거 칸에 무엇이 그런지 적혀 있다.
+{%- endcomment %}
+<div class="table-wrap">
+<table class="num-table now-table">
+<caption class="vh">{{ ex.label }}에 계산기가 쓰는 값</caption>
+<thead><tr><th scope="col">항목</th><th scope="col" class="txt">{{ ex.label }}에 쓰는 값</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#pension">국민연금</a></th><td class="txt">{{ N.pension_total_ppm | ppm_pct }}, 근로자 {{ N.pension_employee_ppm | ppm_pct }}{% if N.pension_provisional %}{{ est }}{% endif %} <small>기준소득월액 <span class="nw">{{ N.pension_floor | won }}~{{ N.pension_ceiling | won }}</span></small></td></tr>
+<tr><th scope="row"><a href="#health">건강보험</a></th><td class="txt">{{ N.health_ppm | ppm_pct }}, 근로자 {{ N.health_employee_ppm | ppm_pct }}{% if N.health_provisional %}{{ est }}{% endif %} <small>장기요양 {{ N.ltc_ppm | ppm_pct }}</small></td></tr>
+<tr><th scope="row"><a href="#employment">고용보험</a></th><td class="txt">근로자 {{ N.employment_employee_ppm | ppm_pct }}{% if N.employment_provisional %}{{ est }}{% endif %}</td></tr>
+<tr><th scope="row"><a href="#minimum">최저임금</a></th><td class="txt">시급 {{ N.min_wage | won }}{% if N.min_wage_assumed %}{{ est }}{% endif %} <small>월 {{ N.min_monthly_40h | won }}({{ R.monthly_standard_hours }}시간)</small></td></tr>
+<tr><th scope="row"><a href="#withholding">간이세액표</a></th><td class="txt">{{ N.tax_table_from | kym }} 원천징수분부터 쓰는 표</td></tr>
+<tr><th scope="row"><a href="#unemployment">구직급여</a></th><td class="txt">하루 상한 {{ N.unemployment_cap | won }}{% if N.unemployment_cap_provisional %}{{ est }}{% endif %} <small>하한 {{ N.unemployment_floor_8h | won }}(하루 8시간)</small></td></tr>
+</tbody>
+</table>
+</div>
+{%- if N.pension_provisional or N.health_provisional or N.employment_provisional or N.min_wage_assumed or N.unemployment_cap_provisional %}
+<p class="table-cap">(예상)은 아직 발표되지 않아 지금 값으로 계산하는 칸이에요. 무엇이 그런지는 그 항목의 표에 있어요.</p>
+{%- endif %}
+
+## 국민연금 {#pension}
 
 <div class="table-wrap">
 <table class="num-table stack">
@@ -41,7 +68,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }}) · [4대보험]({{ '/insurance/' | relative_url }})
 
-## 건강보험과 장기요양보험
+## 건강보험과 장기요양보험 {#health}
 
 <div class="table-wrap">
 <table class="num-table stack">
@@ -59,7 +86,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }}) · [4대보험]({{ '/insurance/' | relative_url }})
 
-## 고용보험
+## 고용보험 {#employment}
 
 <div class="table-wrap">
 <table class="num-table stack">
@@ -87,7 +114,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }}) · [4대보험]({{ '/insurance/' | relative_url }})
 
-## 최저임금
+## 최저임금 {#minimum}
 
 <div class="table-wrap">
 <table class="num-table stack">
@@ -102,7 +129,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [최저임금 월급]({{ '/minimum-wage/' | relative_url }}) · [주휴수당]({{ '/weekly-holiday-pay/' | relative_url }})
 
-## 근로소득 간이세액표
+## 근로소득 간이세액표 {#withholding}
 
 {%- for t in R.income_tax.tables %}
 {%- assign T = site.data[t.data] %}
@@ -113,7 +140,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [연봉 실수령액]({{ '/salary/' | relative_url }})
 
-## 구직급여(실업급여)
+## 구직급여(실업급여) {#unemployment}
 
 <div class="table-wrap">
 <table class="num-table stack">
@@ -130,7 +157,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 이 값으로 계산하기: [실업급여]({{ '/unemployment/' | relative_url }})
 
-## 계산이 맞는지 어떻게 확인하나요
+## 계산이 맞는지 어떻게 확인하나요 {#verify}
 
 사이트를 고칠 때마다 아래 검사가 자동으로 돌고, 하나라도 틀리면 배포하지 않아요. 대조한 경우와 결과는 [검산 기록]({{ '/verification/' | relative_url }})에 표로 모두 실었어요.
 
@@ -141,7 +168,7 @@ lede: 모든 계산기는 이 페이지에 적힌 값으로만 계산해요. 값
 
 계산은 모두 이 페이지를 연 브라우저 안에서 해요. 입력한 금액과 날짜는 어디로도 보내지 않아요.
 
-## 요율이 바뀌는 때
+## 요율이 바뀌는 때 {#when}
 
 - **1월 1일**: 국민연금 보험료율, 건강보험·장기요양보험료율, 최저임금, 구직급여 상한
 - **3월 전후**: 근로소득 간이세액표 개정(해마다 있는 것은 아니에요)

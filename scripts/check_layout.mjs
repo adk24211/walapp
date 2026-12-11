@@ -29,6 +29,8 @@
  *     '=' 가 든 #(공유 주소)은 칸을 열지 않는다. 넓은 화면(1280px)에서도 같다.
  *   · 다시 불러오기·뒤로 가기: 열어 둔 칸이 다시 열리고 읽던 자리가 그대로 보인다(fold.js 가 history.state 에 적어 둔다).
  *   · 900px(가로 폰·작은 태블릿)에서도 접힌 줄의 오른쪽 끝이 하나, 터치 태블릿 넓은 화면(1280px, 손가락)에서도 접힘·광고와 제목 줄 사이 150px 이상.
+ *   · 안내 페이지(/rates/·/changes/·/verification/, fold: true): 처음 모두 접힘, 칸 안 광고 없음, 광고와 누르는 곳 150px 이상, 줄 끝 하나,
+ *     광고가 비어 숨어도 손 선이 겹치지 않음, # 으로 들어오거나 '지금 쓰는 값' 표의 링크를 누르면 그 칸이 열림(390·1280px).
  *
  * 사용:
  *   bundle exec jekyll build      # 또는 jekyll build
@@ -537,6 +539,76 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
   await page.close();
 
   if (problems === before) console.log('  → 접는 칸 링크·경계·다시 불러오기 모두 통과');
+}
+
+
+// ── 안내 페이지의 접는 칸(_layouts/page.html, front matter fold: true — 2026-12-11 '단순한 구성으로') ──
+// 처음 모두 접힘, 칸 안에 광고 없음, 광고와 누르는 곳 150px 이상, 줄 끝 하나, 광고가 비어 숨어도 손 선이 겹치지 않음,
+// # 으로 들어오거나 '지금 쓰는 값' 표의 링크를 누르면 그 칸이 열리고 제목이 화면 위쪽에.
+const GUIDE = ['/rates/', '/changes/', '/verification/'].filter((u) => fs.existsSync(path.join(ROOT, u, 'index.html')));
+if (GUIDE.length) {
+  console.log('\n▸ 안내 페이지 접는 칸');
+  const before = problems;
+  const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
+  for (const w of [390, 1280]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce' });
+    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    for (const u of GUIDE) {
+      await page.goto(base + u, { waitUntil: 'load' });
+      const r = await page.evaluate(() => {
+        const prose = document.querySelector('.page > .prose');
+        const folds = [...prose.querySelectorAll(':scope > .fold, :scope > #log > .fold')];
+        const ads = [...prose.querySelectorAll(':scope > .ad')].filter((a) => a.checkVisibility());
+        const ctrls = [...document.querySelectorAll('main a, main button, main summary')].filter((e) => e.checkVisibility());
+        let gap = Infinity;
+        for (const a of ads) {
+          const ab = a.getBoundingClientRect();
+          for (const c of ctrls) {
+            if (a.contains(c)) continue;
+            const cb = c.getBoundingClientRect();
+            gap = Math.min(gap, cb.bottom <= ab.top ? ab.top - cb.bottom : cb.top >= ab.bottom ? cb.top - ab.bottom : 0);
+          }
+        }
+        const edges = new Set(folds.map((d) => { const b = d.querySelector('summary').getBoundingClientRect(); return `${Math.round(b.left)}~${Math.round(b.right)}`; }));
+        return { n: folds.length, open: folds.filter((d) => d.open).length, inDetails: document.querySelectorAll('details .ad, details ins.adsbygoogle').length,
+          ads: ads.length, gap: Math.round(gap), edges: [...edges] };
+      });
+      check(r.n > 0 && r.open === 0 && r.inDetails === 0 && (r.ads === 0 || r.gap >= 150) && r.edges.length === 1,
+        `${w}px ${u}: 칸 ${r.n}개 모두 접힘(펼친 칸 ${r.open}) · 칸 안 광고 ${r.inDetails} · 광고 ${r.ads}개${r.ads ? `, 누르는 곳과 ${r.gap}px` : ''} · 줄 끝 ${r.edges.join(', ')}`);
+      // 광고가 비어 숨을 때(개발 빌드의 광고 자리) — 앞 칸의 아래 선과 다음 칸의 위 선이 겹치지 않는다
+      const lines = await page.evaluate(() => {
+        document.querySelectorAll('.ad').forEach((b) => { const i = document.createElement('ins'); i.setAttribute('data-ad-status', 'unfilled'); b.appendChild(i); });
+        const ys = [];
+        for (const d of document.querySelectorAll('.page > .prose > .fold, .page > .prose > #log > .fold')) {
+          const sm = d.querySelector('summary');
+          if (getComputedStyle(sm, '::before').content !== 'none') ys.push(sm.getBoundingClientRect().top + scrollY - 5);
+          const a = getComputedStyle(d, '::after');
+          if (a.content !== 'none' && a.display !== 'none') ys.push(d.getBoundingClientRect().bottom + scrollY - 10);
+        }
+        ys.sort((x, y) => x - y);
+        let min = Infinity;
+        for (let i = 1; i < ys.length; i++) min = Math.min(min, ys[i] - ys[i - 1]);
+        return Math.round(min);
+      });
+      check(lines >= 16, `${w}px ${u}: 광고가 비어 숨어도 손 선 사이 ${lines}px(16px 이상)`);
+    }
+    for (const [u, h] of [['/rates/', '#health'], ['/verification/', '#withholding'], ['/changes/', '#faq']]) {
+      if (!GUIDE.includes(u)) continue;
+      await page.goto(base + u + h, { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate((sel) => { const t = document.querySelector(sel); const d = t && t.closest('details'); return { open: d ? d.open : null, top: t ? Math.round(t.getBoundingClientRect().top) : null }; }, h);
+      check(r.open === true && r.top >= 0 && r.top < 200, `${w}px ${u}${h} 로 들어오면 그 칸이 열리고 제목이 화면 위쪽에(열림 ${r.open}, ${r.top}px)`);
+    }
+    if (GUIDE.includes('/rates/')) {
+      await page.goto(base + '/rates/', { waitUntil: 'load' });
+      await page.click('.now-table a[href="#unemployment"]');
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { const t = document.querySelector('#unemployment'); return { open: t.closest('details').open, top: Math.round(t.getBoundingClientRect().top) }; });
+      check(r.open && r.top >= 0 && r.top < 200, `${w}px /rates/ '지금 쓰는 값' 표의 링크를 누르면 그 칸이 열린다(열림 ${r.open}, ${r.top}px)`);
+    }
+    await page.close();
+  }
+  if (problems === before) console.log('  → 안내 페이지 접는 칸 모두 통과');
 }
 
 await browser.close();

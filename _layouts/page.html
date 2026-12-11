@@ -1,24 +1,30 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  안내 페이지(/rates/·/changes/·/verification/·/about/ …). 쪽 머리는 제목·소개·고친 날만(2026-12-11 '단순한 구성으로' —
+  예전에는 모든 쪽 머리에 'Walapp 안내' 작은 머리표가 붙었다. page.kicker 를 적은 쪽만 머리표가 있다).
+  fold: true 인 쪽은 본문을 h2 마다 접는 칸으로 나눈다(_plugins/fold_sections.rb 의 "all"). 그 쪽의 주 내용인 칸은
+  fold_keep 에 h2 id 를 적어 펼친 채 둔다(/changes/ 의 '무엇이 정해졌나요'·'연봉별로 매달 달라지는 돈').
+{%- endcomment %}
 <main id="main" class="wrap page">
   <div class="page-intro">
-    <p class="kicker">{{ page.kicker | default: "Walapp 안내" }}</p>
+    {%- if page.kicker %}<p class="kicker">{{ page.kicker }}</p>{% endif %}
     <h1>{{ page.h1 | default: page.title }}</h1>
     {%- if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
     {%- if page.updated %}<p class="basis-line">마지막으로 고친 날 <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%Y-%m-%d" | dotdate }}</time></p>{% endif %}
   </div>
   {%- comment -%} wide: 글은 읽기 폭(780px) 그대로, 표만 본문 폭 전체를 쓴다(/verification/ 의 넓은 대조표) {%- endcomment %}
   <div class="prose{% if page.wide_tables %} wide{% endif %}">
-{{ content }}
-  </div>
+{% if page.fold %}{{ content | fold_sections: "all", page.fold_keep }}{% else %}{{ content }}{% endif %}
   {%- comment -%}
     변경 이력 — changelog 가 있는 안내 페이지만(/verification/ 등). 계산기와 같은 include 이고 접는 칸이다(fold.js 를 함께 부른다).
-    안내 페이지의 본문은 그 페이지의 본문이라 접지 않는다.
+    본문의 접는 칸과 같은 줄 너비가 되게 본문(.prose) 안 맨 끝에 둔다.
   {%- endcomment -%}
   {%- if page.changelog and page.inline_changelog != true %}
 {% include changelog.html %}
   {%- endif %}
+  </div>
 </main>
-{%- if page.changelog and page.inline_changelog != true %}<script src="{{ '/assets/js/fold.js' | relative_url }}" defer></script>{% endif %}
+{%- if page.fold or page.changelog %}<script src="{{ '/assets/js/fold.js' | relative_url }}" defer></script>{% endif %}
 {%- unless page.no_ads %}<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>{% endunless %}

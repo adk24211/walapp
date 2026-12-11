@@ -3,6 +3,11 @@
 #   {{ content | fold_sections: "topics" }}   자주 묻는 것을 뺀 주제 칸들 — '자세한 설명' 줄 안에 들어간다
 #   {{ content | fold_sections: "faq" }}      자주 묻는 것 칸 하나 — 결과 아래 목록의 제 줄
 #   {{ content | fold_sections: "count" }}    주제 칸 수('자세한 설명 주제 N개')
+#   {{ content | fold_sections: "all", page.fold_keep }}   안내 페이지(_layouts/page.html, front matter fold: true) —
+#        h2 마다 접는 칸으로, 단 fold_keep 에 적은 id 의 칸은 접지 않고 그대로 둔다(/changes/ 의 표처럼 그 페이지의 주 내용).
+#        광고(<aside class="ad">)는 칸과 칸 사이에만 둘 수 있다 — 칸을 끝내고 그 자리에 그대로 나온다(칸 안에 넣지 않는다).
+#        맨 위 단계의 <section> 도 칸을 끝내고 그대로 나온다 — 본문이 직접 그린 변경 이력·같이 보는 계산기(/changes/)가
+#        앞 칸(자주 묻는 것) 안에 빨려 들지 않게.
 #
 # 왜: 휴대폰에서 결과 아래의 해설·FAQ 가 스크롤을 1~2만 px 늘렸다(2026-12-02 사장님 요청: '기타 부가적인 내용은
 # 아코디언 처리해서 스크롤 줄여줘', 이어서 'PC에서도 접어줘'). 그다음 '명확하고 직관적이며 단순한 구성으로'(2026-12-11)에
@@ -15,7 +20,7 @@
 #   제목과 표시 사이에 빈칸 하나를 둔다(화면에는 flex 간격만 보이고, 글만 읽는 도구는 '자주 묻는 것 질문 4개' 로 읽는다).
 # · 광고(<aside class="ad …">)는 본문에 두지 않는다 — 접는 칸 안의 광고는 AdSense 정책 위반이고, 계산기 광고는 레이아웃이
 #   목록 뒤에 하나만 둔다. 본문에서 광고를 만나면 빌드를 멈춘다(조용히 칸 안에 들어가거나 사라지지 않게).
-# 안내 페이지(/rates/ 등)는 이 필터를 쓰지 않는다. docs/CALCULATORS.md 의 '접는 칸'.
+# 안내 페이지는 "all" 만 쓴다(2026-12-11 '단순한 구성으로' — 그 전에는 안내 페이지 본문을 접지 않았다). docs/CALCULATORS.md 의 '접는 칸'.
 module Jekyll
   module FoldSections
     VOID = %w[area base br col embed hr img input link meta param source track wbr].freeze
@@ -83,9 +88,11 @@ module Jekyll
         chunk[3][/\sclass\s*=\s*["']([^"']*)["']/i, 1].to_s.split.include?("ad")
     end
 
-    def fold_sections(input, mode = "topics")
+    def fold_sections(input, mode = "topics", keep = nil)
       html = input.to_s
       parts = FoldSections.chunks(html)
+      return FoldSections.all(parts, Array(keep).map(&:to_s)) if mode.to_s == "all"
+
       intro = []
       sections = []
       parts.each do |c|
@@ -105,6 +112,34 @@ module Jekyll
       when "faq" then faq.map { |x| FoldSections.fold(x, faq: true) }.join
       else intro.join + topics.map { |x| FoldSections.fold(x) }.join
       end
+    end
+
+    # 안내 페이지: 첫 h2 앞의 글 그대로, h2 마다 칸(keep 의 id 는 그대로), 광고·<section> 은 칸 사이에 그대로
+    def self.all(parts, keep)
+      out = []
+      cur = nil
+      flush = lambda do
+        next unless cur
+
+        id = cur[:h2][/\sid\s*=\s*["']([^"']+)["']/, 1].to_s
+        out << (keep.include?(id) ? cur[:h2] + cur[:body].map { |c| c[1] }.join : fold(cur, faq: cur[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는")))
+        cur = nil
+      end
+      parts.each do |c|
+        if ad?(c) || (c[0] == :el && c[2] == "section")
+          flush.call
+          out << "\n" + c[1] + "\n"
+        elsif c[0] == :el && c[2] == "h2"
+          flush.call
+          cur = { h2: c[1], body: [] }
+        elsif cur
+          cur[:body] << c
+        else
+          out << c[1]
+        end
+      end
+      flush.call
+      out.join
     end
 
     def self.fold(sec, faq: false)

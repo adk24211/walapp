@@ -2,7 +2,6 @@
 layout: page
 permalink: /terms/
 title: 이용약관
-kicker: Walapp 안내
 updated: 2026-11-30
 no_ads: true
 description: Walapp 계산기를 쓸 때의 약속이에요. 계산 결과는 참고용이며 세무·노무 자문이 아니라는 것, 요율이 바뀌는 때와 오류를 알리는 방법을 적어 둔 문서예요.
