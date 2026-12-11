@@ -2,13 +2,10 @@
   변경 이력 — 계산기(_layouts/calculator.html)와 안내 페이지(_layouts/page.html, changelog 가 있을 때)가 같이 쓴다.
   planned 줄은 날짜가 오늘(examples.json 의 as_of)보다 뒤일 때만 '예정' 으로 보이고, 날짜가 지나면 저절로 보통 줄이 된다.
   날짜를 바꾸면 sitemap 의 lastmod 도 바뀐다(_plugins/lastmod.rb). 실제로 고친 것이 없으면 줄을 더하지 말 것.
-  어디서나 부가 내용이라 접는 칸(details.fold)이다 — 어느 폭이든 처음엔 접혀 있다.
-  이 include 를 쓰는 쪽은 assets/js/fold.js 도 불러야 한다(칸 안의 자리로 가는 링크·인쇄할 때 펼치기).
+  include.bare: 계산기는 '계산 기준과 변경 이력' 접힌 줄 안에 제목(h3#log)과 목록만 넣는다.
+  아니면(안내 페이지) 제 접힌 줄(details.fold, 처음엔 접힘)이다. 이 include 를 쓰는 쪽은 assets/js/fold.js 도 불러야 한다.
 {%- endcomment %}
-    <section class="sec quiet" id="log" aria-labelledby="h-log">
-      <details class="fold">
-        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
-        <div class="fold-body">
+{%- capture log_list %}
           <ol class="log" reversed>
             {%- assign logs = page.changelog | sort: "date" | reverse %}
             {%- for l in logs %}
@@ -16,6 +13,17 @@
             <li{% if later %} class="plan"{% endif %}><time datetime="{{ l.date }}">{{ l.date | dotdate }}</time><span>{% if later %}<b class="plan-tag">예정</b> {% endif %}{{ l.text }}</span></li>
             {%- endfor %}
           </ol>
+{%- endcapture %}
+{%- if include.bare %}
+          <h3 id="log">변경 이력</h3>
+{{ log_list }}
+{%- else %}
+    <section class="sec quiet" id="log" aria-labelledby="h-log">
+      <details class="fold">
+        <summary><h2 class="sec-h" id="h-log">변경 이력</h2></summary>
+        <div class="fold-body">
+{{ log_list }}
         </div>
       </details>
     </section>
+{%- endif %}

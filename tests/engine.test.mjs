@@ -345,10 +345,9 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   assert.equal(v.net.amount, 77);
   assert.equal(v.net.unit, '시간');
   assert.equal(v.net.check, '하루 6시간으로 치면 12.83일');
-  const ans = H.answerHTML(v);
-  assert.match(ans, /77<small>시간<\/small>/);
-  assert.doesNotMatch(ans, />12</);
-  assert.match(H.slipHTML(v), /<p class="net-amt">77<small>시간<\/small><\/p>/);
+  const slip = H.slipHTML(v);
+  assert.match(slip, /<p class="net-amt">77<small>시간<\/small><\/p>/);
+  assert.doesNotMatch(slip.match(/<p class="net-amt">.*?<\/p>/)[0], />12</);
   const now = v.steps.find((s) => s.name === '지금 연차');
   assert.match(now.why, /16일 × 24 ÷ 40 × 8시간 = 76\.8시간 → 1시간 미만 끝수는 1시간으로 쳐서 77시간/);
   assert.match(v.after, /^2027\.3\.2부터 77시간\(하루 6시간으로 12\.83일\)이 새로 생겨요/);
@@ -361,8 +360,9 @@ test('단시간근로자 연차 화면 — 큰 숫자는 시간으로, 소수를
   assert.equal(full.net.amount, 16); assert.equal(full.net.unit, '일');
   assert.match(full.after, /^2027\.3\.2부터 16일이 새로 생겨요/);
   // 큰 숫자는 어떤 경우에도 소수를 버리지 않는다
-  assert.match(H.answerHTML({ net: { label: '지금 연차', amount: 9.63, unit: '일', sub: '' } }), /9\.63<small>/);
-  assert.match(H.answerHTML({ net: { label: '금액', amount: 2_935_813, unit: '원', sub: '' } }), /2,935,813<small>/);
+  const bare = { title: '', fields: [], groups: [] };
+  assert.match(H.slipHTML({ ...bare, net: { label: '지금 연차', amount: 9.63, unit: '일', sub: '' } }), /9\.63<small>/);
+  assert.match(H.slipHTML({ ...bare, net: { label: '금액', amount: 2_935_813, unit: '원', sub: '' } }), /2,935,813<small>/);
   // 반차로 1일 통상임금 × 15.5일이 원 미만을 남기면 버린다고 적는다
   const half = V.buildView('leave', { ...inp, used: 0.5, wageType: 'hourly', wage: 10_321, dailyHours: 7, daysPerWeek: 6 }, R, tables);
   assert.match(half.steps.find((s) => s.name === '연차수당').calc, /72,247원 × 15\.5일 → 원 미만 버림/);

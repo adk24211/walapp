@@ -49,8 +49,6 @@ limits:
 
 계산기에 40시간보다 많이 넣으면 주급 합계는 40시간분과 주휴수당으로 계산하고, 넘는 시간은 따로 보여 줘요. 상시 5명 이상 사업장에서는 40시간을 넘는 시간이 연장근로라 시급의 50%를 더 받아야 하고(근로기준법 제56조), 5명 미만 사업장은 가산 없이 시급 그대로예요. [최저임금 계산기]({{ '/minimum-wage/' | relative_url }})도 같은 방식이에요.
 
-{% include ad.html slot="in_article" %}
-
 ## 주 근로시간별 주휴수당 <small>{{ ex.year }}년 최저임금 시급 {{ ex.weekly.hourly | won }}</small> {#by-hours}
 
 <div class="table-wrap" role="region" aria-label="주 근로시간별 주휴수당 표" tabindex="0">

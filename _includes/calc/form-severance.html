@@ -26,7 +26,11 @@
     <p class="hint" id="h-ordinary">기본급과 매달 고정으로 받는 수당이에요. 정기상여금이 있으면 1년 치의 1/12을 더하고, 연장·야간·휴일수당과 실적 성과급은 빼요. 1일 통상임금(주 5일·하루 8시간이면 월 통상임금 × 8 ÷ 209)이 1일 평균임금보다 많으면 통상임금으로 계산해요</p></div>
   </div>
   {%- comment -%} 근무 시간 — 1일 통상임금의 하루 시간·월 기준시간(실업급여와 같은 칸)과 퇴직금 대상(1주 15시간 이상) 판단에 쓴다.
-    상여금 details 바로 뒤의 펼치기 스크립트가 previousElementSibling 을 쓰므로 이 칸은 details 앞에 둔다 {%- endcomment %}
+    대부분 주 5일·하루 8시간·5명 이상이라 어느 폭이든 접어 둔다(2026-12-11 '단순한 구성으로'). 접힌 줄에 기본값을 적고,
+    결과의 '넣은 값' 에도 근무 주·하루 시간(5명 미만이면 그것도)이 나온다. 공유 주소로 값이 들어오거나 오류가 나면 app.mjs 가 연다.
+    칸 아래 안내 글(6.67시간, 근로기준법 제50조 등)은 접은 안에 그대로 둔다 — 정확성 테스트(tests/accuracy-*.test.mjs)가 그 문구를 본다 {%- endcomment %}
+  <details class="more">
+  <summary>근무 시간, 사업장 규모<small>주 5일·하루 8시간, 5명 이상이면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수<small>퇴직금 대상·1일 통상임금 계산용</small></label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
@@ -39,14 +43,6 @@
     {%- comment -%} 체크하면 하루 8시간·1주 40시간 한도 없이 정한 시간을 모두 소정근로시간으로 본다(근로기준법 제50조가 적용되지 않는다, 시행령 별표 1).
       퇴직금은 2010.12.1~2012.12.31 근무분을 50%(법이 정한 최소), 그 전은 빼고 센다(근로자퇴직급여 보장법 부칙) {%- endcomment %}
     <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음, 퇴직금은 2010.12~2012.12 근무분 50%·그 전 제외)</label></div>
-  </div>
-  {%- comment -%} 회사가 일할한 실제 금액을 아는 사람만 쓰는 칸 — 넓은 화면에서도 접어 둔다(details.more.opt 는 app.mjs 가 자동으로 펼치지 않는다) {%- endcomment %}
-  <details class="more opt">
-  <summary>3개월 임금 총액 직접 넣기<small>실제로 받은 금액을 알면</small></summary>
-  <div class="frow">
-    <label class="flabel" for="f-w3">3개월 임금 총액<small>1일 평균임금에만 써요</small></label>
-    <div class="fcell"><div class="money"><input id="f-w3" name="wages3m" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-w3" data-money data-optional><span>원</span></div>
-    <p class="hint" id="h-w3">퇴직일 전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 아래 칸에 따로 넣어요. 비우면 월 임금으로 계산해요. 이 금액은 1일 평균임금에만 써요. 1일 통상임금은 위 ‘월 임금’(체크를 풀면 ‘월 통상임금’)으로 계산하니 그 칸도 실제 월급으로 넣어 주세요</p></div>
   </div>
   </details>
   <details class="more">
@@ -62,8 +58,14 @@
     <p class="hint" id="h-leavepay">퇴직 전 1년 동안 받은 연차수당(전년도 미사용분)이에요</p></div>
   </div>
   </details>
-  {%- comment -%} 넓은 화면은 부가 조건을 펼쳐 둔다. app.mjs(지연 모듈)를 기다리면 첫 화면이 그려진 뒤 계산하기가 아래로 밀리므로
-    details 바로 다음에서 그리기 전에 연다(좁은 화면은 접어 둔다). {%- endcomment %}
-  <script>if(matchMedia('(min-width: 921px)').matches)document.currentScript.previousElementSibling.open=true</script>
+  {%- comment -%} 회사가 일할한 실제 금액을 아는 사람만 쓰는 칸 — 공유 주소로 빈 값이 들어와도 펼치지 않는다(details.more.opt, app.mjs) {%- endcomment %}
+  <details class="more opt">
+  <summary>3개월 임금 총액 직접 넣기<small>실제로 받은 금액을 알면</small></summary>
+  <div class="frow">
+    <label class="flabel" for="f-w3">3개월 임금 총액<small>1일 평균임금에만 써요</small></label>
+    <div class="fcell"><div class="money"><input id="f-w3" name="wages3m" inputmode="numeric" autocomplete="off" value="" aria-describedby="h-w3" data-money data-optional><span>원</span></div>
+    <p class="hint" id="h-w3">퇴직일 전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 ‘상여금, 연차수당’ 칸에 따로 넣고, 비우면 월 임금으로 계산해요. 1일 통상임금은 위 ‘월 임금’(체크를 풀면 ‘월 통상임금’)으로 계산하니 그 칸도 실제 월급으로 넣어 주세요</p></div>
+  </div>
+  </details>
   {% include calc/form-foot.html %}
 </form>

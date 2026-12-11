@@ -289,9 +289,7 @@ for (const key of Object.keys(V.BUILDERS)) {
   const v = V.buildView(key, defs[key], R, tables);
   views[key] = {
     defaults: defs[key],
-    slip_html: H.slipHTML(v),
-    answer_html: H.answerHTML(v),
-    notes_html: H.notesHTML(v),
+    slip_html: H.slipHTML(v),   // 알림(notes)도 이 안에 — 답 바로 아래
     steps_html: H.stepsHTML(v),
     summary: v.summary,
     caption: v.caption,

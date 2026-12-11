@@ -46,6 +46,11 @@
     <p class="hint" id="h-w3">이직일 이전 3개월(결과의 평균임금 기간)에 실제로 받은 세전 임금 합계예요. 상여금·연차수당은 1년 치의 3/12을 더해요. 비우면 월 임금으로 계산해요. 이 금액은 1일 평균임금에만 써요. 1일 통상임금은 위 ‘월 임금’(체크를 풀면 ‘월 통상임금’)으로 계산하니 그 칸도 실제 월급으로 넣어 주세요</p></div>
   </div>
   </details>
+  {%- comment -%} 근무 시간 — 대부분 주 5일·하루 8시간·5명 이상이라 어느 폭이든 접어 둔다(2026-12-11 '단순한 구성으로').
+    접힌 줄에 기본값을 적고, 결과의 '넣은 값' 에도 근무 주·하루 시간(5명 미만이면 그것도)이 나온다.
+    칸 아래 안내 글(6.67시간, 근로기준법 제50조 등)은 접은 안에 그대로 둔다 — 정확성 테스트(tests/accuracy-*.test.mjs)가 그 문구를 본다 {%- endcomment %}
+  <details class="more">
+  <summary>근무 시간, 사업장 규모<small>주 5일·하루 8시간, 5명 이상이면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수<small>1일 통상임금 계산용</small></label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6" aria-describedby="h-dpw"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span>
@@ -58,6 +63,7 @@
     {%- comment -%} 퇴직금과 같은 체크 상자 — 하루 8시간·1주 40시간 한도 없이 정한 시간을 모두 소정근로시간으로 본다 {%- endcomment %}
     <label class="check"><input type="checkbox" name="under5" value="1"{% if d.under5 %} checked{% endif %}>상시 5명 미만 사업장이에요(하루 8시간·1주 40시간 한도 없음)</label></div>
   </div>
+  </details>
   {%- comment -%} 구직급여 하한의 하루 시간은 고용보험법 시행규칙 제91조의2라 1일 통상임금의 하루 시간과 다를 수 있다(주 단위 계약은
     (주 소정 + 유급휴일) ÷ 48 × 8). 비우면 하루 소정근로시간과 같다. 계약서에 하루 시간이 적힌 대부분은 쓰지 않아 접어 둔다(.opt) {%- endcomment %}
   <details class="more opt">

@@ -47,9 +47,6 @@
     </div><p class="hint" id="h-ratio">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
   </div>
   </details>
-  {%- comment -%} 넓은 화면은 부가 조건을 펼쳐 둔다. app.mjs(지연 모듈)를 기다리면 첫 화면이 그려진 뒤 계산하기가 아래로 밀리므로
-    details 바로 다음에서 그리기 전에 연다(좁은 화면은 접어 둔다). {%- endcomment %}
-  <script>if(matchMedia('(min-width: 921px)').matches)document.currentScript.previousElementSibling.open=true</script>
   {%- assign choices = site.data.views.ym_choices %}
   {%- if choices.size > 1 %}
   <div class="frow">

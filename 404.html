@@ -20,7 +20,7 @@ sitemap: false
     <h2 class="sec-h">계산기</h2>
     <ul class="related">
       {%- for c in site.data.calculators %}
-      <li><a href="{{ c.url | relative_url }}"><strong>{{ c.long }}</strong> <span>{{ c.desc }}</span></a></li>
+      <li><a href="{{ c.url | relative_url }}">{{ c.long }}</a></li>
       {%- endfor %}
     </ul>
   </section>

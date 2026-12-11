@@ -114,20 +114,15 @@ b,strong{font-weight:700}
 .page-intro h1{font-size:42px}
 .lede{font-size:19px;margin-top:10px;color:var(--text)}
 .basis-line{margin-top:12px;font-size:15px;color:var(--muted)}
-.basis-line a,.prose a,.notes a,.limits a,.byline-inline a,.changes-intro a,.principle-text a,.notice-box a,.table-cap a,.quick-alt a{color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.basis-line a,.prose a,.notes a,.limits a,.byline-inline a,.changes-intro a,.hint a,.notice-box a,.table-cap a,.quick-alt a{color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
 .basis-line a{white-space:nowrap}
 .kicker{font-family:var(--f-head);font-size:16px;color:var(--muted);margin-bottom:6px}
 
 /* ── 계산기: 입력칸 | 결과지 ───────────── */
-/* 입력칸 | 결과지 한 줄, 그 아래는 결과 아래 접는 칸 목록('들어 있지 않은 것' → '칸 안내', 둘 다 온 너비).
-   예전에는 '들어 있지 않은 것' 이 입력칸 아래 왼쪽 단(결과지 옆)에 있었다 — 접힌 한 줄이 되면서 목록과 떨어져 선이 겹치거나
-   끊겨 보여, 휴대폰처럼 '칸 안내' 바로 위에 붙였다(2026-12-02). 줄 사이 40px 는 입력칸·결과지의 아래 여백(아래 넓은 화면). */
-.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip" "limits limits" "notes notes";column-gap:56px;row-gap:0;align-items:start}
+/* 입력칸 | 결과 카드 한 줄(좁은 화면은 위아래). 그 아래(.lower)는 결과 아래 접힌 줄 목록 — _layouts/calculator.html */
+.work{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"form slip";column-gap:56px;align-items:start}
 .form-area{grid-area:form}
 .slip-area{grid-area:slip}
-.limits{grid-area:limits}
-.notes{grid-area:notes}
-.answer{grid-area:answer;display:none}
 
 .calc-form{margin:0;padding:24px 24px 20px;min-width:0;background:var(--panel);border-radius:24px 18px 26px 16px / 18px 26px 16px 24px}
 .frow{margin:0 0 20px;min-width:0}
@@ -205,7 +200,7 @@ b,strong{font-weight:700}
 .go:hover{background:var(--btn-hover)}
 .privacy{text-align:center;font-size:14.5px;color:var(--muted);margin-top:10px}
 
-/* 결과지 — 로고 왈라비가 위로 빼꼼 */
+/* 결과 카드 — 로고 왈라비가 위로 빼꼼. 어느 폭이든 한 장: 제목·큰 숫자 → 알림 → 명세서 → 맺음말 → 복사·인쇄(맨 아래) */
 .slip-area{position:relative;margin-top:104px;padding:28px 32px 26px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-sheet)}
 .slip-area::before{content:"";position:absolute;inset:-6px -3px -4px -7px;pointer-events:none;border:1.5px solid var(--sage-line);transform:rotate(-.5deg);border-radius:24px 30px 20px 30px / 30px 20px 32px 22px}
 /* 밤에는 머리 뒤에 연한 세이지 원(--peek-bg, 낮에는 투명)을 받친다. 귀 끝과 코끝까지 덮게 머리보다 크게 그리고,
@@ -216,27 +211,30 @@ b,strong{font-weight:700}
    전에는 258KB 짜리 logo-full.png 전체를 받아 이 부분만 보였다. WebP 를 못 읽는 브라우저는 PNG 를 받는다. */
 .peek-win{position:absolute;inset:0;background:url("../images/logo-head.png") no-repeat 0 calc(18px * var(--s)) / calc(330px * var(--s)) auto;
   background-image:image-set(url("../images/logo-head.webp") type("image/webp"),url("../images/logo-head.png") type("image/png"))}
-.actions{position:absolute;top:24px;right:26px;display:flex;gap:6px;z-index:1}
+.actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1.5px solid var(--control-line);background:var(--sheet);color:var(--text);font-size:15px;border-radius:999px;cursor:pointer;line-height:1.3}
 .btn:hover{border-color:var(--ink);color:var(--ink)}
-.rate-note{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--clay);background:var(--panel);font-size:15px;line-height:1.6;max-width:calc(100% - 190px)}
-.rate-note + .rate-note{max-width:none}
+/* 알림 — 답 바로 아래(render.mjs). 상자 없이 세이지 막대 하나 */
+.slip-notes{margin-top:16px}
+.slip-notes:empty{display:none}
+.rate-note{margin:0 0 10px;padding:2px 0 2px 14px;border-left:3px solid var(--sage-line);font-size:15px;line-height:1.6}
+.rate-note:last-child{margin-bottom:0}
 
 .slip{container-type:inline-size}
-.net-label{font-size:22px;min-height:44px;display:flex;align-items:center;padding-right:190px}
-.net-amt,.ans-amt{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:8px 20px 10px 16px;max-width:100%;margin:10px 0 0;white-space:nowrap;
+.net-label{font-size:22px;min-height:44px;display:flex;align-items:center}
+.net-amt{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:8px 20px 10px 16px;max-width:100%;margin:10px 0 0;white-space:nowrap;
   font-family:var(--f-num);font-weight:900;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.015em;
   font-size:44px;font-size:clamp(22px,calc((100cqi - 48px) * 1.6 / var(--len,10)),64px)}
-.net-amt small,.ans-amt small{font-family:var(--f-head);font-weight:400;font-size:.52em;letter-spacing:0;color:var(--ink)}
+.net-amt small{font-family:var(--f-head);font-weight:400;font-size:.52em;letter-spacing:0;color:var(--ink)}
 /* 연필로 두 번 두른 동그라미 — CSS 테두리라 숫자 길이에 따라 늘어나도 찌그러지지 않는다 */
-.net-amt::before,.net-amt::after,.ans-amt::before,.ans-amt::after{content:"";position:absolute;pointer-events:none;border:2.4px solid var(--clay)}
-.net-amt::before,.ans-amt::before{inset:-2px -6px -4px -4px;border-radius:48% 52% 46% 54% / 56% 47% 53% 44%;transform:rotate(-2deg);border-right-color:transparent}
-.net-amt::after,.ans-amt::after{inset:2px -2px 0 -8px;border-radius:52% 46% 55% 47% / 47% 55% 45% 53%;transform:rotate(1.4deg);border-left-color:transparent;border-top-color:transparent;opacity:.85}
+.net-amt::before,.net-amt::after{content:"";position:absolute;pointer-events:none;border:2.4px solid var(--clay)}
+.net-amt::before{inset:-2px -6px -4px -4px;border-radius:48% 52% 46% 54% / 56% 47% 53% 44%;transform:rotate(-2deg);border-right-color:transparent}
+.net-amt::after{inset:2px -2px 0 -8px;border-radius:52% 46% 55% 47% / 47% 55% 45% 53%;transform:rotate(1.4deg);border-left-color:transparent;border-top-color:transparent;opacity:.85}
 .net-sub{margin-top:14px;font-size:17px;color:var(--text)}
 .net-cond{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.6}
 .net.warn .net-amt,.net.warn .net-amt small,.net.warn .net-label{color:var(--warn)}
-.is-stale .slip,.is-stale [data-slot="notes"],.is-stale .after-slip{opacity:.45}
-.stale-msg{display:none;margin:0 0 12px;padding-right:190px;font-family:var(--f-head);font-size:17px;color:var(--warn)}
+.is-stale .slip,.is-stale .after-slip{opacity:.45}
+.stale-msg{display:none;margin:0 0 12px;font-family:var(--f-head);font-size:17px;color:var(--warn)}
 .is-stale .stale-msg{display:block}
 
 .ledger{width:100%;margin-top:24px;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -263,29 +261,23 @@ b,strong{font-weight:700}
 .after-slip p{font-size:15px;color:var(--muted);line-height:1.6}
 .after-slip p + p{margin-top:4px}
 
-.limits{padding:4px 4px 0}
-.limits h2{font-size:19px;margin-bottom:8px}
+/* 접힌 줄 안의 목록 — 들어 있지 않은 것(·)과 칸 안내(이름·설명 두 칸) */
 .limits ul{list-style:none;margin:0;padding:0}
 .limits li{position:relative;padding:5px 0 5px 24px;font-size:15.5px;line-height:1.55}
 .limits li::before{content:"";position:absolute;left:2px;top:13px;width:11px;height:11px;border:2px solid var(--sage-line);border-radius:50% 45% 55% 50%}
 
-.notes{margin-top:24px;max-width:860px}
-.notes h2{font-size:22px;margin-bottom:10px}
 .notes dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 .notes dl div{padding:12px 0;border-top:1px solid var(--rule)}
 .notes dt{font-family:var(--f-head);font-size:17px;color:var(--ink)}
 .notes dd{margin:2px 0 0;font-size:15.5px;line-height:1.65}
 
 /* ── 아래 본문 ─────────────────────── */
-/* 결과지 아래 '칸마다 무엇을 넣나요' 와 이 여백이 복사·인쇄 버튼과 첫 광고를 150px 넘게 떼어 놓는다 */
-.lower{margin-top:72px;max-width:920px}
+.lower{max-width:920px}
 .sec{margin-top:80px}
 .sec-h,.prose h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:80px 0 14px;font-size:30px}
 .sec > .sec-h:first-child,.prose > h2:first-child{margin-top:0}
 .sec-h small,.prose h2 small{font-family:var(--f-text);font-size:15px;color:var(--muted)}
 .sec-lead{max-width:40em;margin-bottom:18px}
-/* 계산 과정은 결과 다음으로 중요한 곳이라 패널에 올린다. 기준표와 변경 이력은 조용히. */
-.how{padding:30px 32px 26px;background:var(--panel);border-radius:24px 18px 26px 16px / 18px 26px 16px 24px}
 .quiet .sec-h{font-size:22px}
 
 .calc-steps{list-style:none;margin:0;padding:0}
@@ -400,19 +392,16 @@ b,strong{font-weight:700}
 .plan-tag{font-family:var(--f-head);font-weight:400;color:var(--clay)}
 
 /* 같이 보는 계산기 */
-.related{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 32px}
-.related li{border-top:1.5px solid var(--rule-strong)}
-.related a{display:block;padding:14px 0 16px;text-decoration:none;line-height:1.5}
-.related a strong{display:block;font-family:var(--f-head);font-weight:400;font-size:20px;color:var(--ink)}
-.related a span{font-size:15px;color:var(--muted)}
-.related a:hover strong{text-decoration:underline;text-decoration-color:var(--clay);text-decoration-thickness:2px}
-.byline-inline{margin-top:22px;max-width:46em;font-size:15px;color:var(--muted);line-height:1.6}
+/* 같이 보는 계산기 — 이름만 한 줄(머리 메뉴와 같은 곳으로 가는 링크라 설명을 붙이지 않는다) */
+.related{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
+.related a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--f-head);font-size:20px;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.related a:hover{text-decoration-color:var(--clay)}
+.byline-inline{margin-top:14px;max-width:46em;font-size:15px;color:var(--muted);line-height:1.6}
 
-/* 접는 칸(details.fold) — 결과 아래의 부가 내용(들어 있지 않은 것·칸 안내·계산 과정·본문 h2 마다·기준표·변경 이력).
-   어느 폭이든 처음엔 접혀 있고, 결과 아래가 접힌 제목 줄의 목록이 된다(줄 사이·광고 간격은 아래 '접는 칸 — 목록').
+/* 접는 칸(details.fold) — 결과 아래의 줄 다섯(계산 과정·들어 있지 않은 것·자세한 설명·자주 묻는 것·기준과 변경 이력).
+   어느 폭이든 처음엔 접혀 있다. '자세한 설명' 을 열면 주제마다 작은 접힌 줄이 하나씩(아래 '안쪽 줄').
    제목(h2)은 summary 안에 그대로 있어 id·제목 차례·aria-labelledby 가 맞다. 화살표는 입력칸 .more 와 같은 선이고 펼치면 돈다.
-   짧은 표시(9가지·질문 4개)는 제목과 같은 기준선에 앉는다 — 제목 안의 <small> 날짜와 같은 높이. 화살표만 가운데.
-   손가락이 닿는 줄 전체가 누르는 곳(56px). */
+   짧은 표시(9가지·질문 4개)는 제목과 같은 기준선에 앉는다. 화살표만 가운데. 손가락이 닿는 줄 전체가 누르는 곳(56px). */
 .fold > summary{position:relative;display:flex;align-items:baseline;gap:4px 12px;min-height:56px;padding:14px 0;cursor:pointer;list-style:none}
 .fold > summary::-webkit-details-marker{display:none}
 .fold > summary > h2{margin:0;min-width:0}
@@ -454,9 +443,11 @@ b,strong{font-weight:700}
 .quick-alt a{display:inline-flex;align-items:center;min-height:44px}
 
 .calcs{margin-top:96px}
+/* 홈의 세 묶음(계산기·1월에 바뀌는 것·이렇게 계산해요)은 제목 크기가 같다 — 같은 일을 하는 글자는 같은 크기 */
 .calcs-head{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
-.calcs-head h2{font-size:32px}
-.calcs-head .hand-note{font-size:16px}
+.calcs-head h2,.changes-intro h2,.principles h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:28px}
+.calcs-head h2 small{font-family:var(--f-text);font-size:15px;color:var(--muted)}
+.calcs-head .hand-note{font-size:15px}
 .calc-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
 .calc-list li{border-top:1.5px solid var(--rule-strong)}
 .calc-list li:nth-child(-n+2){border-top:2px solid var(--ink)}
@@ -469,12 +460,9 @@ b,strong{font-weight:700}
 /* '(예상)' — 홈 예시가 아직 정해지지 않은 값에 기댈 때(큰 숫자·카드). 연필 메모 색, 본문 글꼴 */
 .est{font-family:var(--f-text);font-weight:400;font-size:15px;color:var(--clay);white-space:nowrap;line-height:1.3}
 .bubble h1 .est{font-size:15px;vertical-align:.3em}
-.cl-desc{margin-top:4px;font-size:15.5px;color:var(--text);line-height:1.6}
-.cl-rates .cl-name{font-size:21px}
 
 .changes{margin-top:96px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px 56px;align-items:start}
-.changes-intro h2{font-size:28px}
-.changes-intro p{margin-top:12px;font-size:15.5px;color:var(--muted)}
+.changes-intro p{margin-top:12px;font-size:15px;color:var(--muted);line-height:1.6}
 .change-list{list-style:none;margin:0;padding:0}
 .change-list li{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:24px;padding:16px 0;border-top:1px solid var(--rule)}
 .change-list li:first-child{border-top:2px solid var(--ink)}
@@ -487,10 +475,11 @@ b,strong{font-weight:700}
 .ch-same{font-family:var(--f-text);font-size:15px;color:var(--muted)}
 
 .principles{margin-top:96px}
-.principles h2{font-size:28px}
-.principle-text{margin-top:16px;columns:2 340px;column-gap:56px}
-.principle-text p{break-inside:avoid;margin:0 0 16px;font-size:16px;line-height:1.7}
-.principle-text b{font-family:var(--f-head);font-weight:400;font-size:18px;color:var(--ink);display:block}
+.principle-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.principle-list li{padding:10px 0 14px;border-top:1.5px solid var(--rule-strong)}
+.principle-list a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--f-head);font-size:19px;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.principle-list a:hover{text-decoration-color:var(--clay)}
+.principle-list p{margin-top:2px;font-size:15px;color:var(--muted);line-height:1.6}
 
 /* ── 새해에 바뀌는 것(/changes/) — 홈의 .change-list·급여 페이지의 .rates 를 본문 안에서 그대로 쓴다 ── */
 .prose .change-list,.prose .related{padding-left:0}
@@ -541,16 +530,10 @@ b,strong{font-weight:700}
   .calc-nav ul{justify-content:flex-start;margin-left:-10px}
 }
 @media (max-width: 920px){
-  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "answer" "slip" "limits" "notes";grid-template-rows:none;row-gap:0}
-  .answer{display:block;container-type:inline-size;margin-top:16px;padding:16px 18px 18px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-sheet);scroll-margin-top:12px}
-  .ans-label{display:block;font-family:var(--f-head);font-size:19px;color:var(--ink)}
-  .ans-amt{margin-top:8px}
-  .ans-sub{display:block;margin-top:10px;font-size:15.5px;color:var(--text)}
-  .answer.warn{border-color:var(--warn);color:var(--warn);font-family:var(--f-head);font-size:17px}
-  .rate-note{max-width:none}
-  .slip-area{margin-top:120px}
-  .limits{margin-top:36px}
-  .notes{margin-top:36px}
+  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "slip";grid-template-rows:none;row-gap:0}
+  /* 결과 카드가 입력칸 바로 아래 — 빼꼼 왈라비는 작게, 카드 위 여백도 그만큼만(계산하기 → 답까지 짧게) */
+  .slip-area{margin-top:84px;scroll-margin-top:84px}
+  .peek{--s:.32}
   .notes dl{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-columns:210px minmax(0,1fr);gap:0 30px;align-items:start}
   .hero-talk{display:contents}
@@ -559,12 +542,7 @@ b,strong{font-weight:700}
   .bubble h1{font-size:34px}
   .hero .lede,.quick{grid-column:1 / -1;max-width:none}
   .changes{grid-template-columns:minmax(0,1fr)}
-}
-/* 답은 버튼 아래 상자에 이미 보인다 — 결과지에서는 큰 숫자를 눈으로 되풀이하지 않고 내역부터 보여 준다.
-   다만 화면 낭독기는 답 상자(aria-hidden)가 아니라 이 줄을 '월 실수령액' 제목 바로 아래에서 읽으므로 화면 밖으로만 뺀다.
-   screen 으로 묶는 까닭: A4 인쇄 폭(약 700px)에서도 920px 조건이 맞아, 인쇄한 결과지에서 큰 숫자가 사라지지 않게. */
-@media screen and (max-width: 920px){
-  .slip .net-amt,.slip .net-sub{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .principle-list{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width: 640px){
   :root{--gut:16px}
@@ -577,7 +555,9 @@ b,strong{font-weight:700}
   .brand-name{font-size:23px}
   .calc-nav .long{display:none}
   .calc-nav .short{display:inline}
-  .calc-nav ul{margin-left:-8px;gap:0}
+  /* 휴대폰 메뉴: 일곱 개가 모두 보이게(가로 스크롤 메뉴는 쓰지 않는다 — DESIGN.md) 4개·3개 두 줄의 격자로.
+     칸 너비는 위아래 두 이름 중 긴 쪽에 맞추고 칸 사이를 고르게 벌려, 6개·1개로 갈라지던 줄바꿈을 없앤다. 상자는 그리지 않는다 */
+  .calc-nav ul{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:0 -8px;gap:0}
   .calc-nav a{display:flex;align-items:center;min-height:44px;font-size:15.5px;padding:4px 8px 6px}   /* 손가락 44px */
   .brand{min-height:44px}
   .pen-rule{margin-top:4px}
@@ -591,21 +571,17 @@ b,strong{font-weight:700}
   .money input{font-size:22px}
   .pair{gap:10px}
   .unit{margin-left:6px}
-  .slip-area{padding:22px 18px 22px;margin-top:104px}
-  .peek{--s:.38;right:22px}
-  .actions{position:static;margin:0 0 14px}
+  .slip-area{padding:20px 18px 20px;margin-top:78px;scroll-margin-top:78px}
+  .peek{--s:.3;right:22px}
   .actions .btn{flex:1}
-  .net-label,.stale-msg{padding-right:0}
   .ledger tbody th{font-size:16px}
   .ledger td.n{font-size:17.5px}
   .ledger tr.sum td.n{font-size:19px}
   .net-check{font-size:16px}
 
-  .lower{margin-top:56px}
   .sec{margin-top:60px}
   .sec-h,.prose h2{font-size:24px;margin-top:60px}
   .quiet .sec-h{font-size:21px}
-  .how{padding:22px 16px 18px;margin-left:-4px;margin-right:-4px}
   .prose h3{font-size:18px}
   .prose .formula{display:block;font-size:17px}
   .prose .rates{grid-template-columns:minmax(0,1fr);gap:0;margin-top:18px}
@@ -642,14 +618,12 @@ b,strong{font-weight:700}
   .quick-row{grid-template-columns:minmax(0,1fr)}
   .quick .go{width:100%}
   .calcs{margin-top:72px}
-  .calcs-head h2{font-size:26px}
-  .calcs-head .hand-note{font-size:15.5px}
   .calc-list{grid-template-columns:minmax(0,1fr)}
   .calc-list li:nth-child(2){border-top:1.5px solid var(--rule-strong)}
   .cl-name{font-size:21px}
   .cl-eg b{font-size:23px}
   .changes,.principles{margin-top:72px}
-  .changes-intro h2,.principles h2{font-size:24px}
+  .calcs-head h2,.changes-intro h2,.principles h2{font-size:24px}
   .change-list li{grid-template-columns:minmax(0,1fr)}
   .ch-note{grid-column:1}
   .ch-name{padding-top:0}
@@ -670,55 +644,42 @@ b,strong{font-weight:700}
 @media (max-width: 340px){
   .bubble h1{font-size:17px}
 }
-/* 접는 칸 — 목록: 결과 아래가 접힌 제목 줄의 목록이 된다(2026-12-02 사장님 요청 '스크롤 줄여줘', 이어서 'PC에서도 접어줘').
-   어느 폭이든 같다. 줄 사이는 손으로 그은 세이지 선 하나뿐, 큰 여백 없이 붙는다.
-   계산 과정은 패널 그대로(선 대신 패널 바탕). 줄의 왼쪽(제목)과 오른쪽(화살표)은 패널까지 모두 한 줄에 맞춘다.
-   광고는 칸 사이에 있고, 칸 제목 줄도 누르는 곳이라 광고와 제목 줄 사이를 150px 이상 띄운다(ad.html 의 150px 규칙,
-   실수 클릭 방지 — check_layout·check_calculators 가 잰다). 줄이 이어지다 끊기는 곳(광고·패널 앞, 목록 끝)은 아래에도 같은 선을 긋는다.
-   1100px·640px 블록의 .how·.sec·.ad 여백을 덮어야 해서 그 뒤에 둔다(그래서 폭 조건 없이 여기). */
-.limits{padding:0;max-width:920px}
-.notes{margin-top:0;max-width:920px}
-.lower{margin-top:0}
-/* 계산 과정 패널은 제 위아래 여백을 따로 가진다(아래) — 앞에 광고가 없을 때(운영 빌드·비어서 숨은 광고) 패널이 위 줄의 선에 붙지 않게 */
-.lower > .sec:not(.rel-inline):not(.how){margin-top:0}
-.lower > .ad,.lower > .ad:first-child,#guide > .ad{margin:150px 0}
+/* 접는 칸 — 목록: 결과 아래는 접힌 제목 줄 다섯 개의 목록이다(어느 폭이든 같다, 7개 계산기 모두 같은 순서).
+   줄 사이는 손으로 그은 세이지 선 하나뿐이고 큰 여백 없이 붙는다. 목록 끝(기준과 변경 이력)의 아래에도 같은 선을 긋는다.
+   '자세한 설명' 안의 주제 줄(안쪽 줄)은 한 단계 작다 — 글자 19px, 줄 사이는 반듯한 가는 선(--rule). 바깥 줄과 섞여 보이지 않게.
+   광고는 목록이 끝난 뒤 하나뿐이다. 접힌 줄의 제목 줄과 같이 보는 계산기 링크가 모두 누르는 곳이라 위아래 150px
+   (ad.html 의 150px 규칙, 실수 클릭 방지 — check_layout·check_calculators 가 잰다).
+   1100px·640px 블록의 .sec·.ad 여백을 덮어야 해서 그 뒤에 둔다(그래서 폭 조건 없이 여기). */
+.lower{margin-top:48px}
+.lower > .sec:not(.rel-inline){margin-top:0}
+.lower > .ad,.lower > .ad:first-child{margin:150px 0}
+.lower > .rel-inline{margin-top:56px}
 .prose > .fold,.prose > .fold:first-child{margin-top:0}
-/* 줄 너비를 하나로: 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 — 본문 줄만 짧아지지 않게.
-   본문 사이 광고도 줄 너비 그대로(.lower 맨 앞 광고와 같은 너비) */
+/* 줄 너비를 하나로(920px): 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 */
 #guide.prose{max-width:none}
-#guide > :not(.fold):not(.ad),#guide > .fold > .fold-body{max-width:780px}
+#guide .fold-body > :not(.fold){max-width:780px}
 .fold > summary::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;pointer-events:none;background:var(--sage-line);
   -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
-/* 패널은 바깥으로 내밀고 안을 같은 만큼 들여, 제목·화살표가 다른 줄과 같은 자리에 온다.
-   위 11px: 위 줄(칸 안내)의 아래 선은 칸 끝보다 5px 위라, 선에서 패널까지 위아래 모두 16px. 앞에 광고가 있으면 광고의 150px 에 묻힌다 */
-.lower > .how{margin:11px -20px 16px;padding:0 20px}
-.how .fold > summary::before{display:none}
-.how .fold-body{padding-bottom:20px}
-.lower > .rel-inline{margin-top:56px}
-/* 줄이 끊기는 곳의 아래 선 — 패널·광고 앞(칸 안내), 광고 앞의 본문 칸, 목록 끝(변경 이력, 안내 페이지 포함) */
-.notes > .fold::after,#guide > .fold:has(+ .ad)::after,#log > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
+#basis > .fold::after,#log > .fold::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
   -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
-/* 본문 광고가 비어서 숨으면(.ad:has(ins[data-ad-status="unfilled"])) 광고 앞 칸의 아래 선과 다음 칸의 위 선이 5px 사이로 겹줄이 된다 —
-   그때는 광고 앞 칸의 아래 선을 뺀다(다음 칸의 위 선이 보통 줄 사이 선이 된다) */
-#guide > .fold:has(+ .ad ins[data-ad-status="unfilled"])::after{display:none}
-/* 넓은 화면: 입력칸·결과지 아래 40px 뒤에 목록이 시작한다. '들어 있지 않은 것' 은 '칸 안내' 바로 위에 붙어(사이 0)
-   '칸 안내' 의 위 선이 두 줄 사이 선이 된다 — 휴대폰과 같은 목록 */
-@media (min-width: 921px){
-  .form-area,.slip-area{margin-bottom:40px}
-}
-/* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)과 계산 과정 패널이 사라진다 —
-   선은 글자색(CanvasText)으로 그대로 그리고, 패널에는 테두리를 둔다 */
+/* 안쪽 줄 — 바깥 줄 안에서 한 단계 작게. 마지막 줄 아래에도 가는 선을 그어 바깥 줄의 끝과 나눈다 */
+.fold .fold > summary{min-height:48px;padding:11px 0}
+.fold .fold > summary::before{top:0;height:1px;background:var(--rule);-webkit-mask:none;mask:none}
+.fold .fold > summary > h2{font-size:19px}
+.fold .fold-body > .fold:last-child{border-bottom:1px solid var(--rule)}
+.fold .fold .fold-body{padding-bottom:20px}
+.fold .fold-body > .fold:last-child > .fold-body{padding-bottom:16px}
+/* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)이 사라진다 — 글자색(CanvasText)으로 그린다 */
 @media (forced-colors: active){
-  .fold > summary::before,.notes > .fold::after,#guide > .fold:has(+ .ad)::after,#log > .fold::after{forced-color-adjust:none;background:CanvasText}
-  .lower > .how{border:1px solid CanvasText}
+  .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after{forced-color-adjust:none;background:CanvasText}
 }
 @media (max-width: 920px){
-  .limits{margin-top:32px}
+  .lower{margin-top:40px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
-  .lower > .how{margin:11px -12px 16px;padding:0 12px}
 }
 @media (max-width: 640px){
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:20px}
+  .fold .fold > summary > h2{font-size:18px}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
@@ -740,24 +701,21 @@ b,strong{font-weight:700}
     --rule:#BBBBBB; --rule-strong:#888888; --clay:#9D4426; --warn:#A3321A; --hl-soft:#F7DE8E; --hl:#F2C94C; --peek-bg:transparent;
   }
   body{font-size:11pt;background:#fff;color:#000}
-  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.answer,.limits,.notes,.lower,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
+  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.lower,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
   .page-intro{padding:0 0 8px}
   .page-intro h1{font-size:20pt}
   .work{display:block}
   .slip-area{margin-top:6px;padding:16px 18px;border-width:1.5px}
   .slip-area::before{display:none}
-  .slip .net-amt{display:inline-flex !important}
-  .slip .net-sub{display:block !important}
-  .net-label{padding-right:0 !important}
   .net-amt{font-size:30pt}
   .ledger tr{break-inside:avoid}
-  .is-stale .slip,.is-stale .after-slip,.is-stale [data-slot="notes"]{opacity:1}
+  .is-stale .slip,.is-stale .after-slip{opacity:1}
   .seg input:checked + span{background:none;color:#000;text-decoration:underline}
   .ledger .grp th span,.calc-steps .total .s-amt,.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slip .print-note{display:block !important;margin-top:12px;font-size:9.5pt;color:#444}
   .slip-area::after{content:"Walapp  " attr(data-url);display:block;margin-top:10px;font-size:9.5pt;color:#555}
   .change-list li,.rates > div,.num-table tr{break-inside:avoid}
-  /* 접는 칸은 인쇄할 때 fold.js 가 펼친다(위에서 숨기는 .limits·.notes·.lower 안의 칸은 빼고 — 이 목록을 바꾸면 fold.js 도). 화살표·줄 선은 종이에 필요 없다 */
+  /* 접는 칸은 인쇄할 때 fold.js 가 펼친다(위에서 숨기는 .lower 안의 칸은 빼고 — 이 목록을 바꾸면 fold.js 도). 화살표·줄 선은 종이에 필요 없다 */
   .fold > summary::before,.fold > summary::after,.fold::after{display:none}
   /* 검산 기록의 긴 대조표는 상자를 풀어 모든 줄을 찍는다 */
   .table-wrap.long{max-height:none;overflow:visible}

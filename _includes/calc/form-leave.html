@@ -25,6 +25,10 @@
       <p class="hint" id="h-wage">기본급과 매달 고정으로 받는 수당, 정기상여금처럼 정해진 대로 주는 돈이에요. 비우면 일수만 계산해요</p>
     </div>
   </div>
+  {%- comment -%} 근무 시간 — 대부분 주 5일·하루 8시간이라 어느 폭이든 접어 둔다(2026-12-11 '단순한 구성으로').
+    접힌 줄에 기본값을 적고, 결과의 '넣은 값' 에도 근무 주·하루 시간이 나온다 {%- endcomment %}
+  <details class="more">
+  <summary>근무 시간<small>주 5일·하루 8시간이면 그대로 두세요</small></summary>
   <div class="frow">
     <label class="flabel" for="f-dpw">주 근무일수</label>
     <div class="fcell"><span class="stepper"><button type="button" data-step="-1" data-for="f-dpw" aria-label="주 근무일 하루 줄이기">−</button><input id="f-dpw" name="daysPerWeek" inputmode="numeric" value="{{ d.daysPerWeek | default: 5 }}" data-min="1" data-max="6"><button type="button" data-step="1" data-for="f-dpw" aria-label="주 근무일 하루 늘리기">+</button></span><span class="unit">일</span></div>
@@ -34,5 +38,6 @@
     <div class="fcell"><div class="field short"><input id="f-daily" name="dailyHours" inputmode="decimal" value="{{ d.dailyHours }}" aria-describedby="h-daily" required><span>시간</span></div>
     <p class="hint" id="h-daily">계약서에 정한 하루 근로시간이에요(8시간 이하). 주 15시간 미만이면 연차가 없어요</p></div>
   </div>
+  </details>
   {% include calc/form-foot.html %}
 </form>

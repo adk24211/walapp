@@ -221,7 +221,7 @@ changelog:
 <h2 class="sec-h" id="h-rel">같이 보는 계산기</h2>
 <ul class="related">
 {%- for c in site.data.calculators %}{% if c.key == "salary" or c.key == "insurance" or c.key == "minimum" or c.key == "unemployment" %}
-<li><a href="{{ c.url | relative_url }}"><strong>{{ c.long }}</strong> <span>{{ c.desc }}</span></a></li>
+<li><a href="{{ c.url | relative_url }}">{{ c.long }}</a></li>
 {%- endif %}{% endfor %}
 </ul>
 </section>
