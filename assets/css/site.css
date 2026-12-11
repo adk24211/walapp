@@ -677,8 +677,10 @@ b,strong{font-weight:700}
 /* 안쪽 줄 — 바깥 줄 안에서 한 단계 작게. 마지막 줄 아래에도 가는 선을 그어 바깥 줄의 끝과 나눈다 */
 .fold .fold > summary{min-height:48px;padding:11px 0}
 .fold .fold > summary::before{top:0;height:1px;background:var(--rule);-webkit-mask:none;mask:none}
-/* 안쪽 줄 제목은 h3 — '자세한 설명'(h2) 아래 단계라서(제목 차례가 접힌 구조와 같게, fold_sections "topics") */
-.fold .fold > summary > h3{font-size:19px}
+/* 안쪽 줄 제목은 h3 — '자세한 설명'(h2) 아래 단계라서(제목 차례가 접힌 구조와 같게, fold_sections "topics").
+   배치는 예전 h2(.prose h2)와 같게: 제목 옆 작은 글(기준 달 등)은 한 덩어리로 제목 옆이나 아랫줄에(.prose h3 의 인라인 small 이 아니라) */
+.fold .fold > summary > h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:19px}
+.fold .fold > summary > h3 small{margin-left:0}
 .fold .fold-body > .fold:last-child{border-bottom:1px solid var(--rule)}
 .fold .fold .fold-body{padding-bottom:20px}
 .fold .fold-body > .fold:last-child > .fold-body{padding-bottom:16px}
@@ -700,10 +702,13 @@ b,strong{font-weight:700}
 .page > .prose.wide > .fold > .fold-body > .table-wrap{max-width:1000px}
 .page > .prose.wide > .fold > .fold-body > .table-wrap.long{max-width:none}
 /* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)이 사라진다 — 글자색(CanvasText)으로 그린다 */
-/* 작은 폰(360px 미만): 4개·3개 격자는 320px 에서 남는 폭이 0px 이라, 글자를 키웠거나 Jua 가 늦게 오면 가로로 넘친다.
-   이 폭에서는 넘치는 대신 줄을 바꾸는 flex 로(Jua 로 그리면 모양은 같은 4개·3개) */
+/* 작은 폰(360px 미만): 4개·3개 격자 그대로, 링크 안쪽 좌우 여백만 8 → 4px. 320px 에서 Jua 로 그리면 44px 가 남지만,
+   글자를 키운 폰(130%)이나 Jua 가 늦게 와 대체 글꼴로 그릴 때도 가로로 넘치지 않게 그 여유를 더 둔다(넘치는 대신 줄을 바꾸는 flex 로 하면
+   330~359px 에서 5개·2개로 갈라졌다 — 2026-12-11 검토) */
 @media (max-width: 359px){
-  .calc-nav ul{display:flex;flex-wrap:wrap;justify-content:flex-start}
+  .calc-nav ul{margin:0 -4px}
+  .calc-nav a{padding-left:4px;padding-right:4px}
+  .calc-nav a[aria-current="page"]::after{left:4px;right:4px}
 }
 @media (forced-colors: active){
   .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after,.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{forced-color-adjust:none;background:CanvasText}

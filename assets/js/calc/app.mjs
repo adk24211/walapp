@@ -267,7 +267,8 @@ function init(root) {
     });
     root.querySelector('.slip-area')?.classList.remove('is-stale');
   }
-  function showError(e) {
+  // focus:false — 브라우저가 되살린 값으로 다시 계산할 때(syncRestored). 읽던 자리에서 오류 칸으로 튀지 않게 포커스는 옮기지 않는다
+  function showError(e, { focus = true } = {}) {
     const name = fieldMap[e.field] || e.field;
     const el = name && form.elements[name];
     const input = el instanceof RadioNodeList ? el[0] : el;
@@ -288,7 +289,7 @@ function init(root) {
         box.after(p);
         input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
       }
-      input.focus();
+      if (focus) input.focus();
     }
   }
 
@@ -327,7 +328,7 @@ function init(root) {
   }
 
   let lastView = null, lastInputs = '', lastInp = null;
-  function run({ announce = true, scroll = false } = {}) {
+  function run({ announce = true, scroll = false, focus = true } = {}) {
     clearErrors();
     let v, inp;
     try {
@@ -337,7 +338,7 @@ function init(root) {
       }
       v = buildView(key, inp, RATES, tables);
     } catch (e) {
-      if (e instanceof InputError) { showError(e); return; }
+      if (e instanceof InputError) { showError(e, { focus }); return; }
       throw e;
     }
     lastView = v; lastInputs = snapshot(); lastInp = inp;
@@ -419,7 +420,7 @@ function init(root) {
     if (!lastView || snapshot() === lastInputs) return;
     if (key === 'salary') applyBasis();
     syncHidden();
-    run({ announce: false, scroll: false });
+    run({ announce: false, scroll: false, focus: false });
   }
   ready.then(() => {
     const v = run({ announce: false, scroll: false });

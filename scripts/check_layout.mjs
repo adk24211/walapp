@@ -543,6 +543,33 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
 }
 
 
+// ── 휴대폰 메뉴: 640px 이하는 4개·3개 두 줄(가로 스크롤·6개·1개·5개·2개 없이), 가로 넘침 없음. 웹 글꼴 없이(대체 글꼴 — 더 넓다)도 ──
+if (fs.existsSync(path.join(ROOT, 'salary', 'index.html'))) {
+  console.log('\n▸ 휴대폰 메뉴 줄');
+  const before = problems;
+  const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
+  for (const w of [320, 330, 344, 359, 360, 390, 412, 640]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 700 } });
+    await page.route('**/*', (route) => (route.request().url().startsWith(base.slice(0, base.indexOf(BASEURL))) ? route.continue() : route.abort()));
+    await page.goto(base + '/salary/', { waitUntil: 'load' });
+    const r = await page.evaluate(() => {
+      const lis = [...document.querySelectorAll('.calc-nav li')];
+      const tops = [...new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top)))].sort((a, b) => a - b);
+      const ul = document.querySelector('.calc-nav ul').getBoundingClientRect();
+      const a = document.querySelector('.calc-nav a[aria-current="page"]');
+      const sq = getComputedStyle(a, '::after');
+      const lab = a.querySelector('.short:not([hidden])') || a;
+      return { rows: tops.map((t) => lis.filter((li) => Math.round(li.getBoundingClientRect().top) === t).length).join('·'),
+        over: document.documentElement.scrollWidth - innerWidth, ulOver: Math.max(0, Math.round(Math.max(...lis.map((li) => li.getBoundingClientRect().right)) - ul.right)),
+        sq: Math.round(a.getBoundingClientRect().width - parseFloat(sq.left) - parseFloat(sq.right)), label: Math.round(lab.getBoundingClientRect().width) };
+    });
+    check(r.rows === '4·3' && r.over <= 0 && r.ulOver <= 0 && Math.abs(r.sq - r.label) <= 2,
+      `${w}px: 메뉴 ${r.rows}(4·3) · 가로 넘침 ${r.over}px · 목록 밖 ${r.ulOver}px · 지금 쪽 밑줄 ${r.sq}px(이름 ${r.label}px)`);
+    await page.close();
+  }
+  if (problems === before) console.log('  → 휴대폰 메뉴 모두 통과');
+}
+
 // ── 안내 페이지의 접는 칸(_layouts/page.html, front matter fold: true — 2026-12-11 '단순한 구성으로') ──
 // 처음 모두 접힘, 칸 안에 광고 없음, 광고와 누르는 곳 150px 이상, 줄 끝 하나, 광고가 비어 숨어도 손 선이 겹치지 않음,
 // # 으로 들어오거나 '지금 쓰는 값' 표의 링크를 누르면 그 칸이 열리고 제목이 화면 위쪽에.
