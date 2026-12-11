@@ -20,15 +20,16 @@ fold: true
 {%- comment -%}
   지금 쓰는 값 — 이 달(빌드한 달)에 계산기가 쓰는 값만 한 표에. 숫자는 모두 _data/examples.json 의 now(build_examples.mjs 가
   rates.json 에서 이 달 값을 고른 것). 기간별 값·근거·확인한 자료는 아래 항목마다의 접는 칸에 있다.
-  발표 전 값(provisional)으로 계산하는 칸은 '(예상)' 을 붙인다 — 근거 칸에 무엇이 그런지 적혀 있다.
+  발표 전 값으로 계산하는 값은 '(예상)', 정했지만 공포 전인 값은 '(공포 전)' — 칸(필드) 단위(build_examples.mjs 의 fieldEst·fieldStage).
+  /changes/ 의 상태와 같은 말이어야 한다(건강보험 2027-01: 요율은 정해짐, 장기요양은 공포 전, 보험료 상·하한만 발표 전).
 {%- endcomment %}
 <div class="table-wrap">
 <table class="num-table now-table">
 <caption class="vh">{{ ex.label }}에 계산기가 쓰는 값</caption>
 <thead><tr><th scope="col">항목</th><th scope="col" class="txt">{{ ex.label }}에 쓰는 값</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="#pension">국민연금</a></th><td class="txt">{{ N.pension_total_ppm | ppm_pct }}, 근로자 {{ N.pension_employee_ppm | ppm_pct }}{% if N.pension_provisional %}{{ est }}{% endif %} <small>기준소득월액 <span class="nw">{{ N.pension_floor | won }}~{{ N.pension_ceiling | won }}</span></small></td></tr>
-<tr><th scope="row"><a href="#health">건강보험</a></th><td class="txt">{{ N.health_ppm | ppm_pct }}, 근로자 {{ N.health_employee_ppm | ppm_pct }}{% if N.health_provisional %}{{ est }}{% endif %} <small>장기요양 {{ N.ltc_ppm | ppm_pct }}</small></td></tr>
+<tr><th scope="row"><a href="#pension">국민연금</a></th><td class="txt">{{ N.pension_total_ppm | ppm_pct }}, 근로자 {{ N.pension_employee_ppm | ppm_pct }}{% if N.pension_provisional %}{{ est }}{% endif %} <small>기준소득월액 <span class="nw">{{ N.pension_floor | won }}~{{ N.pension_ceiling | won }}</span>{% if N.pension_band_provisional %}(예상){% endif %}</small></td></tr>
+<tr><th scope="row"><a href="#health">건강보험</a></th><td class="txt">{{ N.health_ppm | ppm_pct }}, 근로자 {{ N.health_employee_ppm | ppm_pct }}{% if N.health_provisional %}{{ est }}{% endif %} <small>장기요양 {{ N.ltc_ppm | ppm_pct }}{% if N.ltc_provisional %}(예상){% elsif N.ltc_stage %}(공포 전){% endif %}, 보험료 하한·상한 <span class="nw">{{ N.health_premium_floor | won }}~{{ N.health_premium_ceiling | won }}</span>{% if N.health_band_provisional %}(예상){% endif %}</small></td></tr>
 <tr><th scope="row"><a href="#employment">고용보험</a></th><td class="txt">근로자 {{ N.employment_employee_ppm | ppm_pct }}{% if N.employment_provisional %}{{ est }}{% endif %}</td></tr>
 <tr><th scope="row"><a href="#minimum">최저임금</a></th><td class="txt">시급 {{ N.min_wage | won }}{% if N.min_wage_assumed %}{{ est }}{% endif %} <small>월 {{ N.min_monthly_40h | won }}({{ R.monthly_standard_hours }}시간)</small></td></tr>
 <tr><th scope="row"><a href="#withholding">간이세액표</a></th><td class="txt">{{ N.tax_table_from | kym }} 원천징수분부터 쓰는 표</td></tr>
@@ -36,8 +37,10 @@ fold: true
 </tbody>
 </table>
 </div>
-{%- if N.pension_provisional or N.health_provisional or N.employment_provisional or N.min_wage_assumed or N.unemployment_cap_provisional %}
-<p class="table-cap">(예상)은 아직 발표되지 않아 지금 값으로 계산하는 칸이에요. 무엇이 그런지는 그 항목의 표에 있어요.</p>
+{%- assign any_est = false -%}
+{%- if N.pension_provisional or N.pension_band_provisional or N.health_provisional or N.ltc_provisional or N.health_band_provisional or N.employment_provisional or N.min_wage_assumed or N.unemployment_cap_provisional %}{% assign any_est = true %}{% endif -%}
+{%- if any_est or N.ltc_stage %}
+<p class="table-cap">{% if any_est %}(예상)은 아직 발표되지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if N.ltc_stage %}(공포 전)은 정해졌지만 {{ N.ltc_stage }}인 값이에요. 계산기는 정해진 값으로 계산해요. {% endif %}자세한 것은 그 항목의 표에 있어요.</p>
 {%- endif %}
 
 ## 국민연금 {#pension}

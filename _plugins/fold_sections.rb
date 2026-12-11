@@ -1,6 +1,6 @@
 # 계산기 본문(#guide)을 h2 마다 접는 칸(<details class="fold">)으로 나눈다. _layouts/calculator.html 에서
 #
-#   {{ content | fold_sections: "topics" }}   자주 묻는 것을 뺀 주제 칸들 — '자세한 설명' 줄 안에 들어간다
+#   {{ content | fold_sections: "topics" }}   자주 묻는 것을 뺀 주제 칸들 — '자세한 설명' 줄 안에 들어간다(제목은 한 단계 내려 h3)
 #   {{ content | fold_sections: "faq" }}      자주 묻는 것 칸 하나 — 결과 아래 목록의 제 줄
 #   {{ content | fold_sections: "count" }}    주제 칸 수('자세한 설명 주제 N개')
 #   {{ content | fold_sections: "all", page.fold_keep }}   안내 페이지(_layouts/page.html, front matter fold: true) —
@@ -110,7 +110,7 @@ module Jekyll
       case mode.to_s
       when "count" then topics.size.to_s
       when "faq" then faq.map { |x| FoldSections.fold(x, faq: true) }.join
-      else intro.join + topics.map { |x| FoldSections.fold(x) }.join
+      else intro.join + topics.map { |x| FoldSections.fold(FoldSections.demote(x)) }.join
       end
     end
 
@@ -140,6 +140,13 @@ module Jekyll
       end
       flush.call
       out.join
+    end
+
+    # '자세한 설명'(h2) 안의 주제 칸: 제목 h2 → h3, 칸 안의 h3~h5 → 한 단계 아래(id·속성 그대로). 제목 차례가 접힌 구조와 같게 —
+    # 화면 읽기 프로그램의 제목 목록에서 주제가 '자세한 설명' 의 형제(자주 묻는 것과 같은 단계)로 보이지 않게(2026-12-11 검토)
+    def self.demote(sec)
+      down = ->(html) { html.gsub(%r{<(/?)h([2-5])\b}i) { "<#{Regexp.last_match(1)}h#{Regexp.last_match(2).to_i + 1}" } }
+      { h2: down.call(sec[:h2]), body: sec[:body].map { |c| c.dup.tap { |x| x[1] = down.call(x[1]) } } }
     end
 
     def self.fold(sec, faq: false)

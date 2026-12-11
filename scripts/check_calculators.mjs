@@ -209,7 +209,8 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
       const ads = [...document.querySelectorAll('.ad')].filter((a) => a.getBoundingClientRect().height > 0);
       // 닫힌 칸 안의 제목 줄(안쪽 줄)은 보이지 않는다 — 크롬에서도 상자가 있어 checkVisibility 로 거른다
       const vis = (e) => (e.checkVisibility ? e.checkVisibility() : e.getClientRects().length > 0);
-      const ctrls = [...document.querySelectorAll('#calc-form, .actions .btn, .go, details.fold > summary')].filter(vis).map((e) => e.getBoundingClientRect());
+      // 광고 바로 아래 '같이 보는 계산기' 링크도 누르는 곳이다(광고는 목록과 그 링크 사이에 하나)
+      const ctrls = [...document.querySelectorAll('#calc-form, .actions .btn, .go, details.fold > summary, .rel-inline a')].filter(vis).map((e) => e.getBoundingClientRect());
       let min = Infinity;
       for (const a of ads) {
         const r = a.getBoundingClientRect();

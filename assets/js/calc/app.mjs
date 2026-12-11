@@ -396,9 +396,37 @@ function init(root) {
   for (const d of form.querySelectorAll('details')) {
     if ([...incoming].some(([k, v]) => (v !== '' || !d.classList.contains('opt')) && d.querySelector(`[name="${CSS.escape(k)}"]`))) d.open = true;
   }
+  // 다시 불러오기·뒤로 가기로 돌아오면 브라우저가 지난 입력값을 되살린다 — 위의 첫 계산보다 늦게 되살리기도 한다.
+  // 접어 둔 부가 조건(details.more)에 기본값과 다른 값이 있으면 펼쳐 보이고, 카드가 그 값으로 계산한 것이 아니면 다시 계산한다
+  // (2026-12-11: 부가 조건을 넓은 화면에서도 접으면서, 되살린 '가족 3명' 이 접힌 칸에 숨은 채 카드는 '가족 1명' 이었다).
+  // 기준 달·연도처럼 syncToToday 가 오늘에 맞추는 칸은 details.more 밖이라 여기서 펼칠 일이 없다.
+  const isDefault = (el) => {
+    if (el.type === 'checkbox' || el.type === 'radio') return el.checked === el.defaultChecked;
+    if (el.tagName === 'SELECT') { const d = [...el.options].findIndex((o) => o.defaultSelected); return el.selectedIndex === (d < 0 ? 0 : d); }
+    if (el.hasAttribute('data-money')) return digits(el.value) === digits(el.defaultValue);
+    return el.value === el.defaultValue;
+  };
+  // 사용자가 이미 값을 고치기 시작했으면 손대지 않는다(늦게 오는 pageshow 사이에 입력할 수 있다 — 그 값은 계산하기를 눌러야 계산)
+  let userTouched = false;
+  const touch = () => { userTouched = true; };
+  form.addEventListener('input', touch);
+  form.addEventListener('change', touch);
+  function syncRestored() {
+    if (userTouched) return;
+    for (const d of form.querySelectorAll('details.more')) {
+      if ([...d.querySelectorAll('input:not([type="hidden"]), select')].some((el) => !isDefault(el))) d.open = true;
+    }
+    if (!lastView || snapshot() === lastInputs) return;
+    if (key === 'salary') applyBasis();
+    syncHidden();
+    run({ announce: false, scroll: false });
+  }
   ready.then(() => {
     const v = run({ announce: false, scroll: false });
     // 들어온 값에 오류가 있으면 showError 가 그 칸으로 옮겼다 — 결과 카드로 다시 옮기지 않는다
     if (fromURL && v) revealResult('auto');
+    if (!fromURL) syncRestored();
   }).catch(() => {});
+  // bfcache 로 돌아온 쪽(persisted)은 화면과 스크립트 상태가 그대로라 건드리지 않는다(지난 결과 표시도 그대로)
+  window.addEventListener('pageshow', (e) => { if (!e.persisted && !fromURL) ready.then(syncRestored).catch(() => {}); });
 }

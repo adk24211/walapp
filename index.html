@@ -45,7 +45,8 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
   <section class="calcs" aria-labelledby="h-idx">
     <div class="calcs-head">
       <h2 id="h-idx">계산기 {{ site.data.calculators | size }}개 <small>예시는 {{ ex.label }} 요율</small></h2>
-      {%- if ex.home_provisional.any %}
+      {%- comment %} 말풍선 아래(#q-hint)에 이미 적었으면(hp.salary) 여기서는 뺀다 — 같은 말을 한 화면에 두 번 두지 않는다 {% endcomment %}
+      {%- if ex.home_provisional.any and hp.salary != true %}
       <p class="hand-note">(예상)은 아직 정해지지 않은 값을 지금 값으로 넣은 금액이에요(<a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>)</p>
       {%- endif %}
     </div>
@@ -92,9 +93,11 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
       {%- when "health" %}
       <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{% if c.same %}<b class="new">{{ c.to_ppm | ppm_pct }}</b> <span class="ch-same">그대로예요</span>{% else %}{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b>{% endif %}</span></li>
       {%- when "ltc" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b></span></li>
+      {%- comment %} 위원회 의결 뒤 시행령 공포 전처럼 효력이 생기는 단계가 남았으면 /changes/ 와 같이 '공포 전' {% endcomment %}
+      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.to_ppm | ppm_pct }}</b>{% if c.stage %} <span class="ch-same">공포 전</span>{% endif %}</span></li>
       {%- when "employment_pending" %}
-      <li><span class="ch-name">{{ c.label }}</span><span class="ch-val">{% if c.proposed_ppm %}{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.proposed_ppm | ppm_pct }}</b>{% else %}<b class="new">{{ c.from_ppm | ppm_pct }}</b>{% endif %} <span class="ch-same">{{ c.status | default: "추진 중" }}</span></span></li>
+      {%- comment %} 위 줄들은 근로자·회사 합계 요율이고 이 줄만 근로자 몫이다 — 이름에 그렇게 적는다 {% endcomment %}
+      <li><span class="ch-name">{{ c.label }} <small>근로자 몫</small></span><span class="ch-val">{% if c.proposed_ppm %}{{ c.from_ppm | ppm_pct }}{{ arrow }} <b class="new">{{ c.proposed_ppm | ppm_pct }}</b>{% else %}<b class="new">{{ c.from_ppm | ppm_pct }}</b>{% endif %} <span class="ch-same">{{ c.status | default: "추진 중" }}</span></span></li>
       {%- endcase %}
       {%- endfor %}
     </ul>
@@ -109,7 +112,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
     <h2 id="h-rule">이렇게 계산해요</h2>
     <ul class="principle-list">
       <li><a href="{{ '/rates/' | relative_url }}">법령과 고시에서 가져와요</a><p>4대보험 요율은 법률과 시행령에서, 보험료 상·하한과 최저임금은 고시에서 옮겨요. 마지막으로 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | dotdate }}</time>이에요.</p></li>
-      <li><a href="{{ '/verification/' | relative_url }}">공식 결과와 대조해요</a><p>4대보험 모의계산 {{ site.data.verification.insurance.cases }}건, 간이세액표 원문 {{ site.data.verification.withholding.last.rows }}개 구간과 맞아야 배포돼요.</p></li>
+      <li><a href="{{ '/verification/' | relative_url }}">공식 결과와 대조해요</a><p>4대보험 모의계산 {{ site.data.verification.insurance.cases }}건, 간이세액표 원문 {{ site.data.verification.withholding.last.rows }}개 구간과 맞아야 배포돼요.{% if site.data.verification.insurance.intentional_fields > 0 %} 건강보험 상한 구간만 고시 금액을 따라 일부러 10원 달라요.{% endif %}</p></li>
       <li><a href="{{ '/salary/#why-differ' | relative_url }}">가정을 숨기지 않아요</a><p>비과세 식대, 기준 달처럼 결과를 바꾸는 가정을 결과에 적어요. 입력한 숫자는 기기 밖으로 보내지 않아요.</p></li>
     </ul>
   </section>

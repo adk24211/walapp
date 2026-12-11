@@ -51,6 +51,9 @@ const unEx = unemploymentExamples(R, year, +ym.slice(5, 7));
 const pr = E.pick(R.pension_rate, ym), pb = E.pick(R.pension_band, ym), h = E.pick(R.health, ym);
 const em = E.pick(R.employment, ym), cc = E.pick(R.income_tax.child_credit, ym), tx = E.pick(R.income_tax.tables, ym);
 const un = E.pick(R.unemployment, ym);
+// 칸(필드) 하나가 발표 전인가 — 항목이 provisional 이고 그 칸을 정한 기록(decided[])이 없을 때. 정했지만 효력 단계가 남았으면 그 단계
+const fieldEst = (p, f) => Boolean(p && p.provisional) && !((p.decided || []).some((d) => (d.fields || []).includes(f)));
+const fieldStage = (p, f) => ((p && p.decided) || []).find((d) => (d.fields || []).includes(f) && d.stage)?.stage || null;
 const now = {
   pension_total_ppm: pr.total_ppm, pension_employee_ppm: pr.total_ppm / 2, pension_floor: pb.floor, pension_ceiling: pb.ceiling,
   pension_band_from: pb.from,
@@ -67,9 +70,14 @@ const now = {
   min_wage: mw.hourly, min_wage_basis: mw.basis, min_wage_assumed: mw.assumed,
   min_monthly_40h: mw.hourly * R.monthly_standard_hours,
   next_min_wage: mwNext.hourly, next_min_wage_assumed: mwNext.assumed,
-  unemployment_cap: un.daily_cap, unemployment_cap_provisional: Boolean(un.provisional),
-  // /rates/ 맨 위 '지금 쓰는 값' 표 — 발표 전 값(provisional)으로 계산하는 칸에 '(예상)' 을 붙인다
-  pension_provisional: Boolean(pr.provisional), health_provisional: Boolean(h.provisional), employment_provisional: Boolean(em.provisional),
+  unemployment_cap: un.daily_cap, unemployment_cap_provisional: fieldEst(un, 'daily_cap'),
+  // /rates/ 맨 위 '지금 쓰는 값' 표 — 발표 전 값으로 계산하는 칸에 '(예상)', 정했지만 효력 단계가 남은 칸에 '(공포 전)'.
+  // 칸(필드) 단위로 본다: 항목이 provisional 이어도 그 칸이 decided[] 에 있으면 정해진 값이다
+  // (2027-01 건강보험: 요율·장기요양은 정했고 보험료 상·하한만 발표 전 — 항목 단위로 보면 정해진 7.19% 에 (예상)이 붙었다)
+  pension_provisional: fieldEst(pr, 'total_ppm'), pension_band_provisional: fieldEst(pb, 'floor') || fieldEst(pb, 'ceiling'),
+  health_provisional: fieldEst(h, 'rate_ppm'), ltc_provisional: fieldEst(h, 'ltc_ppm'), ltc_stage: fieldStage(h, 'ltc_ppm'),
+  health_band_provisional: fieldEst(h, 'premium_floor') || fieldEst(h, 'premium_ceiling'),
+  employment_provisional: fieldEst(em, 'employee_ppm'),
   tax_table_from: tx.from,
   unemployment_floor_8h: Math.floor(mw.hourly * R.unemployment_floor_ratio_pct / 100 * 8),
 };

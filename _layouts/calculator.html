@@ -63,7 +63,7 @@ layout: default
       ① 내 숫자로 본 계산 과정(#how)  ② 이 계산에 들어 있지 않은 것(#l-title)
       ③ 자세한 설명(#guide) — 열면 주제마다 작은 접힌 줄: 칸마다 무엇을 넣나요(#n-title) + 본문 h2 마다(_plugins/fold_sections.rb)
       ④ 자주 묻는 것(#faq 등)  ⑤ 계산 기준과 변경 이력(#basis: 기준표·검산 방법·#log)
-    본문 h2 와 id 는 그대로라 다른 쪽에서 오는 링크(/severance/#ordinary)는 assets/js/fold.js 가 바깥 줄과 그 주제를 같이 열어 준다.
+    본문 h2 는 h3 으로 한 단계 내리고(자세한 설명 h2 아래라서) id 는 그대로라, 다른 쪽에서 오는 링크(/severance/#ordinary)는 assets/js/fold.js 가 바깥 줄과 그 주제를 같이 열어 준다.
     docs/CALCULATORS.md 의 '접는 칸'.
   {%- endcomment %}
   {%- assign topics = content | fold_sections: "count" | plus: 1 %}
@@ -94,7 +94,7 @@ layout: default
         <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 {{ topics }}개</span></summary>
         <div class="fold-body">
 <details class="fold notes">
-<summary><h2 id="n-title">칸마다 무엇을 넣나요</h2></summary>
+<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
 <div class="fold-body">
 <dl>
 {%- for n in page.notes %}
@@ -134,7 +134,7 @@ layout: default
         <li><a href="{{ c.url | relative_url }}">{{ c.long }}</a></li>
         {%- break %}{% endif %}{% endfor %}{% endfor %}
       </ul>
-      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 공식 결과와 대조한 <a href="{{ '/verification/' | relative_url }}">검산 기록</a>이 있고, 틀린 곳을 찾으면 <a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a>.</p>
+      <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 무엇과 대조했는지는 <a href="{{ '/verification/' | relative_url }}">검산 기록</a>에 있고, 틀린 곳을 찾으면 <a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a>.</p>
     </section>
     {%- endif %}
   </div>

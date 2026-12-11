@@ -298,7 +298,7 @@ b,strong{font-weight:700}
 .prose{max-width:780px}
 .prose p{margin:0 0 14px}
 /* 번호 목록: 본문 바로 아래의 것과, 계산기 본문의 접는 칸(.fold-body) 안의 것이 같은 모양 */
-.prose ul,.prose > ol:not([class]),.prose > .fold > .fold-body > ol:not([class]){margin:0 0 16px;padding-left:1.3em}
+.prose ul,.prose > ol:not([class]),.prose .fold-body > ol:not([class]){margin:0 0 16px;padding-left:1.3em}
 .prose li{margin:6px 0}
 .prose li::marker{color:var(--sage-line)}
 .prose h3{margin:30px 0 6px;font-size:20px}
@@ -411,7 +411,7 @@ b,strong{font-weight:700}
    짧은 표시(9가지·질문 4개)는 제목과 같은 기준선에 앉는다. 화살표만 가운데. 손가락이 닿는 줄 전체가 누르는 곳(56px). */
 .fold > summary{position:relative;display:flex;align-items:baseline;gap:4px 12px;min-height:56px;padding:14px 0;cursor:pointer;list-style:none}
 .fold > summary::-webkit-details-marker{display:none}
-.fold > summary > h2{margin:0;min-width:0}
+.fold > summary > h2,.fold > summary > h3{margin:0;min-width:0}
 .fold > summary > h2,.quiet .fold > summary > h2{font-size:24px}
 .fold-hint{flex:none;font-family:var(--f-text);font-size:15px;line-height:1.2;color:var(--muted);white-space:nowrap}
 .fold > summary::after{content:"";flex:none;align-self:center;width:10px;height:10px;margin:0 6px 0 auto;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
@@ -422,10 +422,10 @@ b,strong{font-weight:700}
 /* 마우스로 제목 줄에 올리면 제목에 흙색 밑줄('같이 보는 계산기' 링크와 같은 선) — 화살표가 제목에서 멀리 떨어진 넓은 화면에서도
    제목 글자가 누르는 곳임이 보이게. 손가락 화면(hover 없음)에서는 누른 뒤에 밑줄이 남지 않게 뺀다. */
 @media (hover: hover){
-  .fold > summary:hover > h2{text-decoration:underline;text-decoration-color:var(--clay);text-decoration-thickness:2px;text-underline-offset:6px}
+  .fold > summary:hover > h2,.fold > summary:hover > h3{text-decoration:underline;text-decoration-color:var(--clay);text-decoration-thickness:2px;text-underline-offset:6px}
 }
 /* 칸 안의 자리로 가는 링크(fold.js·브라우저)로 옮겼을 때 제목이 화면 끝에 붙지 않게 — 위의 손 선까지 보인다 */
-.fold > summary > h2,#how,#guide,#basis,#log{scroll-margin-top:24px}
+.fold > summary > h2,.fold > summary > h3,#how,#guide,#basis,#log{scroll-margin-top:24px}
 @media (prefers-reduced-motion: reduce){
   .fold > summary::after,.more > summary::before{transition:none}
 }
@@ -474,6 +474,7 @@ b,strong{font-weight:700}
 .change-list li{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:24px;padding:16px 0;border-top:1px solid var(--rule)}
 .change-list li:first-child{border-top:2px solid var(--ink)}
 .ch-name{font-family:var(--f-head);font-size:18px;color:var(--ink);line-height:1.4;padding-top:3px}
+.ch-name small{font-family:var(--f-text);font-size:14px;color:var(--muted);white-space:nowrap}
 .ch-val{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-family:var(--f-head);font-size:20px;color:var(--muted)}
 .ch-val .new{font-weight:400;font-size:25px;color:var(--ink)}
 .ch-arrow{width:38px;height:16px;overflow:visible}
@@ -539,7 +540,8 @@ b,strong{font-weight:700}
 @media (max-width: 920px){
   .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "slip";grid-template-rows:none;row-gap:0}
   /* 결과 카드가 입력칸 바로 아래 — 빼꼼 왈라비는 작게, 카드 위 여백도 그만큼만(계산하기 → 답까지 짧게) */
-  .slip-area{margin-top:84px;scroll-margin-top:84px}
+  /* 왈라비 머리 뒤 동그라미(.peek::before, 위로 6% 나온다)가 입력칸 판에 닿지 않게 머리 높이보다 몇 px 더 */
+  .slip-area{margin-top:88px;scroll-margin-top:88px}
   .peek{--s:.32}
   .notes dl{grid-template-columns:minmax(0,1fr)}
   .notes dl > div:nth-child(2){border-top:1px solid var(--rule);padding-top:12px}
@@ -566,6 +568,8 @@ b,strong{font-weight:700}
   /* 휴대폰 메뉴: 일곱 개가 모두 보이게(가로 스크롤 메뉴는 쓰지 않는다 — DESIGN.md) 4개·3개 두 줄의 격자로.
      칸 너비는 위아래 두 이름 중 긴 쪽에 맞추고 칸 사이를 고르게 벌려, 6개·1개로 갈라지던 줄바꿈을 없앤다. 상자는 그리지 않는다 */
   .calc-nav ul{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:0 -8px;gap:0}
+  /* 칸 안에서 링크는 이름 폭만(지금 쪽 밑줄 손 선이 이름 아래에만) */
+  .calc-nav li{justify-self:start}
   .calc-nav a{display:flex;align-items:center;min-height:44px;font-size:15.5px;padding:4px 8px 6px}   /* 손가락 44px */
   .brand{min-height:44px}
   .pen-rule{margin-top:4px}
@@ -579,7 +583,7 @@ b,strong{font-weight:700}
   .money input{font-size:22px}
   .pair{gap:10px}
   .unit{margin-left:6px}
-  .slip-area{padding:20px 18px 20px;margin-top:78px;scroll-margin-top:78px}
+  .slip-area{padding:20px 18px 20px;margin-top:82px;scroll-margin-top:82px}
   .peek{--s:.3;right:22px}
   .actions .btn{flex:1}
   .ledger tbody th{font-size:16px}
@@ -673,7 +677,8 @@ b,strong{font-weight:700}
 /* 안쪽 줄 — 바깥 줄 안에서 한 단계 작게. 마지막 줄 아래에도 가는 선을 그어 바깥 줄의 끝과 나눈다 */
 .fold .fold > summary{min-height:48px;padding:11px 0}
 .fold .fold > summary::before{top:0;height:1px;background:var(--rule);-webkit-mask:none;mask:none}
-.fold .fold > summary > h2{font-size:19px}
+/* 안쪽 줄 제목은 h3 — '자세한 설명'(h2) 아래 단계라서(제목 차례가 접힌 구조와 같게, fold_sections "topics") */
+.fold .fold > summary > h3{font-size:19px}
 .fold .fold-body > .fold:last-child{border-bottom:1px solid var(--rule)}
 .fold .fold .fold-body{padding-bottom:20px}
 .fold .fold-body > .fold:last-child > .fold-body{padding-bottom:16px}
@@ -684,7 +689,8 @@ b,strong{font-weight:700}
 .page > .prose > .fold + .fold,.page > .prose > .fold + #log{margin-top:0}
 .page > .prose > h2 + .fold,.page > .prose > .fold:first-child{margin-top:0}
 /* 목록 위: 앞의 글·표와 목록 사이는 계산기 쪽(.lower)과 같은 48px(좁은 폭 40px) */
-.page > .prose > :not(.fold,.ad) + .fold{margin-top:48px}
+.page > .prose > :not(.fold,.ad) + .fold,
+.page > .prose > :not(.fold,.ad) + .ad:has(ins[data-ad-status="unfilled"]) + .fold{margin-top:48px}   /* 사이 광고가 비어 숨어도 */
 .page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{content:"";display:block;height:10px;margin-top:-5px;background:var(--sage-line);
   -webkit-mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x;mask:var(--wobble) 0 50% / calc(6000px / 14) 10px repeat-x}
 .page > .prose > .fold + .ad,.page > .prose > .ad:has(+ .fold){margin:150px 0}
@@ -694,17 +700,23 @@ b,strong{font-weight:700}
 .page > .prose.wide > .fold > .fold-body > .table-wrap{max-width:1000px}
 .page > .prose.wide > .fold > .fold-body > .table-wrap.long{max-width:none}
 /* 고대비(강제 색) 모드: 브라우저가 배경색을 바탕색으로 바꿔 손 선(배경색 + 마스크)이 사라진다 — 글자색(CanvasText)으로 그린다 */
+/* 작은 폰(360px 미만): 4개·3개 격자는 320px 에서 남는 폭이 0px 이라, 글자를 키웠거나 Jua 가 늦게 오면 가로로 넘친다.
+   이 폭에서는 넘치는 대신 줄을 바꾸는 flex 로(Jua 로 그리면 모양은 같은 4개·3개) */
+@media (max-width: 359px){
+  .calc-nav ul{display:flex;flex-wrap:wrap;justify-content:flex-start}
+}
 @media (forced-colors: active){
   .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after,.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{forced-color-adjust:none;background:CanvasText}
 }
 @media (max-width: 920px){
   .lower{margin-top:40px}
-  .page > .prose > :not(.fold,.ad) + .fold{margin-top:40px}
+  .page > .prose > :not(.fold,.ad) + .fold,
+  .page > .prose > :not(.fold,.ad) + .ad:has(ins[data-ad-status="unfilled"]) + .fold{margin-top:40px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
 }
 @media (max-width: 640px){
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:20px}
-  .fold .fold > summary > h2{font-size:18px}
+  .fold .fold > summary > h3{font-size:18px}
 }
 
 /* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
@@ -742,6 +754,8 @@ b,strong{font-weight:700}
   .change-list li,.rates > div,.num-table tr{break-inside:avoid}
   /* 접는 칸은 인쇄할 때 fold.js 가 펼친다(위에서 숨기는 .lower 안의 칸은 빼고 — 이 목록을 바꾸면 fold.js 도). 화살표·줄 선은 종이에 필요 없다 */
   .fold > summary::before,.fold > summary::after,.fold::after{display:none}
+  /* 목록 끝 손 선 규칙(#log·안내 페이지)은 id 가 들어 우선순위가 높다 — 인쇄에서도 확실히 지운다 */
+  .page > .prose > .fold::after,#basis > .fold::after,#log > .fold::after{display:none !important}
   /* 검산 기록의 긴 대조표는 상자를 풀어 모든 줄을 찍는다 */
   .table-wrap.long{max-height:none;overflow:visible}
   .long thead th,.long tbody th{position:static;box-shadow:none}

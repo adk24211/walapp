@@ -129,8 +129,9 @@ function foldGeom() {
   const rel = document.querySelector('main .rel-inline');
   const y = (el) => el.getBoundingClientRect().top + scrollY;
   const ads = [...document.querySelectorAll('main .ad')].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height > 0 && !a.closest('details'));
-  // 누르는 곳 = 제목 줄. ::before 는 손 선(pointer-events:none)이라 넣지 않는다
-  const boxes = sums.map((sm) => sm.getBoundingClientRect());
+  // 누르는 곳 = 제목 줄과, 광고 바로 아래 '같이 보는 계산기' 링크(본문 링크도 누르는 곳). ::before 는 손 선(pointer-events:none)이라 넣지 않는다
+  const relLinks = [...document.querySelectorAll('main .rel-inline a')].filter(shown);
+  const boxes = [...sums, ...relLinks].map((el) => el.getBoundingClientRect());
   let adGap = null;
   for (const a of ads) {
     const r = a.getBoundingClientRect();
@@ -211,13 +212,13 @@ function foldProblems(f, w) {
   if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
   if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄(·결과 아래 광고)의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
   // 광고 위아래는 150px 씩(+ 이름표·상자)
-  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 칸 제목 줄에서 ${f.adGap}px(150px 이상)`);
+  if (f.adGap !== null && f.adGap < 150) bad.push(`광고가 누르는 곳(칸 제목 줄·같이 보는 계산기 링크)에서 ${f.adGap}px(150px 이상)`);
   if (f.ruleGap !== null && f.ruleGap < 16) bad.push(`손 선 사이가 ${f.ruleGap}px — 겹줄(16px 이상)`);
   if (f.ruleMiss || f.ruleDouble) bad.push(`칸 제목 줄 위 손 선이 빠진 줄 ${f.ruleMiss}개·겹친 줄 ${f.ruleDouble}개(줄마다 꼭 하나여야)`);
   if (isCalcPage) {
     const want = f.vw > 920 ? 48 : 40;
     if (f.listGap !== null && Math.abs(f.listGap - want) > 1) bad.push(`목록이 입력칸·결과 카드 끝에서 ${f.listGap}px 아래에서 시작(${want}px 여야)`);
-    // 계산하기 → 답: 좁은 화면은 버튼 바로 아래 결과 카드의 답까지 200px 안(빼꼼 왈라비·카드 위 여백 포함), 넓은 화면은 답이 첫 화면(900px) 안
+    // 계산하기 → 답: 좁은 화면은 버튼 바로 아래 결과 카드의 답까지 200px 안(빼꼼 왈라비·카드 위 여백 포함), 넓은 화면은 답이 첫 화면(760px) 안
     if (f.vw <= 920 && f.goToNet !== null && f.goToNet > 200) bad.push(`계산하기 버튼 아래끝에서 답까지 ${f.goToNet}px(200px 이하)`);
     if (f.vw > 920 && f.netTop !== null && f.netTop > 760) bad.push(`넓은 화면인데 답이 ${f.netTop}px 에서 시작(첫 화면 760px 안)`);
     // 결과 아래 목록: 줄마다 약 60px, 광고 하나 약 600px(위아래 150px + 상자). 다시 길어지면 실패
@@ -588,9 +589,17 @@ if (GUIDE.length) {
         ys.sort((x, y) => x - y);
         let min = Infinity;
         for (let i = 1; i < ys.length; i++) min = Math.min(min, ys[i] - ys[i - 1]);
-        return Math.round(min);
+        // 목록이 시작하는 곳: 앞의 보이는 글·표(숨은 광고는 건너뛴다)와 첫 칸 사이 — 48px(좁은 화면 40px)
+        let lead = Infinity;
+        for (const d of document.querySelectorAll('.page > .prose > .fold')) {
+          let prev = d.previousElementSibling;
+          while (prev && getComputedStyle(prev).display === 'none') prev = prev.previousElementSibling;
+          if (!prev || prev.matches('.fold')) continue;
+          lead = Math.min(lead, d.getBoundingClientRect().top - prev.getBoundingClientRect().bottom);
+        }
+        return { min: Math.round(min), lead: Math.round(lead) };
       });
-      check(lines >= 16, `${w}px ${u}: 광고가 비어 숨어도 손 선 사이 ${lines}px(16px 이상)`);
+      check(lines.min >= 16 && lines.lead >= 40, `${w}px ${u}: 광고가 비어 숨어도 손 선 사이 ${lines.min}px(16px 이상), 목록 위 ${lines.lead === Infinity ? '—' : lines.lead + 'px'}(40px 이상)`);
     }
     for (const [u, h] of [['/rates/', '#health'], ['/verification/', '#withholding'], ['/changes/', '#faq']]) {
       if (!GUIDE.includes(u)) continue;

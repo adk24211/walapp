@@ -64,7 +64,7 @@ changelog:
 <p class="grp-lead">다음 해 값 가운데 벌써 정해진 것이에요.{% if flip %} {{ flip.date | kdate }}에 이 페이지가 {{ C.next.year }}년 표로 넘어가면, 나머지 값도 상태별로 나눠 보여 줘요.{% endif %}</p>
 <ul class="change-list">
 {%- for i in C.next.items %}
-{% include change-item.html i=i %}
+{% include change-item.html i=i idp="next-" %}
 {%- endfor %}
 </ul>
 {%- endif %}
