@@ -98,8 +98,14 @@ b,strong{font-weight:700}
 .site-head{padding-top:14px}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:60px}
 .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none}
-.brand-badge{width:62px;height:50px;border-radius:18px 22px 17px 23px / 20px 17px 22px 18px;background:var(--logo-bg);display:grid;place-items:center;overflow:hidden}
-.brand-badge img{width:66px;height:66px;max-width:none}
+/* 머리 로고: 받침(배경색) 없이 그림만. logo-mark 는 logo.png(256×256)에서 그림 둘레 투명 1px 만 남기고 잘라 낸 것(228×174,
+   다시 그리지 않음, 무손실) — 상자에 꽉 차게 그려도 꼬리·귀가 잘리지 않는다. 전에는 둥근 받침이 꼬리 끝을 잘랐다(2026-12-11) */
+.brand-mark{position:relative;flex:none;display:block;width:68px;height:52px}
+.brand-mark img{position:relative;display:block;width:100%;height:100%}
+/* 밤 테마에서만 그리는 그림 모양 바탕(아래 '밤' 규칙이 content 와 색을 준다)의 모양. logo-mark 의 바깥(가장자리에서 이어진 투명)만 그대로 두고
+   안쪽을 모두 채운 알파 마스크(228×174, 알파 32단계). 파일로 받으면 늦게 오는 동안 바탕 없이 윤곽만 그려져 모든 선 안팎에 띠가 생겨서
+   CSS 안에 넣는다(2026-12-11 검토) */
+.brand-mark::before{--logo-shape:url("data:image/png;base64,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");position:absolute;inset:0;-webkit-mask:var(--logo-shape) 0 0 / 100% 100% no-repeat;mask:var(--logo-shape) 0 0 / 100% 100% no-repeat}
 .brand-name{font-family:var(--f-num);font-weight:900;font-size:27px;color:var(--ink);letter-spacing:-.01em;line-height:1}
 .calc-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 2px}
 .calc-nav a{position:relative;display:block;min-height:44px;padding:11px 10px 10px;text-decoration:none;font-family:var(--f-head);font-size:16.5px;color:var(--text);white-space:nowrap;border-radius:10px;line-height:1.3}
@@ -560,8 +566,7 @@ b,strong{font-weight:700}
   .site-head{padding-top:8px}
   .head-row{min-height:52px;gap:2px}
   .brand{gap:10px}
-  .brand-badge{width:52px;height:42px}
-  .brand-badge img{width:56px;height:56px}
+  .brand-mark{width:55px;height:42px}
   .brand-name{font-size:23px}
   .calc-nav .long{display:none}
   .calc-nav .short{display:inline}
@@ -667,6 +672,8 @@ b,strong{font-weight:700}
 .lower{margin-top:48px}
 .lower > .sec:not(.rel-inline){margin-top:0}
 .lower > .ad,.lower > .ad:first-child{margin:150px 0}
+/* 홈: 광고 바로 위가 '이렇게 계산해요' 링크(누르는 곳)라 위 150px. 아래는 바닥글 링크까지 270px 넘게 남는다 */
+.principles + .ad{margin-top:150px}
 .lower > .rel-inline{margin-top:56px}
 .prose > .fold,.prose > .fold:first-child{margin-top:0}
 /* 줄 너비를 하나로(920px): 본문(#guide)의 읽기 폭(780px)은 칸 안의 글에만 둔다 */
@@ -712,6 +719,8 @@ b,strong{font-weight:700}
   .calc-nav a[aria-current="page"]::after{left:4px;right:4px}
 }
 @media (forced-colors: active){
+  /* 밤 머리 로고의 그림 모양 바탕: 그림(선 색)은 강제 색을 받지 않으니 바탕도 그대로 둔다 — Canvas(검정)로 바뀌면 진녹색 선이 묻힌다 */
+  .brand-mark::before{forced-color-adjust:none}
   .fold > summary::before,.fold .fold > summary::before,#basis > .fold::after,#log > .fold::after,.page > .prose > .fold:not(:has(+ .fold, + #log, + .ad ins[data-ad-status="unfilled"]))::after{forced-color-adjust:none;background:CanvasText}
 }
 @media (max-width: 920px){
@@ -725,12 +734,20 @@ b,strong{font-weight:700}
   .fold .fold > summary > h3{font-size:18px}
 }
 
-/* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다 */
+/* 밤: 로고는 제 진녹색 선을 그대로 두고 연한 세이지 받침 위에 앉힌다.
+   머리 로고만은 네모 받침 없이, 그림 모양대로 오려 낸 세이지 바탕(::before, 위 머리 규칙의 마스크) 위에 선을 두고
+   바깥 둘레에만 같은 색 윤곽 1px 를 두른다(오려 낸 스티커처럼) — 진녹색 선이 어두운 종이에 묻히지 않게.
+   윤곽(drop-shadow)은 그림(img)이 아니라 .brand-mark 전체에 건다: 그림은 몸통 안이 투명이라 img 에 걸면 모든 선의 안팎에 띠가 생긴다.
+   고대비(forced-colors)에서도 바탕이 Canvas 로 바뀌지 않게 둔다(아래 forced-colors 블록) */
 @media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .brand-mark{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+  :root:not([data-theme="light"]) .brand-mark::before{content:"";background:var(--logo-bg)}
   :root:not([data-theme="light"]) .hero-art{padding:16px 14px 20px}
   :root:not([data-theme="light"]) .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
   :root:not([data-theme="light"]) .hero-art::after{left:8px;right:8px;bottom:13px}
 }
+:root[data-theme="dark"] .brand-mark{filter:drop-shadow(1px 0 0 var(--logo-bg)) drop-shadow(-1px 0 0 var(--logo-bg)) drop-shadow(0 1px 0 var(--logo-bg)) drop-shadow(0 -1px 0 var(--logo-bg))}
+:root[data-theme="dark"] .brand-mark::before{content:"";background:var(--logo-bg)}
 :root[data-theme="dark"] .hero-art{padding:16px 14px 20px}
 :root[data-theme="dark"] .hero-art::before{inset:0;border-radius:30px 24px 32px 22px / 24px 32px 22px 30px;transform:rotate(-1.4deg)}
 :root[data-theme="dark"] .hero-art::after{left:8px;right:8px;bottom:13px}
