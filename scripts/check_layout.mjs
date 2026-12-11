@@ -661,37 +661,42 @@ if (GUIDE.length) {
 }
 
 // ── 광고 스크립트(adsbygoogle.js)를 못 받을 때(광고 차단·DNS 차단·사내망): 빈 '광고' 상자를 남기지 않는다 ──
-// 스크립트 태그의 onerror(_layouts/default.html)와 assets/js/ads.js 가 칸을 'unfilled' 로 표시하고 CSS 가 숨긴다.
-// 반대로 스크립트를 받으면(여기서는 흉내 낸 작은 스크립트) 칸을 숨기지 않는다. 실제 광고 단위가 실린 빌드(운영)에서만 잰다.
+// 스크립트 태그의 onerror 가 인라인 walappAdsOff(_layouts/default.html)를 불러 칸을 'unfilled' 로 표시하고 CSS 가 숨긴다.
+// 네 경우를 잰다: 바로 막힘(본문을 읽는 중 실패), 다 읽은 뒤 막힘(느린 망·시간 초과), ads.js 도 막힘(차단 규칙이 파일 이름에 걸림),
+// 받음(흉내 낸 작은 스크립트 — 칸을 잘못 숨기지 않는다). 실제 광고 단위가 실린 빌드에서만 잰다.
 const AD_PAGES = pages().map(([, u]) => u).filter((u) => fs.readFileSync(path.join(ROOT, u, 'index.html'), 'utf8').includes('class="adsbygoogle"'));
 if (AD_PAGES.length) {
   console.log('\n▸ 광고 스크립트가 막힐 때');
   const before = problems;
   const check = (ok, msg) => { if (!ok) { problems++; console.log(`  ✗ ${msg}`); } else console.log(`  ✓ ${msg}`); };
   const local = base.slice(0, base.indexOf(BASEURL));
-  for (const mode of ['막힘', '받음']) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.route('**/*', (route) => {
+  for (const [mode, w] of [['바로 막힘', 390], ['다 읽은 뒤 막힘', 390], ['ads.js 도 막힘', 1280], ['받음', 390]]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 844 } });
+    await page.route('**/*', async (route) => {
       const u = route.request().url();
+      if (mode === 'ads.js 도 막힘' && u.endsWith('/assets/js/ads.js')) return route.abort('blockedbyclient');
       if (u.startsWith(local)) return route.continue();
-      if (mode === '받음' && u.includes('/adsbygoogle.js')) {
-        return route.fulfill({ contentType: 'text/javascript', body: ADS_STUB });
+      if (u.includes('/adsbygoogle.js')) {
+        if (mode === '받음') return route.fulfill({ contentType: 'text/javascript', body: ADS_STUB });
+        if (mode === '다 읽은 뒤 막힘') await page.waitForFunction(() => document.readyState !== 'loading').catch(() => {});
       }
       return route.abort();
     });
+    const blocked = mode !== '받음';
     for (const u of AD_PAGES) {
       await page.goto(base + u, { waitUntil: 'load' });
       await page.waitForTimeout(100);
       const r = await page.evaluate(() => {
         const ads = [...document.querySelectorAll('.ad')].filter((a) => a.querySelector('ins.adsbygoogle'));
-        return { n: ads.length, shown: ads.filter((a) => a.checkVisibility()).length };
+        return { n: ads.length, shown: ads.filter((a) => a.checkVisibility()).length,
+          status: [...new Set(ads.map((a) => a.querySelector('ins.adsbygoogle').getAttribute('data-ad-status')))].join(',') };
       });
-      const ok = r.n === 1 && (mode === '막힘' ? r.shown === 0 : r.shown === 1);
-      check(ok, `${u} 스크립트 ${mode}: 광고 칸 ${r.n}개 중 보이는 칸 ${r.shown}개(${mode === '막힘' ? '0개 — 빈 상자 없음' : '1개 — 잘못 숨기지 않음'})`);
+      const ok = r.n === 1 && (blocked ? r.shown === 0 && r.status === 'unfilled' : r.shown === 1 && r.status === '');
+      check(ok, `${w}px ${u} 스크립트 ${mode}: 광고 칸 ${r.n}개 중 보이는 칸 ${r.shown}개, 상태 ${r.status || '없음'}(${blocked ? '0개·unfilled — 빈 상자 없음' : '1개·상태 없음 — 잘못 숨기지 않음'})`);
     }
     await page.close();
   }
-  if (problems === before) console.log('  → 광고 스크립트가 막혀도 빈 상자 없음 · 받으면 그대로');
+  if (problems === before) console.log('  → 광고 스크립트가 막혀도(바로·늦게·ads.js 까지) 빈 상자 없음 · 받으면 그대로');
 }
 
 await browser.close();
