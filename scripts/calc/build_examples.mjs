@@ -115,7 +115,7 @@ const raise = { gross: s40.monthly - s30.monthly, net: s40.net - s30.net,
   ins: insOf(s40) - insOf(s30), tax: (s40.incomeTax + s40.localTax) - (s30.incomeTax + s30.localTax) };
 raise.gap = raise.gross - raise.net;
 
-// ── 계산기마다 실수령액이 다른 이유(salary.md #why-differ) ──
+// ── 계산기마다 실수령액이 다른 이유(guide/why-net-pay-differs.md, 요약은 salary.md #why-differ) ──
 // 같은 연봉이라도 계산기가 깔고 있는 가정 하나만 달라도 실수령액이 달라진다. 가정을 하나씩만 바꿔
 // 엔진으로 다시 계산하고, 기본(비과세 식대·가족 1명·100%·이 달 요율)과의 차이를 낸다. 숫자는 모두 이 계산이다.
 const provWhat = (ymX) => [...new Set(['pension_rate', 'pension_band', 'health', 'employment']
@@ -187,7 +187,7 @@ const whyDiffer = (() => {
   };
 })();
 
-// ── 실수령액으로 연봉 찾기(salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
+// ── 실수령액으로 연봉 찾기(guide/salary-for-net-pay.md, 요약은 salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
 const reverseRows = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_000_000].map((targetNet) => {
   const r = E.annualForNet({ targetNet, ...whyDiffer.params.base, ym }, R, tables);   // 페이지가 같은 가정(params.base)을 적는다
   return { target: targetNet, annual: r.annual, monthly: r.pay.gross, net: r.pay.net, below_annual: r.below.annual, below_net: r.below.net,

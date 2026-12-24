@@ -87,7 +87,7 @@ layout: default
       ③ 자세한 설명(#guide) — 열면 주제가 소제목(h3)으로 모두 보인다(칸 안의 칸 없음): 칸마다 무엇을 넣나요(#n-title) +
          핵심 해설로 펼치지 않은 본문 h2 마다(_plugins/fold_sections.rb)
       ④ 자주 묻는 것(#faq 등)  ⑤ 계산 기준과 변경 이력(#basis: 기준표·검산 방법·#log)
-    본문 h2 는 h3 으로 한 단계 내리고(자세한 설명 h2 아래라서) id 는 그대로라, 다른 쪽에서 오는 링크(/severance/#ordinary)는 assets/js/fold.js 가 바깥 줄과 그 주제를 같이 열어 준다.
+    본문 h2 는 h3 으로 한 단계 내리고(자세한 설명 h2 아래라서) id 는 그대로라, 다른 쪽에서 오는 링크(/severance/#ordinary)는 assets/js/fold.js 가 '자세한 설명' 줄을 열어 준다.
     docs/CALCULATORS.md 의 '접는 칸'.
   {%- endcomment %}
   {%- assign topics = content | fold_sections: "count", page.open | plus: 1 %}
