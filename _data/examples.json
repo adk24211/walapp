@@ -683,6 +683,7 @@
   "next_year": 2027,
   "next_hourly": 10700,
   "next_assumed": false,
+  "next_deadline_passed": false,
   "by_hours": [
    {
     "weeklyHours": 40,
