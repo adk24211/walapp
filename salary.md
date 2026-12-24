@@ -103,7 +103,7 @@ limits:
 
 ## 계산기마다 실수령액이 다른 이유 {#why-differ}
 
-같은 연봉을 넣어도 계산기나 표마다 실수령액이 몇만 원씩 달라요. 대개 계산이 틀려서가 아니라 비과세 식대, 퇴직금 포함 여부, 요율의 기준 달, 국민연금 상한, [원천징수 비율](#ratio), [가족 수](#family) 같은 가정이 달라서예요. 가정을 하나씩만 바꿔 다시 계산한 금액은 [계산기마다 실수령액이 다른 이유]({{ '/guide/why-net-pay-differs/' | relative_url }})에 연봉별 표로 정리했어요.
+같은 연봉을 넣어도 계산기나 표마다 실수령액이 몇만 원에서 몇십만 원까지 달라요. 대개 계산이 틀려서가 아니라 비과세 식대, 퇴직금 포함 여부, 요율의 기준 달, 국민연금 상한, [원천징수 비율](#ratio), [가족 수](#family) 같은 가정이 달라서예요. 가정을 하나씩만 바꿔 다시 계산한 금액은 [계산기마다 실수령액이 다른 이유]({{ '/guide/why-net-pay-differs/' | relative_url }})에 연봉별 표로 정리했어요.
 
 ## 실수령액으로 연봉 찾기 {#reverse}
 
@@ -153,7 +153,7 @@ limits:
 {{ ex.label }} 요율로 비과세 식대 {{ ex.meal_nontaxable | won }}, 가족 1명이면 월 {{ ex.salary.basic.net | won }}이에요. 4대보험으로 {{ ex.salary.basic.pension | plus: ex.salary.basic.health | plus: ex.salary.basic.ltc | plus: ex.salary.basic.employment | won }}, 세금으로 {{ ex.salary.basic.incomeTax | plus: ex.salary.basic.localTax | won }}이 빠져요.
 
 ### 급여명세서와 몇십 원이 달라요
-회사가 신고한 보수월액이 실제 월급과 다르거나(수당 변동, 전년도 기준), 비과세 항목이 다를 때 생겨요. [내 숫자로 본 계산 과정](#how)에서 어느 줄이 다른지 명세서와 한 줄씩 맞춰 보면 찾을 수 있어요. 공제 줄마다 어떻게 계산하는지는 [급여명세서 공제 다시 계산하기]({{ '/guide/payslip-deductions/' | relative_url }})에 있어요.
+회사가 신고한 보수월액이 실제 월급과 다르거나(수당 변동, 전년도 기준), 비과세 항목이 다를 때 생겨요. [내 숫자로 본 계산 과정](#how)에서 어느 줄이 다른지 명세서와 한 줄씩 맞춰 보면 찾을 수 있어요. 공제 줄마다 어떻게 계산하는지와 몇십 원이 어긋나는 흔한 까닭은 [급여명세서 공제 6줄 해설]({{ '/guide/payslip-deductions/#differ' | relative_url }})에 있어요.
 
 ### 비과세 식대를 0원으로 두면 어떻게 돼요?
 과세 대상이 200,000원 늘어서 4대보험과 소득세가 함께 늘어요. 회사가 식대를 따로 주지 않는다면 0원으로 넣는 게 맞아요.

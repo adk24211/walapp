@@ -141,16 +141,18 @@ const whyDiffer = (() => {
       ['국민연금 보험료율', R.pension_rate, (x) => x.total_ppm],
       ['국민연금 상·하한', R.pension_band, (x) => `${x.floor}-${x.ceiling}`],
       ['건강보험료율', R.health, (x) => x.rate_ppm],
-      ['장기요양보험료율', R.health, (x) => x.ltc_ppm],
+      ['장기요양보험료율', R.health, (x) => x.ltc_ppm, 'ltc_ppm'],
       ['고용보험료율', R.employment, (x) => x.employee_ppm],
     ];
     const groups = [];
-    for (const [what, list, val] of items) {
+    for (const [what, list, val, field] of items) {
       const a = E.pick(list, lo), b = E.pick(list, hi);
       if (!a || !b || val(a) === val(b)) continue;
       let g = groups.find((x) => x.from === b.from);
       if (!g) groups.push(g = { from: b.from, past: b.from <= ym, what: [] });
-      g.what.push(what);
+      // 의결했지만 효력 단계(시행령 공포 등)가 남은 값은 '바뀌어요' 라고 단정하지 않게 그 단계를 붙인다(홈 상자의 next_changes 와 같은 자료)
+      const stage = field && b.from > ym ? fieldStage(b, field) : null;
+      g.what.push(stage ? `${what}(${/시행령/.test(stage) && /공포 전/.test(stage) ? '시행령 공포 전' : stage})` : what);
     }
     return groups.sort((x, y) => (x.from < y.from ? -1 : 1));
   })();
