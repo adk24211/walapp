@@ -16,7 +16,16 @@ const BONUS_TIMES = 2;
 const OT = 300_000;                 // 예: 월급 안의 고정 연장수당
 const OT_RATE_NUM = 3, OT_RATE_DEN = 2;   // 연장근로 가산 50% → 통상시급 × 1.5(근로기준법 제56조)
 
-export function build({ E, R, tables, ym, year }) {
+// 다음 해 최저임금 고시 기한(rates.json pay_calendar min_wage_notice, 최저임금법 제8조: 8월 5일)이 지났는가.
+// minimum-wage-net-pay.mjs·minimum-wage.md·/changes/(target_deadline_passed)와 같은 규칙 — 같은 빌드의 글들이 서로 다른 말을 하지 않게.
+const noticePassed = (R, year, ym, today) => {
+  const n = (R.pay_calendar || []).find((e) => e.key === 'min_wage_notice');
+  if (!n) return false;
+  const pad = (x) => String(x).padStart(2, '0');
+  return (today || `${ym}-01`) > `${year}-${pad(n.month)}-${pad(n.day)}`;
+};
+
+export function build({ E, R, tables, ym, year, today }) {
   const month = +ym.slice(5, 7);
   const W = 40;
 
@@ -91,8 +100,8 @@ export function build({ E, R, tables, ym, year }) {
   return {
     year, month, ym, weekly_hours: W,
     cur, next, next_year: year + 1,
-    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 8월 이후인데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
-    next_maybe_decided: !next && month >= 8,
+    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 그 기한이 지났는데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
+    next_maybe_decided: !next && noticePassed(R, year, ym, today),
     rows, flip, first_ok_cur: firstOk('cur'), first_ok_next: next ? firstOk('next') : null,
     ex, sev, bonus, ot, cases,
   };

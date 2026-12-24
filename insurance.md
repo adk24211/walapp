@@ -20,6 +20,7 @@ changelog:
   - { date: "2026-12-01", text: "고용보험료 설명을 고침: 2026년까지는 회사가 신고한 월평균보수로 내고 다음 해 3월에 정산하며, 2027년 1월부터 그달 보수로 계산해요(고용보험료징수법 2026.3.17 개정). 아직 정해지지 않은 값으로 계산한 결과를 복사하면 그 값도 함께 적음" }
   - { date: "2026-12-01", text: "‘이 계산에 들어 있지 않은 것’의 나이 예외 항목이 깨진 글자로 보이던 것을 고침, 기준표의 고용보험 줄이 2027년 개편안 대신 지금 근거를 보이게 함, 2027년 1월 결과에서 장기요양보험료율 0.9994%는 정해진 값(시행령 공포 전)으로 계산했다고 따로 적음, 모의계산 대조를 ‘금액 864개 중 856개 같음, 8개는 고시대로 일부러 다름’으로 고쳐 적음" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자·회사 각 5%)·장기요양 0.9994%가 기본값이 돼요. 건강보험 상·하한과 고용보험료율은 정해지면 반영해요", planned: true }
+  - { date: "2026-12-24", text: "결과 아래에 요율과 부담, 기준 보수를 펼쳐 두고 해설 글로 이음. 발표 전 요율에는 ‘예상’, 정했지만 공포 전인 요율에는 ‘공포 전’ 표시" }
 basis_text: 국민연금법·국민건강보험법·고용보험료징수법과 각 시행령, 보험료 상·하한 고시
 notes:
 - k: 월 보수
@@ -45,15 +46,18 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
 <tbody>
-<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | won }}~{{ n.pension_ceiling | won }}</span>)</td></tr>
-<tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
-<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}</td><td colspan="2" class="txt">건강보험료 × {{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}(약 {{ n.ltc_of_health_pct }}%)를 반씩</td><td class="txt">건강보험료</td></tr>
-<tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>
+<tr><th scope="row">국민연금</th><td>{{ n.pension_total_ppm | ppm_pct }}{% if n.pension_provisional %}<small class="nw">(예상)</small>{% endif %}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td>{{ n.pension_employee_ppm | ppm_pct }}</td><td class="txt">기준소득월액(<span class="nw">{{ n.pension_floor | won }}~{{ n.pension_ceiling | won }}</span>{% if n.pension_band_provisional %}(예상){% endif %})</td></tr>
+<tr><th scope="row">건강보험</th><td>{{ n.health_ppm | ppm_pct }}{% if n.health_provisional %}<small class="nw">(예상)</small>{% endif %}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td>{{ n.health_employee_ppm | ppm_pct }}</td><td class="txt">보수월액</td></tr>
+<tr><th scope="row">장기요양보험</th><td>{{ n.ltc_ppm | ppm_pct }}{% if n.ltc_provisional %}<small class="nw">(예상)</small>{% elsif n.ltc_stage %}<small class="nw">(공포 전)</small>{% endif %}</td><td colspan="2" class="txt">건강보험료 × {{ n.ltc_ppm | ppm_pct }} ÷ {{ n.health_ppm | ppm_pct }}(약 {{ n.ltc_of_health_pct }}%)를 반씩</td><td class="txt">건강보험료</td></tr>
+<tr><th scope="row">고용보험(실업급여)</th><td>{{ n.employment_employee_ppm | times: 2 | ppm_pct }}{% if n.employment_provisional %}<small class="nw">(예상)</small>{% endif %}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td>{{ n.employment_employee_ppm | ppm_pct }}</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">고용안정·직업능력개발</th><td class="txt">0.25~0.85%</td><td>없음</td><td class="txt">회사 규모별</td><td class="txt">보수총액</td></tr>
 <tr><th scope="row">산재보험</th><td class="txt">업종별</td><td>없음</td><td class="txt">전액</td><td class="txt">보수총액</td></tr>
 </tbody>
 </table>
 </div>
+{%- if n.pension_provisional or n.pension_band_provisional or n.health_provisional or n.ltc_provisional or n.ltc_stage or n.employment_provisional or ex.stale %}
+<p class="table-cap">{% if ex.stale %}{{ ex.label }} 요율은 아직 확인하지 못해 마지막으로 확인한 값으로 적었어요. {% endif %}{% if n.pension_provisional or n.pension_band_provisional or n.health_provisional or n.ltc_provisional or n.employment_provisional %}(예상)은 아직 발표되지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if n.ltc_stage %}(공포 전)은 정해졌지만 {{ n.ltc_stage }}인 값이에요. {% endif %}자세한 것은 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
+{%- endif %}
 
 월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요. 4대보험에 소득세와 지방소득세까지 뺀 한 달 실수령액은 [연봉 실수령액 계산기]({{ '/salary/' | relative_url }})에서 볼 수 있어요.
 

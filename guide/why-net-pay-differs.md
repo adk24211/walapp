@@ -75,7 +75,7 @@ sources:
 
 ### 국민연금 상한 {#pension-band}
 
-국민연금은 기준소득월액 상한까지만 보험료를 매기고, 상·하한은 해마다 7월에 바뀌어요. {{ w.band.from | kym }}부터 상한이 {{ w.band.prev_ceiling | won }}에서 {{ w.band.ceiling | won }}으로 {% if w.band.ceiling > w.band.prev_ceiling %}올랐어요{% else %}바뀌었어요{% endif %}. 그 전 값으로 계산하면 연봉 {{ w.annuals[2] | won }}에서 매달 {% include won-diff.html n=dhi_old_band say=true %}.{% if w.d.old_band[0] == 0 and w.d.old_band[1] == 0 %} 과세 대상이 상한보다 적은 연봉 {{ w.annuals[0] | won }}과 {{ a_mid }}에서는 차이가 없어요. 그래서 {{ w.band.from | kym }} 전 값으로 계산한 표나 계산기와는 연봉이 높을 때만 결과가 달라요.{% endif %}
+국민연금은 기준소득월액 상한까지만 보험료를 매기고, 상·하한은 해마다 7월에 바뀌어요. {{ w.band.from | kym }}부터 상한이 {{ w.band.prev_ceiling | won }}에서 {{ w.band.ceiling | won }}으로 {% if w.band.ceiling > w.band.prev_ceiling %}올랐어요{% else %}바뀌었어요{% endif %}. 그 전 값으로 계산하면 연봉 {{ w.annuals[2] | won }}에서 매달 {% include won-diff.html n=dhi_old_band say=true %}.{% if w.d.old_band[0] == 0 and w.d.old_band[1] == 0 %} 과세 대상이 상한보다 적은 연봉 {{ w.annuals[0] | won }}과 {{ a_mid }}에서는 차이가 없어요. 그래서 {{ w.band.from | kym }} 전 값으로 계산한 표나 계산기와는 과세 대상이 그 전 상한 {{ w.band.prev_ceiling | won }}을 넘을 때{% if w.band.floor != w.band.prev_floor %}와, 하한이 {{ w.band.prev_floor | won }}에서 {{ w.band.floor | won }}으로 바뀌어 과세 대상이 {{ w.band.floor | won }}보다 적은 아주 낮은 월급일 때{% endif %}만 결과가 달라요.{% endif %}
 {%- endif %}
 
 ### 원천징수 비율 {#ratio}

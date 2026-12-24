@@ -13,7 +13,7 @@ import * as E from '../assets/js/calc/engine.mjs';
 import { build } from '../scripts/calc/guides/annual-leave-pay.mjs';
 
 const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
-const at = (ym, rates = R) => build({ E, R: rates, ym, year: +ym.slice(0, 4) });
+const at = (ym, rates = R, today) => build({ E, R: rates, ym, year: +ym.slice(0, 4), today });
 
 /** 1일 통상임금(주 5일 × 8시간) = 월 × 8 ÷ 209, 원 미만 버림 */
 const dailyByLaw = (monthly) => Math.floor(monthly * 8 / 209);
@@ -124,10 +124,11 @@ test('해가 바뀌어도 던지지 않고, 다음 해 최저임금이 없으면
   // 2027년 7월(요율 자료 supported_until 이 지난 달)도 그대로 계산한다
   const jul = at('2027-07');
   assert.equal(jul.mw.pay15, 1_284_000);
-  // 최저임금위원회 의결(보통 7월)·고시(8월 5일까지) 무렵부터는 자료에 없어도 '아직 정해지지 않음' 이라고 단정하지 않는다
-  assert.equal(jul.next_maybe_decided, true);
+  // 고시 기한(8월 5일)이 지난 뒤에만 자료에 없어도 '아직 정해지지 않음' 이라고 단정하지 않는다(다른 해설 글·/changes/ 와 같은 규칙)
+  assert.equal(jul.next_maybe_decided, false);
   assert.equal(at('2027-06').next_maybe_decided, false);
-  assert.equal(at('2027-08').next_maybe_decided, true);
+  assert.equal(at('2027-08', R, '2027-08-05').next_maybe_decided, false);
+  assert.equal(at('2027-08', R, '2027-08-06').next_maybe_decided, true);
   // 2028년 1월에 자료가 2027년까지뿐이면 2027년 값으로 계산하고 그렇다고 알린다
   const y28 = at('2028-01');
   assert.equal(y28.mw.assumed, true);

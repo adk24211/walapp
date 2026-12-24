@@ -26,8 +26,10 @@ layout: default
   <div class="page-intro">
     <h1>{{ page.h1 }}</h1>
     <p class="lede">{{ page.lede }}</p>
-    {%- comment %} 근거 법령을 첫 화면에 — 계산기 목록(_data/calculators.yml)의 basis {% endcomment %}
-    <p class="basis-line">{{ me.basis }}에 따라 {{ ex.label }} 요율로 계산해요. <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a> · <a href="{{ '/verification/' | relative_url }}">검산 기록</a></p>
+    {%- comment %} 근거 법령을 첫 화면에 — 계산기 목록(_data/calculators.yml)의 basis. 달마다 바뀌는 값(front matter basis: rates.json 항목)이
+        있는 계산기만 기준 달을 붙인다 — 요율이 있으면 '요율로', 최저임금·실업급여 상한처럼 금액뿐이면 '기준으로'. 퇴직금·연차는 바뀌는 값이 없다 {% endcomment %}
+    {%- assign has_rate = false %}{% if page.basis contains "health" or page.basis contains "income_tax" %}{% assign has_rate = true %}{% endif %}
+    <p class="basis-line">{{ me.basis }}에 따라 {% if page.basis.size > 0 %}{{ ex.label }} {% if has_rate %}요율로{% else %}기준으로{% endif %} {% endif %}계산해요. <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a> · <a href="{{ '/verification/' | relative_url }}">검산 기록</a></p>
   </div>
 
   {%- comment -%}

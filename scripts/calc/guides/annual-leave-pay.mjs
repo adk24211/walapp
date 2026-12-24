@@ -19,7 +19,16 @@ const SHAPES = [[3, 4], [3, 5], [2, 8], [5, 4], [3, 8], [4, 6], [5, 6], [4, 8], 
 /** 원 단위 소수 둘째 자리까지 버린 값을 문자열로(뒤의 0 도 남긴다): 11483253 → '114832.53' — won 필터가 '114,832.53원' 으로 */
 const cents = (c) => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, '0')}`;
 
-export function build({ E, R, ym, year }) {
+// 다음 해 최저임금 고시 기한(rates.json pay_calendar min_wage_notice, 최저임금법 제8조: 8월 5일)이 지났는가.
+// minimum-wage-net-pay.mjs·minimum-wage.md·/changes/(target_deadline_passed)와 같은 규칙 — 같은 빌드의 글들이 서로 다른 말을 하지 않게.
+const noticePassed = (R, year, ym, today) => {
+  const n = (R.pay_calendar || []).find((e) => e.key === 'min_wage_notice');
+  if (!n) return false;
+  const pad = (x) => String(x).padStart(2, '0');
+  return (today || `${ym}-01`) > `${year}-${pad(n.month)}-${pad(n.day)}`;
+};
+
+export function build({ E, R, ym, year, today }) {
   const month = +ym.slice(5, 7);
   const H = R.monthly_standard_hours;                       // 209
   // 날짜: 근속 1년(입사 1년 되는 날), 입사 첫해 11개월 개근, 근속 3년
@@ -107,9 +116,8 @@ export function build({ E, R, ym, year }) {
   return {
     year, month, ym, std_hours: H,
     mw, mw_next, next_year: year + 1,
-    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 최저임금위원회 의결은 보통 7월이라(2027년 값: 2026.7.14 의결),
-    // 7월 이후인데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
-    next_maybe_decided: !mw_next && month >= 7,
+    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 그 기한이 지났는데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
+    next_maybe_decided: !mw_next && noticePassed(R, year, ym, today),
     rows, ex, bonus, rounding_gap: roundingGap, rounding_gap_hourly: roundingGapHourly,
     pt, pt_hourly: hourly, pt_hourly_year: mw.used_year,
     p38, p46, p34,

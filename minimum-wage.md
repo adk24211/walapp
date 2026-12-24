@@ -20,6 +20,7 @@ changelog:
   - { date: "2026-12-01", text: "최저임금이 아직 정해지지 않은 해로 계산한 결과를 복사하면 직전 해 금액으로 계산한 예상이라고 함께 적음" }
   - { date: "2026-12-01", text: "주 40시간을 넘게 넣었을 때 ‘상시 5명 미만 사업장’ 최소 월급은 주휴 8시간 기준이라고 밝히고, 하루 8시간을 넘는 주 5일 근무면 주휴도 그 하루치라 더 많다는 금액을 함께 보임(2026년 주 45시간: 주휴 8시간 기준 2,376,672원, 주 5일 × 9시간이면 2,421,515원). 주 40시간의 209시간은 주 5일 기준이고, 월~토 하루 6시간 40분이면 고용노동부 상담 사례는 주휴 6시간 40분(월 약 202.78시간, 2026년 최소 월급 2,092,667원)으로 본다고 본문과 결과에 적음" }
   - { date: "2027-01-01", text: "2027년 최저임금 시급 10,700원이 기본값이 돼요", planned: true }
+  - { date: "2026-12-24", text: "결과 아래에 연도별 최저임금, 209시간, 내 월급이 최저임금보다 적은지 보는 법을 펼쳐 두고 해설 글로 이음. 다음 해 최저임금이 고시 기한이 지나도록 자료에 없을 때의 문장을 고침" }
 basis_text: 최저임금법, 연도별 최저임금 고시
 notes:
 - k: 적용 연도
@@ -43,7 +44,7 @@ limits:
 <table class="num-table sticky-first">
 <thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
 <tbody>
-<tr><th scope="row">{{ m.year }}년</th><td>{{ m.hourly | won }}</td><td>{{ m.hourly | times: 8 | won }}</td><td><b>{{ m.hourly | times: 209 | won }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | won }}</td></tr>
+<tr><th scope="row">{{ m.year }}년{% if n.min_wage_assumed %}<small class="nw">(예상)</small>{% endif %}</th><td>{{ m.hourly | won }}</td><td>{{ m.hourly | times: 8 | won }}</td><td><b>{{ m.hourly | times: 209 | won }}</b></td><td>{{ m.hourly | times: 209 | times: 12 | won }}</td></tr>
 {%- unless m.next_assumed %}
 <tr><th scope="row">{{ m.next_year }}년</th><td>{{ m.next_hourly | won }}</td><td>{{ m.next_hourly | times: 8 | won }}</td><td><b>{{ m.next_hourly | times: 209 | won }}</b></td><td>{{ m.next_hourly | times: 209 | times: 12 | won }}</td></tr>
 {%- endunless %}
@@ -51,7 +52,7 @@ limits:
 </table>
 </div>
 
-{% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | won }} 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | won }} 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
+{% if n.min_wage_assumed %}{{ m.year }}년 최저임금은 아직 이 사이트 자료에 없어서 {{ m.hourly | won }}(직전 해 값)으로 적었어요. {% endif %}{% if m.next_assumed %}{% if m.next_deadline_passed %}{{ m.next_year }}년 최저임금은 고시 기한({{ m.year }}년 8월 5일)이 지났지만 아직 이 사이트 자료에 들어오지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% endif %}{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | won }} 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | won }} 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
 
 ## 209시간은 어디서 나왔나요 {#why-209}
 
@@ -95,7 +96,7 @@ limits:
 {%- assign m40 = m.by_hours[0] -%}
 위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 {{ m40.weeklyHours }}시간 최소 월급 {{ m40.monthly | won }}을 받을 때 통장에 들어오는 금액은 [이 월급을 넣은 연봉 실수령액 계산기]({{ '/salary/' | relative_url }}#basis=month&amount={{ m40.monthly }})에서 바로 볼 수 있어요. 주 근로시간별로 4대보험과 세금이 얼마 빠지는지는 [최저임금 월급의 실수령액 해설]({{ '/guide/minimum-wage-net-pay/' | relative_url }})에 표로 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 [주휴수당 계산기]({{ '/weekly-holiday-pay/' | relative_url }})로 한 주에 얼마가 붙는지 볼 수 있어요.
 
-## 예외
+## 예외 {#exceptions}
 
 수습 기간에는 1년 이상 근로계약을 맺은 경우에 한해 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 단순 노무 업무는 수습이어도 감액할 수 없어요. 정신·신체 장애로 근로 능력이 현저히 낮은 사람은 고용노동부 인가를 받으면 적용이 제외될 수 있어요(최저임금법 제7조).
 

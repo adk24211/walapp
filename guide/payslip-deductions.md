@@ -37,7 +37,7 @@ sources:
 {% endcomment %}
 {%- capture est %}{% if g.estimate %}(예상){% endif %}{% endcapture -%}
 {%- capture est_note %}{% if g.stale %} {{ ex.label }} 요율은 아직 확인하지 못해 마지막으로 확인한 값({{ g.supported_label }}까지)으로 계산한 예상 금액이에요([계산 기준과 출처]({{ '/rates/' | relative_url }})).{% elsif g.provisional_what.size > 0 %} {{ ex.label }} 값 가운데 아직 정해지지 않은 것은 지금 값으로 넣어 계산한 예상 금액이에요([계산 기준과 출처]({{ '/rates/' | relative_url }})): {{ g.provisional_what | join: ', ' }}.{% endif %}{% for s in g.stage %} {{ s }}{% endfor %}{% endcapture -%}
-연봉 {{ g.annual | won }}에 비과세 식대 {{ g.meal | won }}, 공제대상 가족 {{ g.family }}명(본인)이면 {{ ex.label }} 요율로 급여명세서의 공제 여섯 줄은 국민연금 {{ pn.amount | won }}, 건강보험 {{ hl.amount | won }}, 장기요양보험 {{ lt.amount | won }}, 고용보험 {{ em.amount | won }}, 소득세 {{ tx.amount | won }}, 지방소득세 {{ lc.amount | won }}이에요. 합계 {{ g.deductions | won }}을 월 급여 {{ g.gross | won }}에서 빼면 통장에는 **{{ g.net | won }}**{{ est }}이 들어와요. 여섯 줄은 모두 월 급여에서 식대를 뺀 과세 대상 {{ g.taxable | won }}에서 출발해요. 4대보험 네 줄은 이 금액(장기요양보험은 건강보험료)에 요율을 곱해 10원 미만을 버린 금액이고, 소득세는 간이세액표에서 읽은 금액, 지방소득세는 소득세의 {{ lc.pct }}%예요.{{ est_note }}
+연봉 {{ g.annual | won }}에 비과세 식대 {{ g.meal | won }}, 공제대상 가족 {{ g.family }}명(본인)이면 {{ ex.label }} 요율로 급여명세서의 공제 여섯 줄은 국민연금 {{ pn.amount | won }}, 건강보험 {{ hl.amount | won }}, 장기요양보험 {{ lt.amount | won }}, 고용보험 {{ em.amount | won }}, 소득세 {{ tx.amount | won }}, 지방소득세 {{ lc.amount | won }}이에요. 합계 {{ g.deductions | won }}을 월 급여 {{ g.gross | won }}에서 빼면 통장에는 **{{ g.net | won }}**{{ est }}이 들어와요. 여섯 줄은 모두 월 급여에서 식대를 뺀 과세 대상 {{ g.taxable | won }}에서 출발해요. 4대보험 네 줄은 이 금액(국민연금은 1,000원 미만을 버리고 상·하한 안으로 맞춘 기준소득월액, 장기요양보험은 건강보험료)에 요율을 곱해 10원 미만을 버린 금액이고, 소득세는 간이세액표에서 읽은 금액, 지방소득세는 소득세의 {{ lc.pct }}%예요.{{ est_note }}
 
 ## 예시 명세서를 한 줄씩 다시 계산하면 {#slip}
 
@@ -97,7 +97,17 @@ sources:
 
 ## 끝수는 어디서 버리나요 {#rounding}
 
-이 명세서에서 끝수를 버린 곳은 월 급여(원 미만), 국민연금 기준소득월액(1,000원 미만), 그리고 보험료와 지방소득세마다 10원 미만이에요. 건강보험은 전체 보험료에서 한 번 버리고 반으로 나눠요. 줄마다 버리는 끝수는 10원이 안 되지만, 버리지 않고 반올림하는 계산이라면 끝자리가 달라져요.
+{%- comment %} 끝수를 버린 줄만 모은다 — 요율이 바뀌어 곱한 값이 10원 단위로 떨어지면 그 줄은 빠진다 {% endcomment -%}
+{%- assign cuts = "" | split: "" -%}
+{%- if g.gross_cut %}{% assign cuts = cuts | push: "월 급여(원 미만)" %}{% endif -%}
+{%- if pn.dropped > 0 %}{% assign cuts = cuts | push: "국민연금 기준소득월액(1,000원 미만)" %}{% endif -%}
+{%- if pn.trim %}{% assign cuts = cuts | push: "국민연금(10원 미만)" %}{% endif -%}
+{%- if hl.trim %}{% assign cuts = cuts | push: "건강보험 전체 보험료(10원 미만)" %}{% endif -%}
+{%- if hl.half != hl.amount %}{% assign cuts = cuts | push: "건강보험 절반(10원 미만)" %}{% endif -%}
+{%- if lt.trim %}{% assign cuts = cuts | push: "장기요양보험(10원 미만)" %}{% endif -%}
+{%- if em.trim %}{% assign cuts = cuts | push: "고용보험(10원 미만)" %}{% endif -%}
+{%- if lc.cut %}{% assign cuts = cuts | push: "지방소득세(10원 미만)" %}{% endif %}
+이 명세서에서 끝수를 버린 곳은 {{ cuts | join: ", " }}이에요. 건강보험은 전체 보험료에서 10원 미만을 버린 뒤 반으로 나눠요{% if hl.half != hl.amount %}. 반으로 나눈 {{ hl.half | won }}이 5원으로 끝나서 10원 미만을 한 번 더 버렸어요{% endif %}. 줄마다 버리는 끝수는 10원이 안 되지만, 버리지 않고 반올림하는 계산이라면 끝자리가 달라져요.
 {%- assign alt_p = false %}{% if pn.round10 != pn.amount %}{% assign alt_p = true %}{% endif %}
 {%- assign alt_e = false %}{% if em.round10 != em.amount %}{% assign alt_e = true %}{% endif %}
 {%- if alt_p or alt_e %} 같은 곱셈에서 10원 미만을 반올림하면 {% if alt_p %}국민연금은 {{ pn.round10 | won }}{% endif %}{% if alt_p and alt_e %}, {% endif %}{% if alt_e %}고용보험은 {{ em.round10 | won }}{% endif %}이 되어 명세서와 10원{% if alt_p and alt_e %}씩{% endif %} 달라요.{% endif %} 4대보험의 끝수를 어떤 순서로 버리는지는 [4대보험 계산기]({{ '/insurance/#rounding' | relative_url }})에, 그 규칙을 하나씩 다른 방식으로 바꿔 공식 모의계산 결과와 몇 건이 어긋나는지 대조한 결과는 [검산 기록]({{ '/verification/#rounding' | relative_url }})에 있어요.

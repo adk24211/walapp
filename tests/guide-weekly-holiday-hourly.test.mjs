@@ -13,7 +13,7 @@ import * as E from '../assets/js/calc/engine.mjs';
 import { build } from '../scripts/calc/guides/weekly-holiday-hourly.mjs';
 
 const R = JSON.parse(fs.readFileSync(new URL('../_data/rates.json', import.meta.url)));
-const at = (ym, rates = R) => build({ E, R: rates, ym, year: +ym.slice(0, 4) });
+const at = (ym, rates = R, today) => build({ E, R: rates, ym, year: +ym.slice(0, 4), today });
 
 /** 법 계산식으로 센 한 달 최소 금액. 주휴시간 = h ÷ 5(주 15~40시간) → (h + h/5) = (5h + h) / 5 시간 */
 function monthlyByLaw(hourly, h) {
@@ -114,7 +114,8 @@ test('해가 바뀌어도 던지지 않고, 다음 해 값이 없으면 next 를
   assert.equal(jul.cur.with_holiday, 12_840);
   assert.equal(jul.next_maybe_decided, false);
   // 8월 5일 고시 뒤인데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
-  assert.equal(at('2027-08').next_maybe_decided, true);
+  assert.equal(at('2027-08', R, '2027-08-05').next_maybe_decided, false);
+  assert.equal(at('2027-08', R, '2027-08-06').next_maybe_decided, true);
   // 2028년 1월에 자료가 2027년까지뿐이면 직전 해 값으로 계산하고 그렇다고 알린다
   const y28 = at('2028-01');
   assert.equal(y28.cur.assumed, true);

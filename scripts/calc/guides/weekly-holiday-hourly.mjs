@@ -41,7 +41,16 @@ function yearBlock(E, R, y) {
   };
 }
 
-export function build({ E, R, ym, year }) {
+// 다음 해 최저임금 고시 기한(rates.json pay_calendar min_wage_notice, 최저임금법 제8조: 8월 5일)이 지났는가.
+// minimum-wage-net-pay.mjs·minimum-wage.md·/changes/(target_deadline_passed)와 같은 규칙 — 같은 빌드의 글들이 서로 다른 말을 하지 않게.
+const noticePassed = (R, year, ym, today) => {
+  const n = (R.pay_calendar || []).find((e) => e.key === 'min_wage_notice');
+  if (!n) return false;
+  const pad = (x) => String(x).padStart(2, '0');
+  return (today || `${ym}-01`) > `${year}-${pad(n.month)}-${pad(n.day)}`;
+};
+
+export function build({ E, R, ym, year, today }) {
   const month = +ym.slice(5, 7);
   const cur = yearBlock(E, R, year);
   const nxtRaw = yearBlock(E, R, year + 1);
@@ -92,8 +101,8 @@ export function build({ E, R, ym, year }) {
   return {
     year, month, ym,
     cur, next, next_year: year + 1,
-    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 8월 이후인데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
-    next_maybe_decided: !next && month >= 8,
+    // 다음 해 최저임금은 해마다 8월 5일까지 고시된다(최저임금법 제8조). 그 기한이 지났는데 자료에 없으면 '아직 정해지지 않음' 이라고 단정하지 않는다
+    next_maybe_decided: !next && noticePassed(R, year, ym, today),
     rows, jump, ex20,
     m40: { monthly: m40.minimumMonthly, law_monthly: m40.lawMinimumMonthly, hours: m40.hours, law_hours: m40.lawHours },
   };

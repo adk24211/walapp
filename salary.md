@@ -21,6 +21,7 @@ changelog:
   - { date: "2026-12-01", text: "공제대상 가족 도움말에 나이 조건(부모 만 60세 이상, 자녀 만 20세 이하, 장애인은 나이와 관계없음)과 ‘2026년분 기준’을 더하고, 퇴직금 분할 약정에 부당이득 반환과 상계 한도(퇴직금의 절반을 넘는 부분만, 대법원 2012다77006)를 더하고, 중소기업 취업자 감면 문장을 확인한 날 기준으로 고침. 아직 정해지지 않은 값으로 계산한 결과를 복사하면 그 값도 함께 적음" }
   - { date: "2026-12-01", text: "‘이 계산에 들어 있지 않은 것’의 나이 예외 항목이 깨진 글자로 보이던 것을 고침, 기준표의 고용보험 줄이 2027년 개편안 대신 지금 근거를 보이게 함, 2027년 1월 결과에서 장기요양보험료율 0.9994%는 정해진 값(시행령 공포 전)으로 계산했다고 따로 적음" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요", planned: true }
+  - { date: "2026-12-24", text: "결과 아래에 공제 항목과 요율, 연봉별 실수령액 표를 펼쳐 두고, ‘계산기마다 실수령액이 다른 이유’와 ‘실수령액으로 연봉 찾기’를 해설 글로 옮김(이 쪽에는 요약과 링크). 아직 정해지지 않은 요율로 계산한 달에는 표에 ‘예상’ 표시" }
 basis_text: 소득세법 시행령 별표 2(2026.2.27 개정), 4대보험 법령과 상·하한 고시
 notes:
 - k: 넣을 금액
@@ -83,7 +84,7 @@ limits:
 
 <div class="table-wrap has-mine" role="region" aria-label="연봉별 실수령액 표" tabindex="0">
 <table class="num-table sticky-first" id="pay-table">
-<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액</th>{% if s.next_ym %}<th scope="col">{{ s.next_ym | kym }}부터{% if s.next_provisional.size > 0 %}<small class="nw">(예상)</small>{% endif %}</th>{% endif %}</tr></thead>
+<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액{% if ex.provisional or ex.stale %}<small class="nw">(예상)</small>{% endif %}</th>{% if s.next_ym %}<th scope="col">{{ s.next_ym | kym }}부터{% if s.next_provisional.size > 0 %}<small class="nw">(예상)</small>{% endif %}</th>{% endif %}</tr></thead>
 <tbody>
 {%- for row in s.by_annual %}
 {%- assign mine = false %}{% if row.annual == s.basic.annual %}{% assign mine = true %}{% endif %}
@@ -92,6 +93,10 @@ limits:
 </tbody>
 </table>
 </div>
+{%- if ex.provisional or ex.stale %}
+
+‘월 실수령액’ 열은 {{ ex.label }} 값 가운데 아직 정해지지 않았거나 확인하지 못한 것을 지금 값으로 넣어 계산한 예상 금액이에요([계산 기준과 출처]({{ '/rates/' | relative_url }})).
+{%- endif %}
 {%- if s.next_ym %}
 
 마지막 열은 {{ s.next_ym | kym }}부터 바뀌는 요율로 미리 계산한 월 실수령액이에요. {{ s.next_ym | kym }}이 되면 이 금액이 표의 기본값이 돼요.{% if s.next_provisional.size > 0 %} 아직 정해지지 않은 값이 있어서 열 제목에 ‘예상’이라고 적었어요. 그 값은 지금 값을 그대로 썼어요: {{ s.next_provisional | join: ', ' }}.{% endif %}

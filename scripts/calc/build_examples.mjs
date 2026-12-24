@@ -148,10 +148,12 @@ const whyDiffer = (() => {
     for (const [what, list, val, field] of items) {
       const a = E.pick(list, lo), b = E.pick(list, hi);
       if (!a || !b || val(a) === val(b)) continue;
-      let g = groups.find((x) => x.from === b.from);
-      if (!g) groups.push(g = { from: b.from, past: b.from <= ym, what: [] });
-      // 의결했지만 효력 단계(시행령 공포 등)가 남은 값은 '바뀌어요' 라고 단정하지 않게 그 단계를 붙인다(홈 상자의 next_changes 와 같은 자료)
-      const stage = field && b.from > ym ? fieldStage(b, field) : null;
+      // 의결했지만 효력 단계(시행령 공포 등)가 남은 값은 '바뀌어요' 라고 단정하지 않게 그 단계를 붙인다(홈 상자의 next_changes 와 같은 자료).
+      // 적용 달이 지나도 단계가 남아 있으면 '바뀌었어요' 로 묶지 않는다 — changes.mjs finish() 와 같은 규칙
+      const stage = field ? fieldStage(b, field) : null;
+      const past = b.from <= ym && !stage;
+      let g = groups.find((x) => x.from === b.from && x.past === past);
+      if (!g) groups.push(g = { from: b.from, past, what: [] });
       g.what.push(stage ? `${what}(${/시행령/.test(stage) && /공포 전/.test(stage) ? '시행령 공포 전' : stage})` : what);
     }
     return groups.sort((x, y) => (x.from < y.from ? -1 : 1));
@@ -262,6 +264,13 @@ const out = {
   },
   minimum: {
     year, hourly: mw.hourly, next_year: year + 1, next_hourly: mwNext.hourly, next_assumed: mwNext.assumed,
+    // 다음 해 값이 자료에 없는데 고시 기한(8월 5일, pay_calendar min_wage_notice)이 지났으면 '아직 정해지지 않았어요' 라고 쓰지 않는다
+    // (해설 글 minimum-wage-net-pay 등과 /changes/ 의 target_deadline_passed 와 같은 규칙)
+    next_deadline_passed: (() => {
+      const n = (R.pay_calendar || []).find((e) => e.key === 'min_wage_notice');
+      const pad = (x) => String(x).padStart(2, '0');
+      return Boolean(mwNext.assumed && n && today > `${year}-${pad(n.month)}-${pad(n.day)}`);
+    })(),
     // 월 환산 시간: 주 40시간은 고시의 209시간, 그 밖은 법 계산식 그대로(소수 둘째 자리까지 보이는 값) — 계산기와 같은 엔진
     by_hours: [40, 35, 30, 25, 20, 15].map((h) => {
       const m = E.minimumWageMonthly({ year, weeklyHours: h }, R);
