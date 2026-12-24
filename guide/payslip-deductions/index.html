@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>급여명세서 공제 계산법, 4대보험·소득세 6줄 직접 검산하기 (2026년 기준) · Walapp</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="급여명세서 공제 계산법, 4대보험·소득세 6줄 직접 검산하기" />
+<meta name="author" content="Walapp" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="연봉 40,000,000원, 식대 비과세, 공제대상 가족 1명인 급여명세서의 국민연금·건강보험·장기요양보험·고용보험·소득세·지방소득세를 한 줄씩 다시 계산했어요. 어느 금액에 몇 %를 곱하고 어디서 끝수를 버리는지, 간이세액표 어느 칸을 읽는지 보여 줘요." />
+<meta name="twitter:description" property="og:description" content="연봉 40,000,000원, 식대 비과세, 공제대상 가족 1명인 급여명세서의 국민연금·건강보험·장기요양보험·고용보험·소득세·지방소득세를 한 줄씩 다시 계산했어요. 어느 금액에 몇 %를 곱하고 어디서 끝수를 버리는지, 간이세액표 어느 칸을 읽는지 보여 줘요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/guide/payslip-deductions/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/guide/payslip-deductions/" />
+<meta property="og:site_name" content="Walapp" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="급여명세서 공제 계산법, 4대보험·소득세 6줄 직접 검산하기" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"연봉 40,000,000원, 식대 비과세, 공제대상 가족 1명인 급여명세서의 국민연금·건강보험·장기요양보험·고용보험·소득세·지방소득세를 한 줄씩 다시 계산했어요. 어느 금액에 몇 %를 곱하고 어디서 끝수를 버리는지, 간이세액표 어느 칸을 읽는지 보여 줘요.","headline":"급여명세서 공제 계산법, 4대보험·소득세 6줄 직접 검산하기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/guide/payslip-deductions/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script>window.walappAdsOff=function(){var f=function(){var e=document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])');for(var j=0;j<e.length;j++)e[j].setAttribute('data-ad-status','unfilled')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()};</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous" onerror="walappAdsOff()"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-mark"><picture><source type="image/webp" srcset="/walapp/assets/images/logo-mark.webp"><img src="/walapp/assets/images/logo-mark.png" width="228" height="174" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+  <main id="main" class="wrap page article">
+  <div class="page-intro">
+    <p class="kicker"><a href="/walapp/guide/">계산 해설</a></p>
+    <h1>급여명세서 공제 6줄은 어떻게 계산된 건가요?</h1><p class="lede">공제 여섯 줄은 모두 비과세를 뺀 월급 하나에서 출발해요. 줄마다 어느 금액에 몇 %를 곱하고 어디서 끝수를 버리는지, 명세서 모양 그대로 다시 계산했어요.</p>
+    <p class="basis-line">숫자는 2026년 12월 요율로 계산기와 같은 엔진이 계산했어요. 마지막으로 고친 날 <time datetime="2026-12-25">2026.12.25</time></p>
+  </div>
+  <div class="prose">
+<p>연봉 40,000,000원에 비과세 식대 200,000원, 공제대상 가족 1명(본인)이면 2026년 12월 요율로 급여명세서의 공제 여섯 줄은 국민연금 148,810원, 건강보험 112,640원, 장기요양보험 14,800원, 고용보험 28,190원, 소득세 84,620원, 지방소득세 8,460원이에요. 합계 397,520원을 월 급여 3,333,333원에서 빼면 통장에는 <strong>2,935,813원</strong>이 들어와요. 여섯 줄은 모두 월 급여에서 식대를 뺀 과세 대상 3,133,333원에서 출발해요. 4대보험 네 줄은 이 금액(국민연금은 1,000원 미만을 버리고 상·하한 안으로 맞춘 기준소득월액, 장기요양보험은 건강보험료)에 요율을 곱해 10원 미만을 버린 금액이고, 소득세는 간이세액표에서 읽은 금액, 지방소득세는 소득세의 10%예요.</p>
+
+<h2 id="slip">예시 명세서를 한 줄씩 다시 계산하면</h2>
+
+<p>회사가 이 월급을 그대로 공단에 신고했고, 8~20세 자녀는 없고, 소득세는 간이세액표 금액 그대로(원천징수 100%) 뗀다고 보고 명세서를 다시 만들었어요. ‘어떻게 나왔나’ 칸이 그 금액이 나온 식이에요.</p>
+
+<div class="table-wrap" role="region" aria-label="예시 급여명세서의 지급·공제와 계산식" tabindex="0">
+<table class="num-table case-table stack" id="slip-table">
+<thead><tr><th scope="col">항목</th><th scope="col">금액</th><th scope="col" class="txt">어떻게 나왔나</th></tr></thead>
+<tbody>
+<tr><th scope="row">지급 합계(월 급여)</th><td data-k="금액">3,333,333원</td><td class="txt" data-k="어떻게 나왔나">연봉 40,000,000원 ÷ 12 = 3,333,333.333원, 원 미만 버림</td></tr>
+<tr><th scope="row">그중 식대(비과세)</th><td data-k="금액">200,000원</td><td class="txt" data-k="어떻게 나왔나">세금과 보험료를 매기지 않는 돈</td></tr>
+<tr><th scope="row">과세 대상</th><td data-k="금액">3,133,333원</td><td class="txt" data-k="어떻게 나왔나">3,333,333원 − 200,000원, 아래 여섯 줄의 출발점</td></tr>
+<tr><th scope="row">국민연금</th><td data-k="금액">148,810원</td><td class="txt" data-k="어떻게 나왔나">기준소득월액 3,133,000원 × 4.75% = 148,817.5원, 10원 미만 버림</td></tr>
+<tr><th scope="row">건강보험</th><td data-k="금액">112,640원</td><td class="txt" data-k="어떻게 나왔나">3,133,333원 × 7.19% = 225,286.642원, 10원 미만 버림 225,280원의 절반</td></tr>
+<tr><th scope="row">장기요양보험</th><td data-k="금액">14,800원</td><td class="txt" data-k="어떻게 나왔나">건강보험료 112,640원 × 0.9448% ÷ 7.19% = 14,801.428원, 10원 미만 버림</td></tr>
+<tr><th scope="row">고용보험</th><td data-k="금액">28,190원</td><td class="txt" data-k="어떻게 나왔나">3,133,333원 × 0.9% = 28,199.997원, 10원 미만 버림</td></tr>
+<tr><th scope="row">소득세</th><td data-k="금액">84,620원</td><td class="txt" data-k="어떻게 나왔나">간이세액표 3,120,000원 이상 3,140,000원 미만 줄, 가족 1명 칸</td></tr>
+<tr><th scope="row">지방소득세</th><td data-k="금액">8,460원</td><td class="txt" data-k="어떻게 나왔나">소득세 84,620원 × 10% = 8,462원, 10원 미만 버림</td></tr>
+<tr><th scope="row">공제 합계</th><td data-k="금액"><b>397,520원</b></td><td class="txt" data-k="어떻게 나왔나">4대보험 304,440원 + 세금 93,080원, 월 급여의 11.9%</td></tr>
+<tr><th scope="row">실지급액</th><td data-k="금액"><b>2,935,813원</b></td><td class="txt" data-k="어떻게 나왔나">3,333,333원 − 397,520원</td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">2026년 12월 요율과 2026년 3월부터 쓰는 간이세액표로 계산했어요. 식대 200,000원은 연봉 안에 든 돈이에요. 같은 값을 <a href="/walapp/salary/#basis=year&amp;amount=40000000&amp;nonTaxable=200000&amp;family=1">연봉 실수령액 계산기</a>에 넣으면 계산 과정을 한 줄씩 볼 수 있어요.</p>
+
+<h2 id="taxable">먼저 과세 대상을 구해요</h2>
+
+<p>연봉 40,000,000원을 12로 나누면 3,333,333.333원이라, 이 예에서는 원 미만을 버린 3,333,333원을 한 달 월급으로 봤어요. 여기서 식대 200,000원을 빼면 과세 대상 3,133,333원이 남아요. 식사를 따로 제공받지 않고 받는 식대는 월 200,000원까지 소득세가 붙지 않고(소득세법 제12조 제3호), 4대보험료도 비과세를 뺀 보수에 매겨요. 그래서 명세서에 식대 줄이 없으면 월급 전체가 과세 대상이 되어 아래 여섯 줄이 모두 조금씩 커져요. 명세서의 기본급이 이 예와 다르면 그 금액으로 같은 순서를 따라가면 돼요.</p>
+
+<h2 id="insurance">4대보험 네 줄</h2>
+
+<h3 id="pension">국민연금은 1,000원 미만을 먼저 버려요</h3>
+
+<p>국민연금은 과세 대상이 아니라 기준소득월액에 곱해요. 과세 대상 3,133,333원에서 1,000원 미만 333원을 버리면 3,133,000원이고, 상·하한(<span class="nw">410,000원~6,590,000원</span>) 사이라 이 금액이 그대로 기준소득월액이에요. 여기에 근로자 몫 4.75%(전체 9.5%의 절반)를 곱하면 148,817.5원, 10원 미만을 버려 148,810원이에요. 회사도 같은 금액을 내요. 상·하한은 해마다 7월에 바뀌어요.</p>
+
+<h3 id="health">건강보험은 전체 보험료를 먼저 구해 반으로 나눠요</h3>
+
+<p>건강보험은 과세 대상 3,133,333원을 그대로 보수월액으로 써요. 전체 요율 7.19%를 곱한 225,286.642원에서 10원 미만을 버린 225,280원이 회사와 함께 내는 보험료예요. 그 절반인 112,640원이 명세서의 건강보험이에요. 근로자 몫만 구할 때 절반 요율 3.595%를 바로 곱해도 같은 금액이 나온다는 것은 <a href="/walapp/insurance/#rounding">4대보험 계산기의 끝수 설명</a>에 있어요.</p>
+
+<h3 id="ltc">장기요양보험은 월급이 아니라 건강보험료에 곱해요</h3>
+
+<p>장기요양보험은 방금 구한 건강보험료 112,640원에서 출발해서, 건강보험 줄이 다르면 장기요양 줄도 따라 달라져요. 장기요양보험료율 0.9448%를 건강보험료율 7.19%로 나눈 비율을 곱하면 14,801.428원, 10원 미만을 버려 14,800원이에요. 두 요율을 나눈 값은 약 13.14%예요. 이 예에서는 반올림한 13.14%를 곱해도 14,800원으로 같지만, 월급에 따라 10원씩 달라지는 경우가 있어서 두 요율을 그대로 나눠 곱해요.</p>
+
+<h3 id="employment">고용보험은 원 단위까지 그대로 곱해요</h3>
+
+<p>고용보험은 과세 대상 3,133,333원에 근로자 몫 0.9%를 곱해요. 국민연금처럼 1,000원 미만을 먼저 버리지 않아요. 곱한 값 28,199.997원에서 10원 미만을 버리면 28,190원이에요. 반올림했다면 28,200원이 됐을 금액이에요. 회사는 같은 0.9%에 더해 고용안정·직업능력개발 보험료도 내지만, 그 몫은 회사만 내서 근로자 명세서에는 나오지 않아요.</p>
+
+<h2 id="tax">세금 두 줄</h2>
+
+<h3 id="income-tax">소득세는 간이세액표에서 읽어요</h3>
+
+<p>소득세는 곱셈이 아니라 표에서 읽어요. 소득세법 시행령 별표 2의 근로소득 간이세액표(2026년 3월부터 쓰는 표)는 비과세를 뺀 월급여를 줄로, 공제대상 가족 수를 칸으로 나눈 표예요. 과세 대상 3,133,333원은 ‘3,120,000원 이상 3,140,000원 미만’ 줄에 들고, 그 줄의 가족 1명 칸이 84,620원이에요. 8~20세 자녀가 없어 자녀 공제를 빼지 않고, 원천징수 비율이 100%라 이 금액을 그대로 떼요. 이 근처는 줄 하나가 20,000원 폭이라, 과세 대상이 6,667원만 늘어 3,140,000원이 되면 다음 줄의 86,330원으로 한 번에 1,710원 뛰어요. 수당이 조금만 달라도 소득세가 계단처럼 바뀌는 까닭이에요. 매달 떼는 소득세는 어림한 금액이라 1년 세금은 다음 해 연말정산에서 다시 계산해요.</p>
+
+<h3 id="local-tax">지방소득세는 소득세의 10%예요</h3>
+
+<p>지방소득세는 소득세 84,620원에 10%를 곱한 8,462원에서 10원 미만을 버린 8,460원이에요. 소득세 줄이 다르면 이 줄도 따라 달라져요.</p>
+
+<h2 id="rounding">끝수는 어디서 버리나요</h2>
+<p>이 명세서에서 끝수를 버린 곳은 월 급여(원 미만), 국민연금 기준소득월액(1,000원 미만), 국민연금(10원 미만), 건강보험 전체 보험료(10원 미만), 장기요양보험(10원 미만), 고용보험(10원 미만), 지방소득세(10원 미만)이에요. 건강보험은 전체 보험료에서 10원 미만을 버린 뒤 반으로 나눠요. 줄마다 버리는 끝수는 10원이 안 되지만, 버리지 않고 반올림하는 계산이라면 끝자리가 달라져요. 같은 곱셈에서 10원 미만을 반올림하면 국민연금은 148,820원, 고용보험은 28,200원이 되어 명세서와 10원씩 달라요. 4대보험의 끝수를 어떤 순서로 버리는지는 <a href="/walapp/insurance/#rounding">4대보험 계산기</a>에, 그 규칙을 하나씩 다른 방식으로 바꿔 공식 모의계산 결과와 몇 건이 어긋나는지 대조한 결과는 <a href="/walapp/verification/#rounding">검산 기록</a>에 있어요.</p>
+
+<h2 id="differ">명세서와 몇십 원 다를 때</h2>
+
+<p>식을 따라가도 내 명세서와 다르면 어느 줄이 다른지부터 보세요. 줄끼리 이어져 있어서 다른 줄을 보면 까닭이 좁혀져요.</p>
+
+<ul>
+  <li><strong>국민연금만 달라요.</strong> 국민연금은 이번 달 월급이 아니라 7월마다 그 전해 소득으로 다시 정한 기준소득월액에 매겨요. 그 뒤에 연봉이 올랐다면 다음에 다시 정할 때까지 예전 금액으로 빠질 수 있어요.</li>
+  <li><strong>건강보험과 장기요양보험이 함께 달라요.</strong> 보수월액도 회사가 신고한 금액이에요. 지난해 실제 보수와 신고한 보수가 달랐다면 4월에 정산해 그 차이를 더 걷거나 돌려주고, 나눠 내면 몇 달에 걸쳐 빠져요. 장기요양만 10원 다르면 반올림한 비율을 곱했을 수 있어요.</li>
+  <li><strong>고용보험만 달라요.</strong> 2026년분까지는 이번 달 월급이 아니라 회사가 미리 신고한 월평균보수에 요율을 곱해서, 신고한 금액이 이 예와 다르면 고용보험도 달라요. 2027년 1월부터는 그달 보수로 계산하는 방식으로 바뀌어요.</li>
+  <li><strong>소득세와 지방소득세가 함께 달라요.</strong> 공제대상 가족 수, 8~20세 자녀 수, 원천징수 비율, 비과세 항목이 회사에 낸 신고와 같은지 보세요. 상여금이 나온 달은 소득세를 다른 방식으로 계산해서 이 글과 바로 견줄 수 없어요.</li>
+</ul>
+
+<p>이런 경우를 표로 정리한 것은 <a href="/walapp/salary/#differ">실제 월급이 계산기와 다를 때</a>에, 보험료 기준이 실제 월급과 다른 까닭은 <a href="/walapp/insurance/#base">4대보험 계산기</a>에 있어요.</p>
+
+<h2 id="next">2027년 1월 요율로 다시 계산하면</h2>
+
+<p>같은 명세서를 <a href="/walapp/salary/#basis=year&amp;amount=40000000&amp;nonTaxable=200000&amp;family=1&amp;ym=2027-01">2027년 1월 요율</a>로 다시 계산하면 국민연금이 148,810원에서 156,650원으로, 장기요양보험이 14,800원에서 15,650원으로 바뀌어 공제 합계는 406,210원, 실수령액은 <strong>2,927,123원</strong>(예상)이 돼요(국민연금 보험료율 9.5% → 10%, 장기요양보험료율 0.9448% → 0.9994%). 아직 정해지지 않은 값은 지금 값으로 계산했어요: 2027년 건강보험료 상·하한, 2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중). 2027년 장기요양보험료율 0.9994%는 정해진 값으로 계산했어요(노인장기요양보험법 시행령 제4조 개정·공포 전). 근로자 고용보험료율이 정부안대로 1%가 되면 고용보험은 31,330원, 실수령액은 2,923,983원이에요. 새해에 바뀌는 값이 지금 어떤 단계인지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 있어요.</p>
+
+    <section class="try" aria-labelledby="h-try">
+      <h2 id="h-try">계산기로 직접 해 보기</h2>
+      <ul class="try-list">
+        <li><a href="/walapp/salary/">연봉 실수령액 계산기</a><span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></li>
+        <li><a href="/walapp/insurance/">4대보험 계산기</a><span>국민연금, 건강보험, 장기요양보험, 고용보험의 근로자 몫과 회사 몫</span></li>
+      </ul>
+    </section>
+    <section class="sources" aria-labelledby="h-src">
+      <h2 id="h-src">근거</h2>
+      <ul>
+        <li><a href="https://www.law.go.kr/법령/국민연금법" rel="noopener">국민연금법 제88조·부칙 제4조(보험료율)</a></li>
+        <li><a href="https://www.nps.or.kr" rel="noopener">보건복지부 고시(국민연금 기준소득월액 상·하한)</a></li>
+        <li><a href="https://www.nhis.or.kr" rel="noopener">국민건강보험법 시행령 제44조(건강보험료율), 보건복지부 고시(월별 건강보험료액의 상한과 하한)</a></li>
+        <li>노인장기요양보험법 시행령 제4조(장기요양보험료율)</li>
+        <li><a href="https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률시행령" rel="noopener">고용보험료징수법 시행령 제12조(실업급여 보험료율)</a></li>
+        <li>소득세법 제12조 제3호(비과세 식사대)</li>
+        <li><a href="https://www.law.go.kr/법령/소득세법시행령" rel="noopener">소득세법 시행령 별표 2 근로소득 간이세액표</a></li>
+        <li>지방세법(지방소득세 특별징수)</li>
+        <li><a href="https://www.nhis.or.kr" rel="noopener">국민건강보험공단 직장가입자 보수총액 신고와 보험료 정산</a></li>
+      </ul>
+      <p class="src-note">요율과 금액을 어디서 가져왔는지는 <a href="/walapp/rates/">계산 기준과 출처</a>, 공식 계산기와 대조한 결과는 <a href="/walapp/verification/">검산 기록</a>에 있어요.</p>
+    </section>
+  </div>
+
+  <aside class="ad" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="ca-pub-4499851283666675" data-ad-slot="6138290982" data-ad-format="auto" data-full-width-responsive="false"></ins></div></aside>
+  <section class="sec rel-inline" aria-labelledby="h-more">
+    <h2 class="sec-h" id="h-more">다른 해설 글</h2>
+    <ul class="read-list">
+      <li><a href="/walapp/guide/why-net-pay-differs/">같은 연봉인데 계산기마다 실수령액이 왜 달라요?</a><span>비과세 식대·퇴직금 포함·기준 달·원천징수 비율·가족 수를 하나씩 바꾼 금액</span></li>
+      <li><a href="/walapp/guide/salary-for-net-pay/">월 실수령액 얼마를 받으려면 연봉이 얼마여야 하나요?</a><span>목표 실수령액별 필요한 연봉, 연봉이 올라도 실수령액이 주는 구간</span></li>
+      <li><a href="/walapp/guide/severance-ordinary-wage/">평균임금보다 통상임금이 많으면 퇴직금은 어떻게 계산하나요?</a><span>1일 통상임금이 더 많을 때 퇴직금 계산, 행정해석과 반대 판결</span></li>
+      <li><a href="/walapp/guide/minimum-wage-net-pay/">최저임금 받으면 통장에 얼마 들어오나요?</a><span>최저임금 월급의 실수령액, 식대 비과세 유무와 주 15~30시간</span></li>
+      <li><a href="/walapp/guide/weekly-holiday-hourly/">주휴수당을 포함하면 시급이 얼마인가요?</a><span>주휴 포함 시급이 1.2배인 이유, 주 12~40시간 한 달 최소 금액</span></li>
+      <li><a href="/walapp/guide/hourly-from-salary/">연봉 30,000,000원은 시급으로 얼마인가요?</a><span>연봉별 시간당 금액과 최저임금 판정, 퇴직금·연장수당이 든 연봉</span></li>
+      <li><a href="/walapp/guide/unemployment-cap-floor/">월급이 얼마면 실업급여 하한·상한에 걸리나요?</a><span>하한·상한에 걸리는 월급 경계와 받을 수 있는 최대·최소 총액</span></li>
+      <li><a href="/walapp/guide/annual-leave-pay/">못 쓴 연차 15일의 연차수당은 얼마인가요?</a><span>월 통상임금별 연차 15일 수당, 주 3·4일 알바의 연차 시간</span></li>
+    </ul>
+    <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 숫자가 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+  </section>
+</main>
+<script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+</body>
+</html>

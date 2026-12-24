@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>최저임금 월급 실수령액, 4대보험·세금 떼고 받는 돈 (2026·2027년 기준) · Walapp</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="최저임금 월급 실수령액, 4대보험·세금 떼고 받는 돈" />
+<meta name="author" content="Walapp" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="주 40시간 최저임금 월급(시급 × 209시간)에서 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 빼면 얼마가 남는지 계산했어요. 식대를 비과세로 받을 때와 받지 않을 때, 주 15·20·30시간 최소 월급의 실수령액도 함께 보여요." />
+<meta name="twitter:description" property="og:description" content="주 40시간 최저임금 월급(시급 × 209시간)에서 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 빼면 얼마가 남는지 계산했어요. 식대를 비과세로 받을 때와 받지 않을 때, 주 15·20·30시간 최소 월급의 실수령액도 함께 보여요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/guide/minimum-wage-net-pay/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/guide/minimum-wage-net-pay/" />
+<meta property="og:site_name" content="Walapp" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="최저임금 월급 실수령액, 4대보험·세금 떼고 받는 돈" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"주 40시간 최저임금 월급(시급 × 209시간)에서 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 빼면 얼마가 남는지 계산했어요. 식대를 비과세로 받을 때와 받지 않을 때, 주 15·20·30시간 최소 월급의 실수령액도 함께 보여요.","headline":"최저임금 월급 실수령액, 4대보험·세금 떼고 받는 돈","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/guide/minimum-wage-net-pay/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script>window.walappAdsOff=function(){var f=function(){var e=document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])');for(var j=0;j<e.length;j++)e[j].setAttribute('data-ad-status','unfilled')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()};</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous" onerror="walappAdsOff()"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-mark"><picture><source type="image/webp" srcset="/walapp/assets/images/logo-mark.webp"><img src="/walapp/assets/images/logo-mark.png" width="228" height="174" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+  <main id="main" class="wrap page article">
+  <div class="page-intro">
+    <p class="kicker"><a href="/walapp/guide/">계산 해설</a></p>
+    <h1>최저임금 받으면 통장에 얼마 들어오나요?</h1><p class="lede">최저임금 월급에서 4대보험과 세금을 빼면 얼마가 남는지, 식대를 따로 받을 때와 나눠 계산했어요. 식대가 최저임금에는 들어가면서 세금은 붙지 않는 까닭도 정리했어요.</p>
+    <p class="basis-line">숫자는 2026년 12월 요율로 계산기와 같은 엔진이 계산했어요. 마지막으로 고친 날 <time datetime="2026-12-25">2026.12.25</time></p>
+  </div>
+  <div class="prose">
+<p>2026년 최저임금은 시급 10,320원이에요. 주 40시간 일하면 한 달 최소 월급은 10,320원 × 209시간 = 2,156,880원이고, 여기서 4대보험 209,530원과 소득세·지방소득세 26,770원이 빠져 통장에는 <strong>1,920,580원</strong>이 들어와요. 같은 월급 가운데 200,000원을 식대로 받으면 그 돈에는 세금과 보험료가 붙지 않아 <strong>1,946,750원</strong>이에요. 2027년 1월부터는 시급 10,700원, 월 2,236,300원이 되고, 실수령액은 식대가 없으면 1,983,220원, 식대가 200,000원이면 2,010,280원이에요(예상). 모두 공제대상 가족 1명(본인), 원천징수 100%로 계산했어요.</p>
+
+<h2 id="table">주 40시간 최저임금 월급에서 빠지는 돈</h2>
+
+<div class="table-wrap" role="region" aria-label="주 40시간 최저임금 월급의 공제와 실수령액" tabindex="0">
+<table class="num-table sticky-first wrap-head" id="mw-net-table">
+<thead>
+<tr><th scope="col">항목</th><th scope="col">2026년<br /><small>식대 없음</small></th><th scope="col">2026년<br /><small>식대 200,000원</small></th><th scope="col">2027년(예상)<br /><small>식대 없음</small></th><th scope="col">2027년(예상)<br /><small>식대 200,000원</small></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">월급(세전)</th><td data-k="2026년 · 식대 없음">2,156,880원</td><td data-k="2026년 · 식대 200,000원">2,156,880원</td><td data-k="2027년 · 식대 없음">2,236,300원</td><td data-k="2027년 · 식대 200,000원">2,236,300원</td></tr>
+<tr><th scope="row">그중 비과세 식대</th><td data-k="2026년 · 식대 없음">0원</td><td data-k="2026년 · 식대 200,000원">200,000원</td><td data-k="2027년 · 식대 없음">0원</td><td data-k="2027년 · 식대 200,000원">200,000원</td></tr>
+<tr><th scope="row">국민연금</th><td data-k="2026년 · 식대 없음">102,410원</td><td data-k="2026년 · 식대 200,000원">92,910원</td><td data-k="2027년 · 식대 없음">111,800원</td><td data-k="2027년 · 식대 200,000원">101,800원</td></tr>
+<tr><th scope="row">건강보험</th><td data-k="2026년 · 식대 없음">77,530원</td><td data-k="2026년 · 식대 200,000원">70,340원</td><td data-k="2027년 · 식대 없음">80,390원</td><td data-k="2027년 · 식대 200,000원">73,200원</td></tr>
+<tr><th scope="row">장기요양보험</th><td data-k="2026년 · 식대 없음">10,180원</td><td data-k="2026년 · 식대 200,000원">9,240원</td><td data-k="2027년 · 식대 없음">11,170원</td><td data-k="2027년 · 식대 200,000원">10,170원</td></tr>
+<tr><th scope="row">고용보험</th><td data-k="2026년 · 식대 없음">19,410원</td><td data-k="2026년 · 식대 200,000원">17,610원</td><td data-k="2027년 · 식대 없음">20,120원</td><td data-k="2027년 · 식대 200,000원">18,320원</td></tr>
+<tr><th scope="row">소득세</th><td data-k="2026년 · 식대 없음">24,340원</td><td data-k="2026년 · 식대 200,000원">18,210원</td><td data-k="2027년 · 식대 없음">26,910원</td><td data-k="2027년 · 식대 200,000원">20,490원</td></tr>
+<tr><th scope="row">지방소득세</th><td data-k="2026년 · 식대 없음">2,430원</td><td data-k="2026년 · 식대 200,000원">1,820원</td><td data-k="2027년 · 식대 없음">2,690원</td><td data-k="2027년 · 식대 200,000원">2,040원</td></tr>
+<tr><th scope="row">빠지는 돈 합계</th><td data-k="2026년 · 식대 없음">236,300원</td><td data-k="2026년 · 식대 200,000원">210,130원</td><td data-k="2027년 · 식대 없음">253,080원</td><td data-k="2027년 · 식대 200,000원">226,020원</td></tr>
+<tr><th scope="row">통장에 들어오는 돈</th><td data-k="2026년 · 식대 없음"><b>1,920,580원</b></td><td data-k="2026년 · 식대 200,000원"><b>1,946,750원</b></td><td data-k="2027년 · 식대 없음"><b>1,983,220원</b></td><td data-k="2027년 · 식대 200,000원"><b>2,010,280원</b></td></tr>
+<tr><th scope="row">계산기로 보기</th><td data-k="2026년 · 식대 없음"><a href="/walapp/salary/#basis=month&amp;amount=2156880&amp;nonTaxable=0">계산 과정</a></td><td data-k="2026년 · 식대 200,000원"><a href="/walapp/salary/#basis=month&amp;amount=2156880&amp;nonTaxable=200000">계산 과정</a></td><td data-k="2027년 · 식대 없음"><a href="/walapp/salary/#basis=month&amp;amount=2236300&amp;nonTaxable=0&amp;ym=2027-01">계산 과정</a></td><td data-k="2027년 · 식대 200,000원"><a href="/walapp/salary/#basis=month&amp;amount=2236300&amp;nonTaxable=200000&amp;ym=2027-01">계산 과정</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">2026년 열은 2026년 12월 요율, 2027년 열은 2027년 1월 요율로 계산했어요. 식대 200,000원은 월급 안에 든 돈이에요. 월급에 더 얹어 받는 돈이 아니라, 같은 월급을 기본급과 식대로 나눠 받은 경우예요.</p>
+
+<p class="table-cap">2027년 금액에는 아직 정해지지 않은 값이 있어 지금 값으로 계산했어요: 2027년 건강보험료 상·하한, 2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중). 2027년 장기요양보험료율 0.9994%는 정해진 값으로 계산했어요(노인장기요양보험법 시행령 제4조 개정·공포 전). 근로자 고용보험료율이 정부안대로 1%가 되면 고용보험이 22,360원(식대 200,000원이면 20,360원)으로 늘어, 실수령액은 식대가 없으면 1,980,980원, 식대가 200,000원이면 2,008,240원이 돼요.</p>
+
+<p>식대가 있으면 과세 대상이 200,000원 줄어요. 그래서 2026년 월급이라면 4대보험이 19,430원, 소득세와 지방소득세가 6,740원 덜 빠져 실수령액이 26,170원 많아요. 1년이면 314,040원이에요. 가장 많이 빠지는 것은 국민연금이에요. 국민연금은 월급에서 1,000원 미만을 버린 2,156,000원에 근로자 몫 4.75%를 곱해 102,410원이에요. 소득세는 간이세액표(소득세법 시행령 별표 2)에서 과세 대상 월급과 가족 수로 찾은 금액이고, 지방소득세는 그 10%예요. 둘 다 매달 미리 떼는 금액이라 1년 세금은 다음 해 초 연말정산에서 다시 계산해요. 항목마다 어떤 요율을 곱하는지는 <a href="/walapp/salary/#rules">실수령액 계산기의 공제 기준</a>에 있어요.</p>
+
+<h2 id="meal">식대는 최저임금에 들어가고, 세금은 붙지 않아요</h2>
+
+<p>식대를 두고 헷갈리는 까닭은 규칙이 둘이기 때문이에요. 최저임금을 지켰는지 볼 때 식대를 월급에 넣는지, 그리고 세금과 보험료를 매길 때 식대를 빼 주는지예요. 이 둘은 서로 다른 법이 정해요.</p>
+
+<ul>
+  <li><strong>최저임금에는 넣어요.</strong> 식대·교통비처럼 생활을 돕는 돈도 매달 정기적으로 현금으로 주면 최저임금에 들어가고, 2024년부터는 전액 들어가요(최저임금법 제6조 제4항). 그래서 기본급 1,956,880원에 식대 200,000원을 더한 월급 2,156,880원도 2026년 주 40시간 최저임금을 지킨 월급이에요. 회사가 식대를 최저임금 위에 따로 얹어 줘야 하는 것은 아니에요. 구내식당 밥처럼 현물로 주는 식사는 최저임금에 들어가지 않아요.</li>
+  <li><strong>세금은 붙지 않아요.</strong> 식사를 따로 제공받지 않는 근로자가 받는 식대는 월 200,000원까지 소득세가 붙지 않는 비과세 소득이에요(소득세법 제12조 제3호). 회사가 식사를 주면서 식대도 현금으로 준다면 조문이 말하는 ‘식사를 제공받지 않는 근로자’가 아니어서, 그 식대는 이 비과세에 들지 않아요. 4대보험료도 비과세 금액을 뺀 월급에 매겨요.</li>
+</ul>
+
+<p>내 월급에 식대가 들어 있는지는 급여명세서에 식대 줄이 따로 있는지 보면 알 수 있어요. 식대 줄이 없으면 위 표의 ‘식대 없음’ 열이 내 경우예요.</p>
+
+<p>반대로 실수령액은 최저임금과 견주는 금액이 아니에요. 최저임금은 세금과 보험료를 빼기 전 월급으로 판단하므로, 주 40시간 일하고 통장에 1,920,580원이 들어와도 세전 월급이 2,156,880원 이상이면 최저임금을 지킨 거예요. 다만 연장·야간·휴일수당과 연차수당은 최저임금을 따질 때 빼니, 이런 수당이 섞인 월급이면 <a href="/walapp/minimum-wage/">최저임금 계산기</a>에 그 수당을 뺀 금액을 넣어 확인해 보세요.</p>
+
+<h2 id="next">2027년에는 얼마나 달라지나요</h2>
+
+<p>2027년 주 40시간 최소 월급은 2,156,880원에서 2,236,300원으로 79,420원 올라요. 식대가 없을 때 실수령액은 62,640원만 늘어요(예상). 공제의 차이는 국민연금 +9,390원, 건강보험 +2,860원, 장기요양보험 +990원, 고용보험 +710원, 소득세·지방소득세 +2,830원, 합계 +16,780원이에요. 실수령액이 월급만큼 늘지 않는 것은 늘어난 월급에도 보험료와 세금이 붙고, 국민연금 보험료율이 9.5%에서 10%로 바뀌어 근로자 몫이 4.75%에서 5%가 되기 때문이에요(국민연금법 부칙 제4조). 장기요양보험료율도 0.9448%에서 0.9994%로 바뀌어요(정했지만 노인장기요양보험법 시행령 제4조 개정·공포 전). 식대 200,000원을 받는 경우에는 실수령액이 63,530원 늘어요(예상).</p>
+
+<p>새해에 바뀌는 요율이 지금 어떤 단계인지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요.</p>
+
+<h2 id="part-time">주 15·20·30시간이면</h2>
+
+<p>주 15시간 이상 일하면 주휴시간이 붙어서 최소 월급에 주휴수당이 들어 있어요. 월 환산 시간은 <a href="/walapp/minimum-wage/#why-209">최저임금 계산기</a>의 계산식대로 셌고, 식대 없이 계산했어요.</p>
+
+<div class="table-wrap" role="region" aria-label="주 소정근로시간별 최소 월급과 실수령액" tabindex="0">
+<table class="num-table sticky-first" id="mw-part-table">
+<thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">2026년 최소 월급</th><th scope="col">실수령액</th><th scope="col">2027년 최소 월급</th><th scope="col">실수령액(예상)</th></tr></thead>
+<tbody>
+<tr><th scope="row">주 15시간</th><td>807,172원</td><td><a href="/walapp/salary/#basis=month&amp;amount=807172&amp;nonTaxable=0"><b>728,762원</b></a></td><td>836,893원</td><td><a href="/walapp/salary/#basis=month&amp;amount=836893&amp;nonTaxable=0&amp;ym=2027-01"><b>753,303원</b></a></td></tr>
+<tr><th scope="row">주 20시간</th><td>1,076,229원</td><td><a href="/walapp/salary/#basis=month&amp;amount=1076229&amp;nonTaxable=0"><b>970,299원</b></a></td><td>1,115,858원</td><td><a href="/walapp/salary/#basis=month&amp;amount=1115858&amp;nonTaxable=0&amp;ym=2027-01"><b>1,002,398원</b></a></td></tr>
+<tr><th scope="row">주 30시간</th><td>1,614,343원</td><td><a href="/walapp/salary/#basis=month&amp;amount=1614343&amp;nonTaxable=0"><b>1,445,213원</b></a></td><td>1,673,786원</td><td><a href="/walapp/salary/#basis=month&amp;amount=1673786&amp;nonTaxable=0&amp;ym=2027-01"><b>1,492,876원</b></a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">4대보험을 모두 빼고, 가족 1명으로 소득세를 계산했어요. 실수령액을 누르면 그 월급을 넣은 실수령액 계산기가 열려요.</p>
+
+<p>주 15시간이면 한 달 소정근로시간이 약 65.2시간이에요. 국민연금과 건강보험이 가입 대상에서 빼는 ‘한 달 60시간 미만’에 들지 않아서 표는 4대보험을 모두 뺐어요(<a href="/walapp/insurance/#coverage">가입 대상</a>). 소득세는 간이세액표에서 가족 1명이면 월 1,060,000원 미만은 0원이에요. 그래서 2026년 주 15시간 최소 월급에서는 4대보험만 빠져요. 2027년 건강보험료 하한은 아직 정해지지 않았어요. 지금 추진 중인 안은 이래요: 직장가입자 건강보험료 하한을 최저임금에 맞춰 올리는 안(2027~2028년에는 오르는 몫의 절반만, 2029년부터 전부). 보험료가 하한보다 적게 나오는 사람은 하한만큼 내기 때문에, 이 안대로 정해지면 월급이 적은 단시간 근로자의 건강보험료가 이 표보다 많아질 수 있어요.</p>
+
+<h2 id="differ">내 통장 금액이 이 표와 다를 때</h2>
+
+<ul>
+  <li><strong>가족 수</strong>: 공제대상 가족이 많으면 소득세가 줄어요. 4대보험은 그대로예요(<a href="/walapp/salary/#family">가족 수별 소득세</a>).</li>
+  <li><strong>나이</strong>: 만 60세 이상은 국민연금을 내지 않고, 65세 이후 새로 고용됐으면 고용보험 실업급여 보험료를 내지 않아요. 이 표는 나이와 관계없이 둘 다 뺀 금액이에요.</li>
+  <li><strong>두루누리 지원</strong>: 근로자 10명 미만 사업장의 저임금 근로자는 국민연금·고용보험료 일부를 지원받을 수 있어요. 이 표는 지원 전 금액이에요.</li>
+  <li><strong>보험료 기준</strong>: 국민연금은 해마다 7월에 기준소득월액이 바뀌어 1월에 월급이 올라도 그때까지 예전 기준으로 낼 수 있고, 건강보험은 회사가 신고한 보수로 내고 다음 해 4월에 정산해요(<a href="/walapp/insurance/#base">보험료 기준</a>).</li>
+</ul>
+
+<p>내 조건으로 다시 계산하려면 <a href="/walapp/salary/">실수령액 계산기</a>에서 ‘월급’을 고르고 세전 월급과 비과세 식대를 넣으면 돼요.</p>
+
+    <section class="try" aria-labelledby="h-try">
+      <h2 id="h-try">계산기로 직접 해 보기</h2>
+      <ul class="try-list">
+        <li><a href="/walapp/minimum-wage/">최저임금 월급 계산기</a><span>주 근로시간별 최소 월급과 내 월급 비교</span></li>
+        <li><a href="/walapp/salary/">연봉 실수령액 계산기</a><span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></li>
+      </ul>
+    </section>
+    <section class="sources" aria-labelledby="h-src">
+      <h2 id="h-src">근거</h2>
+      <ul>
+        <li>최저임금법 제6조 제4항(최저임금에 넣는 임금의 범위)</li>
+        <li>최저임금법 제8조(최저임금의 결정), 시행령 제5조(월 환산 시간)</li>
+        <li><a href="https://www.minimumwage.go.kr" rel="noopener">연도별 최저임금 고시(고용노동부)</a></li>
+        <li>소득세법 제12조 제3호(비과세 근로소득 — 식사대)</li>
+        <li>소득세법 시행령 별표 2 근로소득 간이세액표</li>
+        <li><a href="https://www.law.go.kr/법령/국민연금법" rel="noopener">국민연금법 부칙 제4조(법률 제20903호, 보험료율 단계 인상)</a></li>
+        <li>국민건강보험법 시행령 제44조, 노인장기요양보험법 시행령 제4조</li>
+        <li>고용보험료징수법 시행령 제12조</li>
+      </ul>
+      <p class="src-note">요율과 금액을 어디서 가져왔는지는 <a href="/walapp/rates/">계산 기준과 출처</a>, 공식 계산기와 대조한 결과는 <a href="/walapp/verification/">검산 기록</a>에 있어요.</p>
+    </section>
+  </div>
+
+  <aside class="ad" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="ca-pub-4499851283666675" data-ad-slot="6138290982" data-ad-format="auto" data-full-width-responsive="false"></ins></div></aside>
+  <section class="sec rel-inline" aria-labelledby="h-more">
+    <h2 class="sec-h" id="h-more">다른 해설 글</h2>
+    <ul class="read-list">
+      <li><a href="/walapp/guide/why-net-pay-differs/">같은 연봉인데 계산기마다 실수령액이 왜 달라요?</a><span>비과세 식대·퇴직금 포함·기준 달·원천징수 비율·가족 수를 하나씩 바꾼 금액</span></li>
+      <li><a href="/walapp/guide/salary-for-net-pay/">월 실수령액 얼마를 받으려면 연봉이 얼마여야 하나요?</a><span>목표 실수령액별 필요한 연봉, 연봉이 올라도 실수령액이 주는 구간</span></li>
+      <li><a href="/walapp/guide/payslip-deductions/">급여명세서 공제 6줄은 어떻게 계산된 건가요?</a><span>연봉 40,000,000원 명세서의 공제 6줄을 요율·끝수·간이세액표로 검산</span></li>
+      <li><a href="/walapp/guide/severance-ordinary-wage/">평균임금보다 통상임금이 많으면 퇴직금은 어떻게 계산하나요?</a><span>1일 통상임금이 더 많을 때 퇴직금 계산, 행정해석과 반대 판결</span></li>
+      <li><a href="/walapp/guide/weekly-holiday-hourly/">주휴수당을 포함하면 시급이 얼마인가요?</a><span>주휴 포함 시급이 1.2배인 이유, 주 12~40시간 한 달 최소 금액</span></li>
+      <li><a href="/walapp/guide/hourly-from-salary/">연봉 30,000,000원은 시급으로 얼마인가요?</a><span>연봉별 시간당 금액과 최저임금 판정, 퇴직금·연장수당이 든 연봉</span></li>
+      <li><a href="/walapp/guide/unemployment-cap-floor/">월급이 얼마면 실업급여 하한·상한에 걸리나요?</a><span>하한·상한에 걸리는 월급 경계와 받을 수 있는 최대·최소 총액</span></li>
+      <li><a href="/walapp/guide/annual-leave-pay/">못 쓴 연차 15일의 연차수당은 얼마인가요?</a><span>월 통상임금별 연차 15일 수당, 주 3·4일 알바의 연차 시간</span></li>
+    </ul>
+    <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 숫자가 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+  </section>
+</main>
+<script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+</body>
+</html>

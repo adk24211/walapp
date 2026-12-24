@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="최저임금 월급 계산기" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-01T00:00:00+09:00","description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"주 근로시간을 넣으면 올해와 내년 최저임금으로 받아야 할 최소 월급을 계산하고, 내 월급이 최저임금보다 적은지 확인해요. 월 환산 기준시간(209시간)이 어떻게 나오는지도 보여줘요.","headline":"최저임금 월급 계산기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/minimum-wage/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -91,9 +91,9 @@
   <div class="page-intro">
     <h1>최저임금 월급 계산기</h1>
     <p class="lede">주 몇 시간 일하는지만 알면 받아야 할 최소 월급이 나와요. 내 월급을 넣으면 모자라는 금액도 보여줘요.</p>
-    <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
+    <p class="basis-line">최저임금 고시에 따라 2026년 12월 기준으로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a> · <a href="/walapp/verification/">검산 기록</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="minimum" data-asof="2026-12-24">
+  <div id="calc-work" class="work" data-calc="minimum" data-asof="2026-12-25">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -155,6 +155,57 @@
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
   </div>
+  <div class="prose sec core" id="core">
+<h2 id="years">2026년과 2027년 최저임금</h2>
+
+<div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
+<table class="num-table sticky-first">
+<thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
+<tbody>
+<tr><th scope="row">2026년</th><td>10,320원</td><td>82,560원</td><td><b>2,156,880원</b></td><td>25,882,560원</td></tr>
+<tr><th scope="row">2027년</th><td>10,700원</td><td>85,600원</td><td><b>2,236,300원</b></td><td>26,835,600원</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>2027년 최저임금은 올해보다 380원 올라요. 주 40시간 월급으로는 79,420원 차이예요. 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요.</p>
+
+<h2 id="why-209">209시간은 어디서 나왔나요</h2>
+
+<p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
+
+<p>주 40시간 일하면 <a href="/walapp/weekly-holiday-pay/">주휴시간</a> 8시간이 붙어 1주 48시간분을 받아요. 1년은 365 ÷ 7 = 약 52.14주이고 12로 나누면 한 달 약 4.345주예요. 48시간 × 365 ÷ 7 ÷ 12는 208.57시간인데, 최저임금 고시와 고용노동부가 주 40시간의 월 환산 시간을 209시간으로 정해 알려서 Walapp도 주 40시간은 209시간으로 계산해요. 주 근로시간이 다르면 이 계산식(최저임금법 시행령 제5조)을 끝수를 자르지 않고 그대로 써요.</p>
+
+<p>주휴 8시간(209시간)은 주 5일 × 8시간 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6) × 365 ÷ 7 ÷ 12 ≈ 202.78시간이에요. 이 계산기는 주 근무일수를 묻지 않아 주 40시간을 209시간으로 계산하고, 주 40시간이면 202.78시간 기준의 최소 월급과 판정도 결과 아래에 함께 적어요.</p>
+
+<h2 id="check">내 월급이 최저임금보다 적은지 볼 때</h2>
+
+<p>월급 전체를 비교하지 않고, 최저임금에 들어가는 임금만 더해서 비교해요(최저임금법 제6조).</p>
+
+<div class="table-wrap" role="region" aria-label="최저임금 산입 범위" tabindex="0">
+<table class="num-table case-table">
+<thead><tr><th scope="col">구분</th><th scope="col" class="txt">무엇이 해당하나</th></tr></thead>
+<tbody>
+<tr><th scope="row">넣는 것</th><td class="txt">기본급, 매달 고정으로 주는 직무·직책수당 같은 수당, 매달 주는 정기상여금, 식대·교통비 같은 현금 복리후생비. 정기상여금과 현금 복리후생비는 2024년부터 전액 들어가요.</td></tr>
+<tr><th scope="row">빼는 것</th><td class="txt">연장·야간·휴일근로 수당, 연차수당, 한 달을 넘는 기간마다 주는 상여금, 현물로 주는 식사.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 20,000,000원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조). 연봉·월급을 시급으로 바꿔 견주는 예는 <a href="/walapp/guide/hourly-from-salary/">월급에서 시급 구하기</a>에 있어요.</p>
+
+<p>위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 40시간 최소 월급 2,156,880원을 받을 때 통장에 들어오는 금액은 <a href="/walapp/salary/#basis=month&amp;amount=2156880">이 월급을 넣은 연봉 실수령액 계산기</a>에서 바로 볼 수 있어요. 주 근로시간별로 4대보험과 세금이 얼마 빠지는지는 <a href="/walapp/guide/minimum-wage-net-pay/">최저임금 월급의 실수령액 해설</a>에 표로 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 <a href="/walapp/weekly-holiday-pay/">주휴수당 계산기</a>로 한 주에 얼마가 붙는지 볼 수 있어요.</p>
+
+
+    <section class="reads" aria-labelledby="h-reads">
+      <h2 id="h-reads">함께 읽는 글</h2>
+      <ul class="read-list">
+      <li><a href="/walapp/guide/minimum-wage-net-pay/">최저임금 받으면 통장에 얼마 들어오나요?</a><span>최저임금 월급의 실수령액, 식대 비과세 유무와 주 15~30시간</span></li>
+      <li><a href="/walapp/guide/weekly-holiday-hourly/">주휴수당을 포함하면 시급이 얼마인가요?</a><span>주휴 포함 시급이 1.2배인 이유, 주 12~40시간 한 달 최소 금액</span></li>
+      <li><a href="/walapp/guide/hourly-from-salary/">연봉 30,000,000원은 시급으로 얼마인가요?</a><span>연봉별 시간당 금액과 최저임금 판정, 퇴직금·연장수당이 든 연봉</span></li>
+      </ul>
+    </section>
+  </div>
   <div class="lower">
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
@@ -190,47 +241,18 @@
 
     <div class="prose sec" id="guide">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 6개</span></summary>
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 3개</span></summary>
         <div class="fold-body">
-<details class="fold notes">
-<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
-<div class="fold-body">
+<section class="topic notes">
+<h3 id="n-title">칸마다 무엇을 넣나요</h3>
 <dl>
 <div><dt>적용 연도</dt><dd>최저임금은 매년 1월 1일에 바뀌어요. 내년 금액이 결정됐다면 내년으로도 계산해 볼 수 있어요.</dd></div>
 <div><dt>1주 소정근로시간</dt><dd>계약서에 정한 1주 근무시간이에요. 주 15시간 이상이면 주휴시간이 함께 붙어요.</dd></div>
 <div><dt>내 월급</dt><dd>최저임금에 들어가는 임금만 넣어요. 기본급, 매달 고정으로 주는 수당, 매달 주는 상여금과 현금 복리후생비를 더하고 연장·야간·휴일수당은 빼요.</dd></div>
 </dl>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="years">2026년과 2027년 최저임금</h3></summary>
-<div class="fold-body">
-<div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
-<table class="num-table sticky-first">
-<thead><tr><th scope="col"></th><th scope="col">시급</th><th scope="col">일급(8시간)</th><th scope="col">월급(209시간)</th><th scope="col">연봉 환산</th></tr></thead>
-<tbody>
-<tr><th scope="row">2026년</th><td>10,320원</td><td>82,560원</td><td><b>2,156,880원</b></td><td>25,882,560원</td></tr>
-<tr><th scope="row">2027년</th><td>10,700원</td><td>85,600원</td><td><b>2,236,300원</b></td><td>26,835,600원</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>2027년 최저임금은 올해보다 380원 올라요. 주 40시간 월급으로는 79,420원 차이예요. 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="209시간은-어디서-나왔나요">209시간은 어디서 나왔나요</h3></summary>
-<div class="fold-body">
-<p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
-
-<p>주 40시간 일하면 <a href="/walapp/weekly-holiday-pay/">주휴시간</a> 8시간이 붙어 1주 48시간분을 받아요. 1년은 365 ÷ 7 = 약 52.14주이고 12로 나누면 한 달 약 4.345주예요. 48시간 × 365 ÷ 7 ÷ 12는 208.57시간인데, 최저임금 고시와 고용노동부가 주 40시간의 월 환산 시간을 209시간으로 정해 알려서 Walapp도 주 40시간은 209시간으로 계산해요. 주 근로시간이 다르면 이 계산식(최저임금법 시행령 제5조)을 끝수를 자르지 않고 그대로 써요.</p>
-
-<p>주휴 8시간(209시간)은 주 5일 × 8시간 기준이에요. 같은 주 40시간이라도 월~토 하루 6시간 40분씩 주 6일 일하면, 고용노동부 상담 사례는 주휴시간을 하루치인 6시간 40분으로 봐서 월 환산 시간이 (40 + 40 ÷ 6) × 365 ÷ 7 ÷ 12 ≈ 202.78시간이에요. 이 계산기는 주 근무일수를 묻지 않아 주 40시간을 209시간으로 계산하고, 주 40시간이면 202.78시간 기준의 최소 월급과 판정도 결과 아래에 함께 적어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="주-근로시간별-최소-월급">주 근로시간별 최소 월급</h3></summary>
-<div class="fold-body">
+</section>
+<section class="topic">
+<h3 id="주-근로시간별-최소-월급">주 근로시간별 최소 월급</h3>
 <div class="table-wrap" role="region" aria-label="최저임금 표" tabindex="0">
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">1주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월 환산 시간</th><th scope="col">2026년 최소 월급</th><th scope="col">2027년</th></tr></thead>
@@ -245,34 +267,11 @@
 </table>
 </div>
 <p class="table-cap">주 40시간은 고시의 209시간이고, 다른 시간은 법 계산식 그대로 계산해 월 환산 시간을 소수 둘째 자리까지 적었어요. 최소 월급은 1원이라도 모자라지 않게 원 미만을 올렸어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="내-월급이-최저임금보다-적은지-볼-때">내 월급이 최저임금보다 적은지 볼 때</h3></summary>
-<div class="fold-body">
-<p>월급 전체를 비교하지 않고, 최저임금에 들어가는 임금만 더해서 비교해요(최저임금법 제6조).</p>
-
-<div class="table-wrap" role="region" aria-label="최저임금 산입 범위" tabindex="0">
-<table class="num-table case-table">
-<thead><tr><th scope="col">구분</th><th scope="col" class="txt">무엇이 해당하나</th></tr></thead>
-<tbody>
-<tr><th scope="row">넣는 것</th><td class="txt">기본급, 매달 고정으로 주는 직무·직책수당 같은 수당, 매달 주는 정기상여금, 식대·교통비 같은 현금 복리후생비. 정기상여금과 현금 복리후생비는 2024년부터 전액 들어가요.</td></tr>
-<tr><th scope="row">빼는 것</th><td class="txt">연장·야간·휴일근로 수당, 연차수당, 한 달을 넘는 기간마다 주는 상여금, 현물로 주는 식사.</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>이렇게 더한 금액을 위 표의 월 환산 시간으로 나눈 시급이 최저임금보다 적으면 위반이에요. 위반하면 3년 이하의 징역이나 20,000,000원 이하의 벌금에 처해질 수 있어요(최저임금법 제28조).</p>
-
-<p>위의 최소 월급은 세금과 보험료를 빼기 전 금액이에요. 주 40시간 최소 월급 2,156,880원을 받을 때 통장에 들어오는 금액은 <a href="/walapp/salary/#basis=month&amp;amount=2156880">이 월급을 넣은 연봉 실수령액 계산기</a>에서 바로 볼 수 있어요. 시급제로 일하면서 주휴수당을 따로 받는다면 <a href="/walapp/weekly-holiday-pay/">주휴수당 계산기</a>로 한 주에 얼마가 붙는지 볼 수 있어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="예외">예외</h3></summary>
-<div class="fold-body">
+</section>
+<section class="topic">
+<h3 id="exceptions">예외</h3>
 <p>수습 기간에는 1년 이상 근로계약을 맺은 경우에 한해 수습 시작일부터 3개월까지 최저임금의 90%를 줄 수 있어요. 단순 노무 업무는 수습이어도 감액할 수 없어요. 정신·신체 장애로 근로 능력이 현저히 낮은 사람은 고용노동부 인가를 받으면 적용이 제외될 수 있어요(최저임금법 제7조).</p>
-</div>
-</details>
+</section>
 
         </div>
       </details>
@@ -312,6 +311,7 @@
 
           <ol class="log" reversed>
             <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 2027년 최저임금 시급 10,700원이 기본값이 돼요</span></li>
+            <li><time datetime="2026-12-25">2026.12.25</time><span>결과 아래에 연도별 최저임금, 209시간, 내 월급이 최저임금보다 적은지 보는 법을 펼쳐 두고 해설 글로 이음. 다음 해 최저임금이 고시 기한이 지나도록 자료에 없을 때의 문장을 고침</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>주 40시간을 넘게 넣었을 때 ‘상시 5명 미만 사업장’ 최소 월급은 주휴 8시간 기준이라고 밝히고, 하루 8시간을 넘는 주 5일 근무면 주휴도 그 하루치라 더 많다는 금액을 함께 보임(2026년 주 45시간: 주휴 8시간 기준 2,376,672원, 주 5일 × 9시간이면 2,421,515원). 주 40시간의 209시간은 주 5일 기준이고, 월~토 하루 6시간 40분이면 고용노동부 상담 사례는 주휴 6시간 40분(월 약 202.78시간, 2026년 최소 월급 2,092,667원)으로 본다고 본문과 결과에 적음</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>최저임금이 아직 정해지지 않은 해로 계산한 결과를 복사하면 직전 해 금액으로 계산한 예상이라고 함께 적음</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>주 40시간이 아닌 경우 월 환산 시간을 정수로 반올림하지 않고 법 계산식 그대로 써서 최소 월급과 최저임금 이상·미만 판정을 고침(2026년 주 20시간 1,073,280원 → 1,076,229원, 주 35시간 1,888,560원 → 1,883,400원). 주 40시간은 고시의 209시간 그대로</span></li>
@@ -347,6 +347,7 @@
       <li><a href="/walapp/about/">소개</a></li>
       <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
       <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
       <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
       <li><a href="/walapp/terms/">이용약관</a></li>
       <li><a href="/walapp/about/#contact">오류 신고</a></li>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>연봉을 시급으로 바꾸는 법, 최저임금 미달인지 확인하기 (2026·2027년 기준) · Walapp</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="연봉을 시급으로 바꾸는 법, 최저임금 미달인지 확인하기" />
+<meta name="author" content="Walapp" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="연봉을 12달과 209시간으로 나눠 시간당 금액을 구하고, 연봉 24,000,000원~36,000,000원이 연도별 최저임금 이상인지 표로 보여 줘요. 퇴직금·명절 상여금·고정 연장수당이 든 연봉은 판정이 어떻게 달라지는지도 계산했어요." />
+<meta name="twitter:description" property="og:description" content="연봉을 12달과 209시간으로 나눠 시간당 금액을 구하고, 연봉 24,000,000원~36,000,000원이 연도별 최저임금 이상인지 표로 보여 줘요. 퇴직금·명절 상여금·고정 연장수당이 든 연봉은 판정이 어떻게 달라지는지도 계산했어요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/guide/hourly-from-salary/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/guide/hourly-from-salary/" />
+<meta property="og:site_name" content="Walapp" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="연봉을 시급으로 바꾸는 법, 최저임금 미달인지 확인하기" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"연봉을 12달과 209시간으로 나눠 시간당 금액을 구하고, 연봉 24,000,000원~36,000,000원이 연도별 최저임금 이상인지 표로 보여 줘요. 퇴직금·명절 상여금·고정 연장수당이 든 연봉은 판정이 어떻게 달라지는지도 계산했어요.","headline":"연봉을 시급으로 바꾸는 법, 최저임금 미달인지 확인하기","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/guide/hourly-from-salary/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script>window.walappAdsOff=function(){var f=function(){var e=document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])');for(var j=0;j<e.length;j++)e[j].setAttribute('data-ad-status','unfilled')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()};</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous" onerror="walappAdsOff()"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-mark"><picture><source type="image/webp" srcset="/walapp/assets/images/logo-mark.webp"><img src="/walapp/assets/images/logo-mark.png" width="228" height="174" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+  <main id="main" class="wrap page article">
+  <div class="page-intro">
+    <p class="kicker"><a href="/walapp/guide/">계산 해설</a></p>
+    <h1>연봉 30,000,000원은 시급으로 얼마인가요?</h1><p class="lede">주 40시간 일한다면 연봉 ÷ 12 ÷ 209시간이 시간당 금액이에요. 다만 퇴직금이나 고정 연장수당처럼 최저임금에 넣지 않는 돈이 연봉에 들어 있으면, 그 돈을 빼고 견줘야 해요.</p>
+    <p class="basis-line">숫자는 2026년 12월 요율로 계산기와 같은 엔진이 계산했어요. 마지막으로 고친 날 <time datetime="2026-12-25">2026.12.25</time></p>
+  </div>
+  <div class="prose">
+<p>연봉 30,000,000원을 12로 나누면 월 2,500,000원이고, 이것을 다시 209시간으로 나누면 시간당 <strong>11,961원</strong>이에요(원 미만 버림). 209시간은 주 40시간 일하는 사람이 한 달에 임금을 받는 시간으로, 주휴시간이 들어 있어요. 2026년 최저임금 10,320원 이상이라 최저임금 위반이 아니에요. 2027년 최저임금 10,700원과 견줘도 이상이에요. 최저임금과 딱 같아지는 연봉은 2026년 25,882,560원, 2027년 26,835,600원이에요. 다만 이 계산은 연봉 전부를 매달 똑같이 나눠 받는 기본급과 고정수당일 때 얘기예요. 퇴직금, 명절 상여금, 고정 연장수당이 연봉에 들어 있으면 그 돈을 빼고 견줘야 해서 결과가 달라질 수 있어요.</p>
+
+<h2 id="formula">연봉을 시급으로 바꾸는 식</h2>
+
+<p class="formula">시간당 금액 = 연봉 ÷ 12 ÷ 209시간</p>
+
+<p>12로 나누는 것은 연봉을 열두 달에 똑같이 나눠 받는다고 보기 때문이에요. 209시간은 1주 40시간에 주휴 8시간을 더한 48시간을 한 달 평균으로 바꾼 시간으로, 최저임금 고시가 월 환산액을 알릴 때 쓰는 시간과 같아요. 법 계산식으로는 208.57시간인데 왜 209시간을 쓰는지는 <a href="/walapp/minimum-wage/#why-209">최저임금 계산기의 설명</a>에 있어요.</p>
+
+<p>시간당 금액을 최저임금과 견주는 것과, 월급을 최저임금 × 209시간과 견주는 것은 같은 판정이에요. 2026년 기준으로는 월급이 2,156,880원 이상이면 돼요. 견주는 금액은 세금과 4대보험을 떼기 전 월급이에요. 통장에 들어오는 금액이 이보다 적어도 그것만으로 위반은 아니에요(<a href="/walapp/guide/minimum-wage-net-pay/">최저임금 월급의 실수령액</a>).</p>
+
+<h2 id="table">연봉 24,000,000원~36,000,000원의 시간당 금액</h2>
+
+<div class="table-wrap" role="region" aria-label="연봉별 시간당 금액과 최저임금 판정" tabindex="0">
+<table class="num-table sticky-first wrap-head" id="hfs-table">
+<thead>
+<tr><th scope="col">연봉<br /><small>월급(연봉 ÷ 12)</small></th><th scope="col">시간당 금액<br /><small>월급 ÷ 209시간</small></th><th scope="col">2026년<br /><small>10,320원</small></th><th scope="col">2027년<br /><small>10,700원</small></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">24,000,000원<br /><small>월 2,000,000원</small></th><td><b>9,569원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2000000"><b>미만</b></a><br /><small>156,880원 부족</small></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2000000"><b>미만</b></a><br /><small>236,300원 부족</small></td></tr>
+<tr><th scope="row">25,000,000원<br /><small>월 2,083,333원</small></th><td><b>9,968원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2083333"><b>미만</b></a><br /><small>73,547원 부족</small></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2083333"><b>미만</b></a><br /><small>152,967원 부족</small></td></tr>
+<tr><th scope="row">26,000,000원<br /><small>월 2,166,666원</small></th><td><b>10,366원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2166666">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2166666"><b>미만</b></a><br /><small>69,634원 부족</small></td></tr>
+<tr><th scope="row">27,000,000원<br /><small>월 2,250,000원</small></th><td><b>10,765원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2250000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2250000">이상</a></td></tr>
+<tr><th scope="row">28,000,000원<br /><small>월 2,333,333원</small></th><td><b>11,164원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2333333">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2333333">이상</a></td></tr>
+<tr><th scope="row">30,000,000원<br /><small>월 2,500,000원</small></th><td><b>11,961원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2500000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2500000">이상</a></td></tr>
+<tr><th scope="row">33,000,000원<br /><small>월 2,750,000원</small></th><td><b>13,157원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2750000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2750000">이상</a></td></tr>
+<tr><th scope="row">36,000,000원<br /><small>월 3,000,000원</small></th><td><b>14,354원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=3000000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=3000000">이상</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">주 40시간(주 5일 × 8시간) 일하고, 연봉을 모두 매달 똑같이 나눠 받는 경우예요. 월급과 시간당 금액은 원 미만을 버렸고, 부족한 금액은 한 달 기준이에요. 이상·미만을 누르면 그 월급을 넣은 최저임금 계산기가 열려요.</p>
+
+<p>연봉 26,000,000원은 2026년에는 최저임금 이상이지만 2027년 1월부터는 미만이에요. 최저임금이 오르면 연봉 계약이 해를 넘겨 이어져도 1월부터는 새 최저임금보다 적게 받을 수 없으니, 연봉이 최저임금 언저리라면 1월 월급을 꼭 확인하세요.</p>
+
+<h2 id="break-even">최저임금과 같아지는 연봉</h2>
+
+<p>거꾸로 연봉이 얼마 이상이어야 하는지는 주 40시간 최저임금 월급에 12를 곱하면 나와요. 연봉에 퇴직금이 들어 있다면 13을 곱해요.</p>
+
+<ul>
+  <li><strong>2026년</strong>: 2,156,880원 × 12 = <strong>25,882,560원</strong>, 퇴직금 포함 연봉이면 × 13 = <strong>28,039,440원</strong></li>
+  <li><strong>2027년</strong>: 2,236,300원 × 12 = <strong>26,835,600원</strong>, 퇴직금 포함 연봉이면 × 13 = <strong>29,071,900원</strong></li>
+</ul>
+
+<p>이 연봉부터는 월급이 최저임금 월급과 같거나 많고, 1원이라도 적으면 미만이에요.</p>
+
+<p>‘퇴직금 포함’ 연봉이 13개월치 가운데 1개월치를 퇴직할 때 주기로 한 계약이라면, 매달 받는 월급은 연봉 ÷ 13이에요. 퇴직할 때 받는 그 몫은 매달 받는 임금이 아니어서 최저임금과 견주는 금액에 넣지 않아요. 그래서 같은 연봉 30,000,000원이라도 퇴직금 포함이면 월 2,307,692원, 시간당 11,041원으로 내려가고, 최저임금을 지키는 연봉도 최저임금 월급 한 달치인 2,156,880원만큼 높아요. 이 월급의 실수령액은 <a href="/walapp/salary/#basis=year&amp;amount=30000000&amp;severanceIncluded=1">퇴직금 포함 연봉을 넣은 실수령액 계산기</a>에서 볼 수 있어요.</p>
+
+<p>퇴직금 명목의 돈을 매달 월급과 함께 나눠 받는 계약은 다르게 봐야 해요. 이런 약정은 원칙적으로 퇴직금을 준 것으로 인정되지 않아요(대법원 2007다90760 전원합의체). 그 돈을 최저임금에 넣을 수 있는지는 사정에 따라 판단이 갈릴 수 있어 이 글은 계산하지 않았어요. 그만둘 때의 퇴직금 문제는 <a href="/walapp/severance/">퇴직금 계산기</a>의 ‘연봉에 퇴직금 포함’ 질문에 정리해 두었어요.</p>
+
+<h2 id="what-counts">연봉이 모두 최저임금에 들어가지는 않아요</h2>
+
+<p>최저임금을 지켰는지 볼 때는 정해진 근로시간에 대해 매달 받는 돈만 더해요(최저임금법 제6조). 무엇을 넣고 무엇을 빼는지는 <a href="/walapp/minimum-wage/#check">최저임금 계산기의 표</a>에 있고, 연봉 계약에 맞춰 보면 이렇게 나뉘어요.</p>
+
+<ul>
+  <li><strong>최저임금에 넣는 돈</strong>: 기본급, 직책수당처럼 매달 같은 금액으로 받는 수당, 열두 달로 나눠 매달 받는 정기상여금, 매달 현금으로 받는 식대·교통비. 상여금과 현금 복리후생비도 매달 받으면 2024년부터는 금액 전부가 들어가요.</li>
+  <li><strong>연봉에서 빼고 볼 돈</strong>: 연장·야간·휴일근로 수당, 못 쓴 연차를 돈으로 받은 연차수당, 설·추석이나 분기마다처럼 한 달보다 긴 간격으로 받는 상여금, 그만둘 때 받기로 한 퇴직금 몫.</li>
+</ul>
+
+<p>같은 연봉 30,000,000원이라도 안에 무엇이 들어 있느냐에 따라 견주는 금액이 이만큼 달라져요.</p>
+
+<div class="table-wrap" role="region" aria-label="연봉 구성에 따른 최저임금 판정" tabindex="0">
+<table class="num-table sticky-first wrap-head" id="hfs-cases">
+<thead>
+<tr><th scope="col">연봉 안에 든 것</th><th scope="col">견주는 월 금액</th><th scope="col">시간당 금액</th><th scope="col">2026년<br /><small>10,320원</small></th><th scope="col">2027년<br /><small>10,700원</small></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">기본급·고정수당만<br /><small>연봉 ÷ 12</small></th><td>2,500,000원</td><td><b>11,961원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2500000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2500000">이상</a></td></tr>
+<tr><th scope="row">퇴직금 포함<br /><small>연봉 ÷ 13</small></th><td>2,307,692원</td><td><b>11,041원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2307692">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2307692">이상</a></td></tr>
+<tr><th scope="row">명절 상여금<br /><small>2,000,000원 빼고 ÷ 12</small></th><td>2,333,333원</td><td><b>11,164원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2333333">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2333333">이상</a></td></tr>
+<tr><th scope="row">고정 연장수당<br /><small>월급에서 300,000원 빼기</small></th><td>2,200,000원</td><td><b>10,526원</b></td><td><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2200000">이상</a></td><td><a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2200000"><b>미만</b></a><br /><small>36,300원 부족</small></td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">연봉은 모두 30,000,000원이고, 부족한 금액은 한 달 기준이에요. 명절 상여금은 설과 추석에 1,000,000원씩 받는 경우예요. 고정 연장수당은 아래 예처럼 월급 2,500,000원 가운데 300,000원이 연장근로 수당인 경우예요.</p>
+
+<p>명절 상여금은 한 해에 2번 받는 돈이라 매달 받는 임금이 아니에요. 그래서 연봉에서 빼고 남은 금액을 12로 나눠 월 2,333,333원과 견줘요. 같은 2,000,000원이라도 열두 달로 나눠 매달 받는다면 최저임금에 들어가요.</p>
+
+<h2 id="fixed-overtime">고정 연장수당이 든 연봉(포괄임금)</h2>
+
+<p>연장근로를 몇 시간 할지 미리 정해 두고, 그 수당을 월급에 고정 금액으로 넣어 주는 계약이 있어요. 흔히 포괄임금이라고 불러요. 이런 연봉을 12와 209시간으로 그냥 나누면 연장근로의 대가까지 정해진 근로시간의 임금으로 셈하게 돼서, 시간당 금액이 실제보다 높게 나와요.</p>
+
+<p>예를 들어 연봉 30,000,000원(월 2,500,000원)이 기본급 2,200,000원과 월 19시간분 고정 연장수당 300,000원으로 짜여 있다고 해 볼게요. 이 예의 연장수당은 통상시급(기본급 ÷ 209시간)에 50%를 더해 연장근로 시간을 곱한 금액이에요(근로기준법 제56조, 상시 5명 이상 사업장). 최저임금과 견주는 것은 기본급 2,200,000원뿐이라 시간당 10,526원이고, 연봉을 그냥 나눈 11,961원보다 1,435원 적어요. 2026년 최저임금 10,320원 이상이지만, 2027년 최저임금 10,700원에는 못 미쳐 <a href="/walapp/minimum-wage/#year=2027&amp;weeklyHours=40&amp;monthlyPay=2200000">한 달에 36,300원이 모자라요</a>. 연봉을 그냥 나누면 넉넉해 보이는 연봉 30,000,000원도 최저임금 위반이 될 수 있다는 뜻이에요.</p>
+
+<p>계약서나 급여명세서에 연장수당의 금액이나 시간이 따로 적혀 있지 않으면 얼마를 빼야 할지 이 계산만으로는 알 수 없어요. 그럴 때는 근로계약서와 급여명세서를 가지고 고용노동부 고객상담센터(국번 없이 1350)에 물어보세요.</p>
+
+<h2 id="how-to">내 연봉을 직접 확인하는 순서</h2>
+
+<ol>
+  <li>급여명세서에서 매달 받는 항목 가운데 위의 ‘최저임금에 넣는 돈’만 더해요. 연봉계약서만 있다면 연봉에서 퇴직금 몫, 명절·분기 상여금, 고정 연장수당을 빼고 12로 나눠요.</li>
+  <li>1주 소정근로시간을 확인해요. 주 5일 × 8시간이면 월 환산 시간이 209시간이에요. 일하기로 한 시간이 더 짧으면 월 환산 시간이 달라지고, 같은 40시간을 주 6일에 나눠 일해도 달라질 수 있어요(<a href="/walapp/minimum-wage/#why-209">월 환산 시간</a>).</li>
+  <li><a href="/walapp/minimum-wage/#year=2026&amp;weeklyHours=40&amp;monthlyPay=2500000">최저임금 계산기</a>에 1주 시간과 1에서 더한 월 금액을 넣으면 이상·미만과 모자라는 금액이 나와요. 링크는 연봉 30,000,000원의 월급을 넣어 둔 것이에요.</li>
+</ol>
+
+<p>최저임금보다 적게 정한 계약이어도 최저임금만큼은 받아야 해요(최저임금법 제6조). 다만 1년 이상 근로계약을 맺고 수습을 시작한 지 3개월이 안 됐다면 최저임금의 90%까지 줄여 줄 수 있고(단순 노무 업무는 제외), 최저임금이 적용되지 않는 경우도 있어요(<a href="/walapp/minimum-wage/#exceptions">최저임금의 예외</a>). 이 글의 판정은 그런 예외가 없는 경우예요. 계산해 보니 모자란다면 급여명세서와 근로계약서를 챙겨 회사에 먼저 묻고, 그래도 풀리지 않으면 고용노동부에 상담하세요.</p>
+
+    <section class="try" aria-labelledby="h-try">
+      <h2 id="h-try">계산기로 직접 해 보기</h2>
+      <ul class="try-list">
+        <li><a href="/walapp/minimum-wage/">최저임금 월급 계산기</a><span>주 근로시간별 최소 월급과 내 월급 비교</span></li>
+        <li><a href="/walapp/salary/">연봉 실수령액 계산기</a><span>4대보험·소득세를 뺀 월 실수령액과 공제 내역</span></li>
+      </ul>
+    </section>
+    <section class="sources" aria-labelledby="h-src">
+      <h2 id="h-src">근거</h2>
+      <ul>
+        <li><a href="https://www.law.go.kr/법령/최저임금법" rel="noopener">최저임금법 제6조(최저임금의 효력, 최저임금에 넣는 임금의 범위)</a></li>
+        <li>최저임금법 시행령 제5조(월 환산 시간)</li>
+        <li><a href="https://www.minimumwage.go.kr" rel="noopener">연도별 최저임금 고시(고용노동부)</a></li>
+        <li>근로기준법 제56조(연장·야간·휴일근로 가산)</li>
+        <li>대법원 2010.5.20 선고 2007다90760 전원합의체 판결(퇴직금 분할 약정)</li>
+      </ul>
+      <p class="src-note">요율과 금액을 어디서 가져왔는지는 <a href="/walapp/rates/">계산 기준과 출처</a>, 공식 계산기와 대조한 결과는 <a href="/walapp/verification/">검산 기록</a>에 있어요.</p>
+    </section>
+  </div>
+
+  <aside class="ad" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="ca-pub-4499851283666675" data-ad-slot="6138290982" data-ad-format="auto" data-full-width-responsive="false"></ins></div></aside>
+  <section class="sec rel-inline" aria-labelledby="h-more">
+    <h2 class="sec-h" id="h-more">다른 해설 글</h2>
+    <ul class="read-list">
+      <li><a href="/walapp/guide/why-net-pay-differs/">같은 연봉인데 계산기마다 실수령액이 왜 달라요?</a><span>비과세 식대·퇴직금 포함·기준 달·원천징수 비율·가족 수를 하나씩 바꾼 금액</span></li>
+      <li><a href="/walapp/guide/salary-for-net-pay/">월 실수령액 얼마를 받으려면 연봉이 얼마여야 하나요?</a><span>목표 실수령액별 필요한 연봉, 연봉이 올라도 실수령액이 주는 구간</span></li>
+      <li><a href="/walapp/guide/payslip-deductions/">급여명세서 공제 6줄은 어떻게 계산된 건가요?</a><span>연봉 40,000,000원 명세서의 공제 6줄을 요율·끝수·간이세액표로 검산</span></li>
+      <li><a href="/walapp/guide/severance-ordinary-wage/">평균임금보다 통상임금이 많으면 퇴직금은 어떻게 계산하나요?</a><span>1일 통상임금이 더 많을 때 퇴직금 계산, 행정해석과 반대 판결</span></li>
+      <li><a href="/walapp/guide/minimum-wage-net-pay/">최저임금 받으면 통장에 얼마 들어오나요?</a><span>최저임금 월급의 실수령액, 식대 비과세 유무와 주 15~30시간</span></li>
+      <li><a href="/walapp/guide/weekly-holiday-hourly/">주휴수당을 포함하면 시급이 얼마인가요?</a><span>주휴 포함 시급이 1.2배인 이유, 주 12~40시간 한 달 최소 금액</span></li>
+      <li><a href="/walapp/guide/unemployment-cap-floor/">월급이 얼마면 실업급여 하한·상한에 걸리나요?</a><span>하한·상한에 걸리는 월급 경계와 받을 수 있는 최대·최소 총액</span></li>
+      <li><a href="/walapp/guide/annual-leave-pay/">못 쓴 연차 15일의 연차수당은 얼마인가요?</a><span>월 통상임금별 연차 15일 수당, 주 3·4일 알바의 연차 시간</span></li>
+    </ul>
+    <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 숫자가 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+  </section>
+</main>
+<script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="4대보험 계산기·요율표" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-01T00:00:00+09:00","description":"월급을 넣으면 4대보험(국민연금·건강보험·장기요양보험·고용보험)을 근로자와 회사가 각각 얼마씩 내는지 계산해요. 4대사회보험 정보연계센터 모의계산과 같은 방식으로 끝수를 버려 1원 단위까지 맞춰요.","headline":"4대보험 계산기·요율표","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/insurance/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"월급을 넣으면 4대보험(국민연금·건강보험·장기요양보험·고용보험)을 근로자와 회사가 각각 얼마씩 내는지 계산해요. 4대사회보험 정보연계센터 모의계산과 같은 방식으로 끝수를 버려 1원 단위까지 맞춰요.","headline":"4대보험 계산기·요율표","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/insurance/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -91,9 +91,9 @@
   <div class="page-intro">
     <h1>4대보험 계산기</h1>
     <p class="lede">근로자가 내는 돈과 회사가 내는 돈을 나란히 보여줘요. 회사가 내는 4대보험을 어림할 때도 쓸 수 있어요.</p>
-    <p class="basis-line">2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a></p>
+    <p class="basis-line">4대보험 법령과 상·하한 고시에 따라 2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a> · <a href="/walapp/verification/">검산 기록</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="insurance" data-asof="2026-12-24">
+  <div id="calc-work" class="work" data-calc="insurance" data-asof="2026-12-25">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -157,6 +157,39 @@
       <p class="vh" aria-live="polite" data-slot="summary"></p>
     </section>
   </div>
+  <div class="prose sec core" id="core">
+<h2 id="rates">4대보험 요율과 부담 <small>2026년 12월</small></h2>
+
+<div class="table-wrap" role="region" aria-label="4대보험 요율과 부담" tabindex="0">
+<table class="num-table sticky-first">
+<thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
+<tbody>
+<tr><th scope="row">국민연금</th><td>9.5%</td><td>4.75%</td><td>4.75%</td><td class="txt">기준소득월액(<span class="nw">410,000원~6,590,000원</span>)</td></tr>
+<tr><th scope="row">건강보험</th><td>7.19%</td><td>3.595%</td><td>3.595%</td><td class="txt">보수월액</td></tr>
+<tr><th scope="row">장기요양보험</th><td>0.9448%</td><td colspan="2" class="txt">건강보험료 × 0.9448% ÷ 7.19%(약 13.14%)를 반씩</td><td class="txt">건강보험료</td></tr>
+<tr><th scope="row">고용보험(실업급여)</th><td>1.8%</td><td>0.9%</td><td>0.9%</td><td class="txt">보수총액</td></tr>
+<tr><th scope="row">고용안정·직업능력개발</th><td class="txt">0.25~0.85%</td><td>없음</td><td class="txt">회사 규모별</td><td class="txt">보수총액</td></tr>
+<tr><th scope="row">산재보험</th><td class="txt">업종별</td><td>없음</td><td class="txt">전액</td><td class="txt">보수총액</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요. 4대보험에 소득세와 지방소득세까지 뺀 한 달 실수령액은 <a href="/walapp/salary/">연봉 실수령액 계산기</a>에서 볼 수 있어요.</p>
+
+<h2 id="base">보험료 기준이 실제 월급과 다를 수 있어요</h2>
+
+<p>국민연금은 매년 7월에 전년도 소득을 기준으로 기준소득월액이 바뀌어요. 그 사이에 월급이 올라도 다음 7월까지는 예전 기준으로 낼 수 있어요. 기준소득월액의 상·하한도 같은 7월에 바뀌어서, 상한을 넘는 월급이면 어느 해 상한으로 계산했는지에 따라 국민연금이 달라져요. 이런 가정마다 실수령액이 얼마나 달라지는지는 <a href="/walapp/guide/why-net-pay-differs/">계산기마다 실수령액이 다른 이유</a>에 계산해 두었어요. 건강보험은 회사가 신고한 보수월액으로 매달 내고, 다음 해 4월에 실제 받은 보수로 정산해요. 그해 연봉이 올랐다면 4월 급여에서 차액이 더 빠져요. 고용보험도 지금은 회사가 신고한 월평균보수(전년도 보수로 정한 금액)에 요율을 곱해 매달 내고, 다음 해 3월 보수총액 신고 때 실제 보수와의 차액을 정산해요. 2027년 1월부터는 국세청에 매달 신고하는 그달 보수로 계산해요(고용보험료징수법 2026.3.17 개정). 이 계산기는 넣은 월 보수에 요율을 곱해 보여 줘요. 고용보험에 가입한 기간은 그만둔 뒤 <a href="/walapp/unemployment/">실업급여</a>를 며칠 받을 수 있는지를 정해요.</p>
+
+<p>입사한 달에는 건강보험을 1일에 입사했으면 그 달부터, 아니면 다음 달부터 내요. 국민연금도 원칙은 다음 달부터지만 1일에 입사했거나 본인이 원하면 그 달부터 내요.</p>
+
+
+    <section class="reads" aria-labelledby="h-reads">
+      <h2 id="h-reads">함께 읽는 글</h2>
+      <ul class="read-list">
+      <li><a href="/walapp/guide/payslip-deductions/">급여명세서 공제 6줄은 어떻게 계산된 건가요?</a><span>연봉 40,000,000원 명세서의 공제 6줄을 요율·끝수·간이세액표로 검산</span></li>
+      </ul>
+    </section>
+  </div>
   <div class="lower">
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
@@ -207,49 +240,24 @@
 
     <div class="prose sec" id="guide">
       <details class="fold">
-        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 6개</span></summary>
+        <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 4개</span></summary>
         <div class="fold-body">
-<details class="fold notes">
-<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
-<div class="fold-body">
+<section class="topic notes">
+<h3 id="n-title">칸마다 무엇을 넣나요</h3>
 <dl>
 <div><dt>월 보수</dt><dd>식대 같은 비과세를 뺀 월급이에요. 건강보험의 보수월액과 국민연금의 기준소득월액이 모두 여기서 나와요.</dd></div>
 <div><dt>회사 규모</dt><dd>회사만 내는 고용안정·직업능력개발 보험료율이 규모에 따라 0.25~0.85%예요. 근로자 몫에는 영향이 없어요.</dd></div>
 <div><dt>기준 달</dt><dd>10~12월에는 내년 1월 요율로도 계산해 볼 수 있어요.</dd></div>
 </dl>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="rates">4대보험 요율과 부담 <small>2026년 12월</small></h3></summary>
-<div class="fold-body">
-<div class="table-wrap" role="region" aria-label="4대보험 요율과 부담" tabindex="0">
-<table class="num-table sticky-first">
-<thead><tr><th scope="col">보험</th><th scope="col">전체 요율</th><th scope="col">근로자</th><th scope="col">회사</th><th scope="col" class="txt">기준이 되는 돈</th></tr></thead>
-<tbody>
-<tr><th scope="row">국민연금</th><td>9.5%</td><td>4.75%</td><td>4.75%</td><td class="txt">기준소득월액(<span class="nw">410,000원~6,590,000원</span>)</td></tr>
-<tr><th scope="row">건강보험</th><td>7.19%</td><td>3.595%</td><td>3.595%</td><td class="txt">보수월액</td></tr>
-<tr><th scope="row">장기요양보험</th><td>0.9448%</td><td colspan="2" class="txt">건강보험료 × 0.9448% ÷ 7.19%(약 13.14%)를 반씩</td><td class="txt">건강보험료</td></tr>
-<tr><th scope="row">고용보험(실업급여)</th><td>1.8%</td><td>0.9%</td><td>0.9%</td><td class="txt">보수총액</td></tr>
-<tr><th scope="row">고용안정·직업능력개발</th><td class="txt">0.25~0.85%</td><td>없음</td><td class="txt">회사 규모별</td><td class="txt">보수총액</td></tr>
-<tr><th scope="row">산재보험</th><td class="txt">업종별</td><td>없음</td><td class="txt">전액</td><td class="txt">보수총액</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요. 4대보험에 소득세와 지방소득세까지 뺀 한 달 실수령액은 <a href="/walapp/salary/">연봉 실수령액 계산기</a>에서 볼 수 있어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="rounding">끝수는 이렇게 버려요</h3></summary>
-<div class="fold-body">
+</section>
+<section class="topic">
+<h3 id="rounding">끝수는 이렇게 버려요</h3>
 <p>국민연금은 월 보수에서 1,000원 미만을 먼저 버려 기준소득월액을 만들고, 410,000원보다 적으면 410,000원, 6,590,000원보다 많으면 6,590,000원으로 맞춘 뒤 요율을 곱해요. 건강보험은 전체 요율 7.19%로 전체 보험료를 먼저 구해 10원 미만을 버리고, 그것을 회사와 반씩 나눠요. 처음부터 절반 요율 3.595%를 곱해도 결과는 같아요. 장기요양보험은 월급이 아니라 근로자 건강보험료에 장기요양보험료율 ÷ 건강보험료율(0.9448% ÷ 7.19%)을 곱해요. 이 값은 약 13.14%지만, 반올림한 13.14%를 곱하면 끝자리가 달라질 수 있어요. 회사의 고용보험은 실업급여 몫과 고용안정·직업능력개발 몫을 따로 버려서 더해요.</p>
 
 <p>이 순서는 4대사회보험 정보연계센터 모의계산과 같아요. 월 100,000원부터 130,000,000원까지, 회사 규모 4가지를 섞은 96가지 경우의 모의계산 결과(2026년 10월 요율)와 대조해 금액 864개 가운데 856개가 1원 단위까지 같은 것을 확인했어요. 나머지 8개는 건강보험 상한 구간이라 고시 금액을 따라 일부러 10원 다르게 계산한 칸이에요. 이 결과는 공개 라이브러리 korea-payroll(MIT 라이선스)이 2026년 10월 28일 모의계산에서 받아 공개한 기록이에요. 금액 하나하나와, 끝수 규칙을 다른 방식으로 바꾸면 몇 건이 틀리는지는 <a href="/walapp/verification/#rounding">검산 기록</a>에 있어요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="by-pay">월급별 4대보험 <small>2026년 12월, 150인 미만 회사</small></h3></summary>
-<div class="fold-body">
+</section>
+<section class="topic">
+<h3 id="by-pay">월급별 4대보험 <small>2026년 12월, 150인 미만 회사</small></h3>
 <div class="table-wrap" role="region" aria-label="월급별 4대보험 표" tabindex="0">
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">월 보수</th><th scope="col">국민연금</th><th scope="col">건강</th><th scope="col">장기요양</th><th scope="col">고용</th><th scope="col">근로자 합계</th><th scope="col">회사 합계</th></tr></thead>
@@ -265,24 +273,13 @@
 </div>
 
 <p>첫 줄 2,156,880원은 2026년 <a href="/walapp/minimum-wage/">최저임금</a>으로 주 40시간 일한 월급이에요. 월 보수 3,000,000원이면 근로자가 291,520원, 회사가 299,020원(산재보험 제외)을 내요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="base">보험료 기준이 실제 월급과 다를 수 있어요</h3></summary>
-<div class="fold-body">
-<p>국민연금은 매년 7월에 전년도 소득을 기준으로 기준소득월액이 바뀌어요. 그 사이에 월급이 올라도 다음 7월까지는 예전 기준으로 낼 수 있어요. 기준소득월액의 상·하한도 같은 7월에 바뀌어서, 상한을 넘는 월급이면 어느 해 상한으로 계산했는지에 따라 국민연금이 달라져요. 이런 가정마다 실수령액이 얼마나 달라지는지는 <a href="/walapp/salary/#why-differ">계산기마다 실수령액이 다른 이유</a>에 계산해 두었어요. 건강보험은 회사가 신고한 보수월액으로 매달 내고, 다음 해 4월에 실제 받은 보수로 정산해요. 그해 연봉이 올랐다면 4월 급여에서 차액이 더 빠져요. 고용보험도 지금은 회사가 신고한 월평균보수(전년도 보수로 정한 금액)에 요율을 곱해 매달 내고, 다음 해 3월 보수총액 신고 때 실제 보수와의 차액을 정산해요. 2027년 1월부터는 국세청에 매달 신고하는 그달 보수로 계산해요(고용보험료징수법 2026.3.17 개정). 이 계산기는 넣은 월 보수에 요율을 곱해 보여 줘요. 고용보험에 가입한 기간은 그만둔 뒤 <a href="/walapp/unemployment/">실업급여</a>를 며칠 받을 수 있는지를 정해요.</p>
-
-<p>입사한 달에는 건강보험을 1일에 입사했으면 그 달부터, 아니면 다음 달부터 내요. 국민연금도 원칙은 다음 달부터지만 1일에 입사했거나 본인이 원하면 그 달부터 내요.</p>
-</div>
-</details>
-<details class="fold">
-<summary><h3 id="coverage">가입 대상이 바뀌는 2027년</h3></summary>
-<div class="fold-body">
+</section>
+<section class="topic">
+<h3 id="coverage">가입 대상이 바뀌는 2027년</h3>
 <p>국민연금과 건강보험은 한 달 소정근로시간이 60시간 미만인 단시간 근로자를 대체로 가입 대상에서 빼요. 고용보험은 2027년 1월부터 근로시간 대신 보수를 기준으로 가입 대상을 정해요(고용보험법 2026.3.17 개정). 기준 금액은 시행령 개정안에서 월 보수 800,000원으로 입법예고됐고(2026.7.10), 확정되면 반영해요. 일용직이나 여러 곳에서 일하는 경우는 각 공단에 확인하는 게 정확해요.</p>
 
 <p>새해에 바뀌는 보험료율과 상·하한이 지금 어떤 상태인지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 모아 두었어요. 연봉별로 매달 얼마나 달라지는지도 계산해 두었어요.</p>
-</div>
-</details>
+</section>
 
         </div>
       </details>
@@ -327,6 +324,7 @@
 
           <ol class="log" reversed>
             <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 국민연금 10%(근로자·회사 각 5%)·장기요양 0.9994%가 기본값이 돼요. 건강보험 상·하한과 고용보험료율은 정해지면 반영해요</span></li>
+            <li><time datetime="2026-12-25">2026.12.25</time><span>결과 아래에 요율과 부담, 기준 보수를 펼쳐 두고 해설 글로 이음. 발표 전 요율에는 ‘예상’, 정했지만 공포 전인 요율에는 ‘공포 전’ 표시</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>‘이 계산에 들어 있지 않은 것’의 나이 예외 항목이 깨진 글자로 보이던 것을 고침, 기준표의 고용보험 줄이 2027년 개편안 대신 지금 근거를 보이게 함, 2027년 1월 결과에서 장기요양보험료율 0.9994%는 정해진 값(시행령 공포 전)으로 계산했다고 따로 적음, 모의계산 대조를 ‘금액 864개 중 856개 같음, 8개는 고시대로 일부러 다름’으로 고쳐 적음</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>고용보험료 설명을 고침: 2026년까지는 회사가 신고한 월평균보수로 내고 다음 해 3월에 정산하며, 2027년 1월부터 그달 보수로 계산해요(고용보험료징수법 2026.3.17 개정). 아직 정해지지 않은 값으로 계산한 결과를 복사하면 그 값도 함께 적음</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>건강보험료를 고시의 보험료 하한·상한(2026년 20,160원~9,183,480원) 사이로 맞춘 뒤 반씩 나누도록 고침(월 보수 127,725,731원 이상: 근로자·회사 각 4,591,730원 → 4,591,740원). 회사 부담 문장을 ‘4대보험만 본 금액’으로 고치고, 나이 예외(만 60세 이상, 65세 이후 새로 고용)를 계산하지 않는 것에 적음</span></li>
@@ -364,6 +362,7 @@
       <li><a href="/walapp/about/">소개</a></li>
       <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
       <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
       <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
       <li><a href="/walapp/terms/">이용약관</a></li>
       <li><a href="/walapp/about/#contact">오류 신고</a></li>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F1E1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // 공유 주소(# 뒤)나 홈 빠른 계산(?annual=)으로 들어온 입력값을 다른 스크립트보다 먼저 꺼내 두고 주소창에서 지운다.
+    // 광고·분석 스크립트가 주소를 읽어 가도 금액이 남아 있지 않게. 계산기는 window.__walIn 을 읽는다.
+    (function () {
+      try {
+        var keep = [], got = [];
+        location.search.slice(1).split('&').forEach(function (p) { if (p) (/^utm_/.test(p) ? keep : got).push(p); });
+        if (location.hash.indexOf('=') > -1) got.push(location.hash.slice(1));
+        if (!got.length) return;
+        window.__walIn = got.join('&');
+        history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+      } catch (e) {}
+    })();
+  </script><title>퇴직금 평균임금보다 통상임금이 많을 때 계산법 · Walapp</title>
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="퇴직금 평균임금보다 통상임금이 많을 때 계산법" />
+<meta name="author" content="Walapp" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="description" content="월 3,000,000원을 모두 고정급으로 받고 3년 일한 퇴직금을 주 5일과 주 6일로 계산해 1일 평균임금과 1일 통상임금을 견줬어요. 근로기준법 제2조 제2항, 고용노동부 행정해석과 법제처 해석, 반대 판결도 정리했어요." />
+<meta name="twitter:description" property="og:description" content="월 3,000,000원을 모두 고정급으로 받고 3년 일한 퇴직금을 주 5일과 주 6일로 계산해 1일 평균임금과 1일 통상임금을 견줬어요. 근로기준법 제2조 제2항, 고용노동부 행정해석과 법제처 해석, 반대 판결도 정리했어요." />
+<link rel="canonical" href="https://adk24211.github.io/walapp/guide/severance-ordinary-wage/" />
+<meta property="og:url" content="https://adk24211.github.io/walapp/guide/severance-ordinary-wage/" />
+<meta property="og:site_name" content="Walapp" />
+<meta property="og:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://adk24211.github.io/walapp/assets/images/og-wordmark.png" />
+<meta name="twitter:title" content="퇴직금 평균임금보다 통상임금이 많을 때 계산법" />
+<meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"월 3,000,000원을 모두 고정급으로 받고 3년 일한 퇴직금을 주 5일과 주 6일로 계산해 1일 평균임금과 1일 통상임금을 견줬어요. 근로기준법 제2조 제2항, 고용노동부 행정해석과 법제처 해석, 반대 판결도 정리했어요.","headline":"퇴직금 평균임금보다 통상임금이 많을 때 계산법","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/guide/severance-ordinary-wage/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NS58PGSBFP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // 경로만 보낸다(들어온 페이지 주소도 경로까지만). 계산기에 넣은 금액이 주소에 붙어 있어도 분석 도구로 가지 않게.
+    var ref = '';
+    try { if (document.referrer) { var r = new URL(document.referrer); ref = r.origin + r.pathname; } } catch (e) {}
+    gtag('config', 'G-NS58PGSBFP', { page_location: location.origin + location.pathname, page_referrer: ref });
+  </script>
+  
+  <script>window.walappAdsOff=function(){var f=function(){var e=document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])');for(var j=0;j<e.length;j++)e[j].setAttribute('data-ad-status','unfilled')};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()};</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4499851283666675" crossorigin="anonymous" onerror="walappAdsOff()"></script>
+  
+  <link rel="icon" type="image/x-icon" href="/walapp/assets/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/walapp/assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" href="/walapp/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/walapp/assets/css/site.css">
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/walapp/" aria-label="Walapp 처음으로">
+      <span class="brand-mark"><picture><source type="image/webp" srcset="/walapp/assets/images/logo-mark.webp"><img src="/walapp/assets/images/logo-mark.png" width="228" height="174" alt=""></picture></span>
+      <span class="brand-name">Walapp</span>
+    </a>
+    <nav class="calc-nav" aria-label="계산기 목록">
+      <ul>
+        <li><a href="/walapp/salary/"><span class="long">연봉 실수령액</span><span class="short">실수령액</span></a></li>
+        <li><a href="/walapp/insurance/"><span class="long">4대보험</span><span class="short">4대보험</span></a></li>
+        <li><a href="/walapp/weekly-holiday-pay/"><span class="long">주휴수당</span><span class="short">주휴수당</span></a></li>
+        <li><a href="/walapp/minimum-wage/"><span class="long">최저임금 월급</span><span class="short">최저임금</span></a></li>
+        <li><a href="/walapp/severance/"><span class="long">퇴직금</span><span class="short">퇴직금</span></a></li>
+        <li><a href="/walapp/annual-leave/"><span class="long">연차·연차수당</span><span class="short">연차</span></a></li>
+        <li><a href="/walapp/unemployment/"><span class="long">실업급여</span><span class="short">실업급여</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="pen-rule" aria-hidden="true"></div>
+</header>
+
+  <main id="main" class="wrap page article">
+  <div class="page-intro">
+    <p class="kicker"><a href="/walapp/guide/">계산 해설</a></p>
+    <h1>평균임금보다 통상임금이 많으면 퇴직금은 어떻게 계산하나요?</h1><p class="lede">고정급만 받는다면 퇴직금이 평균임금이 아니라 통상임금으로 계산될 수 있어요. 얼마나 차이 나는지와 해석이 엇갈리는 지점을 정리했어요.</p>
+    <p class="basis-line">숫자는 2026년 12월 요율로 계산기와 같은 엔진이 계산했어요. 마지막으로 고친 날 <time datetime="2026-12-25">2026.12.25</time></p>
+  </div>
+  <div class="prose">
+<p>1일 통상임금이 1일 평균임금보다 많으면 퇴직금은 통상임금으로 계산해요. 근로기준법 제2조 제2항이 평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 한다고 정하고, 고용노동부와 법제처도 이 조항이 퇴직금에 적용된다고 봤어요. 월급이 모두 기본급·고정수당이고 주 5일·하루 8시간 일하면 1일 통상임금이 약 14~17% 많아서 드문 경우가 아니에요. 월 3,000,000원을 받으며 3년 일했다면 퇴직금은 10,344,366원으로, 평균임금으로만 계산한 8,812,388원보다 1,531,978원 많아요. 다만 평균임금이 평소 임금을 제대로 반영한다면 통상임금이 더 많다는 이유만으로 통상임금을 쓸 수는 없다는 판결도 있어서, 회사가 계산한 금액과 다를 수 있어요.</p>
+
+<h2 id="why">고정급만 받으면 왜 통상임금이 더 많아지나요</h2>
+
+<p>두 1일 임금은 같은 월급을 서로 다른 날수로 나눠요. 1일 평균임금은 퇴직 전 3개월 동안 받은 임금을 쉬는 날까지 모든 날(89~92일)로 나눠요. 1일 통상임금은 월급을 일하는 시간과 유급 주휴시간(주 40시간이면 월 209시간)으로 나눈 시간급에 하루 소정근로시간(주 5일·주 40시간이면 8시간)을 곱해요. 그래서 주 5일이면 통상임금은 한 달을 26.13일(209시간 ÷ 8시간)로, 평균임금은 한 달을 29.67~30.67일로 나누는 셈이라 1일 통상임금이 늘 많아요. 월 3,000,000원을 모두 고정급으로 받는 사람을 3개월 날수별로 견주면 이래요.</p>
+
+<div class="table-wrap" role="region" aria-label="3개월 날수별 1일 평균임금과 1일 통상임금" tabindex="0">
+<table class="num-table sticky-first" id="days-table">
+<thead><tr><th scope="col">퇴직 전 3개월(예)</th><th scope="col">1일 평균임금</th><th scope="col">주 5일·하루 8시간<br /><small>1일 통상임금 114,832.53원</small></th><th scope="col">주 6일·하루 6시간 40분<br /><small>1일 통상임금 98,630.13원</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">2025년 2~4월(89일)</th><td>101,123.59원</td><td>+13.6%</td><td>−2.5%</td></tr>
+<tr><th scope="row">2025년 1~3월(90일)</th><td>100,000.00원</td><td>+14.8%</td><td>−1.4%</td></tr>
+<tr><th scope="row">2025년 9~11월(91일)</th><td>98,901.09원</td><td>+16.1%</td><td>−0.3%</td></tr>
+<tr><th scope="row">2025년 10~12월(92일)</th><td>97,826.08원</td><td>+17.4%</td><td>+0.8%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">1일 평균임금은 3개월 임금 9,000,000원을 날수로 나눈 금액이에요. 오른쪽 두 열은 1일 통상임금이 1일 평균임금보다 많은(+) 비율이나 적은(−) 비율이고, 퇴직금은 둘 중 큰 금액으로 계산해요.</p>
+
+<p>주 5일·하루 8시간이면 3개월이 가장 짧은 89일이어도 1일 통상임금이 13.6%, 가장 긴 92일이면 17.4% 많아요. 2월이 낀 3개월이 짧고(89~91일), 2월 없이 31일인 달이 두 번 든 3개월이 가장 길어요(92일). 주 5일·하루 8시간인데 평균임금이 더 많다면, 대개 3개월 임금에 연장·야간수당이나 실적에 따라 달라지는 성과급처럼 통상임금이 아닌 돈이 들어 있을 때예요.</p>
+
+<h2 id="example">월 3,000,000원, 3년 근무로 계산하면</h2>
+
+<p>2023년 1월 1일부터 2025년 12월 31일까지 일한 사람을 주 5일·하루 8시간과 주 6일·하루 6시간 40분(둘 다 주 40시간)으로 나눠 계산했어요. 날짜와 월급이 같으니 1일 평균임금은 같고, 1일 통상임금만 달라요.</p>
+
+<div class="table-wrap" role="region" aria-label="주 5일과 주 6일의 퇴직금" tabindex="0">
+<table class="num-table sticky-first" id="example-table">
+<thead><tr><th scope="col">계산</th><th scope="col">주 5일·하루 8시간</th><th scope="col">주 6일·하루 6시간 40분</th></tr></thead>
+<tbody>
+<tr><th scope="row">1일 평균임금<br /><small>9,000,000원 ÷ 92일</small></th><td>97,826.08원</td><td>97,826.08원</td></tr>
+<tr><th scope="row">1일 통상임금</th><td>3,000,000원 × 8 ÷ 209<br /><b>114,832.53원</b></td><td>3,000,000원 × 12 ÷ 365<br /><b>98,630.13원</b></td></tr>
+<tr><th scope="row">퇴직금<br /><small>둘 중 큰 1일 임금으로</small></th><td><b>10,344,366원</b><br /><small>통상임금 기준</small></td><td><b>8,884,818원</b><br /><small>통상임금 기준</small></td></tr>
+<tr><th scope="row">평균임금으로만 계산하면</th><td>8,812,388원</td><td>8,812,388원</td></tr>
+<tr><th scope="row">차이</th><td>1,531,978원</td><td>72,430원</td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-cap">2023.1.1 입사, 2025.12.31 마지막 근무(퇴직일 2026.1.1, 재직 1,096일), 평균임금 기간 2025.10.1~2025.12.31(92일)이에요. 퇴직금 = 1일 임금 × 30일 × 1,096일 ÷ 365예요. 1일 임금은 소수 둘째 자리까지 보여 주기만 하고, 퇴직금은 버리지 않은 1일 임금으로 계산해 끝에서 원 미만을 한 번 버려요. 그래서 표의 1일 임금으로 따라 계산하면 1원 적게 나올 수 있어요.</p>
+
+<p>주 5일이면 1일 통상임금이 평균임금보다 17.4% 많아서 퇴직금도 평균임금으로만 계산한 것보다 1,531,978원 많아요. 주 6일은 같은 날짜인데 차이가 72,430원뿐이에요. 이 예는 퇴직 전 3개월이 92일로 가장 길어 1일 평균임금이 가장 적은 경우라서 통상임금이 0.8% 많을 뿐이고, 같은 임금이라도 3개월이 89·90·91일이었다면 평균임금으로 계산해요. 두 경우 모두 <a href="/walapp/severance/">퇴직금 계산기</a>에 같은 값을 넣으면 계산 과정을 한 줄씩 볼 수 있어요: <a href="/walapp/severance/#startDate=2023-01-01&amp;lastWorkDate=2025-12-31&amp;monthlyWage=3000000&amp;allFixed=1&amp;daysPerWeek=5&amp;dailyHours=8">주 5일·하루 8시간으로 계산</a>, <a href="/walapp/severance/#startDate=2023-01-01&amp;lastWorkDate=2025-12-31&amp;monthlyWage=3000000&amp;allFixed=1&amp;daysPerWeek=6&amp;dailyHours=6.67">주 6일·하루 6.67시간으로 계산</a>.</p>
+
+<h2 id="six-days">주 6일이면 왜 평균임금과 거의 같아지나요</h2>
+
+<p>같은 주 40시간이라도 주 6일이면 하루 소정근로시간이 6시간 40분이고, 주휴도 하루치라 6시간 40분이에요. 그래서 1일 통상임금이 월 통상임금 × 12 ÷ 365로, 주 5일(× 8 ÷ 209)보다 14.1% 적어요. 한 달을 30.42일(365 ÷ 12)로 나누는 셈이라 3개월 임금을 89~92일로 나누는 평균임금과 거의 같아요. 위 표처럼 고정급만 받아도 3개월이 89·90·91일이면 평균임금이, 92일이면 통상임금이 조금 많아요. 여기에 연장수당처럼 통상임금이 아닌 돈이 조금만 있어도 평균임금이 앞서니, 주 6일이면 평균임금이 더 많은 경우가 흔해요. 주휴시간을 하루치가 아니라 8시간으로 보는 곳도 있는데, 그러면 월 기준시간이 209시간이 되어 1일 통상임금이 95,693.77원으로 줄고 위 예의 퇴직금은 평균임금으로 계산한 8,812,388원이에요. 위 예를 퇴직금 계산기에 넣으면 결과 화면에 이 금액도 함께 나와요.</p>
+
+<p>1주 40시간보다 짧게 일하는 단시간근로자는 하루 시간을 4주 소정근로시간 ÷ 같은 기간 통상 근로자의 소정근로일수로 봐요(근로기준법 시행령 별표 2). 통상 근로자가 주 5일이면 1주 시간 ÷ 5라 주 4일 × 8시간은 하루 6.4시간이에요. 주 6일 일하는 단시간근로자라면 퇴직금 계산기는 같은 사업장의 통상 근로자도 주 6일 일한다고 보고 넣은 하루 시간을 그대로 써요. 통상 근로자가 주 5일일 때의 금액은 결과 화면에 따로 나와요.</p>
+
+<h2 id="interpretations">고용노동부·법제처 해석과 반대 판결</h2>
+
+<p>고용노동부 행정해석(근로기준정책과-579, 2023.2.22)과 법제처 법령해석(26-0209, 2026.5.26 회신)은 1일 통상임금이 더 많으면 통상임금으로 퇴직금을 계산해야 한다고 봤어요. 법제처는 퇴직급여법이 근로기준법 제2조 제2항을 빼는 규정을 따로 두지 않았으니 퇴직금에도 이 조항이 적용된다고 했어요. 고용노동부 퇴직금 계산기도 1일 통상임금이 더 많으면 그것으로 계산해요. 그래서 이 사이트의 퇴직금 계산기는 1일 평균임금과 1일 통상임금 중 큰 금액으로 계산해요.</p>
+
+<p>반대로, 평균임금이 평소 임금을 제대로 반영하면 단순히 통상임금이 더 많다는 이유만으로는 통상임금을 쓸 수 없다는 판결(대구지방법원 2024나318050, 2025.8.21)도 있어요. 그래서 퇴직금 계산기는 통상임금으로 계산했을 때 평균임금으로만 계산한 금액도 결과 화면에 함께 보여 줘요. 회사가 평균임금으로 계산했다면 그 차이를 두고 다툼이 생길 수 있어요. 위 예라면 주 5일은 1,531,978원, 주 6일은 72,430원이 그 차이예요.</p>
+
+<p><a href="/walapp/unemployment/">실업급여</a>는 고용보험법 제45조 제2항이 따로 정하고 있어서 같은 방식으로 통상임금과 비교해요.</p>
+
+<h2 id="inputs">계산기에 넣을 때 확인할 것</h2>
+
+<ul>
+  <li><strong>월 통상임금</strong>: 월 임금이 모두 매달 고정으로 받는 돈이면 퇴직금 계산기의 ‘월 임금이 모두 매달 고정으로 받는 돈이에요’를 체크한 그대로 두세요(월 통상임금 = 월 임금). 연장·야간수당처럼 고정급이 아닌 돈이 섞였거나 정기상여금이 있으면 체크를 풀고, 기본급과 고정수당에 정기상여금의 1/12을 더한 금액을 넣어요. 정기상여금은 재직 조건이 붙어도 통상임금이에요(대법원 2024.12.19 선고 2020다247190 전원합의체, 같은 날 근무일수 조건을 다룬 2023다302838).</li>
+  <li><strong>근로시간</strong>: 1일 통상임금은 시간급에 하루 소정근로시간을 곱한 금액이에요(근로기준법 시행령 제6조). 주 5일·하루 8시간이면 월 통상임금 × 8 ÷ 209예요. 주 6일·주 40시간이면 하루 시간 칸에 6.67을 넣어요(6시간 40분).</li>
+  <li><strong>사업장 규모</strong>: 상시 5명 이상 사업장의 소정근로시간은 법정근로시간인 하루 8시간·1주 40시간(근로기준법 제50조)을 넘을 수 없어서, 계산기에 그보다 긴 시간을 넣으면 계산하지 않고 알려 줘요. 넘는 시간은 연장근로라 월급에 연장수당이 들어 있으니, 연장근로를 뺀 시간과 연장수당을 뺀 월 통상임금을 넣어 주세요. 상시 5명 미만 사업장은 이 한도가 없어서 ‘상시 5명 미만 사업장이에요’를 체크하면 정한 시간을 모두 소정근로시간으로 계산해요. 주 6일 × 8시간이면 월 통상임금 × 8 ÷ ((48 + 8) × 365 ÷ 7 ÷ 12)예요. 이런 사업장에서 통상 근로자의 1주 시간을 어떻게 보는지는 <a href="/walapp/severance/#l-title">퇴직금 계산기</a>의 ‘이 계산에 들어 있지 않은 것’에 적었어요.</li>
+</ul>
+
+    <section class="try" aria-labelledby="h-try">
+      <h2 id="h-try">계산기로 직접 해 보기</h2>
+      <ul class="try-list">
+        <li><a href="/walapp/severance/">퇴직금 계산기</a><span>1일 평균임금·통상임금 중 큰 금액 × 30일 × 재직일수 ÷ 365</span></li>
+        <li><a href="/walapp/unemployment/">실업급여 계산기</a><span>하루 구직급여와 받을 수 있는 날수·총액</span></li>
+      </ul>
+    </section>
+    <section class="sources" aria-labelledby="h-src">
+      <h2 id="h-src">근거</h2>
+      <ul>
+        <li>근로기준법 제2조 제2항(평균임금이 통상임금보다 적으면), 제50조(근로시간)</li>
+        <li>근로기준법 시행령 제6조(통상임금)·별표 2(단시간근로자)</li>
+        <li>고용노동부 행정해석 근로기준정책과-579(2023.2.22)</li>
+        <li>법제처 법령해석 26-0209(2026.5.26 회신)</li>
+        <li>대구지방법원 2024나318050(2025.8.21)</li>
+        <li>대법원 2024.12.19 선고 2020다247190(재직 조건)·2023다302838(근무일수 조건) 전원합의체 — 조건이 붙은 정기상여금도 통상임금</li>
+        <li><a href="https://www.law.go.kr/법령/고용보험법" rel="noopener">고용보험법 제45조 제2항(실업급여 기초일액)</a></li>
+      </ul>
+      <p class="src-note">요율과 금액을 어디서 가져왔는지는 <a href="/walapp/rates/">계산 기준과 출처</a>, 공식 계산기와 대조한 결과는 <a href="/walapp/verification/">검산 기록</a>에 있어요.</p>
+    </section>
+  </div>
+
+  <aside class="ad" aria-label="광고"><span class="ad-label">광고</span><div class="ad-box"><ins class="adsbygoogle" style="display:block;min-height:inherit" data-ad-client="ca-pub-4499851283666675" data-ad-slot="6138290982" data-ad-format="auto" data-full-width-responsive="false"></ins></div></aside>
+  <section class="sec rel-inline" aria-labelledby="h-more">
+    <h2 class="sec-h" id="h-more">다른 해설 글</h2>
+    <ul class="read-list">
+      <li><a href="/walapp/guide/why-net-pay-differs/">같은 연봉인데 계산기마다 실수령액이 왜 달라요?</a><span>비과세 식대·퇴직금 포함·기준 달·원천징수 비율·가족 수를 하나씩 바꾼 금액</span></li>
+      <li><a href="/walapp/guide/salary-for-net-pay/">월 실수령액 얼마를 받으려면 연봉이 얼마여야 하나요?</a><span>목표 실수령액별 필요한 연봉, 연봉이 올라도 실수령액이 주는 구간</span></li>
+      <li><a href="/walapp/guide/payslip-deductions/">급여명세서 공제 6줄은 어떻게 계산된 건가요?</a><span>연봉 40,000,000원 명세서의 공제 6줄을 요율·끝수·간이세액표로 검산</span></li>
+      <li><a href="/walapp/guide/minimum-wage-net-pay/">최저임금 받으면 통장에 얼마 들어오나요?</a><span>최저임금 월급의 실수령액, 식대 비과세 유무와 주 15~30시간</span></li>
+      <li><a href="/walapp/guide/weekly-holiday-hourly/">주휴수당을 포함하면 시급이 얼마인가요?</a><span>주휴 포함 시급이 1.2배인 이유, 주 12~40시간 한 달 최소 금액</span></li>
+      <li><a href="/walapp/guide/hourly-from-salary/">연봉 30,000,000원은 시급으로 얼마인가요?</a><span>연봉별 시간당 금액과 최저임금 판정, 퇴직금·연장수당이 든 연봉</span></li>
+      <li><a href="/walapp/guide/unemployment-cap-floor/">월급이 얼마면 실업급여 하한·상한에 걸리나요?</a><span>하한·상한에 걸리는 월급 경계와 받을 수 있는 최대·최소 총액</span></li>
+      <li><a href="/walapp/guide/annual-leave-pay/">못 쓴 연차 15일의 연차수당은 얼마인가요?</a><span>월 통상임금별 연차 15일 수당, 주 3·4일 알바의 연차 시간</span></li>
+    </ul>
+    <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 숫자가 틀린 곳을 찾으면 <a href="/walapp/about/#contact">알려 주세요</a>.</p>
+  </section>
+</main>
+<script src="/walapp/assets/js/ads.js" defer></script>
+
+  <footer class="site-foot">
+  <div class="ground" aria-hidden="true"><span class="ground-arch"><picture><source type="image/webp" srcset="/walapp/assets/images/logo.webp"><img src="/walapp/assets/images/logo.png" width="256" height="256" alt="" loading="lazy"></picture></span></div>
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="brand-name">Walapp</span> 월급과 퇴직금, 실업급여를 계산하는 개인 사이트예요. 정부 기관과 관계없어요.</p>
+    <ul class="foot-links">
+      <li><a href="/walapp/about/">소개</a></li>
+      <li><a href="/walapp/rates/">계산 기준과 출처</a></li>
+      <li><a href="/walapp/verification/">검산 기록</a></li>
+      <li><a href="/walapp/guide/">계산 해설</a></li>
+      <li><a href="/walapp/privacy/">개인정보처리방침</a></li>
+      <li><a href="/walapp/terms/">이용약관</a></li>
+      <li><a href="/walapp/about/#contact">오류 신고</a></li>
+      <li><a href="https://github.com/adk24211/walapp" rel="noopener">공개 저장소</a></li>
+    </ul>
+    <p class="foot-note">참고용 계산이에요. 실제 금액은 회사 규정, 보험료 정산, 연말정산, 개인 사정에 따라 달라질 수 있어요.</p>
+  </div>
+</footer>
+
+</body>
+</html>
