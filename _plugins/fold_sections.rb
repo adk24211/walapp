@@ -1,8 +1,12 @@
 # 계산기 본문(#guide)을 h2 마다 접는 칸(<details class="fold">)으로 나눈다. _layouts/calculator.html 에서
 #
-#   {{ content | fold_sections: "topics" }}   자주 묻는 것을 뺀 주제 칸들 — '자세한 설명' 줄 안에 들어간다(제목은 한 단계 내려 h3)
+#   {{ content | fold_sections: "open", page.open }}    핵심 해설 — front matter open 에 적은 h2 id 의 절을 접지 않고 그대로
+#        (결과 카드 바로 아래, 처음부터 보이는 본문. 2026-12-24 AdSense '가치가 별로 없는 콘텐츠' 재반려 뒤 사장님 결정:
+#        '핵심 2~3개만 펼치기' — 계산기 글의 87% 가 접혀 처음 보이는 글이 400~750자뿐이었다)
+#   {{ content | fold_sections: "topics", page.open }}  open 과 자주 묻는 것을 뺀 주제들 — '자세한 설명' 줄 안에 소제목(h3)으로
+#        펼친 채 들어간다(칸 안의 칸을 만들지 않는다 — 예전에는 주제마다 작은 접힌 줄이라 두 번 눌러야 글이 보였다)
 #   {{ content | fold_sections: "faq" }}      자주 묻는 것 칸 하나 — 결과 아래 목록의 제 줄
-#   {{ content | fold_sections: "count" }}    주제 칸 수('자세한 설명 주제 N개')
+#   {{ content | fold_sections: "count", page.open }}   '자세한 설명' 안의 주제 수('자세한 설명 주제 N개')
 #   {{ content | fold_sections: "all", page.fold_keep }}   안내 페이지(_layouts/page.html, front matter fold: true) —
 #        h2 마다 접는 칸으로, 단 fold_keep 에 적은 id 의 칸은 접지 않고 그대로 둔다(/changes/ 의 표처럼 그 페이지의 주 내용).
 #        광고(<aside class="ad">)는 칸과 칸 사이에만 둘 수 있다 — 칸을 끝내고 그 자리에 그대로 나온다(칸 안에 넣지 않는다).
@@ -107,10 +111,17 @@ module Jekyll
         end
       end
       faq, topics = sections.partition { |x| x[:h2].gsub(/<[^>]*>/, "").include?("자주 묻는") }
+      keep = Array(keep).map(&:to_s)
+      id_of = ->(x) { x[:h2][/\sid\s*=\s*["']([^"']+)["']/, 1].to_s }
+      unknown = keep - sections.map(&id_of)
+      raise ArgumentError, "fold_sections: open 에 적은 id #{unknown.join(', ')} 인 h2 가 본문에 없어요" unless unknown.empty?
+
+      opened, topics = topics.partition { |x| keep.include?(id_of.call(x)) }
       case mode.to_s
       when "count" then topics.size.to_s
       when "faq" then faq.map { |x| FoldSections.fold(x, faq: true) }.join
-      else intro.join + topics.map { |x| FoldSections.fold(FoldSections.demote(x)) }.join
+      when "open" then opened.map { |x| x[:h2] + x[:body].map { |c| c[1] }.join }.join
+      else intro.join + topics.map { |x| FoldSections.plain(FoldSections.demote(x)) }.join
       end
     end
 
@@ -147,6 +158,11 @@ module Jekyll
     def self.demote(sec)
       down = ->(html) { html.gsub(%r{<(/?)h([2-5])\b}i) { "<#{Regexp.last_match(1)}h#{Regexp.last_match(2).to_i + 1}" } }
       { h2: down.call(sec[:h2]), body: sec[:body].map { |c| c.dup.tap { |x| x[1] = down.call(x[1]) } } }
+    end
+
+    # '자세한 설명' 안의 주제 — 접지 않고 소제목(h3)과 글 그대로(바깥 줄 하나만 열면 모두 보인다)
+    def self.plain(sec)
+      %(<section class="topic">\n#{sec[:h2]}\n#{sec[:body].map { |c| c[1] }.join.strip}\n</section>\n)
     end
 
     def self.fold(sec, faq: false)

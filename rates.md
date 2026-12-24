@@ -40,7 +40,7 @@ fold: true
 {%- assign any_est = false -%}
 {%- if N.pension_provisional or N.pension_band_provisional or N.health_provisional or N.ltc_provisional or N.health_band_provisional or N.employment_provisional or N.min_wage_assumed or N.unemployment_cap_provisional %}{% assign any_est = true %}{% endif -%}
 {%- if any_est or N.ltc_stage %}
-<p class="table-cap">{% if any_est %}(예상)은 아직 발표되지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if N.ltc_stage %}(공포 전)은 정해졌지만 {{ N.ltc_stage }}인 값이에요. 계산기는 정해진 값으로 계산해요. {% endif %}자세한 것은 그 항목의 표에 있어요.</p>
+<p class="table-cap">{% if any_est %}(예상)은 아직 정해지지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if N.ltc_stage %}(공포 전)은 정해졌지만 {{ N.ltc_stage }}인 값이에요. 계산기는 정해진 값으로 계산해요. {% endif %}자세한 것은 그 항목의 표에 있어요.</p>
 {%- endif %}
 
 ## 국민연금 {#pension}

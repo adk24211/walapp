@@ -1,0 +1,64 @@
+---
+layout: default
+---
+{%- comment -%}
+  해설 글(guide/*.md). 계산기 하나의 질문 하나를 그 계산기 엔진의 숫자와 법령 근거로 풀어 쓴다(2026-12-24, AdSense
+  '가치가 별로 없는 콘텐츠' 재반려 뒤 — 사이트에 독립된 글 페이지가 하나도 없었다).
+  쪽 머리: 머리표(해설 글 목록으로) · 제목(질문) · 소개 · 기준 달과 고친 날
+  본문은 접지 않는다. 본문 뒤: 이 글의 계산기 · 근거 · 광고 하나 · 다른 글.
+  front matter
+    h1        질문 모양 제목 (title 은 검색 결과용, 다른 페이지와 겹치지 않게)
+    summary   목록(홈·/guide/·계산기 '함께 읽는 글')에 붙는 한 줄
+    calcs     이 글을 다루는 계산기 key(_data/calculators.yml) — 그 계산기의 '함께 읽는 글'에 나온다
+    order     목록 순서
+    updated   마지막으로 고친 날(sitemap lastmod — _plugins/lastmod.rb)
+    sources   [{ name, url }] 근거 법령·고시·자료. url 은 _data/rates.json 에 이미 있는 주소만(이 컨테이너에서 정부 사이트를 열어 확인할 수 없다)
+  광고: 본문과 '다른 글' 사이에 하나(위아래 150px — 근거 링크와 다른 글 링크가 누르는 곳이다, site.css 의 .article > .ad).
+{%- endcomment -%}
+{%- assign ex = site.data.examples -%}
+<main id="main" class="wrap page article">
+  <div class="page-intro">
+    <p class="kicker"><a href="{{ '/guide/' | relative_url }}">계산 해설</a></p>
+    <h1>{{ page.h1 | default: page.title }}</h1>
+    {%- if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
+    <p class="basis-line">숫자는 {{ ex.label }} 요율로 계산기와 같은 엔진이 계산했어요.{% if page.updated %} 마지막으로 고친 날 <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%Y-%m-%d" | dotdate }}</time>{% endif %}</p>
+  </div>
+  <div class="prose">
+{{ content }}
+    {%- if page.calcs %}
+    <section class="try" aria-labelledby="h-try">
+      <h2 id="h-try">계산기로 직접 해 보기</h2>
+      <ul class="try-list">
+        {%- for k in page.calcs %}{% for c in site.data.calculators %}{% if c.key == k %}
+        <li><a href="{{ c.url | relative_url }}">{{ c.long }} 계산기</a><span>{{ c.desc }}</span></li>
+        {%- endif %}{% endfor %}{% endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+    {%- if page.sources %}
+    <section class="sources" aria-labelledby="h-src">
+      <h2 id="h-src">근거</h2>
+      <ul>
+        {%- for s in page.sources %}
+        <li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}{% if s.note %} <small>{{ s.note }}</small>{% endif %}</li>
+        {%- endfor %}
+      </ul>
+      <p class="src-note">요율과 금액을 어디서 가져왔는지는 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>, 공식 계산기와 대조한 결과는 <a href="{{ '/verification/' | relative_url }}">검산 기록</a>에 있어요.</p>
+    </section>
+    {%- endif %}
+  </div>
+
+  {% include ad.html slot="in_article" %}
+
+  {%- assign others = site.pages | where: "layout", "article" | sort: "order" %}
+  <section class="sec rel-inline" aria-labelledby="h-more">
+    <h2 class="sec-h" id="h-more">다른 해설 글</h2>
+    <ul class="read-list">
+      {%- for g in others %}{% if g.url != page.url %}
+      <li><a href="{{ g.url | relative_url }}">{{ g.h1 }}</a><span>{{ g.summary }}</span></li>
+      {%- endif %}{% endfor %}
+    </ul>
+    <p class="byline-inline">Walapp 운영자가 혼자 만들고 고쳐요. 숫자가 틀린 곳을 찾으면 <a href="{{ '/about/#contact' | relative_url }}">알려 주세요</a>.</p>
+  </section>
+</main>
+<script src="{{ '/assets/js/ads.js' | relative_url }}" defer></script>

@@ -404,6 +404,37 @@ b,strong{font-weight:700}
 .log .plan{color:var(--muted)}
 .plan-tag{font-family:var(--f-head);font-weight:400;color:var(--clay)}
 
+/* 핵심 해설(계산기 결과 바로 아래, 처음부터 펼친 본문 — _layouts/calculator.html 의 #core) */
+.core{margin-top:96px}
+.core > h2:first-child{margin-top:0}
+/* '자세한 설명' 줄 안의 주제 — 접지 않은 소제목(h3)과 글(예전에는 주제마다 작은 접힌 줄이었다) */
+#guide .topic + .topic{margin-top:36px;padding-top:4px;border-top:1px solid var(--rule)}
+#guide .topic > h3:first-child{margin-top:18px}
+#guide .topic h4{margin:24px 0 6px;font-size:18px}
+/* 해설 글 목록 — 계산기 '함께 읽는 글'·해설 글 끝 '다른 해설 글'·홈·/guide/ */
+.read-list,.prose .read-list,.prose .try-list{list-style:none;margin:0;padding:0}
+.read-list li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--rule)}
+.read-list li:first-child{border-top:0;padding-top:4px}
+.read-list a{align-self:flex-start;font-family:var(--f-head);font-size:20px;line-height:1.4;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.read-list a:hover{text-decoration-color:var(--clay)}
+.read-list span,.read-list small{font-size:15px;color:var(--muted);line-height:1.55}
+.reads{margin-top:80px}
+.reads h2{margin-top:0}
+/* 해설 글 쪽 — 머리표는 글 목록으로 가는 링크, 본문 뒤 '계산기로 직접 해 보기'·'근거' */
+.kicker a{color:inherit;text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.try-list{list-style:none;margin:0;padding:0}
+.try-list li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--rule)}
+.try-list li:first-child{border-top:0;padding-top:4px}
+.try-list a{align-self:flex-start;font-family:var(--f-head);font-size:21px;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.try-list span{font-size:15px;color:var(--muted)}
+.sources ul{font-size:15.5px}
+.sources small{color:var(--muted)}
+.src-note{font-size:15px;color:var(--muted)}
+/* 광고 위아래 150px — 근거 링크·다른 글 링크가 누르는 곳이다 */
+.article > .ad{margin:150px 0}
+.article > .rel-inline{max-width:780px}
+.guide-index{max-width:780px;margin-bottom:28px}
+
 /* 같이 보는 계산기 */
 /* 같이 보는 계산기 — 이름만 한 줄(머리 메뉴와 같은 곳으로 가는 링크라 설명을 붙이지 않는다) */
 .related{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
@@ -446,9 +477,10 @@ b,strong{font-weight:700}
 .bubble{position:relative;background:var(--sheet);border:2.5px solid var(--ink);padding:26px 32px 28px;border-radius:34px 28px 36px 26px / 28px 36px 26px 34px}
 .bubble-tail{position:absolute;left:-36px;bottom:26px;width:40px;height:34px;overflow:visible}
 .bubble-tail path{fill:var(--sheet);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.bubble h1{font-size:44px;line-height:1.35}
+.bubble .say{margin:0;font-family:var(--f-head);font-size:44px;line-height:1.35;color:var(--ink)}
+.hero-title{margin-top:22px;max-width:640px;font-size:22px;line-height:1.5}
 .hl{background:linear-gradient(transparent 54%,var(--hl-mark) 54%,var(--hl-mark) 94%,transparent 94%);color:var(--ink);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.hero .lede{margin-top:20px;font-size:18px;max-width:640px}
+.hero .lede{margin-top:10px;font-size:17px;max-width:640px;color:var(--muted)}
 .quick{margin-top:26px;max-width:640px}
 .quick-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .quick .go{width:auto;min-height:56px;margin:0;padding:0 26px;font-size:19px}
@@ -467,12 +499,13 @@ b,strong{font-weight:700}
 .calc-list a{display:flex;flex-direction:column;padding:20px 0 22px;text-decoration:none}
 .cl-name{font-family:var(--f-head);font-size:23px;color:var(--ink);line-height:1.3;align-self:flex-start;position:relative}
 .calc-list a:hover .cl-name::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:8px;background:var(--clay);-webkit-mask:var(--squiggle) center / 100% 100% no-repeat;mask:var(--squiggle) center / 100% 100% no-repeat}
+.cl-desc{margin-top:4px;font-size:15px;color:var(--muted);line-height:1.5}
 .cl-eg{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:6px}
 .cl-eg b{font-family:var(--f-head);font-weight:400;font-size:26px;color:var(--ink);line-height:1.3}
 .cl-eg span{font-size:15px;color:var(--muted)}
 /* '(예상)' — 홈 예시가 아직 정해지지 않은 값에 기댈 때(큰 숫자·카드). 연필 메모 색, 본문 글꼴 */
 .est{font-family:var(--f-text);font-weight:400;font-size:15px;color:var(--clay);white-space:nowrap;line-height:1.3}
-.bubble h1 .est{font-size:15px;vertical-align:.3em}
+.bubble .say .est{font-size:15px;vertical-align:.3em}
 
 .changes{margin-top:96px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px 56px;align-items:start}
 .changes-intro p{margin-top:12px;font-size:15px;color:var(--muted);line-height:1.6}
@@ -488,6 +521,9 @@ b,strong{font-weight:700}
 .ch-note{grid-column:2;font-size:15px;color:var(--muted);margin-top:4px;line-height:1.6}
 .ch-same{font-family:var(--f-text);font-size:15px;color:var(--muted)}
 
+.home-reads{margin-top:96px}
+.home-reads .read-list{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.home-reads .read-list li,.home-reads .read-list li:first-child{padding:14px 0 16px;border-top:1.5px solid var(--rule-strong)}
 .principles{margin-top:96px}
 .principle-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
 .principle-list li{padding:10px 0 14px;border-top:1.5px solid var(--rule-strong)}
@@ -555,10 +591,11 @@ b,strong{font-weight:700}
   .hero-talk{display:contents}
   .bubble{grid-column:2;grid-row:1}
   .bubble-tail{top:38px;bottom:auto}
-  .bubble h1{font-size:34px}
-  .hero .lede,.quick{grid-column:1 / -1;max-width:none}
+  .bubble .say{font-size:34px}
+  .hero-title,.hero .lede,.quick{grid-column:1 / -1;max-width:none}
   .changes{grid-template-columns:minmax(0,1fr)}
   .principle-list{grid-template-columns:minmax(0,1fr)}
+  .home-reads .read-list{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width: 640px){
   :root{--gut:16px}
@@ -632,8 +669,9 @@ b,strong{font-weight:700}
   .hero-art::after{height:10px;left:-8px;right:-4px;-webkit-mask-size:300px 10px;mask-size:300px 10px}
   .bubble{padding:14px 15px 16px;border-width:2px}
   .bubble-tail{left:-28px;top:22px;width:30px;height:26px}
-  .bubble h1{font-size:clamp(19px,5.6vw,24px);line-height:1.45}
-  .hero .lede{font-size:16px;margin-top:16px}
+  .bubble .say{font-size:clamp(19px,5.6vw,24px);line-height:1.45}
+  .hero-title{font-size:18.5px;margin-top:18px}
+  .hero .lede{font-size:15.5px;margin-top:8px}
   .quick-row{grid-template-columns:minmax(0,1fr)}
   .quick .go{width:100%}
   .calcs{margin-top:72px}
@@ -661,7 +699,7 @@ b,strong{font-weight:700}
 /* 320~340px: 첫 화면 말풍선이 140~150px 뿐이라 '40,000,000원이면'(19px 에서 150px)이 '원이 / 면' 으로 갈라진다.
    한 어절이 한 줄에 들어가게 글자를 줄인다 — 345px 부터는 위 clamp 그대로 */
 @media (max-width: 340px){
-  .bubble h1{font-size:17px}
+  .bubble .say{font-size:17px}
 }
 /* 접는 칸 — 목록: 결과 아래는 접힌 제목 줄 다섯 개의 목록이다(어느 폭이든 같다, 7개 계산기 모두 같은 순서).
    줄 사이는 손으로 그은 세이지 선 하나뿐이고 큰 여백 없이 붙는다. 목록 끝(기준과 변경 이력)의 아래에도 같은 선을 긋는다.
@@ -725,6 +763,7 @@ b,strong{font-weight:700}
 }
 @media (max-width: 920px){
   .lower{margin-top:40px}
+  .core{margin-top:64px}
   .page > .prose > :not(.fold,.ad) + .fold,
   .page > .prose > :not(.fold,.ad) + .ad:has(ins[data-ad-status="unfilled"]) + .fold{margin-top:40px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
@@ -761,7 +800,7 @@ b,strong{font-weight:700}
     --rule:#BBBBBB; --rule-strong:#888888; --clay:#9D4426; --warn:#A3321A; --hl-soft:#F7DE8E; --hl:#F2C94C; --peek-bg:transparent;
   }
   body{font-size:11pt;background:#fff;color:#000}
-  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.lower,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
+  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.lower,.core,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
   .page-intro{padding:0 0 8px}
   .page-intro h1{font-size:20pt}
   .work{display:block}

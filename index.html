@@ -21,9 +21,11 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
     <div class="hero-talk">
       <div class="bubble">
         <svg class="bubble-tail" viewBox="0 0 40 34" aria-hidden="true" focusable="false"><path d="M40 6 C 26 10, 14 8, 2 2 C 10 14, 22 24, 40 28"/></svg>
-        <h1 id="hero-h">연봉 <span class="nw">{{ ex.salary.basic.annual | won }}</span>이면 매달 <mark class="hl">{{ ex.salary.basic.net | won }}</mark>을 받아요{% if hp.salary %} {{ est }}{% endif %}</h1>
+        {%- comment %} 말풍선은 예시 한 문장(제목이 아니다). 쪽 제목(h1)은 사이트가 무엇인지 — 2026-12-24 AdSense 재반려 뒤 홈 보강 {% endcomment %}
+        <p class="say">연봉 <span class="nw">{{ ex.salary.basic.annual | won }}</span>이면 매달 <mark class="hl">{{ ex.salary.basic.net | won }}</mark>을 받아요{% if hp.salary %} {{ est }}{% endif %}</p>
       </div>
-      <p class="lede">월급과 4대보험, 퇴직금, 실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</p>
+      <h1 class="hero-title" id="hero-h">월급과 4대보험, 퇴직금, 실업급여를 계산하고, 어느 법령의 몇 %로 계산했는지 한 줄씩 적어 드려요.</h1>
+      <p class="lede">계산기 {{ site.data.calculators | size }}개와 해설 글로 급여명세서의 숫자가 어디서 나왔는지 직접 확인할 수 있어요. 요율은 법령과 고시에서 옮기고, 공식 모의계산 결과와 대조한 뒤 배포해요.</p>
       {%- comment -%}
         id="quick-form" 은 AdSense 콘솔의 '제외된 영역'(자동 광고를 넣지 않을 곳)이 가리키는 선택자다. 이름을 바꾸지 말 것.
       {%- endcomment %}
@@ -54,6 +56,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
       {%- for c in site.data.calculators %}
       <li><a href="{{ c.url | relative_url }}">
         <span class="cl-name">{{ c.long }}</span>
+        <span class="cl-desc">{{ c.desc }}</span>
         <span class="cl-eg">
           {%- case c.key -%}
           {%- when "salary" -%}<b>월 {{ ex.salary.basic.net | won }}</b>{% if hp.salary %}{{ est }}{% endif %}<span>연봉 {{ ex.salary.basic.annual | won }}, 가족 1명</span>
@@ -69,6 +72,23 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
       {%- endfor %}
     </ul>
   </section>
+
+  {%- comment -%}
+    해설 글(guide/*.md) — 계산기만으로는 알기 어려운 질문을 숫자와 근거로 풀어 쓴 글. 목록은 /guide/ 와 같은 순서(order).
+  {%- endcomment %}
+  {%- assign guides = site.pages | where: "layout", "article" | sort: "order" %}
+  {%- if guides.size > 0 %}
+  <section class="home-reads" aria-labelledby="h-reads">
+    <div class="calcs-head">
+      <h2 id="h-reads">계산 해설 <small>숫자로 풀어 쓴 글 {{ guides.size }}편</small></h2>
+    </div>
+    <ul class="read-list">
+      {%- for g in guides %}
+      <li><a href="{{ g.url | relative_url }}">{{ g.h1 }}</a><span>{{ g.summary }}</span></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
 
   {%- assign nc = ex.next_changes %}
   {%- if nc.size > 0 %}
@@ -113,7 +133,7 @@ description: 연봉 실수령액, 4대보험, 주휴수당, 최저임금 월급,
     <ul class="principle-list">
       <li><a href="{{ '/rates/' | relative_url }}">법령과 고시에서 가져와요</a><p>4대보험 요율은 법률과 시행령에서, 보험료 상·하한과 최저임금은 고시에서 옮겨요. 마지막으로 확인한 날은 <time datetime="{{ R.checked_on }}">{{ R.checked_on | dotdate }}</time>이에요.</p></li>
       <li><a href="{{ '/verification/' | relative_url }}">공식 결과와 대조해요</a><p>4대보험 모의계산 {{ site.data.verification.insurance.cases }}건, 간이세액표 원문 {{ site.data.verification.withholding.last.rows }}개 구간과 맞아야 배포돼요.{% if site.data.verification.insurance.intentional_fields > 0 %} 건강보험 상한 구간만 고시 금액을 따라 일부러 10원 달라요.{% endif %}</p></li>
-      <li><a href="{{ '/salary/#why-differ' | relative_url }}">가정을 숨기지 않아요</a><p>비과세 식대, 기준 달처럼 결과를 바꾸는 가정을 결과에 적어요. 입력한 숫자는 기기 밖으로 보내지 않아요.</p></li>
+      <li><a href="{{ '/guide/why-net-pay-differs/' | relative_url }}">가정을 숨기지 않아요</a><p>비과세 식대, 기준 달처럼 결과를 바꾸는 가정을 결과에 적어요. 입력한 숫자는 기기 밖으로 보내지 않아요.</p></li>
     </ul>
   </section>
 

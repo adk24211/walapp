@@ -84,7 +84,7 @@ test('퇴직금 — 평균임금이 더 크면 평균임금 그대로, 통상임
 });
 
 test('퇴직금 — 상여금을 넣고 체크 그대로면 정기상여금은 통상임금에 들어간다고 알리고, 월 통상임금에 넣으면 비교에 쓴다', () => {
-  // 대법원 2024.12.19 선고 2023다302838 등 전원합의체: 정기상여금은 재직 조건이 붙어도 통상임금
+  // 대법원 2024.12.19 선고 2020다247190(재직 조건)·2023다302838(근무일수 조건) 전원합의체: 정기상여금은 조건이 붙어도 통상임금
   const b = V.buildView('severance', { ...DEF, bonusAnnual: 6_000_000 }, R, tables);
   const notes = b.notes.join(' ');
   assert.match(notes, /정기상여금/);
@@ -154,7 +154,9 @@ test('퇴직금 — 1년 미만은 그대로 0원, 페이지 예시와 홈 카�
 });
 
 test('퇴직금 페이지·안내 — 법제처 해석을 적고 ‘아직 정리되지 않았어요’·‘15~17%’ 를 쓰지 않는다', () => {
-  const md = text('severance.md');
+  // '1일 통상임금이 더 많으면' 절은 2026-12-24 해설 글로 옮겼다(계산기에는 요약과 링크) — 둘을 함께 본다
+  const md = text('severance.md') + text('guide/severance-ordinary-wage.md');
+  assert.match(text('severance.md'), /\/guide\/severance-ordinary-wage\//);
   assert.match(md, /법령해석 26-0209/);
   assert.match(md, /근로기준정책과-579/);
   assert.match(md, /2024나318050/);

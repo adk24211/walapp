@@ -115,7 +115,7 @@ const raise = { gross: s40.monthly - s30.monthly, net: s40.net - s30.net,
   ins: insOf(s40) - insOf(s30), tax: (s40.incomeTax + s40.localTax) - (s30.incomeTax + s30.localTax) };
 raise.gap = raise.gross - raise.net;
 
-// ── 계산기마다 실수령액이 다른 이유(salary.md #why-differ) ──
+// ── 계산기마다 실수령액이 다른 이유(guide/why-net-pay-differs.md, 요약은 salary.md #why-differ) ──
 // 같은 연봉이라도 계산기가 깔고 있는 가정 하나만 달라도 실수령액이 달라진다. 가정을 하나씩만 바꿔
 // 엔진으로 다시 계산하고, 기본(비과세 식대·가족 1명·100%·이 달 요율)과의 차이를 낸다. 숫자는 모두 이 계산이다.
 const provWhat = (ymX) => [...new Set(['pension_rate', 'pension_band', 'health', 'employment']
@@ -141,16 +141,20 @@ const whyDiffer = (() => {
       ['국민연금 보험료율', R.pension_rate, (x) => x.total_ppm],
       ['국민연금 상·하한', R.pension_band, (x) => `${x.floor}-${x.ceiling}`],
       ['건강보험료율', R.health, (x) => x.rate_ppm],
-      ['장기요양보험료율', R.health, (x) => x.ltc_ppm],
+      ['장기요양보험료율', R.health, (x) => x.ltc_ppm, 'ltc_ppm'],
       ['고용보험료율', R.employment, (x) => x.employee_ppm],
     ];
     const groups = [];
-    for (const [what, list, val] of items) {
+    for (const [what, list, val, field] of items) {
       const a = E.pick(list, lo), b = E.pick(list, hi);
       if (!a || !b || val(a) === val(b)) continue;
-      let g = groups.find((x) => x.from === b.from);
-      if (!g) groups.push(g = { from: b.from, past: b.from <= ym, what: [] });
-      g.what.push(what);
+      // 의결했지만 효력 단계(시행령 공포 등)가 남은 값은 '바뀌어요' 라고 단정하지 않게 그 단계를 붙인다(홈 상자의 next_changes 와 같은 자료).
+      // 적용 달이 지나도 단계가 남아 있으면 '바뀌었어요' 로 묶지 않는다 — changes.mjs finish() 와 같은 규칙
+      const stage = field ? fieldStage(b, field) : null;
+      const past = b.from <= ym && !stage;
+      let g = groups.find((x) => x.from === b.from && x.past === past);
+      if (!g) groups.push(g = { from: b.from, past, what: [] });
+      g.what.push(stage ? `${what}(${/시행령/.test(stage) && /공포 전/.test(stage) ? '시행령 공포 전' : stage})` : what);
     }
     return groups.sort((x, y) => (x.from < y.from ? -1 : 1));
   })();
@@ -187,7 +191,7 @@ const whyDiffer = (() => {
   };
 })();
 
-// ── 실수령액으로 연봉 찾기(salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
+// ── 실수령액으로 연봉 찾기(guide/salary-for-net-pay.md, 요약은 salary.md #reverse) — 목표 실수령액마다 필요한 가장 적은 연봉(만 원 단위) ──
 const reverseRows = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_000_000].map((targetNet) => {
   const r = E.annualForNet({ targetNet, ...whyDiffer.params.base, ym }, R, tables);   // 페이지가 같은 가정(params.base)을 적는다
   return { target: targetNet, annual: r.annual, monthly: r.pay.gross, net: r.pay.net, below_annual: r.below.annual, below_net: r.below.net,
@@ -260,6 +264,13 @@ const out = {
   },
   minimum: {
     year, hourly: mw.hourly, next_year: year + 1, next_hourly: mwNext.hourly, next_assumed: mwNext.assumed,
+    // 다음 해 값이 자료에 없는데 고시 기한(8월 5일, pay_calendar min_wage_notice)이 지났으면 '아직 정해지지 않았어요' 라고 쓰지 않는다
+    // (해설 글 minimum-wage-net-pay 등과 /changes/ 의 target_deadline_passed 와 같은 규칙)
+    next_deadline_passed: (() => {
+      const n = (R.pay_calendar || []).find((e) => e.key === 'min_wage_notice');
+      const pad = (x) => String(x).padStart(2, '0');
+      return Boolean(mwNext.assumed && n && today > `${year}-${pad(n.month)}-${pad(n.day)}`);
+    })(),
     // 월 환산 시간: 주 40시간은 고시의 209시간, 그 밖은 법 계산식 그대로(소수 둘째 자리까지 보이는 값) — 계산기와 같은 엔진
     by_hours: [40, 35, 30, 25, 20, 15].map((h) => {
       const m = E.minimumWageMonthly({ year, weeklyHours: h }, R);
@@ -279,6 +290,27 @@ const out = {
     rule_labels: { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한' },
   },
 };
+// ── 해설 글(guide/*.md)의 숫자 — scripts/calc/guides/<글 이름>.mjs 마다 build(ctx) 를 불러 out.guides[글 이름] 에 둔다 ──
+// 글 하나 = 모듈 하나(글을 더할 때 이 파일을 고치지 않는다). 모듈은 엔진(E)·요율(R)·간이세액표(tables)·기준 달(ym)만 받아
+// 숫자를 낸다 — 글에 숫자를 손으로 적지 않는다. 모듈 하나가 깨지면 빌드를 멈춘다(GUIDES_LENIENT=1 이면 알리고 건너뛴다 —
+// 여러 글을 한꺼번에 쓰는 동안만).
+const guideDir = new URL('scripts/calc/guides/', root);
+out.guides = {};
+const guideErrors = [];
+for (const f of fs.readdirSync(guideDir).filter((x) => x.endsWith('.mjs')).sort()) {
+  const name = f.replace(/\.mjs$/, '');
+  try {
+    const mod = await import(new URL(f, guideDir));
+    out.guides[name] = await mod.build({ E, R, tables, ym, year, today, label, mealNT, won, wonRange, examples: out });
+  } catch (e) {
+    guideErrors.push(`${f}: ${e && e.stack || e}`);
+  }
+}
+if (guideErrors.length) {
+  console.error(`해설 글 숫자를 만들지 못했어요:\n${guideErrors.join('\n')}`);
+  if (process.env.GUIDES_LENIENT !== '1') process.exit(1);
+}
+
 fs.writeFileSync(new URL('_data/examples.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월 ${out.salary.basic.net.toLocaleString('ko-KR')}원)`);
 
