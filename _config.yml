@@ -25,6 +25,12 @@ defaults:
       path: ""
     values:
       image: /assets/images/og-wordmark.png
+  # 해설 글(guide/*.md, 2026-12-24~) — 계산기 하나의 질문 하나를 숫자와 근거로 풀어 쓴 글. 목록은 /guide/.
+  # 숫자는 손으로 적지 않고 scripts/calc/guides/*.mjs 가 엔진으로 만든 _data/examples.json 의 guides 에서 읽는다.
+  - scope:
+      path: "guide"
+    values:
+      layout: article
 
 # Google Search Console 사이트 소유 인증 (HTML 태그 방식의 content 값).
 google_site_verification: "5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4"

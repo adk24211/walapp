@@ -11,6 +11,8 @@ description: 주 근로시간을 넣으면 올해와 내년 최저임금으로 �
 lede: 주 몇 시간 일하는지만 알면 받아야 할 최소 월급이 나와요. 내 월급을 넣으면 모자라는 금액도 보여줘요.
 basis: [minimum_wage]
 related: [weekly-holiday-pay, salary, insurance]
+# 결과 아래 처음부터 펼친 핵심 해설(h2 id) — 나머지는 접힌 \'자세한 설명\' 안. _layouts/calculator.html
+open: [years, why-209]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 시급 10,320원, 2027년 시급 10,700원(최저임금위원회 2026.7.14 의결)" }
   - { date: "2026-11-30", text: "최소 월급이 세전 금액이라는 안내와 주휴수당, 실수령액 계산기로 가는 길을 본문에 더함" }
@@ -51,7 +53,7 @@ limits:
 
 {% if m.next_assumed %}{{ m.next_year }}년 최저임금은 아직 정해지지 않았어요. 해마다 7월쯤 최저임금위원회가 의결하고, 고용노동부가 8월 5일까지 결정해 고시해요(최저임금법 제8조·제10조).{% else %}{{ m.next_year }}년 최저임금은 올해보다 {{ m.next_hourly | minus: m.hourly | won }} 올라요. 주 40시간 월급으로는 {{ m.next_hourly | minus: m.hourly | times: 209 | won }} 차이예요.{% endif %} 최저임금은 매년 1월 1일부터 적용되고, 업종이나 지역에 관계없이 같아요. 최저임금과 함께 새해에 바뀌는 4대보험 요율, 실업급여 하한은 [{{ site.data.changes.title }}]({{ '/changes/' | relative_url }})에 모아 두었어요.
 
-## 209시간은 어디서 나왔나요
+## 209시간은 어디서 나왔나요 {#why-209}
 
 <p class="formula">(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12</p>
 

@@ -9,6 +9,8 @@ description: 실업급여(구직급여)를 계산해요. 이직일, 나이, 고�
 lede: 하루에 얼마를, 며칠 동안 받는지 계산해요. 대부분은 상한이나 하한에 걸리는데, 어느 쪽인지 알려줘요.
 basis: [unemployment, minimum_wage]
 related: [severance, annual-leave, insurance]
+# 결과 아래 처음부터 펼친 핵심 해설(h2 id) — 나머지는 접힌 \'자세한 설명\' 안. _layouts/calculator.html
+open: [conditions, daily, days]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 상한 68,100원·하한 66,048원(8시간), 고용보험법 별표 1 소정급여일수" }
   - { date: "2026-12-01", text: "1일 통상임금이 1일 평균임금보다 많으면 통상임금으로 계산(고용보험법 제45조 제2항). 월 3,000,000원을 모두 고정급으로 받던 사람은 하루 66,048원(하한) → 68,100원(상한), 180일 11,888,640원 → 12,258,000원" }

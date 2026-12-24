@@ -404,6 +404,37 @@ b,strong{font-weight:700}
 .log .plan{color:var(--muted)}
 .plan-tag{font-family:var(--f-head);font-weight:400;color:var(--clay)}
 
+/* 핵심 해설(계산기 결과 바로 아래, 처음부터 펼친 본문 — _layouts/calculator.html 의 #core) */
+.core{margin-top:96px}
+.core > h2:first-child{margin-top:0}
+/* '자세한 설명' 줄 안의 주제 — 접지 않은 소제목(h3)과 글(예전에는 주제마다 작은 접힌 줄이었다) */
+#guide .topic + .topic{margin-top:36px;padding-top:4px;border-top:1px solid var(--rule)}
+#guide .topic > h3:first-child{margin-top:18px}
+#guide .topic h4{margin:24px 0 6px;font-size:18px}
+/* 해설 글 목록 — 계산기 '함께 읽는 글'·해설 글 끝 '다른 해설 글'·홈·/guide/ */
+.read-list,.prose .read-list,.prose .try-list{list-style:none;margin:0;padding:0}
+.read-list li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--rule)}
+.read-list li:first-child{border-top:0;padding-top:4px}
+.read-list a{align-self:flex-start;font-family:var(--f-head);font-size:20px;line-height:1.4;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.read-list a:hover{text-decoration-color:var(--clay)}
+.read-list span,.read-list small{font-size:15px;color:var(--muted);line-height:1.55}
+.reads{margin-top:80px}
+.reads h2{margin-top:0}
+/* 해설 글 쪽 — 머리표는 글 목록으로 가는 링크, 본문 뒤 '계산기로 직접 해 보기'·'근거' */
+.kicker a{color:inherit;text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.try-list{list-style:none;margin:0;padding:0}
+.try-list li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--rule)}
+.try-list li:first-child{border-top:0;padding-top:4px}
+.try-list a{align-self:flex-start;font-family:var(--f-head);font-size:21px;color:var(--ink);text-decoration-color:var(--sage-line);text-decoration-thickness:2px}
+.try-list span{font-size:15px;color:var(--muted)}
+.sources ul{font-size:15.5px}
+.sources small{color:var(--muted)}
+.src-note{font-size:15px;color:var(--muted)}
+/* 광고 위아래 150px — 근거 링크·다른 글 링크가 누르는 곳이다 */
+.article > .ad{margin:150px 0}
+.article > .rel-inline{max-width:780px}
+.guide-index{max-width:780px;margin-bottom:28px}
+
 /* 같이 보는 계산기 */
 /* 같이 보는 계산기 — 이름만 한 줄(머리 메뉴와 같은 곳으로 가는 링크라 설명을 붙이지 않는다) */
 .related{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}

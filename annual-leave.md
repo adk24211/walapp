@@ -9,6 +9,8 @@ description: 입사일과 기준일을 넣으면 지금 생긴 연차 일수를 
 lede: 입사일만 알면 지금 연차가 며칠인지 나와요. 시급이나 월 통상임금을 넣으면 연차수당까지 계산해요.
 basis: []
 related: [severance, weekly-holiday-pay, salary]
+# 결과 아래 처음부터 펼친 핵심 해설(h2 id) — 나머지는 접힌 \'자세한 설명\' 안. _layouts/calculator.html
+open: [rules, pay]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 근로기준법 제60조, 입사일 기준" }
   - { date: "2026-11-30", text: "주 근무일수 입력 추가(단시간근로자 연차를 시간으로 비례), 주 15시간 미만은 연차 없음, 통상임금 설명을 2024년 대법원 전원합의체 기준으로 고침" }

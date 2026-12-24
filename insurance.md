@@ -9,6 +9,8 @@ description: 월급을 넣으면 4대보험(국민연금·건강보험·장기�
 lede: 근로자가 내는 돈과 회사가 내는 돈을 나란히 보여줘요. 회사가 내는 4대보험을 어림할 때도 쓸 수 있어요.
 basis: [pension_rate, pension_band, health, employment]
 related: [salary, minimum-wage, unemployment]
+# 결과 아래 처음부터 펼친 핵심 해설(h2 id) — 나머지는 접힌 \'자세한 설명\' 안. _layouts/calculator.html
+open: [rates, base]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 2026년 요율, 국민연금 기준소득월액 410,000원~6,590,000원(2026.7~)" }
   - { date: "2026-11-30", text: "2027년 장기요양보험료율 0.9994% 반영(‘2027년 1월부터’로 계산할 때). 고용보험료율 인상 추진 중이라고 표시" }

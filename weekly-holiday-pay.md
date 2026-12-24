@@ -9,6 +9,8 @@ description: 시급과 1주 소정근로시간을 넣으면 주휴수당을 주 
 lede: 아르바이트·단시간 근로자라면 시급 말고 이 돈도 받아요. 주 15시간이 기준이에요.
 basis: [minimum_wage]
 related: [minimum-wage, salary, annual-leave]
+# 결과 아래 처음부터 펼친 핵심 해설(h2 id) — 나머지는 접힌 \'자세한 설명\' 안. _layouts/calculator.html
+open: [conditions, formula]
 changelog:
   - { date: "2026-11-29", text: "계산기 공개: 근로기준법 제55조·시행령 제30조 기준" }
   - { date: "2026-11-30", text: "주휴수당을 정수로 계산하도록 고침(주 23·28시간 등에서 1원 모자라던 것), 그만두는 주의 고용노동부 해석 추가" }

@@ -279,6 +279,27 @@ const out = {
     rule_labels: { raw: '60% 그대로', floor: '하한', cap: '상한', 'floor-over-cap': '하한' },
   },
 };
+// ── 해설 글(guide/*.md)의 숫자 — scripts/calc/guides/<글 이름>.mjs 마다 build(ctx) 를 불러 out.guides[글 이름] 에 둔다 ──
+// 글 하나 = 모듈 하나(글을 더할 때 이 파일을 고치지 않는다). 모듈은 엔진(E)·요율(R)·간이세액표(tables)·기준 달(ym)만 받아
+// 숫자를 낸다 — 글에 숫자를 손으로 적지 않는다. 모듈 하나가 깨지면 빌드를 멈춘다(GUIDES_LENIENT=1 이면 알리고 건너뛴다 —
+// 여러 글을 한꺼번에 쓰는 동안만).
+const guideDir = new URL('scripts/calc/guides/', root);
+out.guides = {};
+const guideErrors = [];
+for (const f of fs.readdirSync(guideDir).filter((x) => x.endsWith('.mjs')).sort()) {
+  const name = f.replace(/\.mjs$/, '');
+  try {
+    const mod = await import(new URL(f, guideDir));
+    out.guides[name] = await mod.build({ E, R, tables, ym, year, today, label, mealNT, won, wonRange, examples: out });
+  } catch (e) {
+    guideErrors.push(`${f}: ${e && e.stack || e}`);
+  }
+}
+if (guideErrors.length) {
+  console.error(`해설 글 숫자를 만들지 못했어요:\n${guideErrors.join('\n')}`);
+  if (process.env.GUIDES_LENIENT !== '1') process.exit(1);
+}
+
 fs.writeFileSync(new URL('_data/examples.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(`_data/examples.json — ${label} 기준 (연봉 4,000만원 → 월 ${out.salary.basic.net.toLocaleString('ko-KR')}원)`);
 

@@ -26,7 +26,8 @@ layout: default
   <div class="page-intro">
     <h1>{{ page.h1 }}</h1>
     <p class="lede">{{ page.lede }}</p>
-    <p class="basis-line">{{ ex.label }} 요율로 계산해요. <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a></p>
+    {%- comment %} 근거 법령을 첫 화면에 — 계산기 목록(_data/calculators.yml)의 basis {% endcomment %}
+    <p class="basis-line">{{ me.basis }}에 따라 {{ ex.label }} 요율로 계산해요. <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a> · <a href="{{ '/verification/' | relative_url }}">검산 기록</a></p>
   </div>
 
   {%- comment -%}
@@ -59,14 +60,37 @@ layout: default
   </div>
 
   {%- comment -%}
+    핵심 해설 — 결과 카드 바로 아래, 처음부터 펼친 본문(front matter open 에 적은 h2 절, 계산기마다 2~3개).
+    2026-12-24 AdSense '가치가 별로 없는 콘텐츠' 재반려 뒤 사장님 결정('핵심 2~3개만 펼치기'): 계산기 글의 87% 가 접혀
+    처음 보이는 글이 400~750자뿐이었다. 받는 조건·계산법처럼 이 계산기를 쓰는 사람이 먼저 알아야 할 것만 펼치고,
+    칸 안내·변경 이력·기준표처럼 운영 기록에 가까운 것은 아래 접힌 줄에 둔다.
+    그 아래 '함께 읽는 글' — 이 계산기를 다룬 해설 글(guide/*.md 의 calcs 에 이 계산기가 있는 것)
+  {%- endcomment %}
+  {%- assign core = content | fold_sections: "open", page.open %}
+  {%- assign reads = site.pages | where: "layout", "article" | sort: "order" %}
+  <div class="prose sec core" id="core">
+{{ core }}
+    {%- capture read_items %}{% for g in reads %}{% if g.calcs contains page.calc %}
+      <li><a href="{{ g.url | relative_url }}">{{ g.h1 }}</a><span>{{ g.summary }}</span></li>{% endif %}{% endfor %}{% endcapture %}
+    {%- if read_items != "" %}
+    <section class="reads" aria-labelledby="h-reads">
+      <h2 id="h-reads">함께 읽는 글</h2>
+      <ul class="read-list">{{ read_items }}
+      </ul>
+    </section>
+    {%- endif %}
+  </div>
+
+  {%- comment -%}
     결과 아래는 접힌 줄 다섯 개의 목록이다(details.fold, 어느 폭이든 처음엔 접힘 — 2026-12-02 '스크롤 줄여줘'·'PC에서도 접어줘').
       ① 내 숫자로 본 계산 과정(#how)  ② 이 계산에 들어 있지 않은 것(#l-title)
-      ③ 자세한 설명(#guide) — 열면 주제마다 작은 접힌 줄: 칸마다 무엇을 넣나요(#n-title) + 본문 h2 마다(_plugins/fold_sections.rb)
+      ③ 자세한 설명(#guide) — 열면 주제가 소제목(h3)으로 모두 보인다(칸 안의 칸 없음): 칸마다 무엇을 넣나요(#n-title) +
+         핵심 해설로 펼치지 않은 본문 h2 마다(_plugins/fold_sections.rb)
       ④ 자주 묻는 것(#faq 등)  ⑤ 계산 기준과 변경 이력(#basis: 기준표·검산 방법·#log)
     본문 h2 는 h3 으로 한 단계 내리고(자세한 설명 h2 아래라서) id 는 그대로라, 다른 쪽에서 오는 링크(/severance/#ordinary)는 assets/js/fold.js 가 바깥 줄과 그 주제를 같이 열어 준다.
     docs/CALCULATORS.md 의 '접는 칸'.
   {%- endcomment %}
-  {%- assign topics = content | fold_sections: "count" | plus: 1 %}
+  {%- assign topics = content | fold_sections: "count", page.open | plus: 1 %}
   <div class="lower">
     <section class="sec how" id="how" aria-labelledby="h-how">
       <details class="fold">
@@ -93,20 +117,18 @@ layout: default
       <details class="fold">
         <summary><h2 class="sec-h" id="h-guide">자세한 설명</h2> <span class="fold-hint">주제 {{ topics }}개</span></summary>
         <div class="fold-body">
-<details class="fold notes">
-<summary><h3 id="n-title">칸마다 무엇을 넣나요</h3></summary>
-<div class="fold-body">
+<section class="topic notes">
+<h3 id="n-title">칸마다 무엇을 넣나요</h3>
 <dl>
 {%- for n in page.notes %}
 <div><dt>{{ n.k }}</dt><dd>{{ n.v | markdownify | remove: '<p>' | remove: '</p>' | strip }}</dd></div>
 {%- endfor %}
 </dl>
-</div>
-</details>
-{{ content | fold_sections: "topics" }}
+</section>
+{{ content | fold_sections: "topics", page.open }}
         </div>
       </details>
-{{ content | fold_sections: "faq" }}
+{{ content | fold_sections: "faq", page.open }}
     </div>
 
     <section class="sec" id="basis" aria-labelledby="h-basis">
