@@ -8,7 +8,7 @@ lede: 하루 8시간 일한 사람은 월급이 달라도 하루 받는 금액�
 summary: 하한·상한에 걸리는 월급 경계와 받을 수 있는 최대·최소 총액
 calcs: [unemployment]
 order: 70
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - { name: "고용보험법 제45조·제46조, [별표 1] 구직급여의 소정급여일수", url: "https://www.law.go.kr/법령/고용보험법" }
   - { name: "고용보험법 시행령 제68조 — 구직급여 하루 상한액", url: "https://www.law.go.kr/법령/고용보험법시행령" }

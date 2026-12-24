@@ -8,7 +8,7 @@ lede: 공제 여섯 줄은 모두 비과세를 뺀 월급 하나에서 출발해
 summary: 연봉 40,000,000원 명세서의 공제 6줄을 요율·끝수·간이세액표로 검산
 calcs: [salary, insurance]
 order: 25
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - { name: "국민연금법 제88조·부칙 제4조(보험료율)", url: "https://www.law.go.kr/법령/국민연금법" }
   - { name: "보건복지부 고시(국민연금 기준소득월액 상·하한)", url: "https://www.nps.or.kr" }

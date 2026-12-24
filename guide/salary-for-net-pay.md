@@ -8,7 +8,7 @@ lede: 받고 싶은 실수령액에서 거꾸로 필요한 연봉을 찾았어�
 summary: 목표 실수령액별 필요한 연봉, 연봉이 올라도 실수령액이 주는 구간
 calcs: [salary]
 order: 20
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - { name: "소득세법 시행령 별표 2 근로소득 간이세액표", url: "https://www.law.go.kr/법령/소득세법시행령" }
 ---

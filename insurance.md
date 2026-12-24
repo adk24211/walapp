@@ -20,7 +20,7 @@ changelog:
   - { date: "2026-12-01", text: "고용보험료 설명을 고침: 2026년까지는 회사가 신고한 월평균보수로 내고 다음 해 3월에 정산하며, 2027년 1월부터 그달 보수로 계산해요(고용보험료징수법 2026.3.17 개정). 아직 정해지지 않은 값으로 계산한 결과를 복사하면 그 값도 함께 적음" }
   - { date: "2026-12-01", text: "‘이 계산에 들어 있지 않은 것’의 나이 예외 항목이 깨진 글자로 보이던 것을 고침, 기준표의 고용보험 줄이 2027년 개편안 대신 지금 근거를 보이게 함, 2027년 1월 결과에서 장기요양보험료율 0.9994%는 정해진 값(시행령 공포 전)으로 계산했다고 따로 적음, 모의계산 대조를 ‘금액 864개 중 856개 같음, 8개는 고시대로 일부러 다름’으로 고쳐 적음" }
   - { date: "2027-01-01", text: "국민연금 10%(근로자·회사 각 5%)·장기요양 0.9994%가 기본값이 돼요. 건강보험 상·하한과 고용보험료율은 정해지면 반영해요", planned: true }
-  - { date: "2026-12-24", text: "결과 아래에 요율과 부담, 기준 보수를 펼쳐 두고 해설 글로 이음. 발표 전 요율에는 ‘예상’, 정했지만 공포 전인 요율에는 ‘공포 전’ 표시" }
+  - { date: "2026-12-25", text: "결과 아래에 요율과 부담, 기준 보수를 펼쳐 두고 해설 글로 이음. 발표 전 요율에는 ‘예상’, 정했지만 공포 전인 요율에는 ‘공포 전’ 표시" }
 basis_text: 국민연금법·국민건강보험법·고용보험료징수법과 각 시행령, 보험료 상·하한 고시
 notes:
 - k: 월 보수
@@ -56,7 +56,7 @@ limits:
 </table>
 </div>
 {%- if n.pension_provisional or n.pension_band_provisional or n.health_provisional or n.ltc_provisional or n.ltc_stage or n.employment_provisional or ex.stale %}
-<p class="table-cap">{% if ex.stale %}{{ ex.label }} 요율은 아직 확인하지 못해 마지막으로 확인한 값으로 적었어요. {% endif %}{% if n.pension_provisional or n.pension_band_provisional or n.health_provisional or n.ltc_provisional or n.employment_provisional %}(예상)은 아직 발표되지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if n.ltc_stage %}(공포 전)은 정해졌지만 {{ n.ltc_stage }}인 값이에요. {% endif %}자세한 것은 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
+<p class="table-cap">{% if ex.stale %}{{ ex.label }} 요율은 아직 확인하지 못해 마지막으로 확인한 값으로 적었어요. {% endif %}{% if n.pension_provisional or n.pension_band_provisional or n.health_provisional or n.ltc_provisional or n.employment_provisional %}(예상)은 아직 정해지지 않아 지금 값으로 계산하는 값이에요. {% endif %}{% if n.ltc_stage %}(공포 전)은 정해졌지만 {{ n.ltc_stage }}인 값이에요. {% endif %}자세한 것은 <a href="{{ '/rates/' | relative_url }}">계산 기준과 출처</a>에 있어요.</p>
 {%- endif %}
 
 월급에서 빠지는 것은 위의 네 줄, 국민연금·건강보험·장기요양보험·고용보험이에요. 고용안정·직업능력개발 보험료와 산재보험료는 회사만 내요. 4대보험에 소득세와 지방소득세까지 뺀 한 달 실수령액은 [연봉 실수령액 계산기]({{ '/salary/' | relative_url }})에서 볼 수 있어요.

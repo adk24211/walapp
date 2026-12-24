@@ -8,7 +8,7 @@ lede: 대개 계산이 틀려서가 아니라 깔고 있는 가정이 달라서�
 summary: 비과세 식대·퇴직금 포함·기준 달·원천징수 비율·가족 수를 하나씩 바꾼 금액
 calcs: [salary]
 order: 10
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - { name: "소득세법 시행령 별표 2 근로소득 간이세액표", url: "https://www.law.go.kr/법령/소득세법시행령" }
   - { name: "소득세법 시행령 제194조(원천징수 비율 80·100·120%)", url: "https://www.law.go.kr/법령/소득세법시행령" }

@@ -10,7 +10,7 @@ lede: 주 40시간 일한다면 연봉 ÷ 12 ÷ 209시간이 시간당 금액이
 summary: 연봉별 시간당 금액과 최저임금 판정, 퇴직금·연장수당이 든 연봉
 calcs: [minimum, salary]
 order: 60
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - { name: "최저임금법 제6조(최저임금의 효력, 최저임금에 넣는 임금의 범위)", url: "https://www.law.go.kr/법령/최저임금법" }
   - { name: "최저임금법 시행령 제5조(월 환산 시간)" }
