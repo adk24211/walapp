@@ -153,7 +153,7 @@ limits:
 {{ ex.label }} 요율로 비과세 식대 {{ ex.meal_nontaxable | won }}, 가족 1명이면 월 {{ ex.salary.basic.net | won }}이에요. 4대보험으로 {{ ex.salary.basic.pension | plus: ex.salary.basic.health | plus: ex.salary.basic.ltc | plus: ex.salary.basic.employment | won }}, 세금으로 {{ ex.salary.basic.incomeTax | plus: ex.salary.basic.localTax | won }}이 빠져요.
 
 ### 급여명세서와 몇십 원이 달라요
-회사가 신고한 보수월액이 실제 월급과 다르거나(수당 변동, 전년도 기준), 비과세 항목이 다를 때 생겨요. 계산 과정에서 어느 줄이 다른지 명세서와 한 줄씩 맞춰 보면 찾을 수 있어요.
+회사가 신고한 보수월액이 실제 월급과 다르거나(수당 변동, 전년도 기준), 비과세 항목이 다를 때 생겨요. [내 숫자로 본 계산 과정](#how)에서 어느 줄이 다른지 명세서와 한 줄씩 맞춰 보면 찾을 수 있어요. 공제 줄마다 어떻게 계산하는지는 [급여명세서 공제 다시 계산하기]({{ '/guide/payslip-deductions/' | relative_url }})에 있어요.
 
 ### 비과세 식대를 0원으로 두면 어떻게 돼요?
 과세 대상이 200,000원 늘어서 4대보험과 소득세가 함께 늘어요. 회사가 식대를 따로 주지 않는다면 0원으로 넣는 게 맞아요.

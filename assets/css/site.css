@@ -763,6 +763,7 @@ b,strong{font-weight:700}
 }
 @media (max-width: 920px){
   .lower{margin-top:40px}
+  .core{margin-top:64px}
   .page > .prose > :not(.fold,.ad) + .fold,
   .page > .prose > :not(.fold,.ad) + .ad:has(ins[data-ad-status="unfilled"]) + .fold{margin-top:40px}
   .fold > summary > h2,.quiet .fold > summary > h2{font-size:22px}
@@ -799,7 +800,7 @@ b,strong{font-weight:700}
     --rule:#BBBBBB; --rule-strong:#888888; --clay:#9D4426; --warn:#A3321A; --hl-soft:#F7DE8E; --hl:#F2C94C; --peek-bg:transparent;
   }
   body{font-size:11pt;background:#fff;color:#000}
-  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.lower,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
+  .site-head,.calc-nav,.pen-rule,.ad,.actions,.skip,.form-area,.lower,.core,.lede,.basis-line,.site-foot,.peek,.stale-msg{display:none !important}
   .page-intro{padding:0 0 8px}
   .page-intro h1{font-size:20pt}
   .work{display:block}

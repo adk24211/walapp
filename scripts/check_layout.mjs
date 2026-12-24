@@ -94,6 +94,10 @@ function pages() {
     ['검산 기록', '/verification/'],
     ['소개', '/about/'],
     ['개인정보처리방침', '/privacy/'],
+    // 해설 글 목록과 글(2026-12-24~) — 접지 않은 본문, 표, 광고 하나
+    ['계산 해설', '/guide/'],
+    ...(fs.existsSync(path.join(ROOT, 'guide')) ? fs.readdirSync(path.join(ROOT, 'guide'), { withFileTypes: true })
+      .filter((e) => e.isDirectory()).map((e) => [`해설 ${e.name}`, `/guide/${e.name}/`]) : []),
   ];
   return list.filter(([, u]) => fs.existsSync(path.join(ROOT, u, 'index.html')));
 }
@@ -182,9 +186,15 @@ function foldGeom() {
     const g = rules[i] - rules[i - 1];
     if (g >= 1 && (ruleGap === null || g < ruleGap)) ruleGap = Math.round(g * 10) / 10;
   }
-  // 목록이 입력칸·결과 카드 중 긴 쪽 끝에서 얼마나 아래에서 시작하나(넓은 화면 48px, 좁은 화면 40px)
+  // 결과 바로 아래의 핵심 해설(#core, 처음부터 펼친 본문 — 2026-12-24)과 그 아래 접힌 줄 목록.
+  // 목록은 핵심 해설 끝(없으면 입력칸·결과 카드 중 긴 쪽 끝)에서 얼마나 아래에서 시작하나(넓은 화면 48px, 좁은 화면 40px)
   const work = document.getElementById('calc-work');
-  const listGap = work && topSums.length ? Math.round((y(topSums[0]) - (work.getBoundingClientRect().bottom + scrollY)) * 10) / 10 : null;
+  const core = document.getElementById('core');
+  const above = core && core.getBoundingClientRect().height > 0 ? core : work;
+  const listGap = above && topSums.length ? Math.round((y(topSums[0]) - (above.getBoundingClientRect().bottom + scrollY)) * 10) / 10 : null;
+  const coreGap = work && core ? Math.round(core.getBoundingClientRect().top - work.getBoundingClientRect().bottom) : null;
+  const coreH = core ? Math.round(core.getBoundingClientRect().height) : 0;
+  const coreChars = core ? (core.innerText.match(/[가-힣]/g) || []).length : 0;
   // 계산하기 버튼 → 답(.slip .net). 좁은 화면(결과 카드가 입력칸 아래)은 버튼 아래끝 ~ 답 위끝, 넓은 화면은 답이 첫 화면 안에 있는가
   const go = document.querySelector('#calc-form button[type="submit"]'), net = document.querySelector('.slip .net');
   const goToNet = go && net ? Math.round(net.getBoundingClientRect().top - go.getBoundingClientRect().bottom) : null;
@@ -199,8 +209,11 @@ function foldGeom() {
     edges: `${[...new Set(lefts)].join('/')}~${[...new Set(rights)].join('/')}`,
     h: document.documentElement.scrollHeight,
     resultBottom: slip ? Math.round(slip.getBoundingClientRect().bottom + scrollY) : null,
-    // 결과 끝 ~ '같이 보는 계산기' 사이(접힌 칸 목록과 광고)
-    listH: work && rel ? Math.round(y(rel) - (work.getBoundingClientRect().bottom + scrollY)) : null,
+    // 접힌 줄 목록 맨 위 ~ '같이 보는 계산기' 사이(접힌 칸 목록과 광고 — 핵심 해설은 빼고 잰다)
+    listH: topSums.length && rel ? Math.round(y(rel) - y(topSums[0])) : null,
+    coreGap,
+    coreH,
+    coreChars,
     visibleAds: ads.length,
     adGap,
     ruleGap,
@@ -219,6 +232,9 @@ function foldProblems(f, w) {
   if (f.adsInDetails) bad.push(`광고 ${f.adsInDetails}개가 접는 칸(details) 안에 있음`);
   // 결과 아래는 바깥 줄 다섯(들어 있지 않은 것이 없는 계산기는 넷) — 7개 계산기가 같은 순서. 줄이 다시 늘면(본문 h2 마다 줄 등) 실패
   if (isCalcPage && (f.n < 4 || f.n > 6)) bad.push(`결과 아래 바깥 줄이 ${f.n}개(4~6개여야 — 본문 주제는 '자세한 설명' 안에)`);
+  // 결과 바로 아래 핵심 해설(처음부터 펼친 본문): 있어야 하고(한글 600자 이상), 결과 끝에서 너무 멀거나 붙지 않게
+  if (isCalcPage && f.coreChars < 600) bad.push(`결과 아래 핵심 해설이 한글 ${f.coreChars}자(600자 이상 — front matter open)`);
+  if (isCalcPage && f.coreGap !== null && (f.coreGap < 40 || f.coreGap > 120)) bad.push(`핵심 해설이 결과 끝에서 ${f.coreGap}px 아래(40~120px)`);
   if (f.open) bad.push(`${w}px 인데 접는 칸 ${f.open}개가 처음부터 펼쳐져 있음`);
   if (f.n && f.minSummary < 44) bad.push(`칸 제목 줄이 ${f.minSummary}px(44px 이상)`);
   if (f.n && f.edgeSpread > 1) bad.push(`접힌 줄(·결과 아래 광고)의 끝이 ${f.edgeSpread}px 어긋남(왼쪽~오른쪽 ${f.edges})`);
@@ -236,7 +252,7 @@ function foldProblems(f, w) {
     const listMax = f.n * 64 + f.visibleAds * 620 + 120;
     if (f.listH > listMax) bad.push(`결과 아래 칸 목록이 ${f.listH}px(줄 ${f.n}개·광고 ${f.visibleAds}개면 ${listMax}px 이하)`);
     // 페이지 높이: 결과 끝 아래로 목록·같이 보는 계산기·바닥글만 — 광고 하나와 바닥글을 더해도 1,900px 안
-    const tail = 1300 + f.visibleAds * 620;
+    const tail = 1300 + f.visibleAds * 620 + f.coreH;
     if (f.h > f.resultBottom + tail) bad.push(`페이지 높이 ${f.h}px > 결과 끝 ${f.resultBottom}px + ${tail}px`);
   }
   return bad;
@@ -402,8 +418,8 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
 
   let page = await openPage('/severance/#ordinary');
   let s = await state(page, 'ordinary');
-  // #ordinary 는 '자세한 설명' 안의 주제 칸 — 바깥 줄과 그 주제 칸, 둘만 열린다
-  check(s.open && inView(s) && s.openN === 2, `390px /severance/#ordinary 로 들어오면 '자세한 설명' 과 그 주제 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
+  // #ordinary 는 '자세한 설명' 안의 주제(접지 않은 소제목) — 바깥 줄 하나만 열린다
+  check(s.open && inView(s) && s.openN === 1, `390px /severance/#ordinary 로 들어오면 '자세한 설명' 하나만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
   await page.close();
 
   page = await openPage('/salary/#how');
@@ -420,9 +436,9 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
 
   // 본문의 [내 숫자로 본 계산 과정](#how) 링크 — 누르고, 칸을 닫고, 같은 링크를 다시 눌러도(hashchange 없음) 다시 열린다
   page = await openPage('/salary/');
-  // 링크는 '자세한 설명' 안의 주제 칸(#why-differ) 안에 있다 — 바깥 줄까지 연다
-  await page.evaluate(() => { for (let d = document.getElementById('why-differ').closest('details'); d; d = d.parentElement.closest('details')) d.open = true; });
+  // 링크는 '자주 묻는 것' 칸(급여명세서와 몇십 원이 달라요) 안에 있다 — 그 칸을 연다
   const link = 'main #guide a[href="#how"]';
+  await page.evaluate((sel) => { for (let d = document.querySelector(sel)?.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }, link);
   const hasLink = await page.$(link);
   if (!hasLink) check(false, `/salary/ 본문에 #how 링크가 없어 누르기 검사를 못 함`);
   else {
@@ -430,7 +446,7 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
     await page.waitForTimeout(150);
     s = await state(page, 'how');
     check(s.open && inView(s), `같은 쪽 #how 링크를 누르면 계산 과정 칸이 열리고 화면에(열림 ${s.open}, 위치 ${s.top}px)`);
-    await page.evaluate(() => { document.querySelector('#how > details').open = false; document.getElementById('why-differ').scrollIntoView(); });
+    await page.evaluate((sel) => { document.querySelector('#how > details').open = false; document.querySelector(sel).scrollIntoView(); }, link);
     await page.click(link);
     await page.waitForTimeout(150);
     s = await state(page, 'how');
@@ -455,7 +471,7 @@ if (fs.existsSync(path.join(ROOT, 'severance', 'index.html')) && fs.existsSync(p
   // 넓은 화면(1280px)에서도 다른 쪽 링크로 들어오면 그 칸만 열리고 제목이 화면 위쪽에
   page = await openPage('/severance/#ordinary', 1280);
   s = await state(page, 'ordinary');
-  check(s.open && inView(s) && s.openN === 2, `1280px /severance/#ordinary 로 들어오면 '자세한 설명' 과 그 주제 칸만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
+  check(s.open && inView(s) && s.openN === 1, `1280px /severance/#ordinary 로 들어오면 '자세한 설명' 하나만 열리고 제목이 화면 위쪽에(열림 ${s.open}, 위치 ${s.top}px, 열린 칸 ${s.openN}개)`);
   await page.close();
 
   // 921~1100px(입력칸 단이 380px 인 넓은 화면): 위 폭별 검사(1440·768·390·320)가 지나가지 않는 폭이라 계산기 7개를 따로 본다.

@@ -154,7 +154,9 @@ test('퇴직금 — 1년 미만은 그대로 0원, 페이지 예시와 홈 카�
 });
 
 test('퇴직금 페이지·안내 — 법제처 해석을 적고 ‘아직 정리되지 않았어요’·‘15~17%’ 를 쓰지 않는다', () => {
-  const md = text('severance.md');
+  // '1일 통상임금이 더 많으면' 절은 2026-12-24 해설 글로 옮겼다(계산기에는 요약과 링크) — 둘을 함께 본다
+  const md = text('severance.md') + text('guide/severance-ordinary-wage.md');
+  assert.match(text('severance.md'), /\/guide\/severance-ordinary-wage\//);
   assert.match(md, /법령해석 26-0209/);
   assert.match(md, /근로기준정책과-579/);
   assert.match(md, /2024나318050/);
