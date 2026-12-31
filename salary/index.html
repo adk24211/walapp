@@ -19,7 +19,7 @@
         history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
       } catch (e) {}
     })();
-  </script><title>연봉 실수령액 계산기·실수령액표 (2026년 기준) · Walapp</title>
+  </script><title>연봉 실수령액 계산기·실수령액표 (2027년 기준) · Walapp</title>
   <!-- Begin Jekyll SEO tag v2.9.1 -->
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="연봉 실수령액 계산기·실수령액표" />
@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="연봉 실수령액 계산기·실수령액표" />
 <meta name="google-site-verification" content="5IRKXouoxlQsJLyugZIoOCw7sXlWB-mYV9Trnlm88a4" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2026-12-25T00:00:00+09:00","description":"연봉이나 월급을 넣으면 4대보험과 소득세를 한 줄씩 빼서 월 실수령액을 보여줘요. 받고 싶은 실수령액으로 필요한 연봉을 찾고, 퇴직금 포함 연봉도 계산해요. 소득세는 간이세액표(2026.2.27 개정)를 그대로 써요.","headline":"연봉 실수령액 계산기·실수령액표","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/salary/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Organization","name":"Walapp","url":"https://adk24211.github.io/walapp/about/"},"dateModified":"2027-01-01T00:00:00+09:00","description":"연봉이나 월급을 넣으면 4대보험과 소득세를 한 줄씩 빼서 월 실수령액을 보여줘요. 받고 싶은 실수령액으로 필요한 연봉을 찾고, 퇴직금 포함 연봉도 계산해요. 소득세는 간이세액표(2026.2.27 개정)를 그대로 써요.","headline":"연봉 실수령액 계산기·실수령액표","image":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://adk24211.github.io/walapp/assets/images/og-wordmark.png"},"name":"Walapp"},"url":"https://adk24211.github.io/walapp/salary/"}</script>
 <!-- End Jekyll SEO tag -->
 
   <meta name="naver-site-verification" content="85bc73c68e4f017ec8327507a1264183c7975822">
@@ -91,9 +91,9 @@
   <div class="page-intro">
     <h1>연봉 실수령액 계산기</h1>
     <p class="lede">4대보험 네 가지와 세금 두 가지가 각각 얼마씩, 어떤 식으로 빠지는지 한 줄씩 보여줘요. 받고 싶은 실수령액에서 연봉을 거꾸로 찾을 수도 있어요.</p>
-    <p class="basis-line">4대보험 법령과 소득세법 시행령 별표 2(근로소득 간이세액표)에 따라 2026년 12월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a> · <a href="/walapp/verification/">검산 기록</a></p>
+    <p class="basis-line">4대보험 법령과 소득세법 시행령 별표 2(근로소득 간이세액표)에 따라 2027년 1월 요율로 계산해요. <a href="/walapp/rates/">계산 기준과 출처</a> · <a href="/walapp/verification/">검산 기록</a></p>
   </div>
-  <div id="calc-work" class="work" data-calc="salary" data-asof="2026-12-31">
+  <div id="calc-work" class="work" data-calc="salary" data-asof="2027-01-01">
     <section class="form-area" aria-labelledby="f-title">
       <form class="calc-form" id="calc-form" method="dialog" novalidate>
   <h2 id="f-title" class="vh">계산할 값</h2>
@@ -140,14 +140,7 @@
       <label><input type="radio" name="ratio" value="120"><span class="tnum">120%</span></label>
     </div><p class="hint" id="h-ratio">대부분 100%예요. 회사에 신청한 경우만 바꾸세요</p></div>
   </div>
-  </details>
-  <div class="frow">
-    <span class="flabel" id="l-ym">기준 달</span>
-    <div class="fcell"><div class="seg" role="radiogroup" aria-labelledby="l-ym">
-      <label><input type="radio" name="ym" value="2026-12" checked><span>2026년 12월</span></label>
-      <label><input type="radio" name="ym" value="2027-01"><span>2027년 1월부터</span></label>
-    </div></div>
-  </div>
+  </details><input type="hidden" name="ym" value="2027-01">
   
 <p class="form-err" role="alert" data-slot="error"></p>
 <div class="go-row"><button class="go" type="submit">계산하기</button><p class="privacy">입력한 숫자는 이 기기 밖으로 보내지 않아요.</p></div>
@@ -161,20 +154,20 @@
       <p class="stale-msg">지난 결과예요. 값을 확인하고 계산하기를 누르세요.</p>
       <div class="slip" data-slot="slip"><div class="net" style="--len:10.6">
 <h2 id="r-title" class="net-label">월 실수령액</h2>
-<p class="net-amt">2,935,813<small>원</small></p>
-<p class="net-sub">1년이면 약 35,230,000원이에요.</p>
+<p class="net-amt">2,927,123<small>원</small></p>
+<p class="net-sub">1년이면 약 35,130,000원이에요.</p>
 <p class="net-cond">넣은 값: 지급 기준 연봉 40,000,000원, 공제대상 가족 1명(본인), 8~20세 자녀 0명, 원천징수 100%</p>
 </div>
-<div class="slip-notes" data-slot="notes"></div>
+<div class="slip-notes" data-slot="notes"><p class="rate-note">아직 정해지지 않은 값이 있어요: 2027년 건강보험료 상·하한, 2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중). 지금 값으로 계산했고, 정해지면 바로 바꿀게요.</p><p class="rate-note">2027년 장기요양보험료율 0.9994%는 정해진 값으로 계산했어요(노인장기요양보험법 시행령 제4조 개정·공포 전).</p></div>
 <table class="ledger" role="table"><caption class="vh">실수령액 계산 결과: 항목, 계산 근거, 금액</caption>
 <thead class="vh" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">계산 근거</th><th scope="col" role="columnheader">금액</th></tr></thead>
-<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 돈</span></th></tr><tr role="row"><th scope="row" role="rowheader">월 급여</th><td class="basis" role="cell">40,000,000원 ÷ 12</td><td class="n" role="cell">3,333,333원</td></tr><tr role="row" class="minus"><th scope="row" role="rowheader">비과세</th><td class="basis" role="cell">식대 등</td><td class="n" role="cell">200,000원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">과세 대상</th><td class="basis" role="cell">월 급여 − 비과세</td><td class="n" role="cell">3,133,333원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>빠지는 돈</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">4.75%, 기준소득월액 3,133,000원</td><td class="n" role="cell">148,810원</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">112,640원</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">건강보험료 × 0.9448% ÷ 7.19%</td><td class="n" role="cell">14,800원</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9%</td><td class="n" role="cell">28,190원</td></tr><tr role="row"><th scope="row" role="rowheader">소득세</th><td class="basis" role="cell">간이세액표 3,120,000원~<wbr>3,140,000원 구간, 가족 1명</td><td class="n" role="cell">84,620원</td></tr><tr role="row"><th scope="row" role="rowheader">지방소득세</th><td class="basis" role="cell">소득세의 10%</td><td class="n" role="cell">8,460원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">빠지는 돈 합계</th><td class="basis" role="cell">4대보험 304,440원, 세금 93,080원</td><td class="n" role="cell">397,520원</td></tr></tbody>
+<tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>받는 돈</span></th></tr><tr role="row"><th scope="row" role="rowheader">월 급여</th><td class="basis" role="cell">40,000,000원 ÷ 12</td><td class="n" role="cell">3,333,333원</td></tr><tr role="row" class="minus"><th scope="row" role="rowheader">비과세</th><td class="basis" role="cell">식대 등</td><td class="n" role="cell">200,000원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">과세 대상</th><td class="basis" role="cell">월 급여 − 비과세</td><td class="n" role="cell">3,133,333원</td></tr></tbody><tbody role="rowgroup"><tr class="grp" role="row"><th colspan="3" scope="colgroup" role="columnheader"><span>빠지는 돈</span></th></tr><tr role="row"><th scope="row" role="rowheader">국민연금</th><td class="basis" role="cell">5%, 기준소득월액 3,133,000원</td><td class="n" role="cell">156,650원</td></tr><tr role="row"><th scope="row" role="rowheader">건강보험</th><td class="basis" role="cell">3.595%</td><td class="n" role="cell">112,640원</td></tr><tr role="row"><th scope="row" role="rowheader">장기요양보험</th><td class="basis" role="cell">건강보험료 × 0.9994% ÷ 7.19%</td><td class="n" role="cell">15,650원</td></tr><tr role="row"><th scope="row" role="rowheader">고용보험</th><td class="basis" role="cell">0.9%</td><td class="n" role="cell">28,190원</td></tr><tr role="row"><th scope="row" role="rowheader">소득세</th><td class="basis" role="cell">간이세액표 3,120,000원~<wbr>3,140,000원 구간, 가족 1명</td><td class="n" role="cell">84,620원</td></tr><tr role="row"><th scope="row" role="rowheader">지방소득세</th><td class="basis" role="cell">소득세의 10%</td><td class="n" role="cell">8,460원</td></tr><tr role="row" class="sum"><th scope="row" role="rowheader">빠지는 돈 합계</th><td class="basis" role="cell">4대보험 313,130원, 세금 93,080원</td><td class="n" role="cell">406,210원</td></tr></tbody>
 </table>
-<p class="net-check">검산: 3,333,333원 − 397,520원 = 2,935,813원</p>
+<p class="net-check">검산: 3,333,333원 − 406,210원 = 2,927,123원</p>
 <p class="print-note">참고용 계산이에요. 실제 급여명세서나 증빙이 아니에요.</p></div>
       <div class="after-slip">
-        <p data-slot="after">월급의 11.9%가 공제돼요. 1년이면 4,770,240원이에요.</p>
-        <p class="slip-cap" data-slot="caption">2026년 12월 요율과 2026년 3월 시행 간이세액표로 계산했어요.</p>
+        <p data-slot="after">월급의 12.2%가 공제돼요. 1년이면 4,874,520원이에요.</p>
+        <p class="slip-cap" data-slot="caption">2027년 1월 요율과 2026년 3월 시행 간이세액표로 계산했어요.</p>
       </div>
       <div class="actions">
         <button class="btn" type="button" data-act="copy">결과 복사</button>
@@ -189,9 +182,9 @@
 <p>월급에서는 <a href="/walapp/insurance/">4대보험</a> 네 가지와 세금 두 가지가 빠져요. 회사가 매달 미리 떼고(원천징수) 나머지를 입금해요. 산재보험도 4대보험이지만 회사만 내서 월급에서는 빠지지 않아요.</p>
 
 <dl class="rates">
-<div><dt><span class="rate">4.75%</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 1,000원 미만을 버리고 <span class="nw">410,000원~6,590,000원</span> 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
+<div><dt><span class="rate">5%</span>국민연금</dt><dd>기준소득월액에 곱해요. 과세 대상에서 1,000원 미만을 버리고 <span class="nw">410,000원~6,590,000원</span> 사이로 맞춘 값이에요.<cite>국민연금법 제88조</cite></dd></div>
 <div><dt><span class="rate">3.595%</span>건강보험</dt><dd>과세 대상에 곱해요. 전체 <span class="nw">7.19%를</span> 회사와 반씩 내요.<cite>국민건강보험법 시행령 제44조</cite></dd></div>
-<div><dt><span class="rate">13.14%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요. 이 값은 <span class="nw">0.9448% ÷ 7.19%를</span> 반올림한 것이라, 그대로 곱하면 끝자리가 다를 수 있어요.<cite>노인장기요양보험법</cite></dd></div>
+<div><dt><span class="rate">13.9%</span>장기요양보험</dt><dd>월급이 아니라 방금 구한 건강보험료에 곱해요. 이 값은 <span class="nw">0.9994% ÷ 7.19%를</span> 반올림한 것이라, 그대로 곱하면 끝자리가 다를 수 있어요.<cite>노인장기요양보험법</cite></dd></div>
 <div><dt><span class="rate">0.9%</span>고용보험</dt><dd>과세 대상에 곱해요.<cite>고용보험료징수법 시행령 제12조</cite></dd></div>
 <div><dt><span class="rate rate-word">표</span>소득세</dt><dd>식으로 계산하지 않고, 간이세액표에서 과세 대상과 가족 수가 만나는 칸을 그대로 읽어요.<cite>소득세법 시행령 별표 2</cite></dd></div>
 <div><dt><span class="rate">10%</span>지방소득세</dt><dd>소득세에 곱해요.<cite>지방세법</cite></dd></div>
@@ -201,7 +194,7 @@
 
 <p>과세 대상은 월 급여에서 비과세액을 뺀 금액이에요. 식대는 월 200,000원까지, 6세 이하 자녀 보육수당은 2026년부터 자녀 1명당 월 200,000원까지 비과세예요. 자가운전보조금(월 200,000원)은 본인 명의 차량을 직접 운전해 회사 일에 쓰고 출장비를 따로 받지 않을 때만 비과세예요. 어느 것이든 회사가 그 항목으로 지급해야 해요.</p>
 
-<h2 id="table">연봉 실수령액표 <small>2026년 12월 기준</small></h2>
+<h2 id="table">연봉 실수령액표 <small>2027년 1월 기준</small></h2>
 
 <p>비과세 식대 200,000원, 공제대상 가족 1명(본인), 8~20세 자녀 없음으로 계산했어요.</p>
 
@@ -209,27 +202,27 @@
 
 <div class="table-wrap has-mine" role="region" aria-label="연봉별 실수령액 표" tabindex="0">
 <table class="num-table sticky-first" id="pay-table">
-<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액</th><th scope="col">2027년 1월부터<small class="nw">(예상)</small></th></tr></thead>
+<thead><tr><th scope="col">연봉</th><th scope="col">월 급여</th><th scope="col">4대보험</th><th scope="col">소득세·지방세</th><th scope="col">월 실수령액<small class="nw">(예상)</small></th></tr></thead>
 <tbody>
-<tr data-annual="24000000" data-monthly="2000000" data-net="1808470"><th scope="row">24,000,000원</th><td>2,000,000원</td><td>174,910원</td><td>16,620원</td><td><b>1,808,470원</b></td><td>1,803,480원</td></tr>
-<tr data-annual="30000000" data-monthly="2500000" data-net="2244440"><th scope="row">30,000,000원</th><td>2,500,000원</td><td>223,490원</td><td>32,070원</td><td><b>2,244,440원</b></td><td>2,238,060원</td></tr>
-<tr data-annual="36000000" data-monthly="3000000" data-net="2665440"><th scope="row">36,000,000원</th><td>3,000,000원</td><td>272,080원</td><td>62,480원</td><td><b>2,665,440원</b></td><td>2,657,670원</td></tr>
-<tr data-annual="40000000" data-monthly="3333333" data-net="2935813" class="is-mine"><th scope="row">40,000,000원</th><td>3,333,333원</td><td>304,440원</td><td>93,080원</td><td><b>2,935,813원</b></td><td>2,927,123원<span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21" /></svg>위에서 계산한 연봉</span></span></td></tr>
-<tr data-annual="45000000" data-monthly="3750000" data-net="3259730"><th scope="row">45,000,000원</th><td>3,750,000원</td><td>344,950원</td><td>145,320원</td><td><b>3,259,730원</b></td><td>3,249,880원</td></tr>
-<tr data-annual="50000000" data-monthly="4166666" data-net="3571586"><th scope="row">50,000,000원</th><td>4,166,666원</td><td>385,400원</td><td>209,680원</td><td><b>3,571,586원</b></td><td>3,560,576원</td></tr>
-<tr data-annual="60000000" data-monthly="5000000" data-net="4195410"><th scope="row">60,000,000원</th><td>5,000,000원</td><td>466,430원</td><td>338,160원</td><td><b>4,195,410원</b></td><td>4,182,100원</td></tr>
-<tr data-annual="70000000" data-monthly="5833333" data-net="4821303"><th scope="row">70,000,000원</th><td>5,833,333원</td><td>547,370원</td><td>464,660원</td><td><b>4,821,303원</b></td><td>4,805,683원</td></tr>
-<tr data-annual="80000000" data-monthly="6666666" data-net="5367086"><th scope="row">80,000,000원</th><td>6,666,666원</td><td>628,330원</td><td>671,250원</td><td><b>5,367,086원</b></td><td>5,349,146원</td></tr>
-<tr data-annual="100000000" data-monthly="8333333" data-net="6530923"><th scope="row">100,000,000원</th><td>8,333,333원</td><td>717,020원</td><td>1,085,390원</td><td><b>6,530,923원</b></td><td>6,512,223원</td></tr>
+<tr data-annual="24000000" data-monthly="2000000" data-net="1803480"><th scope="row">24,000,000원</th><td>2,000,000원</td><td>179,900원</td><td>16,620원</td><td><b>1,803,480원</b></td></tr>
+<tr data-annual="30000000" data-monthly="2500000" data-net="2238060"><th scope="row">30,000,000원</th><td>2,500,000원</td><td>229,870원</td><td>32,070원</td><td><b>2,238,060원</b></td></tr>
+<tr data-annual="36000000" data-monthly="3000000" data-net="2657670"><th scope="row">36,000,000원</th><td>3,000,000원</td><td>279,850원</td><td>62,480원</td><td><b>2,657,670원</b></td></tr>
+<tr data-annual="40000000" data-monthly="3333333" data-net="2927123" class="is-mine"><th scope="row">40,000,000원</th><td>3,333,333원</td><td>313,130원</td><td>93,080원</td><td><b>2,927,123원</b><span class="mine-note"><span class="vh">, 위에서 계산한 연봉</span><span class="margin-note hand-note" aria-hidden="true"><svg class="hand-arrow-l" viewBox="0 0 60 30" focusable="false"><path d="M58 20 C 44 26, 22 24, 6 14 M 14 8 L 5 14 L 13 21" /></svg>위에서 계산한 연봉</span></span></td></tr>
+<tr data-annual="45000000" data-monthly="3750000" data-net="3249880"><th scope="row">45,000,000원</th><td>3,750,000원</td><td>354,800원</td><td>145,320원</td><td><b>3,249,880원</b></td></tr>
+<tr data-annual="50000000" data-monthly="4166666" data-net="3560576"><th scope="row">50,000,000원</th><td>4,166,666원</td><td>396,410원</td><td>209,680원</td><td><b>3,560,576원</b></td></tr>
+<tr data-annual="60000000" data-monthly="5000000" data-net="4182100"><th scope="row">60,000,000원</th><td>5,000,000원</td><td>479,740원</td><td>338,160원</td><td><b>4,182,100원</b></td></tr>
+<tr data-annual="70000000" data-monthly="5833333" data-net="4805683"><th scope="row">70,000,000원</th><td>5,833,333원</td><td>562,990원</td><td>464,660원</td><td><b>4,805,683원</b></td></tr>
+<tr data-annual="80000000" data-monthly="6666666" data-net="5349146"><th scope="row">80,000,000원</th><td>6,666,666원</td><td>646,270원</td><td>671,250원</td><td><b>5,349,146원</b></td></tr>
+<tr data-annual="100000000" data-monthly="8333333" data-net="6512223"><th scope="row">100,000,000원</th><td>8,333,333원</td><td>735,720원</td><td>1,085,390원</td><td><b>6,512,223원</b></td></tr>
 </tbody>
 </table>
 </div>
 
-<p>마지막 열은 2027년 1월부터 바뀌는 요율로 미리 계산한 월 실수령액이에요. 2027년 1월이 되면 이 금액이 표의 기본값이 돼요. 아직 정해지지 않은 값이 있어서 열 제목에 ‘예상’이라고 적었어요. 그 값은 지금 값을 그대로 썼어요: 2027년 건강보험료 상·하한, 2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중).</p>
+<p>‘월 실수령액’ 열은 2027년 1월 값 가운데 아직 정해지지 않았거나 확인하지 못한 것을 지금 값으로 넣어 계산한 예상 금액이에요(<a href="/walapp/rates/">계산 기준과 출처</a>).</p>
 
-<p>연봉이 30,000,000원에서 40,000,000원으로 오르면 월 급여는 833,333원 늘지만 실수령액은 691,373원 늘어요. 차이 141,960원 가운데 4대보험이 80,950원, 소득세·지방소득세가 61,010원이에요. 4대보험은 월급에 거의 비례해서 늘고, 소득세는 월급이 많을수록 더 가파르게 늘어요. 그래서 연봉이 높을수록 오른 금액 가운데 손에 남는 몫이 줄어요.</p>
+<p>연봉이 30,000,000원에서 40,000,000원으로 오르면 월 급여는 833,333원 늘지만 실수령액은 689,063원 늘어요. 차이 144,270원 가운데 4대보험이 83,260원, 소득세·지방소득세가 61,010원이에요. 4대보험은 월급에 거의 비례해서 늘고, 소득세는 월급이 많을수록 더 가파르게 늘어요. 그래서 연봉이 높을수록 오른 금액 가운데 손에 남는 몫이 줄어요.</p>
 
-<p>같은 연봉이라도 요율이 바뀌는 새해에는 이 표의 실수령액이 달라져요. 연봉별로 매달 얼마나 달라지는지와 값마다 확정됐는지 아직 정해지지 않았는지는 <a href="/walapp/changes/">2027년 1월부터 바뀌는 월급·4대보험</a>에 정리해 두었어요.</p>
+<p>같은 연봉이라도 요율이 바뀌는 새해에는 이 표의 실수령액이 달라져요. 연봉별로 매달 얼마나 달라지는지와 값마다 확정됐는지 아직 정해지지 않았는지는 <a href="/walapp/changes/">2027년 1월에 바뀐 월급·4대보험</a>에 정리해 두었어요.</p>
 
 
     <section class="reads" aria-labelledby="h-reads">
@@ -261,8 +254,8 @@
 <p class="s-why">4대보험과 간이세액표 모두 이 금액을 기준으로 써요.</p>
 </li>
 <li>
-<p class="s-head"><span class="s-name">국민연금</span><span class="s-amt">148,810원</span></p>
-<p class="s-calc">3,133,000원 × 4.75% = 148,817.5원 → 10원 미만 버림</p>
+<p class="s-head"><span class="s-name">국민연금</span><span class="s-amt">156,650원</span></p>
+<p class="s-calc">3,133,000원 × 5% = 156,650원 → 10원 미만 버림</p>
 <p class="s-why">기준소득월액은 과세 대상에서 1,000원 미만을 버린 3,133,000원이에요. 하한 410,000원보다 적거나 상한 6,590,000원보다 많으면 그 금액으로 맞춰요.</p>
 </li>
 <li>
@@ -271,9 +264,9 @@
 <p class="s-why">전체 보험료를 먼저 구해 끝수를 버린 뒤 회사와 반씩 나눠요.</p>
 </li>
 <li>
-<p class="s-head"><span class="s-name">장기요양보험</span><span class="s-amt">14,800원</span></p>
-<p class="s-calc">112,640원 × (0.9448% ÷ 7.19%) = 14,801.428원 → 10원 미만 버림</p>
-<p class="s-why">월급이 아니라 방금 구한 건강보험료에 곱해요. 두 요율을 나눈 값은 약 13.14%인데, 반올림한 13.14%를 곱하면 끝자리가 다를 수 있어요.</p>
+<p class="s-head"><span class="s-name">장기요양보험</span><span class="s-amt">15,650원</span></p>
+<p class="s-calc">112,640원 × (0.9994% ÷ 7.19%) = 15,656.803원 → 10원 미만 버림</p>
+<p class="s-why">월급이 아니라 방금 구한 건강보험료에 곱해요. 두 요율을 나눈 값은 약 13.9%인데, 반올림한 13.9%를 곱하면 끝자리가 다를 수 있어요.</p>
 </li>
 <li>
 <p class="s-head"><span class="s-name">고용보험</span><span class="s-amt">28,190원</span></p>
@@ -291,8 +284,8 @@
 
 </li>
 <li class="total">
-<p class="s-head"><span class="s-name">월 실수령액</span><span class="s-amt">2,935,813원</span></p>
-<p class="s-calc">3,333,333원 − 공제 합계 397,520원</p>
+<p class="s-head"><span class="s-name">월 실수령액</span><span class="s-amt">2,927,123원</span></p>
+<p class="s-calc">3,333,333원 − 공제 합계 406,210원</p>
 
 </li>
           </ol>
@@ -337,10 +330,10 @@
 <table class="num-table sticky-first">
 <thead><tr><th scope="col">가족 구성</th><th scope="col">간이세액표 금액</th><th scope="col">자녀 공제</th><th scope="col">소득세</th><th scope="col">월 실수령액</th></tr></thead>
 <tbody>
-<tr><th scope="row">혼자(가족 1명)</th><td>56,800원</td><td>0원</td><td>56,800원</td><td><b>2,665,440원</b></td></tr>
-<tr><th scope="row">배우자와 둘(2명)</th><td>39,300원</td><td>0원</td><td>39,300원</td><td><b>2,684,690원</b></td></tr>
-<tr><th scope="row">배우자·자녀 1명(3명, 8~20세 자녀 1)</th><td>25,180원</td><td>−20,830원</td><td>4,350원</td><td><b>2,723,140원</b></td></tr>
-<tr><th scope="row">배우자·자녀 2명(4명, 8~20세 자녀 2)</th><td>19,930원</td><td>−45,830원</td><td>0원</td><td><b>2,727,920원</b></td></tr>
+<tr><th scope="row">혼자(가족 1명)</th><td>56,800원</td><td>0원</td><td>56,800원</td><td><b>2,657,670원</b></td></tr>
+<tr><th scope="row">배우자와 둘(2명)</th><td>39,300원</td><td>0원</td><td>39,300원</td><td><b>2,676,920원</b></td></tr>
+<tr><th scope="row">배우자·자녀 1명(3명, 8~20세 자녀 1)</th><td>25,180원</td><td>−20,830원</td><td>4,350원</td><td><b>2,715,370원</b></td></tr>
+<tr><th scope="row">배우자·자녀 2명(4명, 8~20세 자녀 2)</th><td>19,930원</td><td>−45,830원</td><td>0원</td><td><b>2,720,150원</b></td></tr>
 </tbody>
 </table>
 </div>
@@ -375,7 +368,7 @@
 <summary><h2 id="faq">자주 묻는 것</h2> <span class="fold-hint">질문 3개</span></summary>
 <div class="fold-body">
 <h3 id="연봉-40000000원이면-한-달에-얼마-받아요">연봉 40,000,000원이면 한 달에 얼마 받아요?</h3>
-<p>2026년 12월 요율로 비과세 식대 200,000원, 가족 1명이면 월 2,935,813원이에요. 4대보험으로 304,440원, 세금으로 93,080원이 빠져요.</p>
+<p>2027년 1월 요율로 비과세 식대 200,000원, 가족 1명이면 월 2,927,123원이에요. 4대보험으로 313,130원, 세금으로 93,080원이 빠져요.</p>
 
 <h3 id="급여명세서와-몇십-원이-달라요">급여명세서와 몇십 원이 달라요</h3>
 <p>회사가 신고한 보수월액이 실제 월급과 다르거나(수당 변동, 전년도 기준), 비과세 항목이 다를 때 생겨요. <a href="#how">내 숫자로 본 계산 과정</a>에서 어느 줄이 다른지 명세서와 한 줄씩 맞춰 보면 찾을 수 있어요. 공제 줄마다 어떻게 계산하는지와 몇십 원이 어긋나는 흔한 까닭은 <a href="/walapp/guide/payslip-deductions/#differ">급여명세서 공제 6줄 해설</a>에 있어요.</p>
@@ -391,15 +384,15 @@
       <details class="fold">
         <summary><h2 class="sec-h" id="h-basis">계산 기준과 변경 이력</h2></summary>
         <div class="fold-body">
-          <h3>이 계산기가 쓰는 기준 <small>2026년 12월</small></h3>
+          <h3>이 계산기가 쓰는 기준 <small>2027년 1월</small></h3>
       <div class="table-wrap">
 <table class="num-table stack">
-<thead><tr><th scope="col">항목</th><th scope="col">2026년 12월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
+<thead><tr><th scope="col">항목</th><th scope="col">2027년 1월 적용 값</th><th scope="col" class="txt">근거</th></tr></thead>
 <tbody>
-<tr><th scope="row">국민연금 보험료율</th><td data-k="적용 값">9.5% <small>근로자 4.75%</small></td><td class="txt" data-k="근거">국민연금법 부칙 제4조(법률 제20903호: 2025.3.20 국회 의결, 2025.4.2 공포, 2026.1.1 시행). 2026년 9.5%에서 해마다 0.5%p씩 올라 2032년 12.5%, 2033년부터 13%(제88조 제3항) <a class="src" href="https://www.law.go.kr/법령/국민연금법" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
+<tr><th scope="row">국민연금 보험료율</th><td data-k="적용 값">10% <small>근로자 5%</small></td><td class="txt" data-k="근거">국민연금법 부칙 제4조(법률 제20903호, 2025.4.2 공포), 2027년 10% <a class="src" href="https://www.law.go.kr/법령/국민연금법" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=270511" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 <tr><th scope="row">국민연금 기준소득월액</th><td data-k="적용 값"><span class="nw">410,000원~6,590,000원</span></td><td class="txt" data-k="근거">보건복지부 고시, 기준소득월액 하한 410,000원, 상한 6,590,000원(2026.7~2027.6) <a class="src" href="https://www.nps.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.segye.com/newsView/20260111508142" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
-<tr><th scope="row">건강·장기요양보험료율</th><td data-k="적용 값">7.19% <small>근로자 3.595% · 장기요양 0.9448%</small></td><td class="txt" data-k="근거">건강보험료율 7.19%(국민건강보험법 시행령 제44조), 장기요양보험료율 0.9448%(노인장기요양보험법 시행령 제4조). 직장가입자 보수월액보험료 하한 20,160원·상한 9,183,480원(보건복지부고시 제2025-222호 '월별 건강보험료액의 상한과 하한에 관한 고시', 2026.1.1 시행). 근로자와 회사가 절반씩 내요(국민건강보험법 제76조) <a class="src" href="https://www.nhis.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.korea.kr/news/policyNewsView.do?newsId=148971715" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
-<tr><th scope="row">고용보험(실업급여)</th><td data-k="적용 값">1.8% <small>근로자 0.9%</small></td><td class="txt" data-k="근거">고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령 제12조 (실업급여 보험료율 1.8%, 근로자·사업주 각 0.9%) <a class="src" href="https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
+<tr><th scope="row">건강·장기요양보험료율</th><td data-k="적용 값">7.19% <small>근로자 3.595% · 장기요양 0.9994%</small></td><td class="txt" data-k="근거">건강보험료율 7.19% 동결(2026.9.8 건강보험정책심의위원회), 장기요양보험료율 0.9994%(건강보험료의 13.90%, 2026.10.30 장기요양위원회 의결, 노인장기요양보험법 시행령 제4조 개정·공포 전). 2027년 건강보험료 상·하한은 아직 고시 전이라 2026년 값(하한 20,160원·상한 9,183,480원)으로 계산해요. 하한을 최저임금에 맞춰 올리는 보건복지부 개편안(2026.7.23)이 추진 중이에요. <a class="src" href="https://www.nhis.or.kr" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.korea.kr/news/policyNewsView.do?newsId=148974757" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
+<tr><th scope="row">고용보험(실업급여)</th><td data-k="적용 값">1.8% <small>근로자 0.9%</small></td><td class="txt" data-k="근거">정부 개편안(2026.9.1 고용보험위원회): 실업급여 보험료율 1.8%→2.0%(근로자 1.0%) 인상 추진. 시행령이 바뀌기 전이라 지금 요율 0.9%로 계산해요. <a class="src" href="https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a> <a class="src src-checked" href="https://www.etnews.com/20260901000131?m=1" target="_blank" rel="noopener nofollow" aria-label="확인 자료(새 창)">확인 자료</a></td></tr>
 <tr><th scope="row">근로소득 간이세액표</th><td data-k="적용 값">646개 구간</td><td class="txt" data-k="근거">소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터) <a class="src" href="https://www.law.go.kr/법령/소득세법시행령" target="_blank" rel="noopener" aria-label="근거(새 창)">근거</a></td></tr>
 </tbody>
 </table>
@@ -412,7 +405,7 @@
           <h3 id="log">변경 이력</h3>
 
           <ol class="log" reversed>
-            <li class="plan"><time datetime="2027-01-01">2027.1.1</time><span><b class="plan-tag">예정</b> 국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요</span></li>
+            <li><time datetime="2027-01-01">2027.1.1</time><span>국민연금 10%(근로자 5%)·장기요양 0.9994%가 기본값이 돼요</span></li>
             <li><time datetime="2026-12-25">2026.12.25</time><span>결과 아래에 공제 항목과 요율, 연봉별 실수령액 표를 펼쳐 두고, ‘계산기마다 실수령액이 다른 이유’와 ‘실수령액으로 연봉 찾기’를 해설 글로 옮김(이 쪽에는 요약과 링크). 아직 정해지지 않은 요율로 계산한 달에는 표에 ‘예상’ 표시</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>‘이 계산에 들어 있지 않은 것’의 나이 예외 항목이 깨진 글자로 보이던 것을 고침, 기준표의 고용보험 줄이 2027년 개편안 대신 지금 근거를 보이게 함, 2027년 1월 결과에서 장기요양보험료율 0.9994%는 정해진 값(시행령 공포 전)으로 계산했다고 따로 적음</span></li>
             <li><time datetime="2026-12-01">2026.12.1</time><span>공제대상 가족 도움말에 나이 조건(부모 만 60세 이상, 자녀 만 20세 이하, 장애인은 나이와 관계없음)과 ‘2026년분 기준’을 더하고, 퇴직금 분할 약정에 부당이득 반환과 상계 한도(퇴직금의 절반을 넘는 부분만, 대법원 2012다77006)를 더하고, 중소기업 취업자 감면 문장을 확인한 날 기준으로 고침. 아직 정해지지 않은 값으로 계산한 결과를 복사하면 그 값도 함께 적음</span></li>
