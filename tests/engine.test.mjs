@@ -103,7 +103,7 @@ test('요율 기간 — 2026년 7월에 국민연금 상·하한, 2027년 1월�
   assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-06' }, R).pension.employee, E.floor10(6_370_000 * 0.0475));
   assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-07' }, R).pension.employee, E.floor10(6_590_000 * 0.0475));
   assert.equal(E.insurance({ monthlyPay: pay, ym: '2027-01' }, R).pension.employee, E.floor10(6_590_000 * 0.05));
-  assert.equal(E.insurance({ monthlyPay: pay, ym: '2027-01' }, R).provisional, true);   // 장기요양 2027 미발표
+  assert.equal(E.insurance({ monthlyPay: pay, ym: '2027-01' }, R).provisional, false);   // 2027년 1월 보험료 고시·공포 완료
   assert.equal(E.insurance({ monthlyPay: pay, ym: '2026-11' }, R).provisional, false);
 });
 

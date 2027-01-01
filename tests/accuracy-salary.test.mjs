@@ -29,11 +29,11 @@ test('건강보험 상·하한은 고시의 보험료 금액이다(보수월액�
   assert.equal(byFrom['2025-01'].premium_ceiling, 9_008_340);
   assert.equal(byFrom['2026-01'].premium_floor, 20_160);
   assert.equal(byFrom['2026-01'].premium_ceiling, 9_183_480);
-  // 2027년 상·하한은 아직 고시 전 — 2026년 값으로 계산하고 발표 전이라고 적는다
+  // 2027년 보건복지부고시 제2026-280호(2026.12.28), 2027년 1월분부터
   assert.equal(byFrom['2027-01'].premium_floor, 20_160);
-  assert.equal(byFrom['2027-01'].premium_ceiling, 9_183_480);
-  assert.equal(byFrom['2027-01'].provisional, true);
-  assert.deepEqual(byFrom['2027-01'].pending.flatMap((x) => x.fields).sort(), ['premium_ceiling', 'premium_floor']);
+  assert.equal(byFrom['2027-01'].premium_ceiling, 9_431_580);
+  assert.equal(Boolean(byFrom['2027-01'].provisional), false);
+  assert.equal(byFrom['2027-01'].pending, undefined);
   // 손으로 거꾸로 계산해 넣던 보수월액 상·하한은 두지 않는다(해마다 올림·버림이 달라 10원이 틀렸다)
   for (const p of R.health) {
     assert.equal(p.base_floor, undefined, p.from);
@@ -61,10 +61,16 @@ test('건강보험 근로자 몫 — 상한 4,591,740원(9,183,480 ÷ 2), 하한
   assert.equal(at(280_528).health.employee, 10_080);
   assert.equal(at(280_529).health.total, 20_170);          // 하한을 넘은 첫 금액
   assert.equal(at(280_529).health.employee, 10_080);       // 20,170 ÷ 2 = 10,085 → 10원 미만 버림
-  // 2027년(상·하한 발표 전, 2026년 값): 장기요양 9,994ppm
-  const y27 = at(130_000_000, '2027-01');
-  assert.equal(y27.health.employee, 4_591_740);
-  assert.equal(y27.ltc.employee, 638_240);
+  // 2027년 1월부터 상한 9,431,580원의 절반. 130,000,000원은 새 상한 미만이다.
+  const y27 = at(135_000_000, '2027-01');
+  assert.equal(y27.health.employee, 4_715_790);
+  assert.equal(y27.health.employer, 4_715_790);
+  assert.equal(y27.health.clamped, 'ceiling');
+  assert.equal(at(130_000_000, '2027-01').health.employee, 4_673_500);
+  assert.equal(at(100_000, '2027-01').health.employee, 10_080);
+  assert.equal(at(131_176_356, '2027-01').health.clamped, null);
+  assert.equal(at(131_176_356, '2027-01').health.employee, 4_715_780);
+  assert.equal(at(131_176_357, '2027-01').health.employee, 4_715_790);
   // 2025년은 고시 상한 9,008,340원의 절반 4,504,170원, 하한 19,780원의 절반 9,890원
   assert.equal(at(200_000_000, '2025-09').health.employee, 4_504_170);
   assert.equal(at(100_000, '2025-09').health.employee, 9_890);
@@ -355,4 +361,30 @@ test('실수령액·4대보험 계산기는 만 60세 이상·65세 이후 새�
     assert.match(limits, /65세 이후/, page);
     assert.match(limits, /실업급여 보험료/, page);
   }
+});
+
+// 2027-01-01 보험료 법령·고시(대통령령 제37053호, 제37003호, 보건복지부고시 제2026-280호).
+test('새해 확정 보험료 — 12월을 보존하고 1월 계산·화면·변경 상태에 반영한다', () => {
+  const dec = E.insurance({ monthlyPay: 3_000_000, ym: '2026-12' }, R);
+  const jan = E.insurance({ monthlyPay: 3_000_000, ym: '2027-01' }, R);
+  assert.equal(dec.employment.employee, 27_000);
+  assert.equal(jan.employment.employee, 30_000);
+  assert.equal(jan.employment.employer - dec.employment.employer, 3_000);
+  assert.equal(jan.health.employee, 107_850); // 건강보험료율 7.19% 유지
+  assert.equal(jan.ltc.employee, 14_990); // 107,850 × 0.9994 ÷ 7.19, 10원 미만 버림
+  assert.equal(jan.provisional, false);
+  const v = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, R, tables);
+  assert.equal(v.steps.find((s) => s.name === '고용보험(근로자)').amount, '30,000원');
+  assert.doesNotMatch(v.notes.join(' '), /아직 정해지지 않은|공포 전/);
+  assert.doesNotMatch(v.copy, /아직 정해지지 않은|공포 전/);
+  const C = buildChanges({ R, tables, today: '2027-01-01' });
+  const item = (key) => C.items.find((x) => x.key === key);
+  assert.equal(item('employment_rate').status, '적용');
+  assert.equal(item('employment_rate').to, 10000);
+  assert.equal(item('health_band').status, '적용');
+  assert.deepEqual(item('health_band').to, { floor: 20160, ceiling: 9431580 });
+  assert.equal(item('ltc_rate').status, '적용');
+  assert.equal(item('ltc_rate').decided_stage, null);
+  assert.ok(C.salary.lines.includes('employment'));
+  assert.equal(C.salary.scenario, null);
 });

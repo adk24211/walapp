@@ -78,7 +78,8 @@ test('2026년 12월 — 연봉 50,000,000원 기본값 3,571,586원, 퇴직금 �
   assert.deepEqual(g.d.family4, [32_070, 163_020, 295_530]);
   assert.deepEqual(g.d.nontax0, [-26_520, -48_810, -59_820]);
   assert.equal(g.other_ym, '2027-01');
-  assert.deepEqual(g.d.other_ym, [-6_380, -11_010, -18_700]);
+  // 기존 보험료 차이에 고용보험 인상분(2,300원·3,970원·8,140원)을 더한다.
+  assert.deepEqual(g.d.other_ym, [-8_680, -14_980, -26_840]);
   // '소득세·지방소득세의 20%쯤' — 6,420 ÷ 32,070, 41,950 ÷ 209,680, 217,090 ÷ 1,085,390
   assert.deepEqual(g.base_tax, [32_070, 209_680, 1_085_390]);
   assert.deepEqual(g.ratio80_share_pct, [20, 20, 20]);

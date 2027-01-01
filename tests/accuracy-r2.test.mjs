@@ -20,6 +20,7 @@ import * as V from '../assets/js/calc/views.mjs';
 const read = (rel) => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url)));
 const text = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const R = read('_data/rates.json');
+const FIX = read('tests/fixtures/rates-2026-12-01.json');
 const tables = { withholding_2026_03: read('_data/withholding_2026_03.json') };
 const DAY = 86_400_000;
 const t = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
@@ -287,7 +288,7 @@ test('페이지 front matter — limits·notes 항목은 모두 글자(‘a: b�
 });
 
 test('요율이 정해졌지만 공포 전인 값은 ‘아직 정해지지 않은 값’ 과 따로, 그 값으로 계산했다고 적는다', () => {
-  const v = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, R, tables);
+  const v = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, FIX, tables);
   const notes = v.notes.join(' ');
   const pending = notes.match(/아직 정해지지 않은 값이 있어요: ([^.]*)\./)?.[1] || '';
   assert.ok(pending, notes);
