@@ -17,6 +17,7 @@ import * as V from '../assets/js/calc/views.mjs';
 const read = (rel) => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url)));
 const text = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const R = read('_data/rates.json');
+const FIX = read('tests/fixtures/rates-2026-12-01.json');
 const tables = { withholding_2026_03: read('_data/withholding_2026_03.json') };
 
 // ── 1. 구직급여 하한: 1일 소정근로시간 소수점 올림 ─────────────────────────
@@ -172,7 +173,7 @@ test('작은 것들 — 5명 미만 주휴 단서, 40시간 법 계산식 단서
   assert.match(why, /근로자 몫은 16,100원~/);
   assert.equal(low.steps.find((s) => s.name === '건강보험').amount, '16,100원');
   // 2027년 1월: 장기요양보험료율은 정했지만 시행령 공포 전 — 결과와 복사 글에 함께 적는다(그 값으로 계산했다고: tests/accuracy-r2.test.mjs)
-  const y27 = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, R, tables);
+  const y27 = V.buildView('insurance', { pay: 3_000_000, ym: '2027-01', companySize: 'under150' }, FIX, tables);
   assert.match(y27.notes.join(' '), /2027년 장기요양보험료율 0\.9994%는 정해진 값으로 계산했어요\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
   assert.match(y27.copy, /장기요양보험료율 0\.9994%는 정해진 값으로 계산했어요\(노인장기요양보험법 시행령 제4조 개정·공포 전\)/);
   assert.doesNotMatch(V.buildView('insurance', { pay: 3_000_000, ym: '2026-12', companySize: 'under150' }, R, tables).notes.join(' '), /장기요양/);

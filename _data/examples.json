@@ -1,9 +1,9 @@
 {
  "_about": "scripts/calc/build_examples.mjs 가 만든 파일. 손으로 고치지 말 것 — 다음 빌드에서 덮어쓴다.",
- "as_of": "2026-12-25",
- "ym": "2026-12",
- "label": "2026년 12월",
- "year": 2026,
+ "as_of": "2027-01-01",
+ "ym": "2027-01",
+ "label": "2027년 1월",
+ "year": 2027,
  "provisional": false,
  "stale": false,
  "home_provisional": {
@@ -14,40 +14,40 @@
    "minimum": false,
    "severance": false,
    "leave": false,
-   "unemployment": false
+   "unemployment": true
   },
-  "any": false
+  "any": true
  },
  "meal_nontaxable": 200000,
  "now": {
-  "pension_total_ppm": 95000,
-  "pension_employee_ppm": 47500,
+  "pension_total_ppm": 100000,
+  "pension_employee_ppm": 50000,
   "pension_floor": 410000,
   "pension_ceiling": 6590000,
   "pension_band_from": "2026-07",
   "health_ppm": 71900,
   "health_employee_ppm": 35950,
-  "ltc_ppm": 9448,
+  "ltc_ppm": 9994,
   "health_premium_floor": 20160,
-  "health_premium_ceiling": 9183480,
+  "health_premium_ceiling": 9431580,
   "health_employee_floor": 10080,
-  "health_employee_ceiling": 4591740,
+  "health_employee_ceiling": 4715790,
   "health_pay_floor": 280528,
-  "health_pay_ceiling": 127725731,
-  "ltc_of_health_pct": 13.14,
-  "employment_employee_ppm": 9000,
+  "health_pay_ceiling": 131176357,
+  "ltc_of_health_pct": 13.9,
+  "employment_employee_ppm": 10000,
   "child_one": 20830,
   "child_two": 45830,
   "child_extra": 33330,
   "tax_table_basis": "소득세법 시행령 [별표 2] 근로소득 간이세액표(2026.2.27 개정, 2026.3.1 원천징수분부터)",
-  "min_wage": 10320,
-  "min_wage_basis": "고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시)",
+  "min_wage": 10700,
+  "min_wage_basis": "최저임금위원회 의결(2026.7.14)을 거쳐 고용노동부가 결정·고시(2026.8.5), 월 환산 2,236,300원(209시간)",
   "min_wage_assumed": false,
-  "min_monthly_40h": 2156880,
+  "min_monthly_40h": 2236300,
   "next_min_wage": 10700,
-  "next_min_wage_assumed": false,
+  "next_min_wage_assumed": true,
   "unemployment_cap": 68100,
-  "unemployment_cap_provisional": false,
+  "unemployment_cap_provisional": true,
   "pension_provisional": false,
   "pension_band_provisional": false,
   "health_provisional": false,
@@ -56,22 +56,22 @@
   "health_band_provisional": false,
   "employment_provisional": false,
   "tax_table_from": "2026-03",
-  "unemployment_floor_8h": 66048
+  "unemployment_floor_8h": 68480
  },
  "salary": {
   "basic": {
    "annual": 40000000,
    "monthly": 3333333,
    "taxable": 3133333,
-   "pension": 148810,
+   "pension": 156650,
    "health": 112640,
-   "ltc": 14800,
-   "employment": 28190,
+   "ltc": 15650,
+   "employment": 31330,
    "incomeTax": 84620,
    "localTax": 8460,
-   "deductions": 397520,
-   "net": 2935813,
-   "annualNet": 35229756,
+   "deductions": 409350,
+   "net": 2923983,
+   "annualNet": 35087796,
    "bracket": [
     3120000,
     3140000
@@ -82,198 +82,185 @@
     "annual": 24000000,
     "monthly": 2000000,
     "taxable": 1800000,
-    "pension": 85500,
+    "pension": 90000,
     "health": 64710,
-    "ltc": 8500,
-    "employment": 16200,
+    "ltc": 8990,
+    "employment": 18000,
     "incomeTax": 15110,
     "localTax": 1510,
-    "deductions": 191530,
-    "net": 1808470,
-    "annualNet": 21701640,
+    "deductions": 198320,
+    "net": 1801680,
+    "annualNet": 21620160,
     "bracket": [
      1800000,
      1810000
-    ],
-    "next_net": 1803480
+    ]
    },
    {
     "annual": 30000000,
     "monthly": 2500000,
     "taxable": 2300000,
-    "pension": 109250,
+    "pension": 115000,
     "health": 82680,
-    "ltc": 10860,
-    "employment": 20700,
+    "ltc": 11490,
+    "employment": 23000,
     "incomeTax": 29160,
     "localTax": 2910,
-    "deductions": 255560,
-    "net": 2244440,
-    "annualNet": 26933280,
+    "deductions": 264240,
+    "net": 2235760,
+    "annualNet": 26829120,
     "bracket": [
      2300000,
      2310000
-    ],
-    "next_net": 2238060
+    ]
    },
    {
     "annual": 36000000,
     "monthly": 3000000,
     "taxable": 2800000,
-    "pension": 133000,
+    "pension": 140000,
     "health": 100660,
-    "ltc": 13220,
-    "employment": 25200,
+    "ltc": 13990,
+    "employment": 28000,
     "incomeTax": 56800,
     "localTax": 5680,
-    "deductions": 334560,
-    "net": 2665440,
-    "annualNet": 31985280,
+    "deductions": 345130,
+    "net": 2654870,
+    "annualNet": 31858440,
     "bracket": [
      2800000,
      2810000
-    ],
-    "next_net": 2657670
+    ]
    },
    {
     "annual": 40000000,
     "monthly": 3333333,
     "taxable": 3133333,
-    "pension": 148810,
+    "pension": 156650,
     "health": 112640,
-    "ltc": 14800,
-    "employment": 28190,
+    "ltc": 15650,
+    "employment": 31330,
     "incomeTax": 84620,
     "localTax": 8460,
-    "deductions": 397520,
-    "net": 2935813,
-    "annualNet": 35229756,
+    "deductions": 409350,
+    "net": 2923983,
+    "annualNet": 35087796,
     "bracket": [
      3120000,
      3140000
-    ],
-    "next_net": 2927123
+    ]
    },
    {
     "annual": 45000000,
     "monthly": 3750000,
     "taxable": 3550000,
-    "pension": 168620,
+    "pension": 177500,
     "health": 127620,
-    "ltc": 16760,
-    "employment": 31950,
+    "ltc": 17730,
+    "employment": 35500,
     "incomeTax": 132110,
     "localTax": 13210,
-    "deductions": 490270,
-    "net": 3259730,
-    "annualNet": 39116760,
+    "deductions": 503670,
+    "net": 3246330,
+    "annualNet": 38955960,
     "bracket": [
      3540000,
      3560000
-    ],
-    "next_net": 3249880
+    ]
    },
    {
     "annual": 50000000,
     "monthly": 4166666,
     "taxable": 3966666,
-    "pension": 188380,
+    "pension": 198300,
     "health": 142600,
-    "ltc": 18730,
-    "employment": 35690,
+    "ltc": 19820,
+    "employment": 39660,
     "incomeTax": 190620,
     "localTax": 19060,
-    "deductions": 595080,
-    "net": 3571586,
-    "annualNet": 42859032,
+    "deductions": 610060,
+    "net": 3556606,
+    "annualNet": 42679272,
     "bracket": [
      3960000,
      3980000
-    ],
-    "next_net": 3560576
+    ]
    },
    {
     "annual": 60000000,
     "monthly": 5000000,
     "taxable": 4800000,
-    "pension": 228000,
+    "pension": 240000,
     "health": 172560,
-    "ltc": 22670,
-    "employment": 43200,
+    "ltc": 23980,
+    "employment": 48000,
     "incomeTax": 307420,
     "localTax": 30740,
-    "deductions": 804590,
-    "net": 4195410,
-    "annualNet": 50344920,
+    "deductions": 822700,
+    "net": 4177300,
+    "annualNet": 50127600,
     "bracket": [
      4800000,
      4820000
-    ],
-    "next_net": 4182100
+    ]
    },
    {
     "annual": 70000000,
     "monthly": 5833333,
     "taxable": 5633333,
-    "pension": 267560,
+    "pension": 281650,
     "health": 202510,
-    "ltc": 26610,
-    "employment": 50690,
+    "ltc": 28140,
+    "employment": 56330,
     "incomeTax": 422420,
     "localTax": 42240,
-    "deductions": 1012030,
-    "net": 4821303,
-    "annualNet": 57855636,
+    "deductions": 1033290,
+    "net": 4800043,
+    "annualNet": 57600516,
     "bracket": [
      5620000,
      5640000
-    ],
-    "next_net": 4805683
+    ]
    },
    {
     "annual": 80000000,
     "monthly": 6666666,
     "taxable": 6466666,
-    "pension": 307130,
+    "pension": 323300,
     "health": 232470,
-    "ltc": 30540,
-    "employment": 58190,
+    "ltc": 32310,
+    "employment": 64660,
     "incomeTax": 610230,
     "localTax": 61020,
-    "deductions": 1299580,
-    "net": 5367086,
-    "annualNet": 64405032,
+    "deductions": 1323990,
+    "net": 5342676,
+    "annualNet": 64112112,
     "bracket": [
      6460000,
      6480000
-    ],
-    "next_net": 5349146
+    ]
    },
    {
     "annual": 100000000,
     "monthly": 8333333,
     "taxable": 8133333,
-    "pension": 313020,
+    "pension": 329500,
     "health": 292390,
-    "ltc": 38420,
-    "employment": 73190,
+    "ltc": 40640,
+    "employment": 81330,
     "incomeTax": 986720,
     "localTax": 98670,
-    "deductions": 1802410,
-    "net": 6530923,
-    "annualNet": 78371076,
+    "deductions": 1829250,
+    "net": 6504083,
+    "annualNet": 78048996,
     "bracket": [
      8120000,
      8140000
-    ],
-    "next_net": 6512223
+    ]
    }
   ],
-  "next_ym": "2027-01",
-  "next_provisional": [
-   "2027년 건강보험료 상·하한",
-   "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
-  ],
+  "next_ym": null,
+  "next_provisional": [],
   "family_300": [
    {
     "label": "혼자(가족 1명)",
@@ -283,7 +270,7 @@
     "localTax": 5680,
     "tableAmount": 56800,
     "childCredit": 0,
-    "net": 2665440
+    "net": 2654870
    },
    {
     "label": "배우자와 둘(2명)",
@@ -293,7 +280,7 @@
     "localTax": 3930,
     "tableAmount": 39300,
     "childCredit": 0,
-    "net": 2684690
+    "net": 2674120
    },
    {
     "label": "배우자·자녀 1명(3명, 8~20세 자녀 1)",
@@ -303,7 +290,7 @@
     "localTax": 430,
     "tableAmount": 25180,
     "childCredit": 20830,
-    "net": 2723140
+    "net": 2712570
    },
    {
     "label": "배우자·자녀 2명(4명, 8~20세 자녀 2)",
@@ -313,7 +300,7 @@
     "localTax": 0,
     "tableAmount": 19930,
     "childCredit": 45830,
-    "net": 2727920
+    "net": 2717350
    }
   ],
   "why_differ": {
@@ -323,30 +310,30 @@
     100000000
    ],
    "base": [
-    2244440,
-    3571586,
-    6530923
+    2235760,
+    3556606,
+    6504083
    ],
    "d": {
     "nontax0": [
-     -26520,
-     -48810,
-     -59820
+     -27280,
+     -49560,
+     -60080
     ],
     "severance": [
-     -166518,
-     -238473,
-     -449516
+     -165798,
+     -237253,
+     -448686
     ],
     "other_ym": [
-     -6380,
-     -11010,
-     -18700
+     8680,
+     14980,
+     26840
     ],
     "old_band": [
      0,
      0,
-     10450
+     11000
     ],
     "ratio80": [
      6420,
@@ -390,19 +377,17 @@
      "children": 2
     }
    },
-   "other_ym": "2027-01",
-   "other_is_next": true,
-   "other_provisional": [
-    "2027년 건강보험료 상·하한",
-    "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
-   ],
+   "other_ym": "2026-12",
+   "other_is_next": false,
+   "other_provisional": [],
    "other_changes": [
     {
      "from": "2027-01",
-     "past": false,
+     "past": true,
      "what": [
       "국민연금 보험료율",
-      "장기요양보험료율(시행령 공포 전)"
+      "장기요양보험료율",
+      "고용보험료율"
      ]
     }
    ],
@@ -418,73 +403,76 @@
   "reverse": [
    {
     "target": 2000000,
-    "annual": 26620000,
-    "monthly": 2218333,
-    "net": 2000413,
-    "below_annual": 26610000,
-    "below_net": 1999680,
-    "steps": 4,
-    "dip": null
-   },
-   {
-    "target": 2500000,
-    "annual": 33540000,
-    "monthly": 2795000,
-    "net": 2500140,
-    "below_annual": 33530000,
-    "below_net": 2499396,
-    "steps": 4,
-    "dip": null
-   },
-   {
-    "target": 3000000,
-    "annual": 40960000,
-    "monthly": 3413333,
-    "net": 3000533,
-    "below_annual": 40950000,
-    "below_net": 2999770,
+    "annual": 26730000,
+    "monthly": 2227500,
+    "net": 2000690,
+    "below_annual": 26720000,
+    "below_net": 1999956,
     "steps": 5,
     "dip": null
    },
    {
+    "target": 2500000,
+    "annual": 33690000,
+    "monthly": 2807500,
+    "net": 2500680,
+    "below_annual": 33680000,
+    "below_net": 2499936,
+    "steps": 5,
+    "dip": null
+   },
+   {
+    "target": 3000000,
+    "annual": 41150000,
+    "monthly": 3429166,
+    "net": 3000736,
+    "below_annual": 41140000,
+    "below_net": 2999993,
+    "steps": 6,
+    "dip": null
+   },
+   {
     "target": 3500000,
-    "annual": 48860000,
-    "monthly": 4071666,
-    "net": 3500506,
-    "below_annual": 48850000,
-    "below_net": 3499763,
+    "annual": 49090000,
+    "monthly": 4090833,
+    "net": 3500193,
+    "below_annual": 49080000,
+    "below_net": 3499400,
     "steps": 6,
     "dip": null
    },
    {
     "target": 4000000,
-    "annual": 56800000,
-    "monthly": 4733333,
-    "net": 4000643,
-    "below_annual": 56790000,
-    "below_net": 3999880,
-    "steps": 6,
+    "annual": 57070000,
+    "monthly": 4755833,
+    "net": 4000703,
+    "below_annual": 57060000,
+    "below_net": 3999900,
+    "steps": 7,
     "dip": null
    },
    {
     "target": 5000000,
-    "annual": 73270000,
-    "monthly": 6105833,
-    "net": 5000463,
-    "below_annual": 73260000,
-    "below_net": 4999670,
-    "steps": 9,
-    "dip": null
+    "annual": 73630000,
+    "monthly": 6135833,
+    "net": 5000153,
+    "below_annual": 73620000,
+    "below_net": 4999360,
+    "steps": 7,
+    "dip": {
+     "annual": 73680000,
+     "net": 4998850
+    }
    }
   ],
   "dip": {
    "annual": 40070000,
-   "net": 2941066,
+   "net": 2929216,
    "taxable": 3139166,
    "tax": 93080,
    "bracket": "3,120,000원~3,140,000원 구간",
    "next_annual": 40080000,
-   "next_net": 2939920,
+   "next_net": 2928070,
    "next_taxable": 3140000,
    "next_tax": 94960,
    "next_bracket": "3,140,000원~3,160,000원 구간",
@@ -494,132 +482,98 @@
    "drop": 1146
   }
  },
- "next_ym": "2027-01",
+ "next_ym": "2028-01",
  "next_changes": [
-  {
-   "key": "min_wage",
-   "label": "최저임금 시급",
-   "from": 10320,
-   "to": 10700,
-   "unit": "원",
-   "diff": 380,
-   "sub": "월 209시간 환산 2,236,300원"
-  },
   {
    "key": "pension",
    "label": "국민연금 보험료율",
-   "from_ppm": 95000,
-   "to_ppm": 100000,
+   "from_ppm": 100000,
+   "to_ppm": 105000,
    "diff_ppm": 5000,
    "employee_diff_300": 7500,
    "provisional": false
-  },
-  {
-   "key": "health",
-   "label": "건강보험료율",
-   "from_ppm": 71900,
-   "to_ppm": 71900,
-   "same": true
-  },
-  {
-   "key": "ltc",
-   "label": "장기요양보험료율",
-   "from_ppm": 9448,
-   "to_ppm": 9994,
-   "diff_ppm": 546,
-   "to_of_health_pct": "13.90",
-   "decided_by": "장기요양위원회 의결",
-   "stage": "노인장기요양보험법 시행령 제4조 개정·공포 전"
-  },
-  {
-   "key": "employment_pending",
-   "label": "고용보험료율",
-   "note": "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)",
-   "from_ppm": 9000,
-   "proposed_ppm": 10000,
-   "status": "추진 중"
   }
  ],
  "raise_30_40": {
   "gross": 833333,
-  "net": 691373,
-  "ins": 80950,
+  "net": 688223,
+  "ins": 84100,
   "tax": 61010,
-  "gap": 141960
+  "gap": 145110
  },
  "insurance": {
   "basic": {
    "pay": 3000000,
-   "pension": 142500,
+   "pension": 150000,
    "health": 107850,
-   "ltc": 14170,
-   "employment": 27000,
-   "employee": 291520,
-   "pension_er": 142500,
+   "ltc": 14990,
+   "employment": 30000,
+   "employee": 302840,
+   "pension_er": 150000,
    "health_er": 107850,
-   "ltc_er": 14170,
-   "employment_er": 34500,
-   "employer": 299020
+   "ltc_er": 14990,
+   "employment_er": 37500,
+   "employer": 310340
   },
   "by_pay": [
    {
-    "pay": 2156880,
-    "pension": 102410,
-    "health": 77530,
-    "ltc": 10180,
-    "employment": 19410,
-    "employee": 209530,
-    "employer": 214920
+    "pay": 2236300,
+    "pension": 111800,
+    "health": 80390,
+    "ltc": 11170,
+    "employment": 22360,
+    "employee": 225720,
+    "employer": 231310
    },
    {
     "pay": 2500000,
-    "pension": 118750,
+    "pension": 125000,
     "health": 89870,
-    "ltc": 11800,
-    "employment": 22500,
-    "employee": 242920,
-    "employer": 249170
+    "ltc": 12490,
+    "employment": 25000,
+    "employee": 252360,
+    "employer": 258610
    },
    {
     "pay": 3000000,
-    "pension": 142500,
+    "pension": 150000,
     "health": 107850,
-    "ltc": 14170,
-    "employment": 27000,
-    "employee": 291520,
-    "employer": 299020
+    "ltc": 14990,
+    "employment": 30000,
+    "employee": 302840,
+    "employer": 310340
    },
    {
     "pay": 4000000,
-    "pension": 190000,
+    "pension": 200000,
     "health": 143800,
-    "ltc": 18890,
-    "employment": 36000,
-    "employee": 388690,
-    "employer": 398690
+    "ltc": 19980,
+    "employment": 40000,
+    "employee": 403780,
+    "employer": 413780
    },
    {
     "pay": 5000000,
-    "pension": 237500,
+    "pension": 250000,
     "health": 179750,
-    "ltc": 23620,
-    "employment": 45000,
-    "employee": 485870,
-    "employer": 498370
+    "ltc": 24980,
+    "employment": 50000,
+    "employee": 504730,
+    "employer": 517230
    },
    {
     "pay": 7000000,
-    "pension": 313020,
+    "pension": 329500,
     "health": 251650,
-    "ltc": 33060,
-    "employment": 63000,
-    "employee": 660730,
-    "employer": 678230
+    "ltc": 34970,
+    "employment": 70000,
+    "employee": 686120,
+    "employer": 703620
    }
   ]
  },
  "weekly": {
-  "hourly": 10320,
+  "hourly": 10700,
   "by_hours": [
    {
     "eligible": false,
@@ -628,61 +582,61 @@
     "weekly": 0,
     "monthly": 0,
     "weeklyHours": 14,
-    "hourly": 10320
+    "hourly": 10700
    },
    {
     "eligible": true,
     "holiday500": 1500,
     "hours": 3,
-    "weekly": 30960,
-    "monthly": 134528,
+    "weekly": 32100,
+    "monthly": 139482,
     "weeklyHours": 15,
-    "hourly": 10320
+    "hourly": 10700
    },
    {
     "eligible": true,
     "holiday500": 2000,
     "hours": 4,
-    "weekly": 41280,
-    "monthly": 179371,
+    "weekly": 42800,
+    "monthly": 185976,
     "weeklyHours": 20,
-    "hourly": 10320
+    "hourly": 10700
    },
    {
     "eligible": true,
     "holiday500": 2500,
     "hours": 5,
-    "weekly": 51600,
-    "monthly": 224214,
+    "weekly": 53500,
+    "monthly": 232470,
     "weeklyHours": 25,
-    "hourly": 10320
+    "hourly": 10700
    },
    {
     "eligible": true,
     "holiday500": 3000,
     "hours": 6,
-    "weekly": 61920,
-    "monthly": 269057,
+    "weekly": 64200,
+    "monthly": 278964,
     "weeklyHours": 30,
-    "hourly": 10320
+    "hourly": 10700
    },
    {
     "eligible": true,
     "holiday500": 4000,
     "hours": 8,
-    "weekly": 82560,
-    "monthly": 358742,
+    "weekly": 85600,
+    "monthly": 371952,
     "weeklyHours": 40,
-    "hourly": 10320
+    "hourly": 10700
    }
   ]
  },
  "minimum": {
-  "year": 2026,
-  "hourly": 10320,
-  "next_year": 2027,
+  "year": 2027,
+  "hourly": 10700,
+  "next_year": 2028,
   "next_hourly": 10700,
-  "next_assumed": false,
+  "next_assumed": true,
   "next_deadline_passed": false,
   "by_hours": [
    {
@@ -690,7 +644,7 @@
     "holiday": 8,
     "hours": 209,
     "official": true,
-    "monthly": 2156880,
+    "monthly": 2236300,
     "next_monthly": 2236300
    },
    {
@@ -698,7 +652,7 @@
     "holiday": 7,
     "hours": 182.5,
     "official": false,
-    "monthly": 1883400,
+    "monthly": 1952750,
     "next_monthly": 1952750
    },
    {
@@ -706,7 +660,7 @@
     "holiday": 6,
     "hours": 156.43,
     "official": false,
-    "monthly": 1614343,
+    "monthly": 1673786,
     "next_monthly": 1673786
    },
    {
@@ -714,7 +668,7 @@
     "holiday": 5,
     "hours": 130.36,
     "official": false,
-    "monthly": 1345286,
+    "monthly": 1394822,
     "next_monthly": 1394822
    },
    {
@@ -722,7 +676,7 @@
     "holiday": 4,
     "hours": 104.29,
     "official": false,
-    "monthly": 1076229,
+    "monthly": 1115858,
     "next_monthly": 1115858
    },
    {
@@ -730,42 +684,42 @@
     "holiday": 3,
     "hours": 78.21,
     "official": false,
-    "monthly": 807172,
+    "monthly": 836893,
     "next_monthly": 836893
    }
   ]
  },
  "severance": {
   "three_years": {
-   "start": "2023-01-01",
-   "lastWork": "2025-12-31",
-   "retire": "2026-01-01",
+   "start": "2024-01-01",
+   "lastWork": "2026-12-31",
+   "retire": "2027-01-01",
    "serviceDays": 1096,
-   "periodStart": "2025-10-01",
-   "periodEnd": "2025-12-31",
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-12-31",
    "periodDays": 92,
    "wages3m": 9000000,
    "wagesSource": "monthly",
    "segments": [
     {
-     "from": "2025-10-01",
-     "to": "2025-10-31",
+     "from": "2026-10-01",
+     "to": "2026-10-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
      "amount": 3000000
     },
     {
-     "from": "2025-11-01",
-     "to": "2025-11-30",
+     "from": "2026-11-01",
+     "to": "2026-11-30",
      "days": 30,
      "monthDays": 30,
      "full": true,
      "amount": 3000000
     },
     {
-     "from": "2025-12-01",
-     "to": "2025-12-31",
+     "from": "2026-12-01",
+     "to": "2026-12-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
@@ -836,42 +790,42 @@
    "amountAverage": 8812388,
    "amount": 10344366,
    "countedDays2": 2192,
-   "countFrom": "2023-01-01",
+   "countFrom": "2024-01-01",
    "small": null,
    "years": 3,
    "restDays": 0,
    "yearPay": 3444976
   },
   "five_years": {
-   "start": "2021-03-01",
-   "lastWork": "2026-02-28",
-   "retire": "2026-03-01",
+   "start": "2022-03-01",
+   "lastWork": "2027-02-28",
+   "retire": "2027-03-01",
    "serviceDays": 1826,
-   "periodStart": "2025-12-01",
-   "periodEnd": "2026-02-28",
+   "periodStart": "2026-12-01",
+   "periodEnd": "2027-02-28",
    "periodDays": 90,
    "wages3m": 10500000,
    "wagesSource": "monthly",
    "segments": [
     {
-     "from": "2025-12-01",
-     "to": "2025-12-31",
+     "from": "2026-12-01",
+     "to": "2026-12-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
      "amount": 3500000
     },
     {
-     "from": "2026-01-01",
-     "to": "2026-01-31",
+     "from": "2027-01-01",
+     "to": "2027-01-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
      "amount": 3500000
     },
     {
-     "from": "2026-02-01",
-     "to": "2026-02-28",
+     "from": "2027-02-01",
+     "to": "2027-02-28",
      "days": 28,
      "monthDays": 28,
      "full": true,
@@ -942,7 +896,7 @@
    "amountAverage": 20844748,
    "amount": 20844748,
    "countedDays2": 3652,
-   "countFrom": "2021-03-01",
+   "countFrom": "2022-03-01",
    "small": null,
    "years": 5,
    "restDays": 0,
@@ -1013,8 +967,8 @@
    }
   ],
   "example": {
-   "start": "2023-03-02",
-   "asOf": "2026-03-02",
+   "start": "2024-03-02",
+   "asOf": "2027-03-02",
    "months": 36,
    "years": 3,
    "kind": "annual",
@@ -1038,7 +992,7 @@
     "hours": 209,
     "lawHours": 208.57
    },
-   "nextGrant": "2027-03-02",
+   "nextGrant": "2028-03-02",
    "nextDays": 16,
    "nextHours": 128,
    "schedule": [
@@ -1105,24 +1059,16 @@
   }
  },
  "unemployment": {
-  "leave_day": "2026-12-31",
+  "leave_day": "2027-01-31",
   "low": {
-   "leave": "2026-12-31",
-   "ym": "2026-12",
-   "periodStart": "2026-10-01",
-   "periodEnd": "2026-12-31",
+   "leave": "2027-01-31",
+   "ym": "2027-01",
+   "periodStart": "2026-11-01",
+   "periodEnd": "2027-01-31",
    "periodDays": 92,
    "wages3m": 9000000,
    "wagesSource": "monthly",
    "segments": [
-    {
-     "from": "2026-10-01",
-     "to": "2026-10-31",
-     "days": 31,
-     "monthDays": 31,
-     "full": true,
-     "amount": 3000000
-    },
     {
      "from": "2026-11-01",
      "to": "2026-11-30",
@@ -1134,6 +1080,14 @@
     {
      "from": "2026-12-01",
      "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
@@ -1188,11 +1142,11 @@
    "base": 114832,
    "baseFrom": "ordinary",
    "raw": 68899,
-   "floor": 66048,
+   "floor": 68480,
    "cap": 68100,
-   "daily": 68100,
-   "rule": "cap",
-   "minimumHourly": 10320,
+   "daily": 68480,
+   "rule": "floor-over-cap",
+   "minimumHourly": 10700,
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
@@ -1204,27 +1158,19 @@
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
    "days": 180,
-   "total": 12258000,
-   "per30": 2043000,
-   "provisional": false
+   "total": 12326400,
+   "per30": 2054400,
+   "provisional": true
   },
   "mixed": {
-   "leave": "2026-12-31",
-   "ym": "2026-12",
-   "periodStart": "2026-10-01",
-   "periodEnd": "2026-12-31",
+   "leave": "2027-01-31",
+   "ym": "2027-01",
+   "periodStart": "2026-11-01",
+   "periodEnd": "2027-01-31",
    "periodDays": 92,
    "wages3m": 9000000,
    "wagesSource": "monthly",
    "segments": [
-    {
-     "from": "2026-10-01",
-     "to": "2026-10-31",
-     "days": 31,
-     "monthDays": 31,
-     "full": true,
-     "amount": 3000000
-    },
     {
      "from": "2026-11-01",
      "to": "2026-11-30",
@@ -1236,6 +1182,14 @@
     {
      "from": "2026-12-01",
      "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 3000000
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
@@ -1290,11 +1244,11 @@
    "base": 97826,
    "baseFrom": "average",
    "raw": 58695,
-   "floor": 66048,
+   "floor": 68480,
    "cap": 68100,
-   "daily": 66048,
-   "rule": "floor",
-   "minimumHourly": 10320,
+   "daily": 68480,
+   "rule": "floor-over-cap",
+   "minimumHourly": 10700,
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
@@ -1306,27 +1260,19 @@
    "insuredIndex": 2,
    "insuredLabel": "3년 이상 5년 미만",
    "days": 180,
-   "total": 11888640,
-   "per30": 1981440,
-   "provisional": false
+   "total": 12326400,
+   "per30": 2054400,
+   "provisional": true
   },
   "high": {
-   "leave": "2026-12-31",
-   "ym": "2026-12",
-   "periodStart": "2026-10-01",
-   "periodEnd": "2026-12-31",
+   "leave": "2027-01-31",
+   "ym": "2027-01",
+   "periodStart": "2026-11-01",
+   "periodEnd": "2027-01-31",
    "periodDays": 92,
    "wages3m": 18000000,
    "wagesSource": "monthly",
    "segments": [
-    {
-     "from": "2026-10-01",
-     "to": "2026-10-31",
-     "days": 31,
-     "monthDays": 31,
-     "full": true,
-     "amount": 6000000
-    },
     {
      "from": "2026-11-01",
      "to": "2026-11-30",
@@ -1338,6 +1284,14 @@
     {
      "from": "2026-12-01",
      "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 6000000
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
@@ -1392,11 +1346,11 @@
    "base": 229665,
    "baseFrom": "ordinary",
    "raw": 137799,
-   "floor": 66048,
+   "floor": 68480,
    "cap": 68100,
-   "daily": 68100,
-   "rule": "cap",
-   "minimumHourly": 10320,
+   "daily": 68480,
+   "rule": "floor-over-cap",
+   "minimumHourly": 10700,
    "minimumAssumed": false,
    "hoursForFloor": 8,
    "enteredHours": 8,
@@ -1408,27 +1362,19 @@
    "insuredIndex": 4,
    "insuredLabel": "10년 이상",
    "days": 270,
-   "total": 18387000,
-   "per30": 2043000,
-   "provisional": false
+   "total": 18489600,
+   "per30": 2054400,
+   "provisional": true
   },
   "part": {
-   "leave": "2026-12-31",
-   "ym": "2026-12",
-   "periodStart": "2026-10-01",
-   "periodEnd": "2026-12-31",
+   "leave": "2027-01-31",
+   "ym": "2027-01",
+   "periodStart": "2026-11-01",
+   "periodEnd": "2027-01-31",
    "periodDays": 92,
    "wages3m": 3300000,
    "wagesSource": "monthly",
    "segments": [
-    {
-     "from": "2026-10-01",
-     "to": "2026-10-31",
-     "days": 31,
-     "monthDays": 31,
-     "full": true,
-     "amount": 1100000
-    },
     {
      "from": "2026-11-01",
      "to": "2026-11-30",
@@ -1440,6 +1386,14 @@
     {
      "from": "2026-12-01",
      "to": "2026-12-31",
+     "days": 31,
+     "monthDays": 31,
+     "full": true,
+     "amount": 1100000
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-31",
      "days": 31,
      "monthDays": 31,
      "full": true,
@@ -1494,11 +1448,11 @@
    "base": 42191,
    "baseFrom": "ordinary",
    "raw": 25314,
-   "floor": 33024,
+   "floor": 34240,
    "cap": 68100,
-   "daily": 33024,
+   "daily": 34240,
    "rule": "floor",
-   "minimumHourly": 10320,
+   "minimumHourly": 10700,
    "minimumAssumed": false,
    "hoursForFloor": 4,
    "enteredHours": 4,
@@ -1510,9 +1464,9 @@
    "insuredIndex": 1,
    "insuredLabel": "1년 이상 3년 미만",
    "days": 150,
-   "total": 4953600,
-   "per30": 990720,
-   "provisional": false
+   "total": 5136000,
+   "per30": 1027200,
+   "provisional": true
   },
   "days": {
    "basis": "고용보험법 [별표 1] 구직급여의 소정급여일수(2019.10.1 시행)",
@@ -1548,21 +1502,11 @@
  },
  "guides": {
   "annual-leave-pay": {
-   "year": 2026,
-   "month": 12,
-   "ym": "2026-12",
+   "year": 2027,
+   "month": 1,
+   "ym": "2027-01",
    "std_hours": 209,
    "mw": {
-    "year": 2026,
-    "used_year": 2026,
-    "assumed": false,
-    "hourly": 10320,
-    "monthly": 2156880,
-    "daily": 82560,
-    "pay11": 908160,
-    "pay15": 1238400
-   },
-   "mw_next": {
     "year": 2027,
     "used_year": 2027,
     "assumed": false,
@@ -1572,7 +1516,8 @@
     "pay11": 941600,
     "pay15": 1284000
    },
-   "next_year": 2027,
+   "mw_next": null,
+   "next_year": 2028,
    "next_maybe_decided": false,
    "rows": [
     {
@@ -1606,7 +1551,7 @@
     "pay11": 1263152,
     "pay15": 1722480,
     "daily_exact": "114832.53",
-    "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=monthly&wage=3000000&daysPerWeek=5&dailyHours=8"
+    "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=monthly&wage=3000000&daysPerWeek=5&dailyHours=8"
    },
    "bonus": {
     "base": 2500000,
@@ -1632,7 +1577,7 @@
      "hours16": 0,
      "exact16": 38.4,
      "rounded16": false,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=3&dailyHours=4"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=3&dailyHours=4"
     },
     {
      "days": 3,
@@ -1642,11 +1587,11 @@
      "part": true,
      "hours15": 45,
      "own_days": 9,
-     "pay15": 464400,
+     "pay15": 481500,
      "hours16": 48,
      "exact16": 48,
      "rounded16": false,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=3&dailyHours=5"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=3&dailyHours=5"
     },
     {
      "days": 2,
@@ -1656,11 +1601,11 @@
      "part": true,
      "hours15": 48,
      "own_days": 6,
-     "pay15": 495360,
+     "pay15": 513600,
      "hours16": 52,
      "exact16": 51.2,
      "rounded16": true,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=2&dailyHours=8"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=2&dailyHours=8"
     },
     {
      "days": 5,
@@ -1670,11 +1615,11 @@
      "part": true,
      "hours15": 60,
      "own_days": 15,
-     "pay15": 619200,
+     "pay15": 642000,
      "hours16": 64,
      "exact16": 64,
      "rounded16": false,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=5&dailyHours=4"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=5&dailyHours=4"
     },
     {
      "days": 3,
@@ -1684,11 +1629,11 @@
      "part": true,
      "hours15": 72,
      "own_days": 9,
-     "pay15": 743040,
+     "pay15": 770400,
      "hours16": 77,
      "exact16": 76.8,
      "rounded16": true,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=3&dailyHours=8"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=3&dailyHours=8"
     },
     {
      "days": 4,
@@ -1698,11 +1643,11 @@
      "part": true,
      "hours15": 72,
      "own_days": 12,
-     "pay15": 743040,
+     "pay15": 770400,
      "hours16": 77,
      "exact16": 76.8,
      "rounded16": true,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=4&dailyHours=6"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=4&dailyHours=6"
     },
     {
      "days": 5,
@@ -1712,11 +1657,11 @@
      "part": true,
      "hours15": 90,
      "own_days": 15,
-     "pay15": 928800,
+     "pay15": 963000,
      "hours16": 96,
      "exact16": 96,
      "rounded16": false,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=5&dailyHours=6"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=5&dailyHours=6"
     },
     {
      "days": 4,
@@ -1726,11 +1671,11 @@
      "part": true,
      "hours15": 96,
      "own_days": 12,
-     "pay15": 990720,
+     "pay15": 1027200,
      "hours16": 103,
      "exact16": 102.4,
      "rounded16": true,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=4&dailyHours=8"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=4&dailyHours=8"
     },
     {
      "days": 6,
@@ -1740,11 +1685,11 @@
      "part": true,
      "hours15": 108,
      "own_days": 18,
-     "pay15": 1114560,
+     "pay15": 1155600,
      "hours16": 116,
      "exact16": 115.2,
      "rounded16": true,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=6&dailyHours=6"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=6&dailyHours=6"
     },
     {
      "days": 5,
@@ -1754,15 +1699,15 @@
      "part": false,
      "hours15": 120,
      "own_days": 15,
-     "pay15": 1238400,
+     "pay15": 1284000,
      "hours16": 128,
      "exact16": 128,
      "rounded16": false,
-     "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=5&dailyHours=8"
+     "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=5&dailyHours=8"
     }
    ],
-   "pt_hourly": 10320,
-   "pt_hourly_year": 2026,
+   "pt_hourly": 10700,
+   "pt_hourly_year": 2027,
    "p38": {
     "days": 3,
     "daily": 8,
@@ -1771,11 +1716,11 @@
     "part": true,
     "hours15": 72,
     "own_days": 9,
-    "pay15": 743040,
+    "pay15": 770400,
     "hours16": 77,
     "exact16": 76.8,
     "rounded16": true,
-    "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=3&dailyHours=8"
+    "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=3&dailyHours=8"
    },
    "p46": {
     "days": 4,
@@ -1785,11 +1730,11 @@
     "part": true,
     "hours15": 72,
     "own_days": 12,
-    "pay15": 743040,
+    "pay15": 770400,
     "hours16": 77,
     "exact16": 76.8,
     "rounded16": true,
-    "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=4&dailyHours=6"
+    "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=4&dailyHours=6"
    },
    "p34": {
     "days": 3,
@@ -1803,27 +1748,15 @@
     "hours16": 0,
     "exact16": 38.4,
     "rounded16": false,
-    "share": "startDate=2025-01-02&asOfDate=2026-01-02&used=0&wageType=hourly&wage=10320&daysPerWeek=3&dailyHours=4"
+    "share": "startDate=2026-01-02&asOfDate=2027-01-02&used=0&wageType=hourly&wage=10700&daysPerWeek=3&dailyHours=4"
    }
   },
   "hourly-from-salary": {
-   "year": 2026,
-   "month": 12,
-   "ym": "2026-12",
+   "year": 2027,
+   "month": 1,
+   "ym": "2027-01",
    "weekly_hours": 40,
    "cur": {
-    "year": 2026,
-    "used_year": 2026,
-    "assumed": false,
-    "hourly": 10320,
-    "hours": 209,
-    "law_hours": 208.57,
-    "monthly": 2156880,
-    "annual12": 25882560,
-    "annual13": 28039440,
-    "per_hour_at_break": 10320
-   },
-   "next": {
     "year": 2027,
     "used_year": 2027,
     "assumed": false,
@@ -1835,7 +1768,8 @@
     "annual13": 29071900,
     "per_hour_at_break": 10700
    },
-   "next_year": 2027,
+   "next": null,
+   "next_year": 2028,
    "next_maybe_decided": false,
    "rows": [
     {
@@ -1844,18 +1778,12 @@
      "per_hour": 9569,
      "cur": {
       "ok": false,
-      "shortfall": 156880,
-      "surplus": 0,
-      "per_hour": 9569,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2000000"
-     },
-     "next": {
-      "ok": false,
       "shortfall": 236300,
       "surplus": 0,
       "per_hour": 9569,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2000000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=24000000"
     },
     {
@@ -1864,18 +1792,12 @@
      "per_hour": 9968,
      "cur": {
       "ok": false,
-      "shortfall": 73547,
-      "surplus": 0,
-      "per_hour": 9968,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2083333"
-     },
-     "next": {
-      "ok": false,
       "shortfall": 152967,
       "surplus": 0,
       "per_hour": 9968,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2083333"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=25000000"
     },
     {
@@ -1883,19 +1805,13 @@
      "monthly": 2166666,
      "per_hour": 10366,
      "cur": {
-      "ok": true,
-      "shortfall": 0,
-      "surplus": 9786,
-      "per_hour": 10366,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2166666"
-     },
-     "next": {
       "ok": false,
       "shortfall": 69634,
       "surplus": 0,
       "per_hour": 10366,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2166666"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=26000000"
     },
     {
@@ -1905,17 +1821,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 93120,
-      "per_hour": 10765,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2250000"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 13700,
       "per_hour": 10765,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2250000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=27000000"
     },
     {
@@ -1925,17 +1835,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 176453,
-      "per_hour": 11164,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2333333"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 97033,
       "per_hour": 11164,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2333333"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=28000000"
     },
     {
@@ -1945,17 +1849,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 343120,
-      "per_hour": 11961,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2500000"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 263700,
       "per_hour": 11961,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2500000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=30000000"
     },
     {
@@ -1965,17 +1863,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 593120,
-      "per_hour": 13157,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2750000"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 513700,
       "per_hour": 13157,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2750000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=33000000"
     },
     {
@@ -1985,25 +1877,17 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 843120,
-      "per_hour": 14354,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=3000000"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 763700,
       "per_hour": 14354,
       "hash": "year=2027&weeklyHours=40&monthlyPay=3000000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=36000000"
     }
    ],
-   "flip": [
-    26000000
-   ],
-   "first_ok_cur": 26000000,
-   "first_ok_next": 27000000,
+   "flip": [],
+   "first_ok_cur": 27000000,
+   "first_ok_next": null,
    "ex": {
     "annual": 30000000,
     "monthly": 2500000,
@@ -2011,17 +1895,11 @@
     "cur": {
      "ok": true,
      "shortfall": 0,
-     "surplus": 343120,
-     "per_hour": 11961,
-     "hash": "year=2026&weeklyHours=40&monthlyPay=2500000"
-    },
-    "next": {
-     "ok": true,
-     "shortfall": 0,
      "surplus": 263700,
      "per_hour": 11961,
      "hash": "year=2027&weeklyHours=40&monthlyPay=2500000"
     },
+    "next": null,
     "salary_hash": "basis=year&amount=30000000"
    },
    "sev": {
@@ -2031,17 +1909,11 @@
     "cur": {
      "ok": true,
      "shortfall": 0,
-     "surplus": 150812,
-     "per_hour": 11041,
-     "hash": "year=2026&weeklyHours=40&monthlyPay=2307692"
-    },
-    "next": {
-     "ok": true,
-     "shortfall": 0,
      "surplus": 71392,
      "per_hour": 11041,
      "hash": "year=2027&weeklyHours=40&monthlyPay=2307692"
     },
+    "next": null,
     "salary_hash": "basis=year&amount=30000000&severanceIncluded=1"
    },
    "bonus": {
@@ -2054,17 +1926,11 @@
     "cur": {
      "ok": true,
      "shortfall": 0,
-     "surplus": 176453,
-     "per_hour": 11164,
-     "hash": "year=2026&weeklyHours=40&monthlyPay=2333333"
-    },
-    "next": {
-     "ok": true,
-     "shortfall": 0,
      "surplus": 97033,
      "per_hour": 11164,
      "hash": "year=2027&weeklyHours=40&monthlyPay=2333333"
-    }
+    },
+    "next": null
    },
    "ot": {
     "annual": 30000000,
@@ -2075,19 +1941,13 @@
     "monthly": 2200000,
     "per_hour": 10526,
     "cur": {
-     "ok": true,
-     "shortfall": 0,
-     "surplus": 43120,
-     "per_hour": 10526,
-     "hash": "year=2026&weeklyHours=40&monthlyPay=2200000"
-    },
-    "next": {
      "ok": false,
      "shortfall": 36300,
      "surplus": 0,
      "per_hour": 10526,
      "hash": "year=2027&weeklyHours=40&monthlyPay=2200000"
     },
+    "next": null,
     "ot_hours": 19,
     "ot_hours_exact": true
    },
@@ -2100,17 +1960,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 343120,
-      "per_hour": 11961,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2500000"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 263700,
       "per_hour": 11961,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2500000"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=30000000"
     },
     {
@@ -2121,17 +1975,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 150812,
-      "per_hour": 11041,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2307692"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 71392,
       "per_hour": 11041,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2307692"
      },
+     "next": null,
      "salary_hash": "basis=year&amount=30000000&severanceIncluded=1"
     },
     {
@@ -2145,17 +1993,11 @@
      "cur": {
       "ok": true,
       "shortfall": 0,
-      "surplus": 176453,
-      "per_hour": 11164,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2333333"
-     },
-     "next": {
-      "ok": true,
-      "shortfall": 0,
       "surplus": 97033,
       "per_hour": 11164,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2333333"
-     }
+     },
+     "next": null
     },
     {
      "key": "ot",
@@ -2167,105 +2009,24 @@
      "monthly": 2200000,
      "per_hour": 10526,
      "cur": {
-      "ok": true,
-      "shortfall": 0,
-      "surplus": 43120,
-      "per_hour": 10526,
-      "hash": "year=2026&weeklyHours=40&monthlyPay=2200000"
-     },
-     "next": {
       "ok": false,
       "shortfall": 36300,
       "surplus": 0,
       "per_hour": 10526,
       "hash": "year=2027&weeklyHours=40&monthlyPay=2200000"
      },
+     "next": null,
      "ot_hours": 19,
      "ot_hours_exact": true
     }
    ]
   },
   "minimum-wage-net-pay": {
-   "year": 2026,
-   "ym": "2026-12",
+   "year": 2027,
+   "ym": "2027-01",
    "meal": 200000,
    "local_tax_pct": 10,
    "cur": {
-    "year": 2026,
-    "ym": "2026-12",
-    "hourly": 10320,
-    "hours": 209,
-    "official": true,
-    "monthly": 2156880,
-    "assumed": false,
-    "basis": "고용노동부고시 제2025-47호(2026년 적용 최저임금, 2025.8.5 결정·고시)",
-    "c0": {
-     "nonTaxable": 0,
-     "gross": 2156880,
-     "taxable": 2156880,
-     "pension": 102410,
-     "pension_base": 2156000,
-     "health": 77530,
-     "ltc": 10180,
-     "employment": 19410,
-     "pension_trim": false,
-     "ins": 209530,
-     "incomeTax": 24340,
-     "localTax": 2430,
-     "tax": 26770,
-     "deductions": 236300,
-     "net": 1920580,
-     "provisional": false,
-     "stale": false,
-     "health_clamped": null,
-     "small_exempt": false,
-     "hash": "basis=month&amount=2156880&nonTaxable=0"
-    },
-    "cm": {
-     "nonTaxable": 200000,
-     "gross": 2156880,
-     "taxable": 1956880,
-     "pension": 92910,
-     "pension_base": 1956000,
-     "health": 70340,
-     "ltc": 9240,
-     "employment": 17610,
-     "pension_trim": false,
-     "ins": 190100,
-     "incomeTax": 18210,
-     "localTax": 1820,
-     "tax": 20030,
-     "deductions": 210130,
-     "net": 1946750,
-     "provisional": false,
-     "stale": false,
-     "health_clamped": null,
-     "small_exempt": false,
-     "hash": "basis=month&amount=2156880&nonTaxable=200000"
-    },
-    "meal_gain": 26170,
-    "meal_gain_ins": 19430,
-    "meal_gain_tax": 6740,
-    "meal_gain_year": 314040,
-    "rates": {
-     "pension_ppm": 95000,
-     "pension_employee_ppm": 47500,
-     "health_ppm": 71900,
-     "health_employee_ppm": 35950,
-     "ltc_ppm": 9448,
-     "employment_ppm": 9000
-    },
-    "provisional": false,
-    "stale": false,
-    "supported_label": "2027년 6월",
-    "provisional_what": [],
-    "stage": [],
-    "stage_of": {},
-    "health_bound_hit": false,
-    "estimate": false,
-    "proposed": null
-   },
-   "next": {
     "year": 2027,
     "ym": "2027-01",
     "hourly": 10700,
@@ -2282,19 +2043,19 @@
      "pension_base": 2236000,
      "health": 80390,
      "ltc": 11170,
-     "employment": 20120,
+     "employment": 22360,
      "pension_trim": false,
-     "ins": 223480,
+     "ins": 225720,
      "incomeTax": 26910,
      "localTax": 2690,
      "tax": 29600,
-     "deductions": 253080,
-     "net": 1983220,
-     "provisional": true,
+     "deductions": 255320,
+     "net": 1980980,
+     "provisional": false,
      "stale": false,
      "health_clamped": null,
      "small_exempt": false,
-     "hash": "basis=month&amount=2236300&nonTaxable=0&ym=2027-01"
+     "hash": "basis=month&amount=2236300&nonTaxable=0"
     },
     "cm": {
      "nonTaxable": 200000,
@@ -2304,161 +2065,90 @@
      "pension_base": 2036000,
      "health": 73200,
      "ltc": 10170,
-     "employment": 18320,
+     "employment": 20360,
      "pension_trim": false,
-     "ins": 203490,
+     "ins": 205530,
      "incomeTax": 20490,
      "localTax": 2040,
      "tax": 22530,
-     "deductions": 226020,
-     "net": 2010280,
-     "provisional": true,
+     "deductions": 228060,
+     "net": 2008240,
+     "provisional": false,
      "stale": false,
      "health_clamped": null,
      "small_exempt": false,
-     "hash": "basis=month&amount=2236300&nonTaxable=200000&ym=2027-01"
+     "hash": "basis=month&amount=2236300&nonTaxable=200000"
     },
-    "meal_gain": 27060,
-    "meal_gain_ins": 19990,
+    "meal_gain": 27260,
+    "meal_gain_ins": 20190,
     "meal_gain_tax": 7070,
-    "meal_gain_year": 324720,
+    "meal_gain_year": 327120,
     "rates": {
      "pension_ppm": 100000,
      "pension_employee_ppm": 50000,
      "health_ppm": 71900,
      "health_employee_ppm": 35950,
      "ltc_ppm": 9994,
-     "employment_ppm": 9000
+     "employment_ppm": 10000
     },
-    "provisional": true,
+    "provisional": false,
     "stale": false,
     "supported_label": "2027년 6월",
-    "provisional_what": [
-     "2027년 건강보험료 상·하한",
-     "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
-    ],
-    "stage": [
-     "2027년 장기요양보험료율 0.9994%는 정해진 값으로 계산했어요(노인장기요양보험법 시행령 제4조 개정·공포 전)."
-    ],
-    "stage_of": {
-     "ltc_ppm": "노인장기요양보험법 시행령 제4조 개정·공포 전"
-    },
+    "provisional_what": [],
+    "stage": [],
+    "stage_of": {},
     "health_bound_hit": false,
-    "estimate": true,
-    "proposed": {
-     "employee_ppm": 10000,
-     "now_ppm": 9000,
-     "status": "추진 중",
-     "c0": {
-      "employment": 22360,
-      "net": 1980980,
-      "net_diff": -2240
-     },
-     "cm": {
-      "employment": 20360,
-      "net": 2008240,
-      "net_diff": -2040
-     }
-    }
+    "estimate": false,
+    "proposed": null
    },
-   "next_year": 2027,
-   "next_assumed": false,
-   "diff": {
-    "c0": {
-     "gross": 79420,
-     "pension": 9390,
-     "health": 2860,
-     "ltc": 990,
-     "employment": 710,
-     "ins": 13950,
-     "tax": 2830,
-     "deductions": 16780,
-     "net": 62640
-    },
-    "cm": {
-     "gross": 79420,
-     "pension": 8890,
-     "health": 2860,
-     "ltc": 930,
-     "employment": 710,
-     "ins": 13390,
-     "tax": 2500,
-     "deductions": 15890,
-     "net": 63530
-    },
-    "changed": [
-     "pension_ppm",
-     "ltc_ppm"
-    ]
-   },
-   "next_deadline": "2026-08-05",
+   "next": null,
+   "next_year": 2028,
+   "next_assumed": true,
+   "diff": null,
+   "next_deadline": "2027-08-05",
    "next_deadline_passed": false,
    "part": [
     {
      "weeklyHours": 15,
      "month_work_hours": 65.2,
      "cur": {
-      "monthly": 807172,
-      "hours": 78.21,
-      "holiday": 3,
-      "ins": 78410,
-      "tax": 0,
-      "net": 728762,
-      "hash": "basis=month&amount=807172&nonTaxable=0"
-     },
-     "next": {
       "monthly": 836893,
       "hours": 78.21,
       "holiday": 3,
-      "ins": 83590,
+      "ins": 84420,
       "tax": 0,
-      "net": 753303,
-      "hash": "basis=month&amount=836893&nonTaxable=0&ym=2027-01"
-     }
+      "net": 752473,
+      "hash": "basis=month&amount=836893&nonTaxable=0"
+     },
+     "next": null
     },
     {
      "weeklyHours": 20,
      "month_work_hours": 86.9,
      "cur": {
-      "monthly": 1076229,
-      "hours": 104.29,
-      "holiday": 4,
-      "ins": 104560,
-      "tax": 1370,
-      "net": 970299,
-      "hash": "basis=month&amount=1076229&nonTaxable=0"
-     },
-     "next": {
       "monthly": 1115858,
       "hours": 104.29,
       "holiday": 4,
-      "ins": 111470,
+      "ins": 112580,
       "tax": 1990,
-      "net": 1002398,
-      "hash": "basis=month&amount=1115858&nonTaxable=0&ym=2027-01"
-     }
+      "net": 1001288,
+      "hash": "basis=month&amount=1115858&nonTaxable=0"
+     },
+     "next": null
     },
     {
      "weeklyHours": 30,
      "month_work_hours": 130.4,
      "cur": {
-      "monthly": 1614343,
-      "hours": 156.43,
-      "holiday": 6,
-      "ins": 156830,
-      "tax": 12300,
-      "net": 1445213,
-      "hash": "basis=month&amount=1614343&nonTaxable=0"
-     },
-     "next": {
       "monthly": 1673786,
       "hours": 156.43,
       "holiday": 6,
-      "ins": 167240,
+      "ins": 168910,
       "tax": 13670,
-      "net": 1492876,
-      "hash": "basis=month&amount=1673786&nonTaxable=0&ym=2027-01"
-     }
+      "net": 1491206,
+      "hash": "basis=month&amount=1673786&nonTaxable=0"
+     },
+     "next": null
     }
    ],
    "part_hours": [
@@ -2467,15 +2157,11 @@
     30
    ],
    "tax_free_below": 1060000,
-   "health_floor_pending": {
-    "year": 2027,
-    "what": "직장가입자 건강보험료 하한을 최저임금에 맞춰 올리는 안(2027~2028년에는 오르는 몫의 절반만, 2029년부터 전부)",
-    "status": "추진 중"
-   }
+   "health_floor_pending": null
   },
   "payslip-deductions": {
-   "ym": "2026-12",
-   "year": 2026,
+   "ym": "2027-01",
+   "year": 2027,
    "annual": 40000000,
    "divisor": 12,
    "family": 1,
@@ -2497,12 +2183,12 @@
     "floor": 410000,
     "ceiling": 6590000,
     "clamped": null,
-    "total_ppm": 95000,
-    "employee_ppm": 47500,
-    "exact": "148817.5",
-    "amount": 148810,
-    "round10": 148820,
-    "trim": true
+    "total_ppm": 100000,
+    "employee_ppm": 50000,
+    "exact": "156650",
+    "amount": 156650,
+    "round10": 156650,
+    "trim": false
    },
    "health": {
     "rate_ppm": 71900,
@@ -2513,25 +2199,25 @@
     "total": 225280,
     "clamped": null,
     "premium_floor": 20160,
-    "premium_ceiling": 9183480,
+    "premium_ceiling": 9431580,
     "half": 112640,
     "amount": 112640
    },
    "ltc": {
-    "ltc_ppm": 9448,
+    "ltc_ppm": 9994,
     "rate_ppm": 71900,
-    "ratio_pct": 13.14,
-    "exact": "14801.428",
-    "amount": 14800,
+    "ratio_pct": 13.9,
+    "exact": "15656.803",
+    "amount": 15650,
     "trim": true,
-    "rounded_ratio_amount": 14800
+    "rounded_ratio_amount": 15650
    },
    "employment": {
-    "employee_ppm": 9000,
-    "exact": "28199.997",
-    "amount": 28190,
+    "employee_ppm": 10000,
+    "exact": "31333.33",
+    "amount": 31330,
     "trim": true,
-    "round10": 28200
+    "round10": 31330
    },
    "tax": {
     "table_from": "2026-03",
@@ -2555,68 +2241,43 @@
     "amount": 8460,
     "cut": true
    },
-   "ins_total": 304440,
+   "ins_total": 316270,
    "tax_total": 93080,
-   "deductions": 397520,
-   "net": 2935813,
-   "share_pct": 11.9,
+   "deductions": 409350,
+   "net": 2923983,
+   "share_pct": 12.3,
    "next": {
-    "ym": "2027-01",
-    "year": 2027,
+    "ym": "2028-01",
+    "year": 2028,
     "lines": [
      {
       "key": "pension",
       "name": "국민연금",
       "subj": "국민연금이",
-      "from": 148810,
-      "to": 156650,
-      "diff": 7840
-     },
-     {
-      "key": "ltc",
-      "name": "장기요양보험",
-      "subj": "장기요양보험이",
-      "from": 14800,
-      "to": 15650,
-      "diff": 850
+      "from": 156650,
+      "to": 164480,
+      "diff": 7830
      }
     ],
-    "deductions": 406210,
-    "net": 2927123,
-    "net_diff": -8690,
-    "deductions_diff": 8690,
+    "deductions": 417180,
+    "net": 2916153,
+    "net_diff": -7830,
+    "deductions_diff": 7830,
     "rates": [
      {
       "name": "국민연금 보험료율",
       "subj": "국민연금 보험료율이",
-      "from_ppm": 95000,
-      "to_ppm": 100000
-     },
-     {
-      "name": "장기요양보험료율",
-      "subj": "장기요양보험료율이",
-      "from_ppm": 9448,
-      "to_ppm": 9994
+      "from_ppm": 100000,
+      "to_ppm": 105000
      }
     ],
-    "provisional": true,
-    "stale": false,
+    "provisional": false,
+    "stale": true,
     "estimate": true,
-    "provisional_what": [
-     "2027년 건강보험료 상·하한",
-     "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
-    ],
-    "stage": [
-     "2027년 장기요양보험료율 0.9994%는 정해진 값으로 계산했어요(노인장기요양보험법 시행령 제4조 개정·공포 전)."
-    ],
-    "proposed": {
-     "employee_ppm": 10000,
-     "status": "추진 중",
-     "employment": 31330,
-     "net": 2923983,
-     "deductions": 409350
-    },
-    "hash": "basis=year&amount=40000000&nonTaxable=200000&family=1&ym=2027-01"
+    "provisional_what": [],
+    "stage": [],
+    "proposed": null,
+    "hash": null
    },
    "health_settle_month": 4,
    "pension_band_month": 7,
@@ -2627,183 +2288,186 @@
    "target": 3000000,
    "mid": {
     "target": 3000000,
-    "annual": 40960000,
-    "monthly": 3413333,
-    "net": 3000533,
-    "deductions": 412800,
-    "ded_pct": 12.1,
-    "ins": 312200,
-    "tax": 100600,
-    "ins_pct": 9.1,
-    "tax_pct": 2.9,
-    "over_pct": 13.8,
-    "steps": 5,
+    "annual": 41150000,
+    "monthly": 3429166,
+    "net": 3000736,
+    "deductions": 428430,
+    "ded_pct": 12.5,
+    "ins": 325950,
+    "tax": 102480,
+    "ins_pct": 9.5,
+    "tax_pct": 3,
+    "over_pct": 14.3,
+    "steps": 6,
     "path": [
      36000000,
-     40020000,
-     40780000,
-     40920000,
-     40960000
+     40150000,
+     40950000,
+     41100000,
+     41140000,
+     41150000
     ],
-    "ded_pct_t": "12.1",
-    "ins_pct_t": "9.1",
-    "tax_pct_t": "2.9",
-    "over_pct_t": "13.8"
+    "ded_pct_t": "12.5",
+    "ins_pct_t": "9.5",
+    "tax_pct_t": "3.0",
+    "over_pct_t": "14.3"
    },
    "rows": [
     {
      "target": 2000000,
-     "annual": 26620000,
-     "monthly": 2218333,
-     "net": 2000413,
-     "deductions": 217920,
-     "ded_pct": 9.8,
-     "ins": 196090,
-     "tax": 21830,
-     "ins_pct": 8.8,
+     "annual": 26730000,
+     "monthly": 2227500,
+     "net": 2000690,
+     "deductions": 226810,
+     "ded_pct": 10.2,
+     "ins": 204630,
+     "tax": 22180,
+     "ins_pct": 9.2,
      "tax_pct": 1,
-     "over_pct": 10.9,
-     "steps": 4,
+     "over_pct": 11.3,
+     "steps": 5,
      "path": [
       24000000,
-      26300000,
-      26580000,
-      26620000
+      26380000,
+      26680000,
+      26720000,
+      26730000
      ],
-     "ded_pct_t": "9.8",
-     "ins_pct_t": "8.8",
+     "ded_pct_t": "10.2",
+     "ins_pct_t": "9.2",
      "tax_pct_t": "1.0",
-     "over_pct_t": "10.9"
+     "over_pct_t": "11.3"
     },
     {
      "target": 2500000,
-     "annual": 33540000,
-     "monthly": 2795000,
-     "net": 2500140,
-     "deductions": 294860,
-     "ded_pct": 10.5,
-     "ins": 252150,
-     "tax": 42710,
-     "ins_pct": 9,
-     "tax_pct": 1.5,
-     "over_pct": 11.8,
-     "steps": 4,
+     "annual": 33690000,
+     "monthly": 2807500,
+     "net": 2500680,
+     "deductions": 306820,
+     "ded_pct": 10.9,
+     "ins": 263170,
+     "tax": 43650,
+     "ins_pct": 9.4,
+     "tax_pct": 1.6,
+     "over_pct": 12.3,
+     "steps": 5,
      "path": [
       30000000,
-      33070000,
-      33480000,
-      33540000
+      33180000,
+      33610000,
+      33680000,
+      33690000
      ],
-     "ded_pct_t": "10.5",
-     "ins_pct_t": "9.0",
-     "tax_pct_t": "1.5",
-     "over_pct_t": "11.8"
+     "ded_pct_t": "10.9",
+     "ins_pct_t": "9.4",
+     "tax_pct_t": "1.6",
+     "over_pct_t": "12.3"
     },
     {
      "target": 3000000,
-     "annual": 40960000,
-     "monthly": 3413333,
-     "net": 3000533,
-     "deductions": 412800,
-     "ded_pct": 12.1,
-     "ins": 312200,
-     "tax": 100600,
-     "ins_pct": 9.1,
-     "tax_pct": 2.9,
-     "over_pct": 13.8,
-     "steps": 5,
+     "annual": 41150000,
+     "monthly": 3429166,
+     "net": 3000736,
+     "deductions": 428430,
+     "ded_pct": 12.5,
+     "ins": 325950,
+     "tax": 102480,
+     "ins_pct": 9.5,
+     "tax_pct": 3,
+     "over_pct": 14.3,
+     "steps": 6,
      "path": [
       36000000,
-      40020000,
-      40780000,
-      40920000,
-      40960000
+      40150000,
+      40950000,
+      41100000,
+      41140000,
+      41150000
      ],
-     "ded_pct_t": "12.1",
-     "ins_pct_t": "9.1",
-     "tax_pct_t": "2.9",
-     "over_pct_t": "13.8"
+     "ded_pct_t": "12.5",
+     "ins_pct_t": "9.5",
+     "tax_pct_t": "3.0",
+     "over_pct_t": "14.3"
     },
     {
      "target": 3500000,
-     "annual": 48860000,
-     "monthly": 4071666,
-     "net": 3500506,
-     "deductions": 571160,
-     "ded_pct": 14,
-     "ins": 376170,
-     "tax": 194990,
-     "ins_pct": 9.2,
+     "annual": 49090000,
+     "monthly": 4090833,
+     "net": 3500193,
+     "deductions": 590640,
+     "ded_pct": 14.4,
+     "ins": 392710,
+     "tax": 197930,
+     "ins_pct": 9.6,
      "tax_pct": 4.8,
-     "over_pct": 16.3,
+     "over_pct": 16.9,
      "steps": 6,
      "path": [
       42000000,
-      47210000,
-      48390000,
-      48740000,
-      48850000,
-      48860000
+      47360000,
+      48610000,
+      48970000,
+      49080000,
+      49090000
      ],
-     "ded_pct_t": "14.0",
-     "ins_pct_t": "9.2",
+     "ded_pct_t": "14.4",
+     "ins_pct_t": "9.6",
      "tax_pct_t": "4.8",
-     "over_pct_t": "16.3"
+     "over_pct_t": "16.9"
     },
     {
      "target": 4000000,
-     "annual": 56800000,
-     "monthly": 4733333,
-     "net": 4000643,
-     "deductions": 732690,
-     "ded_pct": 15.5,
-     "ins": 440480,
-     "tax": 292210,
-     "ins_pct": 9.3,
+     "annual": 57070000,
+     "monthly": 4755833,
+     "net": 4000703,
+     "deductions": 755130,
+     "ded_pct": 15.9,
+     "ins": 459840,
+     "tax": 295290,
+     "ins_pct": 9.7,
      "tax_pct": 6.2,
-     "over_pct": 18.3,
-     "steps": 6,
+     "over_pct": 18.9,
+     "steps": 7,
      "path": [
       48000000,
-      54670000,
-      56270000,
-      56670000,
-      56780000,
-      56800000
+      54840000,
+      56520000,
+      56940000,
+      57050000,
+      57060000,
+      57070000
      ],
-     "ded_pct_t": "15.5",
-     "ins_pct_t": "9.3",
+     "ded_pct_t": "15.9",
+     "ins_pct_t": "9.7",
      "tax_pct_t": "6.2",
-     "over_pct_t": "18.3"
+     "over_pct_t": "18.9"
     },
     {
      "target": 5000000,
-     "annual": 73270000,
-     "monthly": 6105833,
-     "net": 5000463,
-     "deductions": 1105370,
-     "ded_pct": 18.1,
-     "ins": 573830,
-     "tax": 531540,
-     "ins_pct": 9.4,
+     "annual": 73630000,
+     "monthly": 6135833,
+     "net": 5000153,
+     "deductions": 1135680,
+     "ded_pct": 18.5,
+     "ins": 599150,
+     "tax": 536530,
+     "ins_pct": 9.8,
      "tax_pct": 8.7,
-     "over_pct": 22.1,
-     "steps": 9,
+     "over_pct": 22.7,
+     "steps": 7,
      "path": [
       60000000,
-      69660000,
-      72080000,
-      72680000,
-      73040000,
-      73190000,
-      73200000,
-      73260000,
-      73270000
+      69880000,
+      72390000,
+      73020000,
+      73450000,
+      73610000,
+      73630000
      ],
-     "ded_pct_t": "18.1",
-     "ins_pct_t": "9.4",
+     "ded_pct_t": "18.5",
+     "ins_pct_t": "9.8",
      "tax_pct_t": "8.7",
-     "over_pct_t": "22.1"
+     "over_pct_t": "22.7"
     }
    ],
    "steps": [
@@ -2811,111 +2475,110 @@
      "from": 2000000,
      "to": 2500000,
      "net_up": 500000,
-     "monthly_up": 576667,
-     "annual_up": 6920000,
-     "monthly_per_net": 1.15
+     "monthly_up": 580000,
+     "annual_up": 6960000,
+     "monthly_per_net": 1.16
     },
     {
      "from": 2500000,
      "to": 3000000,
      "net_up": 500000,
-     "monthly_up": 618333,
-     "annual_up": 7420000,
+     "monthly_up": 621666,
+     "annual_up": 7460000,
      "monthly_per_net": 1.24
     },
     {
      "from": 3000000,
      "to": 3500000,
      "net_up": 500000,
-     "monthly_up": 658333,
-     "annual_up": 7900000,
+     "monthly_up": 661667,
+     "annual_up": 7940000,
      "monthly_per_net": 1.32
     },
     {
      "from": 3500000,
      "to": 4000000,
      "net_up": 500000,
-     "monthly_up": 661667,
-     "annual_up": 7940000,
-     "monthly_per_net": 1.32
+     "monthly_up": 665000,
+     "annual_up": 7980000,
+     "monthly_per_net": 1.33
     },
     {
      "from": 4000000,
      "to": 5000000,
      "net_up": 1000000,
-     "monthly_up": 1372500,
-     "annual_up": 16470000,
-     "monthly_per_net": 1.37
+     "monthly_up": 1380000,
+     "annual_up": 16560000,
+     "monthly_per_net": 1.38
     }
    ],
    "step_a": {
     "from": 2000000,
     "to": 2500000,
     "net_up": 500000,
-    "monthly_up": 576667,
-    "annual_up": 6920000,
-    "monthly_per_net": 1.15
+    "monthly_up": 580000,
+    "annual_up": 6960000,
+    "monthly_per_net": 1.16
    },
    "step_b": {
     "from": 3500000,
     "to": 4000000,
     "net_up": 500000,
-    "monthly_up": 661667,
-    "annual_up": 7940000,
-    "monthly_per_net": 1.32
+    "monthly_up": 665000,
+    "annual_up": 7980000,
+    "monthly_per_net": 1.33
    },
    "first": {
     "target": 2000000,
-    "annual": 26620000,
-    "monthly": 2218333,
-    "net": 2000413,
-    "deductions": 217920,
-    "ded_pct": 9.8,
-    "ins": 196090,
-    "tax": 21830,
-    "ins_pct": 8.8,
+    "annual": 26730000,
+    "monthly": 2227500,
+    "net": 2000690,
+    "deductions": 226810,
+    "ded_pct": 10.2,
+    "ins": 204630,
+    "tax": 22180,
+    "ins_pct": 9.2,
     "tax_pct": 1,
-    "over_pct": 10.9,
-    "steps": 4,
+    "over_pct": 11.3,
+    "steps": 5,
     "path": [
      24000000,
-     26300000,
-     26580000,
-     26620000
+     26380000,
+     26680000,
+     26720000,
+     26730000
     ],
-    "ded_pct_t": "9.8",
-    "ins_pct_t": "8.8",
+    "ded_pct_t": "10.2",
+    "ins_pct_t": "9.2",
     "tax_pct_t": "1.0",
-    "over_pct_t": "10.9"
+    "over_pct_t": "11.3"
    },
    "last": {
     "target": 5000000,
-    "annual": 73270000,
-    "monthly": 6105833,
-    "net": 5000463,
-    "deductions": 1105370,
-    "ded_pct": 18.1,
-    "ins": 573830,
-    "tax": 531540,
-    "ins_pct": 9.4,
+    "annual": 73630000,
+    "monthly": 6135833,
+    "net": 5000153,
+    "deductions": 1135680,
+    "ded_pct": 18.5,
+    "ins": 599150,
+    "tax": 536530,
+    "ins_pct": 9.8,
     "tax_pct": 8.7,
-    "over_pct": 22.1,
-    "steps": 9,
+    "over_pct": 22.7,
+    "steps": 7,
     "path": [
      60000000,
-     69660000,
-     72080000,
-     72680000,
-     73040000,
-     73190000,
-     73200000,
-     73260000,
-     73270000
+     69880000,
+     72390000,
+     73020000,
+     73450000,
+     73610000,
+     73630000
     ],
-    "ded_pct_t": "18.1",
-    "ins_pct_t": "9.4",
+    "ded_pct_t": "18.5",
+    "ins_pct_t": "9.8",
     "tax_pct_t": "8.7",
-    "over_pct_t": "22.1"
+    "over_pct_t": "22.7"
    },
    "base_provisional": [],
    "base_stale": false,
@@ -2925,57 +2588,54 @@
     "family": 4,
     "children": 2
    },
-   "other_ym": "2027-01",
-   "other_is_next": true,
-   "other_provisional": [
-    "2027년 건강보험료 상·하한",
-    "2027년 고용보험료율(근로자 0.9%→1.0% 인상 추진 중)"
-   ],
+   "other_ym": "2026-12",
+   "other_is_next": false,
+   "other_provisional": [],
    "conditions": [
     {
      "key": "nontax0",
-     "annual": 41670000,
-     "monthly": 3472500,
-     "net": 3000540,
-     "diff": 710000,
+     "annual": 41880000,
+     "monthly": 3490000,
+     "net": 3000470,
+     "diff": 730000,
      "provisional": false
     },
     {
      "key": "family4",
-     "annual": 39620000,
-     "monthly": 3301666,
-     "net": 3000316,
-     "diff": -1340000,
+     "annual": 39780000,
+     "monthly": 3315000,
+     "net": 3000560,
+     "diff": -1370000,
      "provisional": false
     },
     {
      "key": "severance",
-     "annual": 44370000,
-     "monthly": 3413076,
-     "net": 3000276,
-     "diff": 3410000,
+     "annual": 44570000,
+     "monthly": 3428461,
+     "net": 3000111,
+     "diff": 3420000,
      "provisional": false
     },
     {
      "key": "other_ym",
-     "annual": 41100000,
-     "monthly": 3425000,
-     "net": 3000210,
-     "diff": 140000,
-     "provisional": true
+     "annual": 40960000,
+     "monthly": 3413333,
+     "net": 3000533,
+     "diff": -190000,
+     "provisional": false
     }
    ]
   },
   "severance-ordinary-wage": {
    "monthly": 3000000,
-   "start": "2023-01-01",
-   "last_work": "2025-12-31",
-   "retire": "2026-01-01",
+   "start": "2024-01-01",
+   "last_work": "2026-12-31",
+   "retire": "2027-01-01",
    "service_days": 1096,
    "years": 3,
    "rest_days": 0,
-   "period_start": "2025-10-01",
-   "period_end": "2025-12-31",
+   "period_start": "2026-10-01",
+   "period_end": "2026-12-31",
    "period_days": 92,
    "total3": 9000000,
    "period_month_days": 30.67,
@@ -3003,7 +2663,7 @@
     "h8_ord_daily": 114832.53,
     "h8_base_from": "ordinary",
     "h8_amount": 10344366,
-    "share": "startDate=2023-01-01&lastWorkDate=2025-12-31&monthlyWage=3000000&allFixed=1&daysPerWeek=5&dailyHours=8"
+    "share": "startDate=2024-01-01&lastWorkDate=2026-12-31&monthlyWage=3000000&allFixed=1&daysPerWeek=5&dailyHours=8"
    },
    "six": {
     "days_per_week": 6,
@@ -3029,14 +2689,14 @@
     "h8_ord_daily": 95693.77,
     "h8_base_from": "average",
     "h8_amount": 8812388,
-    "share": "startDate=2023-01-01&lastWorkDate=2025-12-31&monthlyWage=3000000&allFixed=1&daysPerWeek=6&dailyHours=6.67"
+    "share": "startDate=2024-01-01&lastWorkDate=2026-12-31&monthlyWage=3000000&allFixed=1&daysPerWeek=6&dailyHours=6.67"
    },
    "six_below_five_pct": 14.1,
    "by_days": [
     {
      "days": 89,
      "month_days": 29.67,
-     "span": "2025년 2~4월",
+     "span": "2026년 2~4월",
      "total3": 9000000,
      "avg_daily": 101123.59,
      "five_ord_daily": 114832.53,
@@ -3049,7 +2709,7 @@
     {
      "days": 90,
      "month_days": 30,
-     "span": "2025년 1~3월",
+     "span": "2026년 1~3월",
      "total3": 9000000,
      "avg_daily": 100000,
      "five_ord_daily": 114832.53,
@@ -3062,7 +2722,7 @@
     {
      "days": 91,
      "month_days": 30.33,
-     "span": "2025년 9~11월",
+     "span": "2026년 9~11월",
      "total3": 9000000,
      "avg_daily": 98901.09,
      "five_ord_daily": 114832.53,
@@ -3075,7 +2735,7 @@
     {
      "days": 92,
      "month_days": 30.67,
-     "span": "2025년 10~12월",
+     "span": "2026년 10~12월",
      "total3": 9000000,
      "avg_daily": 97826.08,
      "five_ord_daily": 114832.53,
@@ -3101,12 +2761,141 @@
    "five_all_ordinary": true
   },
   "unemployment-cap-floor": {
-   "ym": "2026-12",
-   "year": 2026,
+   "ym": "2027-01",
+   "year": 2027,
    "floor_ratio_pct": 80,
    "benefit_ratio_pct": 60,
    "supported_until": "2027-06",
    "cur": {
+    "year": 2027,
+    "leave_day": "2027-12-31",
+    "period_days": 92,
+    "short_leave_day": "2027-04-30",
+    "short_days": 89,
+    "long_days": 92,
+    "mw": 10700,
+    "mw_assumed": false,
+    "mw_year": 2027,
+    "min_monthly_8h": 2236300,
+    "floor8": 68480,
+    "cap": 68100,
+    "cap_est": true,
+    "cap_carried": false,
+    "cap_carried_decided": false,
+    "cap_year": 2027,
+    "pending": [
+     {
+      "what": "구직급여 상한을 그해 하한의 103%로 정하는 안",
+      "status": "추진 중",
+      "on": "2026-09-01",
+      "by": "고용보험위원회 개편안"
+     }
+    ],
+    "est": true,
+    "over": true,
+    "stale": true,
+    "floor_hourly": 14267,
+    "floor_hourly_exact": false,
+    "fixed": {
+     "over": true,
+     "floor": 68480,
+     "cap": 68100
+    },
+    "fixed_short": {
+     "over": true,
+     "floor": 68480,
+     "cap": 68100
+    },
+    "fixed_same_any_day": true,
+    "avg": {
+     "over": true,
+     "floor": 68480,
+     "cap": 68100
+    },
+    "avg_short": {
+     "over": true,
+     "floor": 68480,
+     "cap": 68100
+    },
+    "avg_shift_raw": null,
+    "avg_shift_cap": null,
+    "short_shift_raw": null,
+    "short_shift_cap": null,
+    "fixed_band_width": null,
+    "share_pct_long": 85,
+    "share_pct_short": 88,
+    "fixed_share_example_pct": 80,
+    "hours": [
+     {
+      "h": 4,
+      "floor": 34240,
+      "hours_for_floor": 4,
+      "min_monthly": 1115858,
+      "over": false,
+      "floor_to": 1480000,
+      "raw_from": 1490000,
+      "cap_from": 2960000
+     },
+     {
+      "h": 6,
+      "floor": 51360,
+      "hours_for_floor": 6,
+      "min_monthly": 1673786,
+      "over": false,
+      "floor_to": 2230000,
+      "raw_from": 2240000,
+      "cap_from": 2960000
+     },
+     {
+      "h": 8,
+      "floor": 68480,
+      "hours_for_floor": 8,
+      "min_monthly": 2236300,
+      "over": true,
+      "floor_to": null,
+      "raw_from": null,
+      "cap_from": null
+     }
+    ],
+    "max_floor_hours": 8,
+    "round_example": {
+     "entered": 5.5,
+     "hours": 6,
+     "floor": 51360
+    },
+    "totals": {
+     "min": {
+      "daily": 68480,
+      "days": 120,
+      "total": 8217600,
+      "rule": "floor-over-cap"
+     },
+     "floor_max": {
+      "daily": 68480,
+      "days": 270,
+      "total": 18489600,
+      "rule": "floor-over-cap"
+     },
+     "cap_min": {
+      "daily": 68480,
+      "days": 120,
+      "total": 8217600,
+      "rule": "floor-over-cap"
+     },
+     "max": {
+      "daily": 68480,
+      "days": 270,
+      "total": 18489600,
+      "rule": "floor-over-cap"
+     },
+     "days_min": 120,
+     "days_max": 270,
+     "gap_same_min_days": 0,
+     "gap_days_at_cap": 10272000
+    },
+    "share": null
+   },
+   "prev": {
     "year": 2026,
     "leave_day": "2026-12-31",
     "period_days": 92,
@@ -3275,306 +3064,11 @@
      "cap_from": "leaveDate=2026-12-31&age=35&insuredYears=4&monthlyWage=2970000&allFixed=1&daysPerWeek=5&dailyHours=8"
     }
    },
-   "prev": {
-    "year": 2025,
-    "leave_day": "2025-12-31",
-    "period_days": 92,
-    "short_leave_day": "2025-04-30",
-    "short_days": 89,
-    "long_days": 92,
-    "mw": 10030,
-    "mw_assumed": false,
-    "mw_year": 2025,
-    "min_monthly_8h": 2096270,
-    "floor8": 64192,
-    "cap": 66000,
-    "cap_est": false,
-    "cap_carried": false,
-    "cap_carried_decided": false,
-    "cap_year": 2025,
-    "pending": [],
-    "est": false,
-    "over": false,
-    "stale": false,
-    "floor_hourly": 13374,
-    "floor_hourly_exact": false,
-    "fixed": {
-     "over": false,
-     "floor": 64192,
-     "cap": 66000,
-     "floor_daily": 64192,
-     "floor_to": 2790000,
-     "raw_from": 2800000,
-     "raw_to": 2870000,
-     "raw_from_daily": 64306,
-     "raw_to_daily": 65913,
-     "raw_steps": 8,
-     "cap_from": 2880000,
-     "base_from": [
-      "ordinary"
-     ]
-    },
-    "fixed_short": {
-     "over": false,
-     "floor": 64192,
-     "cap": 66000,
-     "floor_daily": 64192,
-     "floor_to": 2790000,
-     "raw_from": 2800000,
-     "raw_to": 2870000,
-     "raw_from_daily": 64306,
-     "raw_to_daily": 65913,
-     "raw_steps": 8,
-     "cap_from": 2880000,
-     "base_from": [
-      "ordinary"
-     ]
-    },
-    "fixed_same_any_day": true,
-    "avg": {
-     "over": false,
-     "floor": 64192,
-     "cap": 66000,
-     "floor_daily": 64192,
-     "floor_to": 3280000,
-     "raw_from": 3290000,
-     "raw_to": 3370000,
-     "raw_from_daily": 64369,
-     "raw_to_daily": 65934,
-     "raw_steps": 9,
-     "cap_from": 3380000,
-     "base_from": [
-      "average"
-     ]
-    },
-    "avg_short": {
-     "over": false,
-     "floor": 64192,
-     "cap": 66000,
-     "floor_daily": 64192,
-     "floor_to": 3170000,
-     "raw_from": 3180000,
-     "raw_to": 3260000,
-     "raw_from_daily": 64314,
-     "raw_to_daily": 65932,
-     "raw_steps": 9,
-     "cap_from": 3270000,
-     "base_from": [
-      "average"
-     ]
-    },
-    "avg_shift_raw": 490000,
-    "avg_shift_cap": 500000,
-    "short_shift_raw": 110000,
-    "short_shift_cap": 110000,
-    "fixed_band_width": 80000,
-    "share_pct_long": 85,
-    "share_pct_short": 88,
-    "fixed_share_example_pct": 80,
-    "hours": [
-     {
-      "h": 4,
-      "floor": 32096,
-      "hours_for_floor": 4,
-      "min_monthly": 1045986,
-      "over": false,
-      "floor_to": 1390000,
-      "raw_from": 1400000,
-      "cap_from": 2870000
-     },
-     {
-      "h": 6,
-      "floor": 48144,
-      "hours_for_floor": 6,
-      "min_monthly": 1568979,
-      "over": false,
-      "floor_to": 2090000,
-      "raw_from": 2100000,
-      "cap_from": 2870000
-     },
-     {
-      "h": 8,
-      "floor": 64192,
-      "hours_for_floor": 8,
-      "min_monthly": 2096270,
-      "over": false,
-      "floor_to": 2790000,
-      "raw_from": 2800000,
-      "cap_from": 2880000
-     }
-    ],
-    "max_floor_hours": 8,
-    "round_example": {
-     "entered": 5.5,
-     "hours": 6,
-     "floor": 48144
-    },
-    "totals": {
-     "min": {
-      "daily": 64192,
-      "days": 120,
-      "total": 7703040,
-      "rule": "floor"
-     },
-     "floor_max": {
-      "daily": 64192,
-      "days": 270,
-      "total": 17331840,
-      "rule": "floor"
-     },
-     "cap_min": {
-      "daily": 66000,
-      "days": 120,
-      "total": 7920000,
-      "rule": "cap"
-     },
-     "max": {
-      "daily": 66000,
-      "days": 270,
-      "total": 17820000,
-      "rule": "cap"
-     },
-     "days_min": 120,
-     "days_max": 270,
-     "gap_same_min_days": 216960,
-     "gap_days_at_cap": 9900000
-    },
-    "share": {
-     "raw_from": "leaveDate=2025-12-31&age=35&insuredYears=4&monthlyWage=2800000&allFixed=1&daysPerWeek=5&dailyHours=8",
-     "cap_from": "leaveDate=2025-12-31&age=35&insuredYears=4&monthlyWage=2880000&allFixed=1&daysPerWeek=5&dailyHours=8"
-    }
-   },
    "next": {
-    "year": 2027,
-    "leave_day": "2027-12-31",
-    "period_days": 92,
-    "short_leave_day": "2027-04-30",
-    "short_days": 89,
-    "long_days": 92,
-    "mw": 10700,
-    "mw_assumed": false,
-    "mw_year": 2027,
-    "min_monthly_8h": 2236300,
-    "floor8": 68480,
-    "cap": 68100,
-    "cap_est": true,
-    "cap_carried": false,
-    "cap_carried_decided": false,
-    "cap_year": 2027,
-    "pending": [
-     {
-      "what": "구직급여 상한을 그해 하한의 103%로 정하는 안",
-      "status": "추진 중",
-      "on": "2026-09-01",
-      "by": "고용보험위원회 개편안"
-     }
-    ],
-    "est": true,
-    "over": true,
-    "stale": true,
-    "floor_hourly": 14267,
-    "floor_hourly_exact": false,
-    "fixed": {
-     "over": true,
-     "floor": 68480,
-     "cap": 68100
-    },
-    "fixed_short": {
-     "over": true,
-     "floor": 68480,
-     "cap": 68100
-    },
-    "fixed_same_any_day": true,
-    "avg": {
-     "over": true,
-     "floor": 68480,
-     "cap": 68100
-    },
-    "avg_short": {
-     "over": true,
-     "floor": 68480,
-     "cap": 68100
-    },
-    "avg_shift_raw": null,
-    "avg_shift_cap": null,
-    "short_shift_raw": null,
-    "short_shift_cap": null,
-    "fixed_band_width": null,
-    "share_pct_long": 85,
-    "share_pct_short": 88,
-    "fixed_share_example_pct": 80,
-    "hours": [
-     {
-      "h": 4,
-      "floor": 34240,
-      "hours_for_floor": 4,
-      "min_monthly": 1115858,
-      "over": false,
-      "floor_to": 1480000,
-      "raw_from": 1490000,
-      "cap_from": 2960000
-     },
-     {
-      "h": 6,
-      "floor": 51360,
-      "hours_for_floor": 6,
-      "min_monthly": 1673786,
-      "over": false,
-      "floor_to": 2230000,
-      "raw_from": 2240000,
-      "cap_from": 2960000
-     },
-     {
-      "h": 8,
-      "floor": 68480,
-      "hours_for_floor": 8,
-      "min_monthly": 2236300,
-      "over": true,
-      "floor_to": null,
-      "raw_from": null,
-      "cap_from": null
-     }
-    ],
-    "max_floor_hours": 8,
-    "round_example": {
-     "entered": 5.5,
-     "hours": 6,
-     "floor": 51360
-    },
-    "totals": {
-     "min": {
-      "daily": 68480,
-      "days": 120,
-      "total": 8217600,
-      "rule": "floor-over-cap"
-     },
-     "floor_max": {
-      "daily": 68480,
-      "days": 270,
-      "total": 18489600,
-      "rule": "floor-over-cap"
-     },
-     "cap_min": {
-      "daily": 68480,
-      "days": 120,
-      "total": 8217600,
-      "rule": "floor-over-cap"
-     },
-     "max": {
-      "daily": 68480,
-      "days": 270,
-      "total": 18489600,
-      "rule": "floor-over-cap"
-     },
-     "days_min": 120,
-     "days_max": 270,
-     "gap_same_min_days": 0,
-     "gap_days_at_cap": 10272000
-    },
-    "share": null,
-    "mw_decided": true
+    "year": 2028,
+    "mw_decided": false
    },
-   "table": "cur",
+   "table": "prev",
    "hours_years": [
     {
      "year": 2026,
@@ -3599,20 +3093,10 @@
    ]
   },
   "weekly-holiday-hourly": {
-   "year": 2026,
-   "month": 12,
-   "ym": "2026-12",
+   "year": 2027,
+   "month": 1,
+   "ym": "2027-01",
    "cur": {
-    "year": 2026,
-    "used_year": 2026,
-    "assumed": false,
-    "hourly": 10320,
-    "with_holiday": 12384,
-    "with_holiday_exact": true,
-    "per_hour_holiday": 2064,
-    "contract_min": 12384
-   },
-   "next": {
     "year": 2027,
     "used_year": 2027,
     "assumed": false,
@@ -3622,7 +3106,8 @@
     "per_hour_holiday": 2140,
     "contract_min": 12840
    },
-   "next_year": 2027,
+   "next": null,
+   "next_year": 2028,
    "next_maybe_decided": false,
    "rows": [
     {
@@ -3635,8 +3120,8 @@
      "paid": 12,
      "month_hours": 52.14,
      "official": false,
-     "monthly": 538115,
-     "next_monthly": 557929
+     "monthly": 557929,
+     "next_monthly": null
     },
     {
      "hours": 14,
@@ -3648,8 +3133,8 @@
      "paid": 14,
      "month_hours": 60.83,
      "official": false,
-     "monthly": 627800,
-     "next_monthly": 650917
+     "monthly": 650917,
+     "next_monthly": null
     },
     {
      "hours": 15,
@@ -3661,8 +3146,8 @@
      "paid": 18,
      "month_hours": 78.21,
      "official": false,
-     "monthly": 807172,
-     "next_monthly": 836893
+     "monthly": 836893,
+     "next_monthly": null
     },
     {
      "hours": 16,
@@ -3674,8 +3159,8 @@
      "paid": 19.2,
      "month_hours": 83.43,
      "official": false,
-     "monthly": 860983,
-     "next_monthly": 892686
+     "monthly": 892686,
+     "next_monthly": null
     },
     {
      "hours": 20,
@@ -3688,8 +3173,8 @@
      "paid": 24,
      "month_hours": 104.29,
      "official": false,
-     "monthly": 1076229,
-     "next_monthly": 1115858
+     "monthly": 1115858,
+     "next_monthly": null
     },
     {
      "hours": 25,
@@ -3701,8 +3186,8 @@
      "paid": 30,
      "month_hours": 130.36,
      "official": false,
-     "monthly": 1345286,
-     "next_monthly": 1394822
+     "monthly": 1394822,
+     "next_monthly": null
     },
     {
      "hours": 30,
@@ -3714,8 +3199,8 @@
      "paid": 36,
      "month_hours": 156.43,
      "official": false,
-     "monthly": 1614343,
-     "next_monthly": 1673786
+     "monthly": 1673786,
+     "next_monthly": null
     },
     {
      "hours": 40,
@@ -3727,8 +3212,8 @@
      "paid": 48,
      "month_hours": 209,
      "official": true,
-     "monthly": 2156880,
-     "next_monthly": 2236300
+     "monthly": 2236300,
+     "next_monthly": null
     }
    ],
    "jump": {
@@ -3736,23 +3221,23 @@
     "to": 15,
     "paid_from": 14,
     "paid_to": 18,
-    "monthly": 179372,
-    "next_monthly": 185976
+    "monthly": 185976,
+    "next_monthly": null
    },
    "ex20": {
     "hours": 20,
     "holiday": 4,
-    "work_pay": 206400,
-    "holiday_pay": 41280,
-    "total": 247680,
-    "monthly": 1076229,
+    "work_pay": 214000,
+    "holiday_pay": 42800,
+    "total": 256800,
+    "monthly": 1115858,
     "month_hours": 104.29,
-    "weeks4": 990720,
-    "weeks5": 1238400
+    "weeks4": 1027200,
+    "weeks5": 1284000
    },
    "m40": {
-    "monthly": 2156880,
-    "law_monthly": 2152458,
+    "monthly": 2236300,
+    "law_monthly": 2231715,
     "hours": 209,
     "law_hours": 208.57
    }
@@ -3764,9 +3249,9 @@
     100000000
    ],
    "base": [
-    2244440,
-    3571586,
-    6530923
+    2235760,
+    3556606,
+    6504083
    ],
    "base_tax": [
     32070,
@@ -3775,14 +3260,14 @@
    ],
    "d": {
     "nontax0": [
-     -26520,
-     -48810,
-     -59820
+     -27280,
+     -49560,
+     -60080
     ],
     "severance": [
-     -166518,
-     -238473,
-     -449516
+     -165798,
+     -237253,
+     -448686
     ],
     "ratio80": [
      6420,
@@ -3800,17 +3285,17 @@
      295530
     ],
     "other_ym": [
-     -6380,
-     -11010,
-     -18700
+     8680,
+     14980,
+     26840
     ],
     "old_band": [
      0,
      0,
-     10450
+     11000
     ]
    },
-   "other_ym": "2027-01",
+   "other_ym": "2026-12",
    "band_from": "2026-07",
    "ratio80_share_pct": [
     20,

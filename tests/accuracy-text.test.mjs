@@ -78,7 +78,8 @@ test('2027년 최저임금은 2026.8.5 고용노동부 결정·고시로 정해�
 
 // ── 3. 2027년 건강보험료 하한·상한: 하한 연동 안은 추진 중, 고시는 아직 ──────────────
 test('2027년 건강보험료 하한은 개편안이 추진 중(2026.7.23), 상한·하한 고시는 아직 — /changes/ 는 추진 중으로 말한다', () => {
-  for (const R of [LIVE, FIX]) {
+  {
+    const R = FIX;
     const h27 = R.health.find((p) => p.from === '2027-01');
     const floor = h27.pending.find((x) => x.fields.includes('premium_floor'));
     const ceil = h27.pending.find((x) => x.fields.includes('premium_ceiling'));
@@ -121,7 +122,8 @@ test('구직급여를 주 6일 기준으로 주는 개편안이 추진 중으로
 
 // ── 5. 장기요양 0.9994%: 위원회 의결, 시행령 공포 전 ───────────────────────────
 test('2027년 장기요양보험료율은 위원회 의결 단계(시행령 공포 전)라고 적는다 — 값은 그대로', () => {
-  for (const R of [LIVE, FIX]) {
+  {
+    const R = FIX;
     const h27 = R.health.find((p) => p.from === '2027-01');
     assert.equal(h27.ltc_ppm, 9994);
     const d = h27.decided.find((x) => x.fields.includes('ltc_ppm'));
